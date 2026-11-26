@@ -941,7 +941,7 @@ html.unqx-site-loading body > .unqx-site-loader {
   overflow: hidden;
   box-sizing: border-box;
   padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  background: #111111;
+  background: #ffffff;
   opacity: 1;
   transition: opacity 220ms ease-out;
 }

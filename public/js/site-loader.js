@@ -31,7 +31,7 @@
 
     const video = document.createElement("video");
     video.className = "unqx-site-loader__video";
-    video.src = "/brand/unqx-logo-loader.webm";
+    video.src = "/brand/unqx-logo-loader.mp4";
     video.autoplay = true;
     video.muted = true;
     video.defaultMuted = true;
