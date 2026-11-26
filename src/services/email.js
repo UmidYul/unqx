@@ -2,6 +2,17 @@ const nodemailer = require("nodemailer");
 
 const { env } = require("../config/env");
 
+const EMAIL_SEND_ATTEMPTS = 3;
+
+class EmailDeliveryError extends Error {
+  constructor(message, cause) {
+    super(message);
+    this.name = "EmailDeliveryError";
+    this.code = "EMAIL_DELIVERY_FAILED";
+    this.cause = cause;
+  }
+}
+
 function escapeHtml(value) {
   return String(value || "")
     .replace(/&/g, "&amp;")
@@ -9,6 +20,41 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function toPlainText(html) {
+  return String(html || "")
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<\/p>/gi, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function isTemporaryDeliveryError(error) {
+  const code = String(error?.code || "").toUpperCase();
+  const responseCode = Number(error?.responseCode || 0);
+  return ["ECONNECTION", "ECONNRESET", "ETIMEDOUT", "ESOCKET", "EAI_AGAIN", "ENETUNREACH"].includes(code)
+    || (responseCode >= 400 && responseCode < 500);
+}
+
+function createTransporter() {
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: Number(env.SMTP_PORT),
+    secure: env.SMTP_SECURE,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+    auth: {
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASS,
+    },
+  });
 }
 
 async function sendEmail({ to, subject, html }) {
@@ -22,30 +68,31 @@ async function sendEmail({ to, subject, html }) {
     throw new Error(`Email service is not configured: missing ${missing.join(", ")}`);
   }
 
-  const secure =
-    typeof env.SMTP_SECURE === "string"
-      ? ["1", "true", "yes", "on"].includes(env.SMTP_SECURE.trim().toLowerCase())
-      : Boolean(env.SMTP_SECURE);
+  let lastError;
+  for (let attempt = 1; attempt <= EMAIL_SEND_ATTEMPTS; attempt += 1) {
+    try {
+      const info = await createTransporter().sendMail({
+        from: env.EMAIL_FROM,
+        to,
+        subject,
+        text: toPlainText(html),
+        html,
+      });
+      const accepted = Array.isArray(info.accepted) ? info.accepted.map((value) => String(value).toLowerCase()) : [];
+      if (!accepted.includes(String(to).trim().toLowerCase())) {
+        const error = new Error("SMTP server did not accept the recipient");
+        error.code = "EMAIL_RECIPIENT_REJECTED";
+        throw error;
+      }
+      return info;
+    } catch (error) {
+      lastError = error;
+      if (attempt >= EMAIL_SEND_ATTEMPTS || !isTemporaryDeliveryError(error)) break;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 600));
+    }
+  }
 
-  const transporter = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: Number(env.SMTP_PORT),
-    secure,
-    connectionTimeout: 10_000,
-    greetingTimeout: 10_000,
-    socketTimeout: 20_000,
-    auth: {
-      user: env.SMTP_USER,
-      pass: env.SMTP_PASS,
-    },
-  });
-
-  await transporter.sendMail({
-    from: env.EMAIL_FROM,
-    to,
-    subject,
-    html,
-  });
+  throw new EmailDeliveryError("Email delivery failed after retries", lastError);
 }
 
 function layout({ title, body }) {
@@ -211,6 +258,8 @@ async function sendAccountDeletedEmail({ email, firstName }) {
 }
 
 module.exports = {
+  EmailDeliveryError,
+  sendEmail,
   sendEmailVerificationOtp,
   sendPasswordResetOtp,
   sendWelcomeEmail,

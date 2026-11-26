@@ -81,8 +81,8 @@ const authCheckAvailabilityRateLimit = rateLimit({
 });
 
 const authSendOtpRateLimit = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 3,
+  windowMs: 30 * 60 * 1000,
+  max: 5,
   keyGenerator: emailKeyGenerator,
   standardHeaders: true,
   legacyHeaders: false,
@@ -90,8 +90,8 @@ const authSendOtpRateLimit = rateLimit({
 });
 
 const authForgotPasswordRateLimit = rateLimit({
-  windowMs: 60 * 60 * 1000,
-  max: 3,
+  windowMs: 30 * 60 * 1000,
+  max: 5,
   keyGenerator: emailKeyGenerator,
   standardHeaders: true,
   legacyHeaders: false,

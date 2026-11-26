@@ -676,7 +676,7 @@ router.post(
     const confirmPassword = String(req.body?.confirmPassword || "");
     const profileType = normalizeProfileType(req.body?.profileType, { fallback: "person" });
 
-    if (!firstName || !city || !login || !isValidLogin(login) || !password || password.length < 8 || password !== confirmPassword) {
+    if (!firstName || !city || !login || !isValidLogin(login) || !password || password.length < 8 || password !== confirmPassword || (email && !isValidEmailAddress(email))) {
       res.status(400).json({ error: "Validation failed", code: "VALIDATION_ERROR" });
       return;
     }
@@ -700,6 +700,10 @@ router.post(
           code: codePayload.code,
           context: "resume-registration",
         });
+        if (!emailDelivery.sent) {
+          res.status(503).json({ error: "Не удалось отправить код на email. Попробуй ещё раз через минуту.", code: "EMAIL_DELIVERY_FAILED" });
+          return;
+        }
         req.session.pendingEmailVerificationUserId = existing.id;
         req.session.pendingEmailVerificationEmail = existing.email;
         res.json({
@@ -775,6 +779,10 @@ router.post(
         code: codePayload.code,
         context: "register",
       });
+      if (!emailDelivery.sent) {
+        res.status(503).json({ error: "Не удалось отправить код на email. Попробуй ещё раз через минуту.", code: "EMAIL_DELIVERY_FAILED" });
+        return;
+      }
       req.session.pendingEmailVerificationUserId = user.id;
       req.session.pendingEmailVerificationEmail = user.email;
     }
@@ -833,6 +841,10 @@ router.post(
       code,
       context: "send-otp",
     });
+    if (!emailDelivery.sent) {
+      res.status(503).json({ error: "Не удалось отправить код на email. Попробуй ещё раз через минуту.", code: "EMAIL_DELIVERY_FAILED" });
+      return;
+    }
     req.session.pendingEmailVerificationUserId = user.id;
     req.session.pendingEmailVerificationEmail = user.email;
     res.json({
@@ -1116,7 +1128,18 @@ router.post(
     });
     if (user && user.email) {
       const { code } = await setPasswordResetOtp(user.id);
-      await sendPasswordResetOtp({ email: user.email, firstName: user.firstName, code });
+      try {
+        await sendPasswordResetOtp({ email: user.email, firstName: user.firstName, code });
+      } catch (error) {
+        console.error("[auth] failed to send password reset OTP", {
+          email: user.email,
+          message: error?.message || String(error),
+          code: error?.code || "",
+          responseCode: error?.cause?.responseCode || error?.responseCode || "",
+        });
+        res.status(503).json({ error: "Не удалось отправить код на email. Попробуй ещё раз через минуту.", code: "EMAIL_DELIVERY_FAILED" });
+        return;
+      }
     }
     res.json({
       ok: true,

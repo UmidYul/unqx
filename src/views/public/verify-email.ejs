@@ -93,8 +93,8 @@
         body: JSON.stringify({ email: document.getElementById("email").value }),
       });
       const payload = await response.json().catch(() => ({}));
-      if (payload?.emailDelivery === "failed") {
-        showVerifyMessage("Письмо снова не отправилось. Можно нажать «Подтвердить позже» и зайти сейчас.");
+      if (!response.ok || payload?.emailDelivery === "failed") {
+        showVerifyMessage(payload?.error || "Письмо не отправилось. Попробуй ещё раз через минуту.");
       } else if (response.ok) {
         showVerifyMessage("Код отправлен повторно.", "success");
       }
