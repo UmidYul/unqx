@@ -924,6 +924,46 @@ body.motion-ready [data-observe-reveal].is-visible {
   opacity: 0.8;
 }
 
+html.unqx-site-loading body > * {
+  visibility: hidden;
+}
+
+html.unqx-site-loading body > .unqx-site-loader {
+  visibility: visible;
+}
+
+.unqx-site-loader {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  background: #111111;
+  opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+
+.unqx-site-loader.is-visible {
+  opacity: 1;
+}
+
+.unqx-site-loader.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unqx-site-loader__video {
+  display: block;
+  width: clamp(168px, 42vw, 440px);
+  max-width: 100%;
+  max-height: min(46svh, 440px);
+  height: auto;
+  object-fit: contain;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
@@ -941,5 +981,9 @@ body.motion-ready [data-observe-reveal].is-visible {
   [data-observe-reveal] {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .unqx-site-loader {
+    transition-duration: 1ms;
   }
 }
