@@ -270,6 +270,12 @@ const DEFAULT_SETTINGS = [
   { key: "homepage_views_ranking_visible", group: "homepage", type: "boolean", label: "Рейтинг по просмотрам", value: true },
   { key: "homepage_auction_visible", group: "homepage", type: "boolean", label: "Аукцион", value: true },
   { key: "homepage_faq_visible", group: "homepage", type: "boolean", label: "FAQ", value: true },
+  { key: "homepage_faq_1_question", group: "homepage", type: "text", label: "Вопрос FAQ 1", value: "Можно ли сменить UNQ после покупки?" },
+  { key: "homepage_faq_1_answer", group: "homepage", type: "textarea", label: "Ответ FAQ 1", value: "UNQ закрепляется за тобой, а доступ к возможностям Premium продлевается на месяц или год. Ссылки в бесплатной визитке доступны без подписки." },
+  { key: "homepage_faq_2_question", group: "homepage", type: "text", label: "Вопрос FAQ 2", value: "Что входит в Premium?" },
+  { key: "homepage_faq_2_answer", group: "homepage", type: "textarea", label: "Ответ FAQ 2", value: "Одна подписка Premium: до 3 UNQ, кастомные темы, расширенные настройки визитки и аналитика." },
+  { key: "homepage_faq_3_question", group: "homepage", type: "text", label: "Вопрос FAQ 3", value: "Как происходит оплата?" },
+  { key: "homepage_faq_3_answer", group: "homepage", type: "textarea", label: "Ответ FAQ 3", value: "После заявки мы пишем тебе в Telegram и высылаем реквизиты Payme или Click. Активируем после оплаты." },
   {
     key: "official_unq_letter_prefixes",
     group: "official_unq",

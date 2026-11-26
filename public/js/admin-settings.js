@@ -60,6 +60,12 @@
       homepage_views_ranking_visible: "Показывать рейтинг по просмотрам",
       homepage_auction_visible: "Показывать аукцион",
       homepage_faq_visible: "Показывать FAQ",
+      homepage_faq_1_question: "Вопрос FAQ 1",
+      homepage_faq_1_answer: "Ответ FAQ 1",
+      homepage_faq_2_question: "Вопрос FAQ 2",
+      homepage_faq_2_answer: "Ответ FAQ 2",
+      homepage_faq_3_question: "Вопрос FAQ 3",
+      homepage_faq_3_answer: "Ответ FAQ 3",
       pending_expiry_hours: "Срок pending-заказа (часы)",
       score_recalc_interval_hours: "Пересчет Score (часы)",
       referral_v1_referrer_reward: "Награда рефереру (сум)",
@@ -105,6 +111,12 @@
       homepage_views_ranking_visible: "Топ профилей по просмотрам.",
       homepage_auction_visible: "Виджет активного аукциона под рейтингом.",
       homepage_faq_visible: "Блок часто задаваемых вопросов.",
+      homepage_faq_1_question: "Первый вопрос на главной.",
+      homepage_faq_1_answer: "Ответ на первый вопрос на главной.",
+      homepage_faq_2_question: "Второй вопрос на главной.",
+      homepage_faq_2_answer: "Ответ на второй вопрос на главной.",
+      homepage_faq_3_question: "Третий вопрос на главной.",
+      homepage_faq_3_answer: "Ответ на третий вопрос на главной.",
     },
     orderByGroup: {
       pricing: [
@@ -211,6 +223,12 @@
         "homepage_views_ranking_visible",
         "homepage_auction_visible",
         "homepage_faq_visible",
+        "homepage_faq_1_question",
+        "homepage_faq_1_answer",
+        "homepage_faq_2_question",
+        "homepage_faq_2_answer",
+        "homepage_faq_3_question",
+        "homepage_faq_3_answer",
         "homepage_testimonials_visible",
       ],
       official_unq: [
@@ -252,6 +270,7 @@
       },
       homepage: {
         homepage_flash_sale_visible: "Показ блоков",
+        homepage_faq_1_question: "Вопросы и ответы",
       },
       official_unq: {
         official_unq_letter_prefixes: "Префиксы и тексты",

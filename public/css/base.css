@@ -30,6 +30,15 @@ body.modal-open {
   overflow: hidden;
 }
 
+/* iOS enlarges editable fields whose type is smaller than 16px. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 .modal-panel {
   position: relative;
   opacity: 1;

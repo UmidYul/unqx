@@ -29,7 +29,6 @@ const { getPricingSettings } = require("../../services/pricing-settings");
 const { getManySettings } = require("../../services/platform-settings");
 const { resolveSlugTotalLimit } = require("../../services/slug-capacity");
 const { listAdvertisements } = require("../../services/advertisements");
-const { listEventCardReleases } = require("../../services/event-card-releases");
 const { findTrackById, normalizeTrackId } = require("../../services/profile-music");
 const { listLibraryPets, listVisibleUserLibraryPets, normalizeLibraryPetId } = require("../../services/profile-pets-library");
 const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
@@ -1280,6 +1279,12 @@ router.get(
         "homepage_views_ranking_visible",
         "homepage_auction_visible",
         "homepage_faq_visible",
+        "homepage_faq_1_question",
+        "homepage_faq_1_answer",
+        "homepage_faq_2_question",
+        "homepage_faq_2_answer",
+        "homepage_faq_3_question",
+        "homepage_faq_3_answer",
         "plan_premium_name",
         "plan_premium_monthly_price_usd",
         "plan_premium_monthly_price_uzs",
@@ -1656,36 +1661,6 @@ router.get(
       leaderboardEnabled: Boolean(leaderboardSettings.enabled),
       posts,
       pagination: postsPayload.pagination,
-      authPhotoUrl,
-      userSession,
-      adminSession: getAdminSession(req),
-    });
-  }),
-);
-
-router.get(
-  "/cards",
-  asyncHandler(async (req, res) => {
-    const userSession = getUserSession(req);
-    const userId = String(userSession?.userId || "").trim();
-    const [leaderboardSettings, eventCards, authPhotoUrl] = await Promise.all([
-      getFeatureSetting("leaderboard"),
-      listEventCardReleases({ limit: 100 }),
-      userId
-        ? findProfileCardByOwnerId(userId)
-          .then((card) => String(card?.avatarUrl || "").trim())
-          .catch(() => "")
-        : Promise.resolve(""),
-    ]);
-
-    res.render("public/event-cards", {
-      title: "Карты | UNQX",
-      description: "Эксклюзивные ивентовые дизайны карт UNQX.",
-      image: defaultSocialImage,
-      baseUrl: absoluteUrl(""),
-      canonicalUrl: absoluteUrl("/cards"),
-      leaderboardEnabled: Boolean(leaderboardSettings.enabled),
-      eventCards,
       authPhotoUrl,
       userSession,
       adminSession: getAdminSession(req),
