@@ -1,7 +1,7 @@
 module.exports = {
   id: "104_add_profile_wishlist_items",
-  async up(db) {
-    await db.$executeRawUnsafe(`
+  async up(client) {
+    await client.query(`
       CREATE TABLE IF NOT EXISTS profile_wishlist_items (
         id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
         owner_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -16,6 +16,6 @@ module.exports = {
         updated_at timestamptz NOT NULL DEFAULT now()
       )
     `);
-    await db.$executeRawUnsafe("CREATE INDEX IF NOT EXISTS profile_wishlist_items_owner_sort_idx ON profile_wishlist_items(owner_id, is_visible, sort_order, created_at)");
+    await client.query("CREATE INDEX IF NOT EXISTS profile_wishlist_items_owner_sort_idx ON profile_wishlist_items(owner_id, is_visible, sort_order, created_at)");
   },
 };
