@@ -298,6 +298,16 @@
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
       ['/css/public-card.css', '/css/profile-dashboard.css?wishlist=4' ], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
+      <style nonce="<%= cspNonce %>">
+        /* This is intentionally inline: #wishlist stays usable when older dashboard assets are cached. */
+        .profile-dashboard:has(#wishlist:target) .profile-tab-panel { display: none !important; }
+        .profile-dashboard:has(#wishlist:target) #wishlist.profile-tab-panel { display: block !important; }
+        .profile-dashboard:has(#wishlist:target) [data-tab-target="wishlist"] {
+          color: #111111 !important;
+          border-bottom-color: #111111 !important;
+          font-weight: 700;
+        }
+      </style>
   </head>
 
   <body class="antialiased" data-page="profile-page" data-telegram-bot-username="<%= telegramBotUsername || '' %>"
