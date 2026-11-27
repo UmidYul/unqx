@@ -2,16 +2,19 @@
   "use strict";
 
   const root = document.documentElement;
-  const shownKey = "unqx-site-loader-shown";
+  const shownKey = "unqx-site-loader-last-shown-at";
+  const replayIntervalMs = 60 * 60 * 1000;
 
   const revealPage = () => {
     root.classList.remove("unqx-site-loading");
   };
 
-  const wasShown = () => {
+  const wasShownRecently = () => {
     try {
-      if (window.sessionStorage.getItem(shownKey) === "1") return true;
-      window.sessionStorage.setItem(shownKey, "1");
+      const now = Date.now();
+      const lastShownAt = Number(window.localStorage.getItem(shownKey) || 0);
+      if (Number.isFinite(lastShownAt) && now - lastShownAt < replayIntervalMs) return true;
+      window.localStorage.setItem(shownKey, String(now));
     } catch {
       // The loader remains available when session storage is unavailable.
     }
@@ -19,7 +22,7 @@
   };
 
   const mount = () => {
-    if (wasShown()) {
+    if (wasShownRecently()) {
       revealPage();
       return;
     }
@@ -60,7 +63,8 @@
       video.play().catch(finish);
     }, { once: true });
 
-    fallbackTimer = window.setTimeout(finish, 3500);
+    // The normal path is always the full video; this only prevents a stuck screen if media cannot play.
+    fallbackTimer = window.setTimeout(finish, 12000);
     window.requestAnimationFrame(() => loader.classList.add("is-visible"));
   };
 

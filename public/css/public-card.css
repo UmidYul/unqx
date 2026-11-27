@@ -11425,6 +11425,7 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 .unq-wishlist-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 12px;
   margin-top: 16px;
 }
@@ -11432,10 +11433,9 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 .unq-wishlist-item {
   display: flex;
   min-width: 0;
-  min-height: 168px;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
+  justify-content: flex-start;
+  gap: 12px;
   border: var(--theme-surface-border, 1px solid #e5e5e5);
   border-radius: 18px;
   background: var(--theme-surface-bg, #f7f7f7);
@@ -11464,6 +11464,7 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  margin-top: 0;
 }
 
 .unq-wishlist-price {
