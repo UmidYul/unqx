@@ -1823,6 +1823,14 @@ Email: ${userEmail}
       if (el.cAvFile) el.cAvFile.value = "";
     };
 
+    function forceOpenWishlistPanel() {
+      const wishlistPanel = document.getElementById("wishlist");
+      if (!(wishlistPanel instanceof HTMLElement)) return false;
+      $$(".profile-tab-panel").forEach((panel) => panel.classList.toggle("hidden", panel !== wishlistPanel));
+      el.tabs.forEach((tab) => tab.classList.toggle("profile-tab-btn--active", tab.getAttribute("data-tab-target") === "wishlist"));
+      return true;
+    }
+
     const currentTab = () => {
       const raw = (location.hash || "#slugs").replace("#", "");
       return ["slugs", "card", "posts", "wishlist", "community", "analytics", "requests", "credit", "referrals", "settings", "payment-cards"].includes(raw) ? raw : "slugs";
@@ -1830,6 +1838,9 @@ Email: ${userEmail}
 
     const setTab = () => {
       const active = currentTab();
+      if (active === "wishlist" && forceOpenWishlistPanel()) {
+        return;
+      }
       if (active !== "posts" && wallComposerModalOpen) {
         closeWallComposerModal({ restoreFocus: false });
       }
@@ -5055,8 +5066,15 @@ Email: ${userEmail}
       });
 
     el.tabs.forEach((button) =>
-      button.addEventListener("click", () => {
-        location.hash = `#${button.getAttribute("data-tab-target") || "slugs"}`;
+      button.addEventListener("click", (event) => {
+        const targetTab = button.getAttribute("data-tab-target") || "slugs";
+        if (targetTab === "wishlist") {
+          event.preventDefault();
+          window.history.replaceState(null, "", "#wishlist");
+          forceOpenWishlistPanel();
+          return;
+        }
+        location.hash = `#${targetTab}`;
         setTab();
       }),
     );
