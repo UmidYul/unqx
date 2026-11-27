@@ -9,8 +9,6 @@ module.exports = {
         description varchar(600) NOT NULL DEFAULT '',
         price_usd numeric(12, 2) NOT NULL CHECK (price_usd >= 0),
         action_label varchar(48) NOT NULL DEFAULT 'Подарить',
-        contact_platform varchar(16) NOT NULL DEFAULT 'telegram' CHECK (contact_platform IN ('telegram', 'instagram')),
-        contact_username varchar(128) NOT NULL,
         contact_url varchar(2048) NOT NULL,
         sort_order integer NOT NULL DEFAULT 0,
         is_visible boolean NOT NULL DEFAULT true,
