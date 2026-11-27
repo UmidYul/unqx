@@ -903,7 +903,7 @@
             <p id="profile-wishlist-note" class="mt-4 hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
             <div id="profile-wishlist-list" class="mt-4 space-y-4"></div>
             <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p class="text-xs text-neutral-500">Ссылка для связи: Telegram, Instagram или любая безопасная страница.</p>
+              <p class="text-xs text-neutral-500">Выберите Telegram или Instagram — достаточно указать username без ссылки.</p>
               <button id="profile-wishlist-save" type="button"
                 class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
                 Сохранить хотелки
@@ -1843,12 +1843,12 @@
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
       <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=2"></script>
       <script nonce="<%= cspNonce %>" id="profile-style-presets-data" type="application/json"><%- JSON.stringify({
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=2"></script>
   </body>
 
   </html>

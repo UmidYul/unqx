@@ -16,13 +16,14 @@
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-  const emptyItem = () => ({ title: "", description: "", priceUsd: "", actionLabel: "Подарить", contactUrl: "", isVisible: true });
+  const emptyItem = () => ({ title: "", description: "", priceUsd: "", actionLabel: "Подарить", contactPlatform: "telegram", contactUsername: "", isVisible: true });
   const normalItem = (item) => ({
     title: String(item?.title || ""),
     description: String(item?.description || ""),
     priceUsd: item?.priceUsd === 0 || item?.priceUsd ? String(item.priceUsd) : "",
     actionLabel: String(item?.actionLabel || "Подарить"),
-    contactUrl: String(item?.contactUrl || ""),
+    contactPlatform: String(item?.contactPlatform || "").toLowerCase() === "instagram" ? "instagram" : "telegram",
+    contactUsername: String(item?.contactUsername || "").replace(/^@+/, ""),
     isVisible: item?.isVisible !== false,
   });
 
@@ -60,8 +61,17 @@
           <label class="block text-sm font-medium text-neutral-700">Текст кнопки
             <input data-wishlist-field="actionLabel" data-wishlist-index="${index}" value="${esc(item.actionLabel)}" maxlength="48" class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="Подарить">
           </label>
-          <label class="block text-sm font-medium text-neutral-700">Ссылка для связи
-            <input data-wishlist-field="contactUrl" data-wishlist-index="${index}" value="${esc(item.contactUrl)}" type="url" inputmode="url" required class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="https://t.me/username">
+          <label class="block text-sm font-medium text-neutral-700">Где написать вам
+            <select data-wishlist-field="contactPlatform" data-wishlist-index="${index}" class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900">
+              <option value="telegram" ${item.contactPlatform === "telegram" ? "selected" : ""}>Telegram</option>
+              <option value="instagram" ${item.contactPlatform === "instagram" ? "selected" : ""}>Instagram</option>
+            </select>
+          </label>
+          <label class="block text-sm font-medium text-neutral-700">Ваш username
+            <div class="mt-1 flex min-h-11 overflow-hidden rounded-xl border border-neutral-300 bg-white focus-within:ring-2 focus-within:ring-neutral-300">
+              <span class="flex items-center border-r border-neutral-200 px-3 text-base text-neutral-500">@</span>
+              <input data-wishlist-field="contactUsername" data-wishlist-index="${index}" value="${esc(item.contactUsername)}" maxlength="64" autocapitalize="none" autocomplete="off" required class="min-w-0 flex-1 bg-transparent px-3 text-base text-neutral-900 outline-none" placeholder="username">
+            </div>
           </label>
         </div>
         <label class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-neutral-700">
@@ -98,9 +108,9 @@
     list.querySelector(`[data-wishlist-index="${items.length - 1}"][data-wishlist-field="title"]`)?.focus();
   });
   saveButton.addEventListener("click", async () => {
-    const invalid = items.some((item) => !String(item.title).trim() || String(item.priceUsd).trim() === "" || Number(item.priceUsd) < 0 || !String(item.contactUrl).trim());
+    const invalid = items.some((item) => !String(item.title).trim() || String(item.priceUsd).trim() === "" || Number(item.priceUsd) < 0 || !String(item.contactUsername).trim());
     if (invalid) {
-      setNote("Заполните название, цену и ссылку для связи у каждой хотелки.", "error");
+      setNote("Заполните название, цену и username для связи у каждой хотелки.", "error");
       return;
     }
     saveButton.disabled = true;

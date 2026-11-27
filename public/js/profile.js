@@ -5057,6 +5057,7 @@ Email: ${userEmail}
     el.tabs.forEach((button) =>
       button.addEventListener("click", () => {
         location.hash = `#${button.getAttribute("data-tab-target") || "slugs"}`;
+        setTab();
       }),
     );
 

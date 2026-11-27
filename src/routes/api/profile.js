@@ -3594,7 +3594,7 @@ router.put("/wishlist", requireUserApi, requireSameOrigin, requireCsrfToken, asy
     await tx.$executeRawUnsafe("DELETE FROM profile_wishlist_items WHERE owner_id = $1", user.id);
     for (let index = 0; index < items.length; index += 1) {
       const item = items[index];
-      await tx.$executeRawUnsafe("INSERT INTO profile_wishlist_items (owner_id, title, description, price_usd, action_label, contact_url, sort_order, is_visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", user.id, item.title, item.description, item.priceUsd, item.actionLabel, item.contactUrl, index, item.isVisible);
+      await tx.$executeRawUnsafe("INSERT INTO profile_wishlist_items (owner_id, title, description, price_usd, action_label, contact_platform, contact_username, contact_url, sort_order, is_visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)", user.id, item.title, item.description, item.priceUsd, item.actionLabel, item.contactPlatform, item.contactUsername, item.contactUrl, index, item.isVisible);
     }
   });
   res.json({ ok: true, items: await listWishlistItems(user.id), limit: MAX_WISHLIST_ITEMS });
