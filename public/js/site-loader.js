@@ -29,11 +29,6 @@
     loader.setAttribute("role", "status");
     loader.setAttribute("aria-label", "Загрузка страницы");
 
-    const fallbackLogo = document.createElement("img");
-    fallbackLogo.className = "unqx-site-loader__fallback-logo";
-    fallbackLogo.src = "/brand/unq-logo.svg";
-    fallbackLogo.alt = "UNQX";
-
     const video = document.createElement("video");
     video.className = "unqx-site-loader__video";
     video.src = "/brand/unqx-logo-loader.mp4";
@@ -44,7 +39,7 @@
     video.preload = "auto";
     video.setAttribute("aria-hidden", "true");
 
-    loader.append(fallbackLogo, video);
+    loader.append(video);
     document.body.prepend(loader);
 
     let completed = false;
@@ -61,7 +56,6 @@
 
     video.addEventListener("ended", finish, { once: true });
     video.addEventListener("error", finish, { once: true });
-    video.addEventListener("playing", () => loader.classList.add("is-playing"), { once: true });
     video.addEventListener("loadeddata", () => {
       video.play().catch(finish);
     }, { once: true });

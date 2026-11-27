@@ -4700,7 +4700,7 @@
       : [];
     const pagination = rawWall.pagination && typeof rawWall.pagination === "object" ? rawWall.pagination : {};
     return {
-      activeTab: rawWall.activeTab === "posts" ? "posts" : "card",
+      activeTab: ["posts", "wishlist"].includes(rawWall.activeTab) ? rawWall.activeTab : "card",
       hasUnreadPosts: Boolean(rawWall.hasUnreadPosts),
       items,
       pagination: {

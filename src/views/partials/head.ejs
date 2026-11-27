@@ -55,12 +55,12 @@
 <link rel="alternate" hreflang="x-default" href="<%= pageCanonical %>" />
 <% } %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/tailwind.generated.css') %>" />
-<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css') %>" />
+<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css?loader=2') %>" />
 <% pageStyles.forEach((styleHref) => { %>
 <link rel="stylesheet" href="<%= withAssetVersion(styleHref) %>" />
 <% }); %>
 <script nonce="<%= pageCspNonce %>">document.documentElement.classList.add('unqx-site-loading');</script>
-<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js') %>" defer></script>
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=2') %>" defer></script>
 <% if (pageBrowserTheme) { %>
 <meta name="color-scheme" content="<%= pageBrowserTheme.scheme %>" />
 <style nonce="<%= pageCspNonce %>">

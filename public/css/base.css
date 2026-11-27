@@ -937,19 +937,6 @@ html.unqx-site-loading body > * {
   visibility: hidden;
 }
 
-html.unqx-site-loading::before {
-  position: fixed;
-  z-index: 2147483647;
-  inset: 0;
-  display: block;
-  content: "";
-  background: #ffffff url("/brand/unq-logo.svg") center / clamp(168px, 42vw, 440px) auto no-repeat;
-}
-
-html.unqx-site-loading:has(.unqx-site-loader)::before {
-  display: none;
-}
-
 html.unqx-site-loading body > .unqx-site-loader {
   visibility: visible;
 }
@@ -978,32 +965,12 @@ html.unqx-site-loading body > .unqx-site-loader {
 }
 
 .unqx-site-loader__video {
-  position: relative;
-  z-index: 1;
   display: block;
   width: clamp(168px, 42vw, 440px);
   max-width: 100%;
   max-height: min(46svh, 440px);
   height: auto;
   object-fit: contain;
-  opacity: 0;
-  transition: opacity 120ms ease-out;
-}
-
-.unqx-site-loader.is-playing .unqx-site-loader__video {
-  opacity: 1;
-}
-
-.unqx-site-loader__fallback-logo {
-  position: absolute;
-  width: clamp(168px, 42vw, 440px);
-  max-width: calc(100% - 48px);
-  height: auto;
-  transition: opacity 120ms ease-out;
-}
-
-.unqx-site-loader.is-playing .unqx-site-loader__fallback-logo {
-  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
