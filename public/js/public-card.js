@@ -88,6 +88,7 @@
     trackViaPageRequest: Boolean(payload.trackViaPageRequest),
     slug: String(payload.slug || payload?.card?.slug || "").trim().toUpperCase(),
     wall: normalizeWallPayload(payload.wall),
+    wishlist: Array.isArray(payload.wishlist) ? payload.wishlist.filter((item) => item && item.isVisible !== false) : [],
     followSummary: normalizeFollowSummary(payload.followSummary),
     followBusySlugs: new Set(),
     followDialog: {
@@ -126,7 +127,11 @@
     return normalized === "#posts" || normalized.startsWith("#wall-post-");
   }
 
-  state.activeTab = state.wall && isPostsHash(window.location.hash) ? "posts" : "card";
+  function isWishlistHash(hashValue) {
+    return String(hashValue || "").trim().toLowerCase() === "#wishlist";
+  }
+
+  state.activeTab = state.wall && isPostsHash(window.location.hash) ? "posts" : state.wishlist.length && isWishlistHash(window.location.hash) ? "wishlist" : "card";
   const initialExpandedCommentPostId =
     state.wall && shouldOpenHashPostComments(window.location.search) ? getWallPostIdFromHash(window.location.hash) : "";
   if (initialExpandedCommentPostId) {
@@ -500,6 +505,7 @@
       followDialog: state.followDialog,
       followBusySlugs: Array.from(state.followBusySlugs || []),
       wall: buildWallOptions(),
+      wishlist: state.wishlist,
     });
     syncFollowDialogPortal(root);
     syncFollowDialogBodyLock();
@@ -1372,11 +1378,13 @@
     }
 
     const tabButton = target.closest("[data-card-tab]");
-    if (tabButton instanceof HTMLElement && state.wall) {
-      const nextTab = tabButton.getAttribute("data-card-tab") === "posts" ? "posts" : "card";
-      if (nextTab === "posts") {
-        if (window.location.hash !== "#posts") {
-          window.location.hash = "posts";
+    if (tabButton instanceof HTMLElement) {
+      const requestedTab = tabButton.getAttribute("data-card-tab");
+      const nextTab = requestedTab === "posts" && state.wall ? "posts" : requestedTab === "wishlist" && state.wishlist.length ? "wishlist" : "card";
+      if (nextTab === "posts" || nextTab === "wishlist") {
+        const nextHash = `#${nextTab}`;
+        if (window.location.hash !== nextHash) {
+          window.location.hash = nextTab;
           return;
         }
       } else if (window.location.hash) {
@@ -1643,9 +1651,9 @@
     }
   });
 
-  if (state.wall) {
+  if (state.wall || state.wishlist.length) {
     window.addEventListener("hashchange", () => {
-      const nextTab = isPostsHash(window.location.hash) ? "posts" : "card";
+      const nextTab = state.wall && isPostsHash(window.location.hash) ? "posts" : state.wishlist.length && isWishlistHash(window.location.hash) ? "wishlist" : "card";
       if (nextTab !== state.activeTab) {
         state.activeTab = nextTab;
         renderCard();

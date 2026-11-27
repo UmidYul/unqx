@@ -115,6 +115,7 @@ const {
   hasActivePublicProfile,
 } = require("../../services/public-handle");
 const { mapCreditForClient } = require("../../services/credits");
+const { MAX_WISHLIST_ITEMS, normalizeWishlistItem, listWishlistItems } = require("../../services/profile-wishlist");
 
 const router = express.Router();
 const upload = multer({
@@ -3575,6 +3576,29 @@ router.delete(
     res.json({ ok: true, avatarUrl: null });
   }),
 );
+
+router.get("/wishlist", requireUserApi, asyncHandler(async (req, res) => {
+  const user = await getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  res.json({ items: await listWishlistItems(user.id), limit: MAX_WISHLIST_ITEMS });
+}));
+
+router.put("/wishlist", requireUserApi, requireSameOrigin, requireCsrfToken, asyncHandler(async (req, res) => {
+  const user = await getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  const rawItems = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (rawItems.length > MAX_WISHLIST_ITEMS) return res.status(400).json({ error: `Не более ${MAX_WISHLIST_ITEMS} хотелок` });
+  const items = rawItems.map(normalizeWishlistItem);
+  if (items.some((item) => !item)) return res.status(400).json({ error: "Проверь название, цену и ссылку для связи каждой хотелки" });
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe("DELETE FROM profile_wishlist_items WHERE owner_id = $1", user.id);
+    for (let index = 0; index < items.length; index += 1) {
+      const item = items[index];
+      await tx.$executeRawUnsafe("INSERT INTO profile_wishlist_items (owner_id, title, description, price_usd, action_label, contact_url, sort_order, is_visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)", user.id, item.title, item.description, item.priceUsd, item.actionLabel, item.contactUrl, index, item.isVisible);
+    }
+  });
+  res.json({ ok: true, items: await listWishlistItems(user.id), limit: MAX_WISHLIST_ITEMS });
+}));
 
 module.exports = {
   profileApiRouter: router,

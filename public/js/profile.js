@@ -1825,7 +1825,7 @@ Email: ${userEmail}
 
     const currentTab = () => {
       const raw = (location.hash || "#slugs").replace("#", "");
-      return ["slugs", "card", "posts", "community", "analytics", "requests", "credit", "referrals", "settings", "payment-cards"].includes(raw) ? raw : "slugs";
+      return ["slugs", "card", "posts", "wishlist", "community", "analytics", "requests", "credit", "referrals", "settings", "payment-cards"].includes(raw) ? raw : "slugs";
     };
 
     const setTab = () => {

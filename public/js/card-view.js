@@ -4831,6 +4831,7 @@
     const staffBadge = options.staffBadge && typeof options.staffBadge === "object" ? options.staffBadge : null;
     const limitedCardBadge = options.limitedCardBadge && typeof options.limitedCardBadge === "object" ? options.limitedCardBadge : null;
     const wall = normalizeWallForRender(options.wall);
+    const wishlistItems = Array.isArray(options.wishlist) ? options.wishlist.filter((item) => item && item.isVisible !== false) : [];
     const followSummary = normalizeFollowSummaryForRender(options.followSummary);
     const followDialog = normalizeFollowDialogForRender(options.followDialog);
     const busyFollowSlugs = new Set(
@@ -5212,25 +5213,31 @@
           .join("")
         : '<div class="unq-wall-empty">Пока здесь нет постов. Первый пост появится сразу после публикации.</div>'
       : "";
-    const wallTabsHtml = wall
+    const wishlistHtml = wishlistItems.length
+      ? `<div class="unq-wishlist-grid">${wishlistItems.map((item) => `<article class="unq-wishlist-item"><div><p class="unq-wishlist-title">${esc(item.title)}</p>${item.description ? `<p class="unq-wishlist-description">${esc(item.description)}</p>` : ""}</div><div class="unq-wishlist-bottom"><strong class="unq-wishlist-price">$${Number(item.priceUsd || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong><a class="unq-wishlist-action" href="${esc(item.contactUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.actionLabel || "Подарить")}</a></div></article>`).join("")}</div>`
+      : '<div class="unq-wall-empty">Здесь пока нет хотелок.</div>';
+    const activePublicTab = wall?.activeTab === "posts" || wall?.activeTab === "wishlist" ? wall.activeTab : "card";
+    const wallTabsHtml = (wall || wishlistItems.length)
       ? `
           <div class="unq-wall-tabs" role="tablist" aria-label="Вкладки визитки">
-            <button type="button" class="unq-wall-tab${wall.activeTab === "card" ? " is-active" : ""}" data-card-tab="card" role="tab" aria-selected="${wall.activeTab === "card" ? "true" : "false"}">Визитка</button>
-            <button type="button" class="unq-wall-tab${wall.activeTab === "posts" ? " is-active" : ""}" data-card-tab="posts" role="tab" aria-selected="${wall.activeTab === "posts" ? "true" : "false"}">
+            <button type="button" class="unq-wall-tab${activePublicTab === "card" ? " is-active" : ""}" data-card-tab="card" role="tab" aria-selected="${activePublicTab === "card" ? "true" : "false"}">Визитка</button>
+            ${wall ? `<button type="button" class="unq-wall-tab${activePublicTab === "posts" ? " is-active" : ""}" data-card-tab="posts" role="tab" aria-selected="${activePublicTab === "posts" ? "true" : "false"}">
               <span class="unq-wall-tab-label">Посты</span>
-              ${wall.hasUnreadPosts && wall.activeTab !== "posts" ? '<span class="unq-wall-tab-dot" data-wall-posts-unread-dot aria-hidden="true"></span>' : ""}
-            </button>
+              ${wall.hasUnreadPosts && activePublicTab !== "posts" ? '<span class="unq-wall-tab-dot" data-wall-posts-unread-dot aria-hidden="true"></span>' : ""}
+            </button>` : ""}
+            <button type="button" class="unq-wall-tab${activePublicTab === "wishlist" ? " is-active" : ""}" data-card-tab="wishlist" role="tab" aria-selected="${activePublicTab === "wishlist" ? "true" : "false"}">Хотелки</button>
           </div>
-          <section class="unq-wall-panel${wall.activeTab === "card" ? " is-active" : ""}" data-card-tab-panel="card" ${wall.activeTab === "card" ? "" : "hidden"}>
+          <section class="unq-wall-panel${activePublicTab === "card" ? " is-active" : ""}" data-card-tab-panel="card" ${activePublicTab === "card" ? "" : "hidden"}>
             ${cardDetailsHtml}
           </section>
-          <section class="unq-wall-panel${wall.activeTab === "posts" ? " is-active" : ""}" data-card-tab-panel="posts" ${wall.activeTab === "posts" ? "" : "hidden"}>
+          ${wall ? `<section class="unq-wall-panel${activePublicTab === "posts" ? " is-active" : ""}" data-card-tab-panel="posts" ${activePublicTab === "posts" ? "" : "hidden"}>
             <div class="unq-wall-posts">${wallPostsHtml}</div>
             ${wall.pagination.hasMore
               ? `<button type="button" class="interactive-btn unq-wall-more-btn" data-wall-load-more ${wall.pagination.isLoadingMore ? "disabled" : ""}>${wall.pagination.isLoadingMore ? "Загрузка..." : "Показать ещё"}</button>`
               : ""
             }
-          </section>
+          </section>` : ""}
+          <section class="unq-wall-panel${activePublicTab === "wishlist" ? " is-active" : ""}" data-card-tab-panel="wishlist" ${activePublicTab === "wishlist" ? "" : "hidden"}>${wishlistHtml}</section>
         `
       : cardDetailsHtml;
 

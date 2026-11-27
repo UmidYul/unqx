@@ -29,6 +29,7 @@ const { getPricingSettings } = require("../../services/pricing-settings");
 const { getManySettings } = require("../../services/platform-settings");
 const { resolveSlugTotalLimit } = require("../../services/slug-capacity");
 const { listAdvertisements } = require("../../services/advertisements");
+const { listWishlistItems } = require("../../services/profile-wishlist");
 const { findTrackById, normalizeTrackId } = require("../../services/profile-music");
 const { listLibraryPets, listVisibleUserLibraryPets, normalizeLibraryPetId } = require("../../services/profile-pets-library");
 const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
@@ -2638,6 +2639,7 @@ router.get(
       description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
       image,
       card,
+      wishlist: await listWishlistItems(paymentCard.ownerId, { visibleOnly: true }),
       customTheme,
       topBadge,
       score: null,
@@ -3026,6 +3028,7 @@ router.get(
           description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
           image,
           card,
+          wishlist: await listWishlistItems(slugRow.ownerId, { visibleOnly: true }),
           customTheme,
           wall: wall
             ? {

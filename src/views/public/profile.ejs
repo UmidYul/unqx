@@ -389,6 +389,10 @@
             class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
             Посты
           </button>
+          <button type="button" data-tab-target="wishlist"
+            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
+            Хотелки
+          </button>
           <button type="button" data-tab-target="community"
             class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
             <span class="inline-flex items-center gap-2">
@@ -881,6 +885,29 @@
               <button id="profile-wall-load-more" type="button"
                 class="interactive-btn hidden min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Показать
                 ещё</button>
+            </div>
+          </article>
+
+          <article data-tab-panel="wishlist"
+            class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
+            <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h2 class="text-lg font-bold">ХОТЕЛКИ</h2>
+                <p class="mt-1 text-sm text-neutral-500">Соберите до 12 желаний. Гость увидит цену в долларах и кнопку для связи с вами.</p>
+              </div>
+              <button id="profile-wishlist-add" type="button"
+                class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
+                Добавить хотелку
+              </button>
+            </div>
+            <p id="profile-wishlist-note" class="mt-4 hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
+            <div id="profile-wishlist-list" class="mt-4 space-y-4"></div>
+            <div class="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p class="text-xs text-neutral-500">Ссылка для связи: Telegram, Instagram или любая безопасная страница.</p>
+              <button id="profile-wishlist-save" type="button"
+                class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
+                Сохранить хотелки
+              </button>
             </div>
           </article>
 
@@ -1816,6 +1843,7 @@
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
       <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
       <script nonce="<%= cspNonce %>" id="profile-style-presets-data" type="application/json"><%- JSON.stringify({
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
