@@ -529,6 +529,8 @@
         Boolean(savedState && currentState) &&
         JSON.stringify(savedState) !== JSON.stringify(currentState);
       s.cardDraftDirty = dirty;
+      const status = $("#profile-card-save-status");
+      if (status) status.textContent = dirty ? "Есть несохранённые изменения" : "Все изменения сохранены";
       return dirty;
     };
 
@@ -683,7 +685,7 @@ Email: ${userEmail}
     const buttonTypeOptions = Object.entries(buttonTypeLabels);
 
     const el = {
-      tabs: $$(".profile-tab-btn"),
+      tabs: $$("[data-tab-target]"),
       panels: $$(".profile-tab-panel"),
       communityTabUnread: $("#profile-community-tab-unread"),
       welcomeBanner: $("#profile-welcome-banner"),
@@ -696,8 +698,8 @@ Email: ${userEmail}
       ex: $("#profile-sidebar-expiry"),
       choosePlan: $("#profile-sidebar-choose-plan"),
       hdrViews: $("#profile-header-stat-views"),
-      hdrCards: $("#profile-header-stat-cards"),
-      hdrCtr: $("#profile-header-stat-ctr"),
+      overviewClicks: $("#profile-overview-clicks"),
+      overviewFollowers: $("#profile-overview-followers"),
 
       slugs: $("#profile-slugs-list"),
       addSlug: $("#profile-add-slug-btn"),
@@ -1777,7 +1779,7 @@ Email: ${userEmail}
       node.className = "";
       node.style.position = "fixed";
       node.style.right = "16px";
-      node.style.bottom = "16px";
+      node.style.bottom = "var(--profile-toast-bottom, 16px)";
       node.style.zIndex = "9999";
       node.style.pointerEvents = "none";
       node.style.maxWidth = "min(92vw, 420px)";
@@ -1823,32 +1825,35 @@ Email: ${userEmail}
       if (el.cAvFile) el.cAvFile.value = "";
     };
 
-    function forceOpenWishlistPanel() {
-      const wishlistPanel = document.getElementById("wishlist");
-      if (!(wishlistPanel instanceof HTMLElement)) return false;
-      $$(".profile-tab-panel").forEach((panel) => panel.classList.toggle("hidden", panel !== wishlistPanel));
-      el.tabs.forEach((tab) => tab.classList.toggle("profile-tab-btn--active", tab.getAttribute("data-tab-target") === "wishlist"));
-      return true;
-    }
-
     const currentTab = () => {
-      const raw = (location.hash || "#slugs").replace("#", "");
-      return ["slugs", "card", "posts", "wishlist", "community", "analytics", "requests", "credit", "referrals", "settings", "payment-cards"].includes(raw) ? raw : "slugs";
+      const raw = location.hash.slice(1).toLowerCase();
+      return el.panels.some((panel) => panel.dataset.tabPanel === raw) ? raw : "overview";
     };
 
     const setTab = () => {
       const active = currentTab();
-      if (active === "wishlist" && forceOpenWishlistPanel()) {
-        return;
-      }
       if (active !== "posts" && wallComposerModalOpen) {
         closeWallComposerModal({ restoreFocus: false });
       }
       el.tabs.forEach((button) => {
         const on = button.getAttribute("data-tab-target") === active;
         button.classList.toggle("profile-tab-btn--active", on);
+        if (button.classList.contains("profile-tab-btn")) {
+          if (on) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        }
       });
-      el.panels.forEach((panel) => panel.classList.toggle("hidden", panel.getAttribute("data-tab-panel") !== active));
+      el.panels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.tabPanel !== active));
+      let heading = "";
+      $$("[data-profile-intro]").forEach((intro) => {
+        const visible = intro.dataset.profileIntro === active;
+        intro.classList.toggle("hidden", !visible);
+        if (visible) heading = intro.querySelector("h1")?.textContent || "";
+      });
+      const breadcrumb = $("#profile-workspace-crumb");
+      if (breadcrumb) breadcrumb.textContent = heading;
+      const more = $("#profile-more-open");
+      if (more) more.classList.toggle("is-current", !["overview", "card", "posts", "settings"].includes(active));
       // Не вызываем load() или renderAll() при переключении вкладок, чтобы не сбрасывать прогресс
       // Только для вкладки аналитики подгружаем данные
       if (active === "card") {
@@ -1858,7 +1863,7 @@ Email: ${userEmail}
       if (active === "analytics") {
         void refreshAnalytics();
       }
-      if (active === "posts" && !s.wallLoaded && normalizeWallSummary(s.wallSummary).canUseWall) {
+      if ((active === "posts" || active === "overview") && !s.wallLoaded && normalizeWallSummary(s.wallSummary).canUseWall) {
         void loadWallPosts();
       }
       if (active === "community" && s.user && !s.communityLoaded && !s.communityLoading) {
@@ -1958,30 +1963,37 @@ Email: ${userEmail}
     const renderSidebar = () => {
       if (!s.user) return;
       const publicHandle = normalizeProfileLoginValue(s.user?.login || s.user?.username);
-      if (el.av) {
-        const sidebarAvatar = s.card?.avatarUrl || s.user.photoUrl;
-        el.av.src = avatarSrc(sidebarAvatar);
-      }
-      if (el.nm) el.nm.textContent = s.user.displayName || s.user.firstName || "UNQX User";
-      if (el.un) el.un.textContent = publicHandle ? `@${publicHandle}` : "@—";
+      const photo = avatarSrc(s.card?.avatarUrl || s.user.photoUrl);
+      if (el.av) el.av.src = photo;
+      $$("[data-profile-account-avatar]").forEach((image) => { image.src = photo; });
+      const name = s.user.displayName || s.user.firstName || "UNQX User";
+      const login = publicHandle ? `@${publicHandle}` : "";
+      if (el.nm) el.nm.textContent = name;
+      if (el.un) el.un.textContent = [login, s.user.city].filter(Boolean).join(" · ");
+      $$("[data-profile-account-name]").forEach((label) => { label.textContent = name; });
+      $$("[data-profile-account-login]").forEach((label) => { label.textContent = login; });
+      $("#profile-overview-verified")?.classList.toggle("hidden", !s.user.isVerified);
+      renderOverviewPublicLink();
       const plan = getActualPlan();
       if (el.pl) {
         el.pl.dataset.plan = plan;
-        el.pl.textContent = plan === "premium" ? "PREMIUM" : hasPublicProfileAccess() ? "FREE" : "No plan";
-        el.pl.className = "inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold";
-        if (plan === "none") {
-          el.pl.classList.add("border-neutral-300", "bg-neutral-100", "text-neutral-700");
-        } else {
-          el.pl.classList.add("border-neutral-300");
+        el.pl.textContent = plan === "premium" ? "Премиум" : hasPublicProfileAccess() ? "Бесплатный" : "Тариф не выбран";
+        const settingsPlan = $("#profile-settings-plan");
+        if (settingsPlan) {
+          settingsPlan.textContent = el.pl.textContent;
+          settingsPlan.dataset.plan = plan;
         }
+        $("#profile-settings-current-plan").textContent = el.pl.textContent;
+        $("#profile-settings-plan-active").classList.toggle("hidden", plan !== "premium");
       }
       if (el.ex) {
         const expiresAt = s.subscription?.expiresAt || s.user.subscriptionExpiresAt || null;
         const isActive = plan === "premium";
-        el.ex.classList.remove("hidden");
+        el.ex.classList.toggle("hidden", !isActive);
         el.ex.textContent = isActive
           ? (expiresAt ? `Активна до: ${fd(expiresAt)}` : SUBSCRIPTION_ACTIVE_LABEL)
           : SUBSCRIPTION_INACTIVE_LABEL;
+        $("#profile-settings-current-expiry").textContent = isActive ? el.ex.textContent : "";
         if (isActive && expiresAt) {
           el.ex.title = `Подписка активна до ${fd(expiresAt)}`;
         } else {
@@ -2006,13 +2018,10 @@ Email: ${userEmail}
 
     const renderHeaderStats = () => {
       const slugItems = Array.isArray(s.slugs) ? s.slugs : [];
-      const analyticsSlugItems = Array.isArray(s.analyticsBootstrap?.slugs) ? s.analyticsBootstrap.slugs : [];
       const hasProfileSlugItems = slugItems.length > 0;
       const totalViews = hasProfileSlugItems
         ? slugItems.reduce((sum, item) => sum + Number(item?.stats?.views || 0), 0)
         : Number(s.analyticsPayload?.kpi?.views || 0);
-      const cardsCount = hasProfileSlugItems ? slugItems.length : analyticsSlugItems.length;
-      const ctrRaw = Number(s.analyticsPayload?.kpi?.ctr || 0);
       const unique = Number(s.analyticsPayload?.kpi?.uniqueVisitors || 0);
       const bestViews = Math.max(
         1,
@@ -2026,8 +2035,10 @@ Email: ${userEmail}
         : ['<span style="height:14px"></span>', '<span style="height:20px"></span>', '<span class="is-active" style="height:34px"></span>', '<span style="height:18px"></span>'];
 
       if (el.hdrViews) el.hdrViews.textContent = Number(totalViews).toLocaleString("ru-RU");
-      if (el.hdrCards) el.hdrCards.textContent = String(cardsCount);
-      if (el.hdrCtr) el.hdrCtr.textContent = `${Number(ctrRaw).toLocaleString("ru-RU")}%`;
+      if (el.overviewClicks) {
+        const clicks = slugItems.reduce((sum, item) => sum + Number(item?.stats?.clicks || 0), 0);
+        el.overviewClicks.textContent = clicks.toLocaleString("ru-RU");
+      }
       if (el.slugsKpiViews) el.slugsKpiViews.textContent = Number(totalViews).toLocaleString("ru-RU");
       if (el.slugsKpiUnique) el.slugsKpiUnique.textContent = Number(unique).toLocaleString("ru-RU");
       if (el.slugsMiniBars) el.slugsMiniBars.innerHTML = bars.join("");
@@ -2046,6 +2057,8 @@ Email: ${userEmail}
         }
       }
     };
+
+    const workspaceIcon = (name) => `<svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
 
     const renderSlugs = () => {
       if (!el.slugs) return;
@@ -2074,13 +2087,13 @@ Email: ${userEmail}
         const canUseQr = plan === "premium";
         const qrAction = canUseQr
           ? (slug) =>
-            `<button data-a="open-qr" data-slug="${esc(slug)}" class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-semibold">Мой QR</button>`
+            `<button type="button" data-a="open-qr" data-slug="${esc(slug)}" class="profile-button" aria-label="QR-код ${esc(slug)}">${workspaceIcon("qr")} QR</button>`
           : () => "";
         const visibility = resolveCardVisibility();
         const primarySlug = s.slugs.find((item) => item?.isPrimary) || s.slugs[0];
         const pauseMessage = String(primarySlug?.pauseMessage || "");
         const controls = `
-          <article class="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+          <section class="profile-workspace-surface profile-unq-visibility">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p class="text-sm font-semibold text-neutral-900">Статус визитки</p>
@@ -2101,7 +2114,7 @@ Email: ${userEmail}
             ${visibility.status === "paused"
             ? `<div class="mt-3 flex gap-2"><input data-card-pm value="${esc(pauseMessage)}" placeholder="Скоро вернусь · Пишите в Telegram" class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"><button data-a="save-card-pm" class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Сохранить сообщение</button></div>`
             : ""}
-          </article>
+          </section>
         `;
 
         const slugCards = s.slugs
@@ -2111,18 +2124,29 @@ Email: ${userEmail}
             const isOnSale = Boolean(slugItem.onSale);
             const salePriceValue = formatMoneyInput(slugItem.salePrice || "");
 
-            return `<article class="interactive-card rounded-xl border border-neutral-200 p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-xl font-black">${esc(slugItem.fullSlug)}</p>
-                <a href="/${encodeURIComponent(slugItem.fullSlug)}" target="_blank" class="text-sm text-neutral-500 hover:underline">unqx.uz/${esc(slugItem.fullSlug)}</a>
+            const code = esc(slugItem.fullSlug);
+            const tone = cardVisibilityTone(slugItem.status);
+            return `<article class="profile-workspace-surface profile-unq-number">
+            <div class="profile-unq-main">
+              <span class="profile-workspace-tile">${workspaceIcon("numbers")}</span>
+              <div class="profile-unq-label">
+                <strong>${code}</strong>
+                <a href="/${encodeURIComponent(slugItem.fullSlug)}" target="_blank" rel="noopener noreferrer">${esc(location.host)}/${code}</a>
               </div>
-              <div class="flex items-center gap-2">
-                ${slugItem.isPrimary ? '<span class="rounded-full border border-neutral-300 px-2 py-1 text-xs font-semibold">Основной</span>' : ""}
+              <div class="profile-unq-pills">
+                ${slugItem.isPrimary ? '<span class="profile-unq-pill">Основной</span>' : ""}
+                <span class="profile-unq-pill ${tone}">${esc(slugItem.statusLabel || cardVisibilityLabel(slugItem.status))}</span>
+              </div>
+              <div class="profile-unq-tools">
+                <button type="button" class="profile-button profile-button-icon" data-a="copy-unq" data-slug="${code}"
+                  aria-label="Скопировать ссылку ${code}">${workspaceIcon("link")}</button>
+                ${qrAction(slugItem.fullSlug)}
               </div>
             </div>
-            ${isPaused && slugItem.pauseMessage
-                ? `<p class="mt-3 text-xs text-neutral-500">Сообщение паузы: ${esc(slugItem.pauseMessage)}</p>`
+            <details class="profile-unq-details">
+              <summary>Управление номером</summary>
+              ${isPaused && slugItem.pauseMessage
+                ? `<p class="mt-3 text-xs text-neutral-500">Сообщение паузы · ${esc(slugItem.pauseMessage)}</p>`
                 : ""
               }
             ${canSellSlug
@@ -2146,15 +2170,15 @@ Email: ${userEmail}
               }
             <div class="mt-3 flex flex-wrap gap-3 text-xs text-neutral-500">
               ${slugItem.isPrimary ? "" : `<button data-a="primary" data-slug="${esc(slugItem.fullSlug)}" class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-semibold">Сделать основным</button>`}
-              ${qrAction(slugItem.fullSlug)}
               <span>${Number(slugItem.stats?.views || 0).toLocaleString("ru-RU")} просмотров</span>
               <span>с ${fd(slugItem.stats?.since || slugItem.createdAt)}</span>
             </div>
+            </details>
           </article>`;
           })
           .join("");
 
-        el.slugs.innerHTML = `${controls}${slugCards}`;
+        el.slugs.innerHTML = `<div class="profile-unq-grid"><div class="profile-unq-list">${slugCards}</div>${controls}</div>`;
       }
 
       const count = s.slugs.length;
@@ -2552,95 +2576,116 @@ Email: ${userEmail}
       });
     };
 
+    const getOverviewHandle = () => {
+      const eligible = (Array.isArray(s.slugs) ? s.slugs : []).filter((item) =>
+        ["active", "approved", "paused", "private"].includes(item.status));
+      const item = eligible.find((entry) => entry.isPrimary) || eligible[0];
+      if (item) return { value: item.fullSlug, status: item.status, type: item.type || "slug" };
+      return s.user?.publicHandle || null;
+    };
+
+    let publishedPreviewRevision = 0;
+    const refreshWorkspacePreviews = () => {
+      publishedPreviewRevision += 1;
+      renderOverviewPublicLink();
+      renderPreview();
+    };
+
+    function renderOverviewPublicLink() {
+      const handle = getOverviewHandle();
+      const visibility = $("#profile-settings-card-visibility");
+      if (visibility && handle) visibility.textContent = cardVisibilityLabel(handle.status);
+      const href = handle?.value ? `/${encodeURIComponent(handle.value)}` : "";
+      $$("[data-profile-public-link]").forEach((link) => {
+        if (href) link.href = href;
+        else link.removeAttribute("href");
+        link.classList.toggle("hidden", !href);
+      });
+      $("#profile-overview-share")?.classList.toggle("hidden", !href);
+      $("#profile-overview-address")?.classList.toggle("hidden", !href);
+      const label = $("#profile-overview-address-label");
+      if (label) label.textContent = href ? `${location.host}${href}` : "";
+      const note = $("#profile-overview-unq-note");
+      if (note) note.textContent = handle?.type === "slug"
+        ? `Основной номер ${handle.value} и параметры доступа` : "Номера и параметры доступа";
+
+      const frame = $("#profile-overview-preview");
+      const empty = $("#profile-overview-preview-empty");
+      const visible = href && ["active", "approved"].includes(handle.status);
+      if (frame && empty) {
+        if (visible) {
+          const src = `/profile/card-preview${href}?v=${publishedPreviewRevision}`;
+          if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+        } else {
+          frame.removeAttribute("src");
+          empty.querySelector("p").textContent = handle?.status === "private"
+            ? "Визитка доступна по паролю."
+            : handle?.status === "paused" ? "Визитка на паузе." : "У визитки пока нет публичной ссылки.";
+        }
+        frame.classList.toggle("hidden", !visible);
+        empty.classList.toggle("hidden", Boolean(visible));
+      }
+    }
+
     function buildPreviewCardData() {
       const avatarUrl = String(el.cAv?.getAttribute("src") || "").trim();
-      const slugs = Array.isArray(s.slugs) ? s.slugs : [];
-      const primarySlug =
-        slugs.find((item) => item.isPrimary) ||
-        slugs.find((item) => ["active", "approved", "paused", "private"].includes(item.status)) ||
-        slugs[0] ||
-        null;
-      const effectivePlan = getCurrentPlan() === "premium" ? "premium" : "none";
-      const effectiveTheme =
-        effectivePlan === "premium" && PROFILE_THEMES.includes(s.theme) ? s.theme : "default_dark";
-      const effectiveAvatarFrame =
-        effectivePlan === "premium" && PROFILE_AVATAR_FRAMES.includes(s.avatarFrame) ? s.avatarFrame : "none";
-      const effectiveEmojiBackgroundPack =
-        effectivePlan === "premium" && PROFILE_EMOJI_BACKGROUND_PACKS.includes(s.emojiBackgroundPack)
-          ? s.emojiBackgroundPack
-          : "none";
-      const selectedPets = effectivePlan === "premium"
+      const premium = getCurrentPlan() === "premium";
+      const selectedPets = premium
         ? normalizePetLibrary(s.petLibrary)
           .filter((pet) => pet.isOwned && pet.isVisible)
           .slice(0, 3)
           .map((pet) => ({ ...pet, name: pet.displayName || pet.name }))
         : [];
       return {
-        card: {
-          slug: primarySlug?.fullSlug || "UNQ",
-          name: el.cName?.value || s.user?.displayName || s.user?.firstName || "UNQX User",
-          role:
-            Boolean(s.user?.isVerified) &&
-              String(s.verification?.latestRequest?.status || "").toLowerCase() === "approved"
-              ? String(s.verification?.latestRequest?.role || "").trim()
-              : "",
-          phone: "",
-          hashtag: String(el.cHashtag?.value || "").trim(),
-          address: String(el.cAddress?.value || "").trim(),
-          postcode: String(el.cPostcode?.value || "").trim(),
-          email: String(el.cEmail?.value || "").trim(),
-          extraPhone: String(el.cExtraPhone?.value || "").trim(),
-          avatarUrl: avatarUrl && !avatarUrl.includes(DEFAULT_PROFILE_AVATAR) ? avatarUrl : null,
-          tags: (s.tags || []).map((tag) => ({ label: String(tag || "") })),
-          buttons: (s.buttons || []).map((button) => ({
-            type: String(button?.type || "other")
-              .trim()
-              .toLowerCase(),
-            label: button?.label || "",
-            url: String(button?.href || button?.value || "").trim(),
-          })),
-          verified: Boolean(s.user?.isVerified),
-          verifiedCompany: String(s.user?.verifiedCompany || "").trim(),
-          tariff: effectivePlan,
-          theme: effectiveTheme,
-          avatarFrame: effectiveAvatarFrame,
-          emojiBackgroundPack: effectiveEmojiBackgroundPack,
-          showBranding: el.cBranding ? !el.cBranding.checked : true,
-          bio: String(el.cBio?.value || "").trim(),
-            pets: [],
-            selectedPet: selectedPets[0] || null,
-            selectedPets,
-        },
-        primarySlug,
+        name: el.cName?.value || s.user?.displayName || s.user?.firstName || "UNQX User",
+        hashtag: String(el.cHashtag?.value || "").trim(),
+        address: String(el.cAddress?.value || "").trim(),
+        postcode: String(el.cPostcode?.value || "").trim(),
+        email: String(el.cEmail?.value || "").trim(),
+        extraPhone: String(el.cExtraPhone?.value || "").trim(),
+        avatarUrl: avatarUrl && !avatarUrl.includes(DEFAULT_PROFILE_AVATAR) ? avatarUrl : null,
+        tags: (s.tags || []).map((tag) => ({ label: String(tag || "") })),
+        buttons: (s.buttons || []).map((button) => ({
+          type: String(button?.type || "other").trim().toLowerCase(),
+          label: button?.label || "",
+          url: String(button?.href || button?.value || button?.url || "").trim(),
+          isActive: true,
+        })),
+        theme: premium && PROFILE_THEMES.includes(s.theme) ? s.theme : "default_dark",
+        avatarFrame: resolveEditableAvatarFrame(s.avatarFrame),
+        emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack),
+        showBranding: el.cBranding ? !el.cBranding.checked : true,
+        bio: String(el.cBio?.value || "").trim(),
+        selectedTrack: premium ? s.tracks.find((track) => track.id === s.selectedTrackId) || null : null,
+        selectedPet: selectedPets[0] || null,
+        selectedPets,
       };
     }
 
-    const renderPreview = () => {
-      if (!(el.cPrev instanceof HTMLElement) || typeof window.CardView === "undefined") return;
-      const { card, primarySlug } = buildPreviewCardData();
-      el.cPrev.dataset.previewTheme = String(card.theme || "default_dark");
-      el.cPrev.dataset.previewFrame = String(card.avatarFrame || "none");
-      el.cPrev.dataset.previewEmojiBackgroundPack = String(card.emojiBackgroundPack || "none");
-      const slugLabel = primarySlug?.fullSlug || "[UNQ]";
-      if (el.cPrevLabel) {
-        el.cPrevLabel.textContent = `unqx.uz/${slugLabel}`;
-      }
-      if (el.cPrevLink) {
-        el.cPrevLink.href = primarySlug ? `/${encodeURIComponent(primarySlug.fullSlug)}` : "#";
-        el.cPrevLink.classList.toggle("pointer-events-none", !primarySlug);
-        el.cPrevLink.classList.toggle("opacity-50", !primarySlug);
-      }
+    const sendCardDraft = () => {
+      if (!s.user || !el.cPrev?.getAttribute("src")) return;
+      el.cPrev.contentWindow?.postMessage({ type: "unqx:card-draft", card: buildPreviewCardData() }, location.origin);
+    };
 
-      window.CardView.mountCardView(el.cPrev, card, {
-        shareUrl: primarySlug ? `${location.origin}/${encodeURIComponent(primarySlug.fullSlug)}` : location.href,
-        showPausedBanner: primarySlug?.status === "paused",
-        pausedText: "Визитка на паузе - посетители видят заглушку",
-        viewsLabel: `${Number(primarySlug?.stats?.views || 0).toLocaleString("ru-RU")} просмотров`,
-      });
+    const renderPreview = () => {
+      const handle = getOverviewHandle();
+      const href = handle?.value ? `/${encodeURIComponent(handle.value)}` : "";
+      if (el.cPrevLabel) el.cPrevLabel.textContent = href ? `${location.host}${href}` : "Черновик визитки";
+      if (el.cPrevLink) {
+        if (href) el.cPrevLink.href = href;
+        else el.cPrevLink.removeAttribute("href");
+        el.cPrevLink.classList.toggle("hidden", !href);
+      }
+      if (el.cPrev && href) {
+        const src = `/profile/card-preview${href}?draft=1&v=${publishedPreviewRevision}`;
+        if (el.cPrev.getAttribute("src") !== src) el.cPrev.setAttribute("src", src);
+        else sendCardDraft();
+      }
     };
 
     const renderCard = () => {
       const plan = getCurrentPlan();
+      $("#profile-mobile-preview")?.classList.toggle("hidden", !getOverviewHandle());
       if (plan === "none" && !hasPublicProfileAccess()) {
         if (el.cContent instanceof HTMLElement) el.cContent.classList.add("hidden");
         if (el.cEmpty instanceof HTMLElement) {
@@ -2716,6 +2761,7 @@ Email: ${userEmail}
     const renderWallSummary = () => {
       if (!(el.wallSummary instanceof HTMLElement)) return;
       const summary = normalizeWallSummary(s.wallSummary);
+      $("#profile-wall-filters")?.classList.toggle("hidden", !summary.canUseWall);
       if (!summary.canUseWall) {
         el.wallSummary.classList.remove("hidden");
         el.wallSummary.innerHTML = renderStateCard({
@@ -2743,9 +2789,12 @@ Email: ${userEmail}
       if (!(el.wallEditor instanceof HTMLTextAreaElement)) return;
       const summary = normalizeWallSummary(s.wallSummary);
       const draftValue = String(s.wallDraftContent || "").slice(0, WALL_POST_CONTENT_MAX);
+      const draftPreview = $("#profile-wall-draft-preview");
+      if (draftPreview) draftPreview.textContent = draftValue || "Текст публикации появится здесь.";
       if (el.wallOpenComposer instanceof HTMLButtonElement) {
         el.wallOpenComposer.disabled = Boolean(s.wallSaving);
-        el.wallOpenComposer.textContent = summary.canUseWall ? "Добавить пост" : PREMIUM_CTA_LABEL;
+        const label = $("#profile-wall-open-label");
+        if (label) label.textContent = summary.canUseWall ? "Новый пост" : PREMIUM_CTA_LABEL;
       }
       if (el.wallEditor.value !== draftValue) {
         el.wallEditor.value = draftValue;
@@ -2870,6 +2919,10 @@ Email: ${userEmail}
       `;
     };
 
+    let wallFilter = "all";
+    let wallLoadRevision = 0;
+    let overviewLastPost = null;
+
     const renderWallList = () => {
       if (!(el.wallList instanceof HTMLElement)) return;
       const summary = normalizeWallSummary(s.wallSummary);
@@ -2889,7 +2942,12 @@ Email: ${userEmail}
       }
 
       if (!items.length) {
-        el.wallList.innerHTML = '<div class="rounded-xl border border-dashed border-neutral-200 px-4 py-8 text-center text-sm text-neutral-500">Пока нет постов. Опубликуй первый пост для своей публичной визитки.</div>';
+        const message = {
+          all: "Пока нет постов. Опубликуй первый пост на своей визитке.",
+          published: "Опубликованных постов пока нет.",
+          hidden: "Скрытых постов нет.",
+        };
+        el.wallList.innerHTML = `<p class="profile-workspace-surface profile-workspace-empty">${message[wallFilter]}</p>`;
       } else {
         el.wallList.innerHTML = items
           .map((item) => {
@@ -2898,16 +2956,19 @@ Email: ${userEmail}
               ? '<span class="post-status-badge post-status-badge--muted">Комментарии отключены</span>'
               : "";
             const authorName = s.user?.displayName || s.user?.firstName || s.user?.username || "UNQX User";
+            const authorAvatar = avatarSrc(s.card?.avatarUrl || s.user?.photoUrl);
             const likesCount = Number(item.likesCount || 0).toLocaleString("ru-RU");
             const commentsCount = Number(item.commentsCount || 0).toLocaleString("ru-RU");
             return `
               <article class="profile-wall-post post-card-premium" data-wall-post-id="${esc(item.id)}">
                 <header class="post-header-premium">
                   <div class="post-meta-left">
-                    <p class="post-author-name">${esc(authorName)}</p>
+                    <img class="profile-wall-author-avatar" src="${esc(authorAvatar)}" alt="" width="34" height="34">
+                    <span class="profile-wall-author"><strong class="post-author-name">${esc(authorName)}</strong>
+                      <time class="post-date" datetime="${esc(item.createdAt || "")}">${esc(fht(item.createdAt))}${item.isEdited ? " · изменено" : ""}</time>
+                    </span>
                     <span class="post-status-badge ${statusClass}">${esc(item.statusLabel || (item.status === "hidden" ? "Скрыт" : "Опубликован"))}</span>
                     ${commentsStatusHtml}
-                    <time class="post-date" datetime="${esc(item.createdAt || "")}">${esc(fht(item.createdAt))}${item.isEdited ? " · изменено" : ""}</time>
                   </div>
                   <div class="post-actions-dropdown-premium">
                     <button type="button" class="post-actions-menu-trigger" aria-label="Действия поста" aria-haspopup="menu">
@@ -2948,6 +3009,13 @@ Email: ${userEmail}
       renderWallSummary();
       updateWallComposerState();
       renderWallList();
+      const lastPost = $("#profile-overview-last-post");
+      if (lastPost) {
+        const post = overviewLastPost;
+        lastPost.innerHTML = post
+          ? `<p>${esc(post.content)}</p><time datetime="${esc(post.publishedAt || post.createdAt)}">${fd(post.publishedAt || post.createdAt)}</time>`
+          : `<p>${s.wallLoaded ? "Опубликованных постов пока нет." : "Загрузка публикаций…"}</p>`;
+      }
     };
 
     const renderCommunityTabBadge = () => {
@@ -2957,6 +3025,10 @@ Email: ${userEmail}
       const unread = Math.max(0, Number(s.followSummary?.unreadFollowersCount || 0));
       el.communityTabUnread.textContent = unread > 99 ? "99+" : String(unread || "");
       el.communityTabUnread.classList.toggle("hidden", unread <= 0);
+      $("#profile-notifications-dot")?.classList.toggle("hidden", unread <= 0);
+      if (el.overviewFollowers) {
+        el.overviewFollowers.textContent = normalizeFollowSummary(s.followSummary).counts.followers.toLocaleString("ru-RU");
+      }
     };
 
     const renderCommunity = () => {
@@ -3197,28 +3269,35 @@ Email: ${userEmail}
     };
 
     const loadWallPosts = async ({ append = false } = {}) => {
-      const summary = normalizeWallSummary(s.wallSummary);
-      if (!summary.canUseWall || s.wallLoading) {
-        return;
-      }
-
+      if (!normalizeWallSummary(s.wallSummary).canUseWall || s.wallLoading) return;
+      const revision = ++wallLoadRevision;
+      const filter = wallFilter;
       s.wallLoading = true;
       renderWallList();
 
       try {
         const nextPage = append ? Number(s.wallPagination?.page || 1) + 1 : 1;
-        const payload = await api(`/api/profile/wall-posts?page=${encodeURIComponent(nextPage)}&pageSize=${encodeURIComponent(WALL_POST_PAGE_SIZE)}`);
+        const query = new URLSearchParams({ page: nextPage, pageSize: WALL_POST_PAGE_SIZE, status: filter });
+        const payload = await api(`/api/profile/wall-posts?${query}`);
+        if (revision !== wallLoadRevision) return;
         const nextItems = Array.isArray(payload.items) ? payload.items.map(normalizeWallPost).filter(Boolean) : [];
         s.wallPosts = append ? mergeWallItems(s.wallPosts, nextItems) : nextItems;
         s.wallPagination = normalizeWallPagination(payload.pagination);
+        if (filter !== "hidden") {
+          const latest = s.wallPosts.find((post) => post.status === "published");
+          if (latest || filter === "published" || !s.wallPagination.hasMore) overviewLastPost = latest || null;
+        }
         s.wallLoaded = true;
         renderWall();
       } catch (error) {
+        if (revision !== wallLoadRevision) return;
         s.wallLoaded = true;
         showModal("Ошибка", error.message || "Не удалось загрузить посты");
       } finally {
-        s.wallLoading = false;
-        renderWallList();
+        if (revision === wallLoadRevision) {
+          s.wallLoading = false;
+          renderWallList();
+        }
       }
     };
 
@@ -3255,6 +3334,8 @@ Email: ${userEmail}
             body: JSON.stringify({ content, commentsEnabled }),
           });
           replaceWallPost(payload.post);
+          if (overviewLastPost?.id === payload.post?.id) overviewLastPost = normalizeWallPost(payload.post);
+          refreshWorkspacePreviews();
           resetWallComposer();
           closeWallComposerModal();
           renderWall();
@@ -3269,7 +3350,8 @@ Email: ${userEmail}
         });
         const nextPost = normalizeWallPost(payload.post);
         s.wallSummary = normalizeWallSummary(payload.wallSummary);
-        if (nextPost) {
+        if (nextPost?.status === "published") overviewLastPost = nextPost;
+        if (nextPost && (wallFilter === "all" || nextPost.status === wallFilter)) {
           s.wallPosts = [nextPost, ...(Array.isArray(s.wallPosts) ? s.wallPosts : [])];
           s.wallPagination = {
             ...normalizeWallPagination(s.wallPagination),
@@ -3281,6 +3363,7 @@ Email: ${userEmail}
         resetWallComposer();
         closeWallComposerModal();
         renderWall();
+        refreshWorkspacePreviews();
         showSaveAlert("Пост опубликован");
       } catch (error) {
         if (error.code === "WALL_POST_LIMIT_REACHED") {
@@ -3398,7 +3481,9 @@ Email: ${userEmail}
             closeWallComposerModal({ restoreFocus: false });
           }
           clearWallCommentDraft(postId);
+          if (overviewLastPost?.id === postId) overviewLastPost = s.wallPosts.find((item) => item.status === "published") || null;
           renderWall();
+          refreshWorkspacePreviews();
           showSaveAlert("Пост удалён");
         } catch (error) {
           showModal("Ошибка", error.message || "Не удалось удалить пост");
@@ -4014,15 +4099,15 @@ Email: ${userEmail}
       s.cardEditorCategory = normalizeCardEditorCategory(s.cardEditorCategory);
       const activeCategory = s.cardEditorCategory;
 
-      if (Array.isArray(el.cCategoryButtons)) {
-        el.cCategoryButtons.forEach((button) => {
-          if (!(button instanceof HTMLElement)) return;
-          const category = normalizeCardEditorCategory(button.getAttribute("data-card-editor-category"));
-          const isActive = category === activeCategory;
-          button.classList.toggle("is-active", isActive);
-          button.setAttribute("aria-pressed", isActive ? "true" : "false");
-        });
-      }
+      el.cCategoryButtons.forEach((button) => {
+        const categories = (button.dataset.cardEditorGroup || button.dataset.cardEditorCategory).split(" ");
+        const isActive = categories.includes(activeCategory);
+        button.classList.toggle("is-active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+      $$("[data-profile-editor-subnav]").forEach((group) => {
+        group.classList.toggle("hidden", !group.dataset.profileEditorSubnav.split(" ").includes(activeCategory));
+      });
 
       if (Array.isArray(el.cCategoryPanels)) {
         el.cCategoryPanels.forEach((panel) => {
@@ -4036,7 +4121,23 @@ Email: ${userEmail}
     const renderSettings = () => {
       if (!s.user) return;
       if (el.stName) el.stName.value = s.user.displayName || s.user.firstName || "";
-      if (el.stCity) el.stCity.value = String(s.user.city || "");
+      const profileType = $("#profile-settings-profile-type");
+      if (profileType) profileType.textContent = s.user.profileType === "company" ? "Компания" : "Личность";
+      if (el.stCity) {
+        const city = String(s.user.city || "");
+        if (city && !Array.from(el.stCity.options).some((option) => option.value === city)) {
+          el.stCity.add(new Option(city, city));
+        }
+        el.stCity.value = city;
+      }
+      const accountValues = {
+        name: el.stName?.value,
+        login: s.user.login ? `@${s.user.login}` : "",
+        city: s.user.city,
+      };
+      $$("[data-profile-setting-value]").forEach((label) => {
+        label.textContent = accountValues[label.dataset.profileSettingValue] || "Не указан";
+      });
       if (!settingsLoginDraft && normalizeProfileLoginValue(s.user.login)) {
         settingsLoginDraft = normalizeProfileLoginValue(s.user.login);
       }
@@ -4044,7 +4145,7 @@ Email: ${userEmail}
       if (el.stEmail) {
         const accountEmail = String(s.user.email || "").trim();
         const pendingEmail = String(s.user.pendingEmail || "").trim();
-        el.stEmail.value = pendingEmail || accountEmail || "Не указан";
+        el.stEmail.textContent = pendingEmail || accountEmail || "Не указан";
         if (pendingEmail) {
           el.stEmail.title = "Ожидает подтверждения";
         } else {
@@ -4815,6 +4916,7 @@ Email: ${userEmail}
         s.privatePasswordLimit = Number(payload?.privacy?.passwordLimit || 10) || 10;
         s.wallSummary = normalizeWallSummary(payload.wallSummary);
         s.followSummary = normalizeFollowSummary(payload.followSummary);
+        wallLoadRevision += 1;
         s.wallPosts = [];
         s.wallPagination = emptyWallPagination();
         s.wallLoaded = !s.wallSummary.canUseWall;
@@ -4848,6 +4950,7 @@ Email: ${userEmail}
         } catch {
           s.verification = null;
         }
+        publishedPreviewRevision += 1;
         renderAll();
         if (s.wallSummary.canUseWall) {
           void loadWallPosts();
@@ -4944,11 +5047,14 @@ Email: ${userEmail}
       }
     };
 
+    let qrLastFocused = null;
     const closeQrModal = () => {
       if (!(el.qrModal instanceof HTMLElement)) return;
       el.qrModal.classList.add("hidden");
       el.qrModal.classList.remove("flex");
       if (el.qrBox) el.qrBox.innerHTML = "";
+      qrLastFocused?.focus();
+      qrLastFocused = null;
     };
 
     const applyLogoToQrCanvas = async (canvas) => {
@@ -4998,8 +5104,10 @@ Email: ${userEmail}
       }
       const payload = await api(`/api/profile/slugs/${encodeURIComponent(slug)}/qr`);
       if (!(el.qrModal instanceof HTMLElement)) return;
+      qrLastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       el.qrModal.classList.remove("hidden");
       el.qrModal.classList.add("flex");
+      el.qrClose?.focus();
       if (el.qrLink) el.qrLink.textContent = payload.url || "";
       if (el.qrBox) {
         el.qrBox.innerHTML = "";
@@ -5065,19 +5173,106 @@ Email: ${userEmail}
         orderKind: SUBSCRIPTION_RENEWAL_ORDER_KIND,
       });
 
-    el.tabs.forEach((button) =>
-      button.addEventListener("click", (event) => {
-        const targetTab = button.getAttribute("data-tab-target") || "slugs";
-        if (targetTab === "wishlist") {
-          event.preventDefault();
-          window.history.replaceState(null, "", "#wishlist");
-          forceOpenWishlistPanel();
+    const moreDialog = $("#profile-more-dialog");
+    $("#profile-more-open")?.addEventListener("click", () => moreDialog?.showModal());
+    moreDialog?.addEventListener("click", (event) => {
+      if (event.target === moreDialog) moreDialog.close();
+    });
+
+    const openWorkspaceTab = (tab) => {
+      if (location.hash !== `#${tab}`) window.history.pushState(null, "", `#${tab}`);
+      setTab();
+      window.scrollTo(0, 0);
+    };
+
+    el.tabs.forEach((link) => link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (moreDialog?.open) moreDialog.close();
+      openWorkspaceTab(link.dataset.tabTarget);
+    }));
+
+    $("#profile-notifications-open")?.addEventListener("click", () => openWorkspaceTab("community"));
+    $("#profile-mobile-preview")?.addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      $("#profile-card-preview-column")?.classList.toggle("is-open", !expanded);
+    });
+    const designTabs = $$("[data-profile-design-tab]");
+    const designPanels = $$("[data-profile-design-panel]");
+    designTabs.forEach((button) => button.addEventListener("click", () => {
+      const key = button.dataset.profileDesignTab;
+      designTabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
+      designPanels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.profileDesignPanel !== key));
+      $("#profile-card-theme-wrap")?.classList.toggle("hidden", !["themes", "colors"].includes(key));
+    }));
+    $("#profile-theme-collection")?.addEventListener("click", (event) => {
+      const button = event.currentTarget;
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      button.textContent = expanded ? "Вся коллекция" : "Свернуть коллекцию";
+      $("#profile-card-theme-options")?.classList.toggle("is-expanded", !expanded);
+    });
+    $("#profile-overview-create")?.addEventListener("click", () => {
+      openWorkspaceTab("posts");
+      if (normalizeWallSummary(s.wallSummary).canUseWall) openWallComposerModal({ mode: "new" });
+    });
+    const getShareHref = () => {
+      const handle = getOverviewHandle();
+      return handle?.value ? new URL(`/${encodeURIComponent(handle.value)}`, location.origin).href : "";
+    };
+    const copyPublicLink = async () => {
+      const url = getShareHref();
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        showSaveAlert("Ссылка скопирована");
+      } catch {
+        showModal("Ссылка на визитку", url);
+      }
+    };
+    $("#profile-overview-copy")?.addEventListener("click", copyPublicLink);
+    $("#profile-overview-share")?.addEventListener("click", async () => {
+      const handle = getOverviewHandle();
+      if (!handle?.value) return;
+      if (getCurrentPlan() === "premium") {
+        try {
+          await openQrModal(handle.value);
+          return;
+        } catch {
+          await copyPublicLink();
           return;
         }
-        location.hash = `#${targetTab}`;
-        setTab();
-      }),
-    );
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Визитка UNQX", url: getShareHref() });
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+        }
+      }
+      await copyPublicLink();
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.origin === location.origin && event.source === el.cPrev?.contentWindow &&
+          event.data?.type === "unqx:card-preview-ready") sendCardDraft();
+    });
+
+    const postFilters = $$("[data-profile-post-filter]");
+    postFilters.forEach((button) => button.addEventListener("click", () => {
+      const filter = button.dataset.profilePostFilter;
+      if (filter === wallFilter) return;
+      wallFilter = filter;
+      postFilters.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      s.wallPosts = [];
+      s.wallPagination = emptyWallPagination();
+      s.wallLoaded = false;
+      s.wallLoading = false;
+      void loadWallPosts();
+    }));
 
     el.wallEditor?.addEventListener("input", () => {
       if (!(el.wallEditor instanceof HTMLTextAreaElement)) return;
@@ -5244,7 +5439,10 @@ Email: ${userEmail}
       }
     });
 
-    window.addEventListener("hashchange", setTab);
+    window.addEventListener("hashchange", () => {
+      setTab();
+      window.scrollTo(0, 0);
+    });
     setTab();
 
     el.modalClose?.addEventListener("click", closeModal);
@@ -5365,10 +5563,17 @@ Email: ${userEmail}
         }
         if (modalIsOpen) {
           closeModal();
+        } else if (el.qrModal?.classList.contains("flex")) {
+          closeQrModal();
         }
         return;
       }
       if (event.key !== "Tab") return;
+      if (!modalIsOpen && el.qrModal?.classList.contains("flex")) {
+        const dialog = $("#profile-qr-dialog");
+        if (dialog) trapFocus(dialog, event);
+        return;
+      }
       if (wallComposerModalOpen && el.wallComposerDialog instanceof HTMLElement) {
         trapFocus(el.wallComposerDialog, event);
         return;
@@ -5475,7 +5680,7 @@ Email: ${userEmail}
     });
 
     document.addEventListener("click", async (event) => {
-      const target = event.target instanceof HTMLElement ? event.target : null;
+      const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
       const actionNode = target.closest("[data-a]");
       const action = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-a") : "";
@@ -5498,6 +5703,19 @@ Email: ${userEmail}
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-card-editor-category") : "";
         s.cardEditorCategory = nextCategory;
         renderCardEditorCategory();
+        return;
+      }
+
+      if (action === "copy-unq") {
+        const slug = actionNode.getAttribute("data-slug");
+        if (!slug) return;
+        const url = new URL(`/${encodeURIComponent(slug)}`, location.origin).href;
+        try {
+          await navigator.clipboard.writeText(url);
+          showSaveAlert("Ссылка скопирована");
+        } catch {
+          showModal("Ссылка на визитку", url);
+        }
         return;
       }
 
@@ -5525,24 +5743,32 @@ Email: ${userEmail}
           return;
         }
 
-        try {
-          await api("/api/profile/card/status", {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: requested }),
-          });
+        const description = {
+          active: "Все твои UNQ будут открываться для посетителей.",
+          paused: "Посетители всех твоих UNQ увидят сообщение о паузе.",
+          private: "Для открытия всех твоих UNQ посетителям понадобится пароль.",
+        };
+        showModal(`Статус «${cardVisibilityLabel(requested)}»`, description[requested], "Подтвердить", async () => {
+          try {
+            const payload = await api("/api/profile/card/status", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: requested }),
+            });
 
-          slugs.forEach((item) => {
-            item.status = requested;
-            item.statusLabel = cardVisibilityLabel(requested);
-          });
+            const affected = new Set(payload.slugs || []);
+            slugs.filter((item) => affected.has(item.fullSlug)).forEach((item) => {
+              item.status = requested;
+              item.statusLabel = cardVisibilityLabel(requested);
+            });
 
-          renderSlugs();
-          renderPreview();
-          showSaveAlert("Статус визитки обновлён");
-        } catch (error) {
-          showModal("Ошибка", error.message || "Не удалось обновить статус визитки");
-        }
+            renderSlugs();
+            refreshWorkspacePreviews();
+            showSaveAlert("Статус визитки обновлён");
+          } catch (error) {
+            showModal("Ошибка", error.message || "Не удалось обновить статус визитки");
+          }
+        });
         return;
       }
 
@@ -5603,7 +5829,7 @@ Email: ${userEmail}
             targetSlug.salePrice = payload.salePrice || null;
           }
           renderSlugs();
-          renderPreview();
+          refreshWorkspacePreviews();
           showSaveAlert(onSale ? "UNQ выставлен на продажу" : "UNQ снят с продажи");
         } catch (error) {
           showModal("Ошибка", error.message || "Не удалось сохранить продажу");
@@ -5625,7 +5851,7 @@ Email: ${userEmail}
             item.isPrimary = String(item.fullSlug) === slug;
           });
           renderSlugs();
-          renderPreview();
+          refreshWorkspacePreviews();
           showSaveAlert("Основной UNQ обновлён");
         } catch (error) {
           showModal("Ошибка", error.message || "Не удалось обновить основной UNQ");
@@ -6280,6 +6506,10 @@ Email: ${userEmail}
 
     el.privatePasswordOpenAdd?.addEventListener("click", openPrivatePasswordAddModal);
 
+    [el.stName, el.stLogin, el.stCity].forEach((input) => {
+      input?.addEventListener("input", () => el.stSaveWrap?.classList.add("is-dirty"));
+    });
+
     el.stSave?.addEventListener("click", async () => {
       if (!el.stStatus) return;
       el.stStatus.textContent = "";
@@ -6288,6 +6518,10 @@ Email: ${userEmail}
         const loginGuard = await ensureSettingsLoginReadyForSubmit();
         if (!loginGuard.ok) {
           const loginField = el.stLogin instanceof HTMLInputElement ? el.stLogin : null;
+          const row = loginField?.closest("details");
+          if (row) row.open = true;
+          s.settingsCategory = "account";
+          renderSettingsCategory();
           loginField?.focus();
           el.stStatus.textContent = "Проверь логин перед сохранением";
           el.stStatus.className = "text-sm text-red-700";
@@ -6325,6 +6559,8 @@ Email: ${userEmail}
 
         renderSidebar();
         renderSettings();
+        $$("[data-settings-panel='account'] details[open]").forEach((row) => { row.open = false; });
+        el.stSaveWrap?.classList.remove("is-dirty");
         renderTelegramNotificationActions(Boolean(payload?.user?.notificationsEnabled));
         el.stStatus.textContent = PROFILE_SAVE_SUCCESS_MESSAGE;
         el.stStatus.className = "text-sm text-emerald-700";

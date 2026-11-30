@@ -20317,3 +20317,11 @@ body[data-card-theme="scarlet_portrait"] #card-slug-search-results {
   background: #33121d;
   color: #f4d2a6;
 }
+
+body[data-card-editor-preview] > main {
+  align-items: flex-start;
+  padding: 12px;
+}
+
+body[data-card-editor-preview="published"] #public-card-layout { zoom: .79; }
+body[data-card-editor-preview] #card-view-root { animation: none; }

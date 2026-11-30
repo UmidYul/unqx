@@ -1275,21 +1275,6 @@
   font-weight: 700;
 }
 
-/* Native fallback: Wishlist must open even if a previous dashboard script is cached. */
-.profile-dashboard:has(#wishlist:target) .profile-tab-panel {
-  display: none !important;
-}
-
-.profile-dashboard:has(#wishlist:target) #wishlist.profile-tab-panel {
-  display: block !important;
-}
-
-.profile-dashboard:has(#wishlist:target) [data-tab-target="wishlist"] {
-  color: #111111 !important;
-  border-bottom-color: #111111 !important;
-  font-weight: 700;
-}
-
 .profile-dashboard .interactive-btn,
 .profile-dashboard button,
 .profile-dashboard [role="button"] {

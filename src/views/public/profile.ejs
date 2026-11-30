@@ -234,8 +234,9 @@
   `;
   }
   };
-  const renderThemeButton = (item) => `
+  const renderThemeButton = (item, collectionOnly = false) => `
   <button type="button" data-theme="${item.id}" ${item.premiumRequired ? 'data-premium-required="1"' : "" }
+    ${collectionOnly ? "data-profile-theme-collection-item" : ""} title="${escapeFn(item.label)}"
     class="profile-theme-btn profile-style-choice-btn rounded-lg border border-neutral-200 px-2 py-1.5 text-xs">
     <span class="flex min-w-0 items-center gap-2">
       <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border"
@@ -296,35 +297,79 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?wishlist=4' ], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css' ], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
-      <style nonce="<%= cspNonce %>">
-        /* This is intentionally inline: #wishlist stays usable when older dashboard assets are cached. */
-        .profile-dashboard:has(#wishlist:target) .profile-tab-panel { display: none !important; }
-        .profile-dashboard:has(#wishlist:target) #wishlist.profile-tab-panel { display: block !important; }
-        .profile-dashboard:has(#wishlist:target) [data-tab-target="wishlist"] {
-          color: #111111 !important;
-          border-bottom-color: #111111 !important;
-          font-weight: 700;
-        }
-      </style>
   </head>
 
   <body class="antialiased" data-page="profile-page" data-telegram-bot-username="<%= telegramBotUsername || '' %>"
     data-reactivation-window-days="<%= Number.isFinite(Number(reactivationWindowDays)) ? Number(reactivationWindowDays) : 30 %>"
     data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
-    <main class="profile-dashboard min-h-screen bg-neutral-50 px-3 py-4 sm:px-4 sm:py-6 md:px-6">
-      <div class="mx-auto mb-3 w-full max-w-6xl sm:mb-4">
-        <a href="/"
-          class="interactive-btn inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700">
-          <svg class="icon-stroke h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 18 9 12l6-6"></path>
-          </svg>
-          На главную
-        </a>
-      </div>
+    <%
+      const icon = (name) => `<svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
+      const groups = [
+        ["Кабинет", [["overview", "Профиль", "home"], ["slugs", "Мои UNQ", "numbers"], ["card", "Визитка", "card"],
+          ["posts", "Посты", "posts"], ["wishlist", "Список желаний", "heart"], ["community", "Сообщество", "people"]]],
+        ["Управление", [["analytics", "Аналитика", "chart"], ["requests", "Заявки", "list"],
+          ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
+        ["Аккаунт", [["settings", "Настройки", "settings"]]],
+      ];
+      const featuredThemeKeys = ["arcadia_painted", "default_dark", "maftun", "marble", "crimson_crown_2d", "forged_carbon"];
+      const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
+      const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
+      const pages = {
+        overview: ["Профиль", "Управляй визиткой, публикациями и аккаунтом."],
+        slugs: ["Мои UNQ", "Управляй номерами и доступом к визитке."],
+        card: ["Моя визитка", "Редактируй данные и оформление публичной визитки."],
+        posts: ["Мои посты", "Публикуй новости и управляй обсуждениями."],
+        wishlist: ["Список желаний", "Решай, какие желания видны на публичной визитке."],
+        community: ["Сообщество", "Подписчики, подписки и уведомления."],
+        analytics: ["Аналитика", "Просмотры, переходы и активность на визитке."],
+        requests: ["Заявки", "Отслеживай статус своих заявок."],
+        credit: ["Кредит", "Платежи и остаток по кредиту."],
+        referrals: ["Приглашения", "Приглашай друзей и отслеживай бонусы."],
+        settings: ["Настройки", "Личные данные, безопасность и приватность."],
+        "payment-cards": ["Оплата", "Управляй карточками для получения платежей."],
+      };
+    %>
+    <main class="profile-dashboard profile-workspace">
+      <%- include('../partials/profile-icons') %>
+      <%- include('../partials/profile-navigation', { groups, icon }) %>
+      <div class="profile-workspace-main">
+        <header class="profile-workspace-top">
+          <a class="profile-workspace-mobile-brand" href="/" aria-label="UNQX · На главную">
+            <img src="/brand/logojjs.svg" alt="UNQX" width="87" height="35">
+          </a>
+          <div class="profile-workspace-crumb">Личный кабинет <span aria-hidden="true">/</span> <strong id="profile-workspace-crumb">Профиль</strong></div>
+          <div class="profile-workspace-top-actions">
+            <a data-profile-public-link class="profile-button profile-button-text profile-workspace-public hidden" target="_blank" rel="noopener noreferrer">
+              <%- icon("external") %> Публичный просмотр
+            </a>
+            <button id="profile-notifications-open" class="profile-button profile-button-icon" type="button" aria-label="Уведомления">
+              <%- icon("bell") %><span id="profile-notifications-dot" class="hidden"></span>
+            </button>
+            <a href="#settings" class="profile-workspace-top-user" aria-label="Настройки аккаунта">
+              <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="30" height="30">
+            </a>
+          </div>
+        </header>
+        <div class="profile-workspace-content">
+          <% Object.entries(pages).forEach(([key, [heading, description]]) => { %>
+            <header class="profile-workspace-intro<%= key === "overview" ? "" : " hidden" %>" data-profile-intro="<%= key %>">
+              <div><h1><%= heading %></h1><p><%= description %></p></div>
+              <% if (key === "posts") { %>
+                <button id="profile-wall-open-composer" type="button" class="profile-button profile-button-primary" disabled>
+                  <%- icon("plus") %><span id="profile-wall-open-label">Новый пост</span>
+                </button>
+              <% } %>
+              <% if (key === "card") { %>
+                <button type="button" id="profile-mobile-preview" class="profile-button" aria-expanded="false" aria-controls="profile-card-preview-column">
+                  <%- icon("eye") %> Предпросмотр
+                </button>
+              <% } %>
+            </header>
+          <% }) %>
       <section id="profile-welcome-banner"
-        class="mx-auto mb-4 hidden w-full max-w-6xl rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
+        class="mb-4 hidden w-full rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
         <div class="flex items-start justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-neutral-900">Добро пожаловать в UNQX</h2>
@@ -343,101 +388,8 @@
           class="interactive-btn mt-3 min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Занять
           UNQ →</button>
       </section>
-      <div class="mx-auto w-full max-w-6xl min-w-0 space-y-4 md:space-y-5">
-        <section class="profile-header-card">
-          <div class="profile-header-main">
-            <img id="profile-sidebar-avatar" src="/brand/default-avatar.svg" alt="avatar"
-              class="profile-header-avatar h-14 w-14 rounded-full border border-neutral-200 object-cover" />
-            <div class="profile-header-identity">
-              <p id="profile-sidebar-name" class="text-base font-semibold text-neutral-900">Загрузка...</p>
-              <div class="profile-header-meta">
-                <p id="profile-sidebar-username" class="text-sm text-neutral-500">@—</p>
-                <p id="profile-sidebar-plan"
-                  class="inline-flex rounded-full border border-neutral-300 px-2.5 py-1 text-xs font-semibold">ТАРИФ НЕ
-                  ВЫБРАН</p>
-              </div>
-              <p id="profile-sidebar-expiry" class="hidden text-xs text-neutral-500">Куплено: —</p>
-            </div>
-          </div>
-          <div class="profile-header-kpis">
-            <article class="profile-header-kpi">
-              <p class="profile-ui-label">Views</p>
-              <p id="profile-header-stat-views" class="profile-kpi-value">0</p>
-            </article>
-            <article class="profile-header-kpi">
-              <p class="profile-ui-label">Cards</p>
-              <p id="profile-header-stat-cards" class="profile-kpi-value">0</p>
-            </article>
-            <article class="profile-header-kpi">
-              <p class="profile-ui-label">CTR</p>
-              <p id="profile-header-stat-ctr" class="profile-kpi-value">0%</p>
-            </article>
-          </div>
-          <div class="profile-header-actions">
-            <button id="profile-sidebar-choose-plan" type="button" data-order-link data-order-plan="premium"
-              data-order-kind="subscription_renewal"
-              class="interactive-btn hidden min-h-11 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-left">
-              Подключить Премиум
-            </button>
-            <button id="profile-logout-btn" type="button"
-              class="interactive-btn min-h-11 rounded-xl border border-red-200 px-3 py-2 text-sm font-semibold text-red-700">
-              Выйти
-            </button>
-          </div>
-        </section>
-
-        <nav class="profile-tab-nav">
-          <button type="button" data-tab-target="slugs"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Мои UNQ
-          </button>
-          <button type="button" data-tab-target="card"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Визитка
-          </button>
-          <button type="button" data-tab-target="posts"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Посты
-          </button>
-          <a href="#wishlist" data-tab-target="wishlist" role="tab"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Хотелки
-          </a>
-          <button type="button" data-tab-target="community"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            <span class="inline-flex items-center gap-2">
-              <span>Сообщество</span>
-              <span id="profile-community-tab-unread"
-                class="hidden min-w-[1.35rem] rounded-full bg-neutral-900 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">0</span>
-            </span>
-          </button>
-          <button type="button" data-tab-target="analytics"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Аналитика
-          </button>
-          <button type="button" data-tab-target="requests"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Заявки
-          </button>
-          <button type="button" data-tab-target="credit"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Мой кредит
-          </button>
-          <button type="button" data-tab-target="referrals"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Рефералы
-          </button>
-          <button type="button" data-tab-target="settings"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Настройки
-          </button>
-          <button type="button" data-tab-target="payment-cards"
-            class="profile-tab-btn interactive-btn min-h-11 px-1 py-2 text-center text-xs font-medium sm:text-sm">
-            Оплата
-          </button>
-        </nav>
-
-        <section class="min-w-0 space-y-4">
+        <section class="profile-workspace-panels">
+          <%- include('../partials/profile-overview', { icon }) %>
           <div id="profile-upgrade-banner"
             class="hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             Премиум · 26 000 сум/мес. или 160 000 сум/год
@@ -446,9 +398,8 @@
           </div>
 
           <article data-tab-panel="slugs"
-            class="profile-tab-panel min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
+            class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
             <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-              <h2 class="text-lg font-bold">МОИ UNQ</h2>
               <button id="profile-add-slug-btn" type="button"
                 class="interactive-btn min-h-11 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm font-semibold sm:w-auto">Добавить
                 UNQ</button>
@@ -458,52 +409,35 @@
           </article>
 
           <article data-tab-panel="card"
-            class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-bold">МОЯ ВИЗИТКА</h2>
+            class="profile-tab-panel profile-workspace-flat hidden min-w-0">
             <section id="profile-card-empty-state"
               class="hidden mt-5 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-10 text-center"></section>
             <div id="profile-card-content">
               <div class="profile-card-editor-layout mt-4">
-                <div id="profile-card-categories" class="profile-card-categories" role="tablist"
+                <div id="profile-card-categories" class="profile-card-categories profile-workspace-tabs" role="group"
                   aria-label="Разделы визитки">
-                  <button type="button" data-a="card-editor-category" data-card-editor-category="main"
-                    class="interactive-btn profile-card-category-btn is-active" aria-pressed="true">
-                    <span class="profile-card-category-label">Основное</span>
-                    <span class="profile-card-category-note">Аватар, имя и bio</span>
-                  </button>
-                  <button type="button" data-a="card-editor-category" data-card-editor-category="links"
-                    class="interactive-btn profile-card-category-btn" aria-pressed="false">
-                    <span class="profile-card-category-label">Ссылки и теги</span>
-                    <span class="profile-card-category-note">Кнопки и быстрые метки</span>
-                  </button>
-                  <button type="button" data-a="card-editor-category" data-card-editor-category="contacts"
-                    class="interactive-btn profile-card-category-btn" aria-pressed="false">
-                    <span class="profile-card-category-label">Контакты</span>
-                    <span class="profile-card-category-note">Адрес, почта и телефон</span>
-                  </button>
-                  <button type="button" data-a="card-editor-category" data-card-editor-category="design"
-                    class="interactive-btn profile-card-category-btn" aria-pressed="false">
-                    <span class="profile-card-category-label">Оформление</span>
-                    <span class="profile-card-category-note">Тема, рамка и сохранение</span>
-                  </button>
-                  <button type="button" data-a="card-editor-category" data-card-editor-category="music"
-                    class="interactive-btn profile-card-category-btn" aria-pressed="false">
-                    <span class="profile-card-category-label">Музыка</span>
-                    <span class="profile-card-category-note">Трек публичного профиля</span>
-                  </button>
-                  <button type="button" data-a="card-editor-category" data-card-editor-category="pets"
-                    class="interactive-btn profile-card-category-btn" aria-pressed="false">
-                    <span class="profile-card-category-label">Животные</span>
-                    <span class="profile-card-category-note">Питомцы на визитке</span>
-                  </button>
+                  <% [["main", "Профиль"], ["links contacts", "Контакты"], ["design", "Дизайн"], ["music pets", "Дополнения"]]
+                    .forEach(([keys, label]) => { %>
+                    <button type="button" data-a="card-editor-category" data-card-editor-group="<%= keys %>"
+                      data-card-editor-category="<%= keys.split(" ")[0] %>" class="profile-card-category-btn"
+                      aria-pressed="<%= keys === "main" %>"><%= label %></button>
+                  <% }) %>
                 </div>
 
                 <div class="profile-card-editor-column">
                   <div class="profile-card-editor-main">
+                    <div class="profile-workspace-segment hidden" data-profile-editor-subnav="links contacts" role="group" aria-label="Контакты">
+                      <button type="button" data-a="card-editor-category" data-card-editor-category="links" aria-pressed="true">Ссылки и теги</button>
+                      <button type="button" data-a="card-editor-category" data-card-editor-category="contacts" aria-pressed="false">Способы связи</button>
+                    </div>
+                    <div class="profile-workspace-segment hidden" data-profile-editor-subnav="music pets" role="group" aria-label="Дополнения">
+                      <button type="button" data-a="card-editor-category" data-card-editor-category="music" aria-pressed="true">Музыка</button>
+                      <button type="button" data-a="card-editor-category" data-card-editor-category="pets" aria-pressed="false">Питомцы</button>
+                    </div>
                     <div class="profile-card-editor-panels">
                       <section class="profile-card-editor-panel" data-card-editor-panel="main">
                         <div class="profile-card-editor-panel-head">
-                          <h3 class="profile-card-editor-panel-title">Основное</h3>
+                          <h3 class="profile-card-editor-panel-title">Данные на визитке</h3>
                           <p class="profile-card-editor-panel-text">Аватар, имя, описание и хэштег, которые сразу
                             формируют
                             первое впечатление.</p>
@@ -536,7 +470,7 @@
                           </div>
 
                           <div>
-                            <label
+                            <label for="profile-card-name"
                               class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Имя
                               <span class="text-red-600">*</span></label>
                             <input id="profile-card-name" type="text"
@@ -546,8 +480,8 @@
                           </div>
 
                           <div>
-                            <label
-                              class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Bio</label>
+                            <label for="profile-card-bio"
+                              class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">О себе</label>
                             <textarea id="profile-card-bio" maxlength="120" rows="3"
                               class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm"></textarea>
                             <p id="profile-card-bio-counter" class="mt-1 text-xs text-neutral-500">0/120</p>
@@ -556,8 +490,7 @@
                           <div class="grid gap-3 md:grid-cols-2">
                             <div class="md:col-span-2">
                               <label
-                                class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Нижний
-                                хэштег</label>
+                                for="profile-card-hashtag" class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Хэштег</label>
                               <input id="profile-card-hashtag" type="text" placeholder="#UnqPower2026"
                                 class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" />
                             </div>
@@ -643,78 +576,71 @@
                             сохрани итоговый вариант.</p>
                         </div>
 
-                        <div class="space-y-4">
+                        <div class="profile-workspace-design">
+                          <div class="profile-workspace-segment" role="group" aria-label="Оформление визитки">
+                            <% [["themes", "Темы"], ["colors", "Цвет"], ["background", "Фон"], ["frame", "Рамка"], ["effects", "Эффекты"]]
+                              .forEach(([key, label]) => { %>
+                              <button type="button" data-profile-design-tab="<%= key %>" aria-pressed="<%= key === "themes" %>"><%= label %></button>
+                            <% }) %>
+                          </div>
                           <div id="profile-card-theme-wrap">
-                            <label
-                              class="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Тема</label>
-                            <div class="space-y-3">
-                              <div class="space-y-2">
-                                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">
-                                  Signature Themes</p>
-                                <div id="profile-card-theme-options" class="profile-style-choice-grid">
-                                  <% signatureThemes.forEach((item)=> { %>
-                                    <%- renderThemeButton(item) %>
-                                      <% }) %>
-                                </div>
+                            <div data-profile-design-panel="themes">
+                              <div class="profile-workspace-section-head">
+                                <h4>Темы визитки</h4>
+                                <button type="button" id="profile-theme-collection" class="profile-button profile-button-text"
+                                  aria-expanded="false" aria-controls="profile-card-theme-options">Вся коллекция</button>
                               </div>
-                              <div class="space-y-2">
-                                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400">Color
-                                  Presets</p>
-                                <div id="profile-card-color-theme-options"
-                                  class="profile-style-choice-grid profile-style-choice-grid--compact">
-                                  <% colorThemes.forEach((item)=> { %>
-                                    <%- renderThemeButton(item) %>
-                                      <% }) %>
-                                </div>
+                              <div id="profile-card-theme-options" class="profile-style-choice-grid profile-workspace-theme-gallery">
+                                <% featuredThemes.forEach((item) => { %>
+                                  <%- renderThemeButton(item) %>
+                                <% }) %>
+                                <% remainingThemes.forEach((item) => { %>
+                                  <%- renderThemeButton(item, true) %>
+                                <% }) %>
                               </div>
                             </div>
-                            <p id="profile-card-theme-lock-note" class="mt-1 hidden text-xs text-neutral-500">Доступно
-                              на Премиум
-                            </p>
+                            <div class="hidden" data-profile-design-panel="colors">
+                              <h4 class="mb-2">Цветовые пресеты</h4>
+                              <div id="profile-card-color-theme-options" class="profile-style-choice-grid profile-workspace-theme-gallery">
+                                <% colorThemes.forEach((item) => { %>
+                                  <%- renderThemeButton(item) %>
+                                <% }) %>
+                              </div>
+                            </div>
+                            <p id="profile-card-theme-lock-note" class="mt-2 hidden text-xs text-neutral-500">Часть тем доступна на Премиум.</p>
                           </div>
 
-                          <div id="profile-card-emoji-background-wrap">
-                            <label
-                              class="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Фоновый
-                              emoji</label>
-                            <div id="profile-card-emoji-background-options"
-                              class="profile-style-choice-grid profile-style-choice-grid--compact">
-                              <% emojiBackgroundPacks.forEach((item)=> { %>
+                          <div id="profile-card-emoji-background-wrap" class="hidden" data-profile-design-panel="background">
+                            <h4 class="mb-2">Фоновые эмодзи</h4>
+                            <div id="profile-card-emoji-background-options" class="profile-style-choice-grid profile-style-choice-grid--compact">
+                              <% emojiBackgroundPacks.forEach((item) => { %>
                                 <%- renderEmojiPackButton(item) %>
-                                  <% }) %>
+                              <% }) %>
                             </div>
-                            <p id="profile-card-emoji-background-lock-note"
-                              class="mt-1 hidden text-xs text-neutral-500">Премиум нужен для фоновых pack-эффектов</p>
+                            <p id="profile-card-emoji-background-lock-note" class="mt-2 hidden text-xs text-neutral-500">Доступно на Премиум.</p>
                           </div>
 
-                          <div class="profile-design-side-grid">
-                            <div id="profile-card-frame-wrap">
-                              <label
-                                class="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Рамка
-                                аватара</label>
-                              <div id="profile-card-frame-options"
-                                class="profile-style-choice-grid profile-style-choice-grid--compact">
-                                <% avatarFrames.forEach((item)=> { %>
-                                  <%- renderFrameButton(item) %>
-                                    <% }) %>
-                              </div>
-                              <p id="profile-card-frame-lock-note" class="mt-1 hidden text-xs text-neutral-500">Премиум
-                                нужен для декоративных рамок</p>
+                          <div id="profile-card-frame-wrap" class="hidden" data-profile-design-panel="frame">
+                            <h4 class="mb-2">Рамка аватара</h4>
+                            <div id="profile-card-frame-options" class="profile-style-choice-grid profile-style-choice-grid--compact">
+                              <% avatarFrames.forEach((item) => { %>
+                                <%- renderFrameButton(item) %>
+                              <% }) %>
                             </div>
-
+                            <p id="profile-card-frame-lock-note" class="mt-2 hidden text-xs text-neutral-500">Доступно на Премиум.</p>
                           </div>
 
-                          <label class="inline-flex cursor-pointer items-center justify-between gap-3 text-sm">
-                            <span>Скрыть брендинг UNQX</span>
-                            <span class="relative inline-flex h-6 w-11 shrink-0 items-center">
-                              <input id="profile-card-show-branding" type="checkbox" class="peer sr-only" />
-                              <span
-                                class="block h-6 w-11 rounded-full bg-neutral-300 transition-colors peer-checked:bg-neutral-900"></span>
-                              <span
-                                class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5"></span>
-                            </span>
-                          </label>
-
+                          <div class="hidden" data-profile-design-panel="effects">
+                            <p class="profile-card-editor-panel-text">Анимация и декоративные эффекты зависят от выбранной темы.</p>
+                            <label class="profile-settings-toggle-row mt-3 inline-flex cursor-pointer items-center justify-between gap-3">
+                              <span>Скрыть брендинг UNQX</span>
+                              <span class="relative inline-flex h-6 w-11 shrink-0 items-center">
+                                <input id="profile-card-show-branding" type="checkbox" class="peer sr-only" />
+                                <span class="block h-6 w-11 rounded-full bg-neutral-300 transition-colors peer-checked:bg-neutral-900"></span>
+                                <span class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5"></span>
+                              </span>
+                            </label>
+                          </div>
                         </div>
                       </section>
 
@@ -762,29 +688,27 @@
                       </section>
                     </div>
                     <div class="profile-card-editor-savebar">
-                      <p class="profile-card-editor-savehint">Кнопка сохранения доступна на любой вкладке редактора.</p>
+                      <p class="profile-card-editor-savehint" id="profile-card-save-status" role="status">Все изменения сохранены</p>
                       <button id="profile-card-save" type="button"
                         class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
-                        Сохранить визитку
+                        Сохранить
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <div class="profile-card-preview-column">
+                <div class="profile-card-preview-column" id="profile-card-preview-column">
                   <div class="profile-card-preview-shell">
                     <div class="profile-card-preview-head">
                       <div class="min-w-0">
-                        <p class="profile-card-preview-eyebrow">Live Preview</p>
-                        <p id="profile-preview-slug-label" class="profile-card-preview-slug">unqx.uz/[UNQ]</p>
+                        <p class="profile-card-preview-eyebrow">Предпросмотр</p>
+                        <p id="profile-preview-slug-label" class="profile-card-preview-slug">Черновик визитки</p>
                       </div>
                       <a id="profile-preview-open-link" href="#" target="_blank" rel="noopener noreferrer"
-                        class="text-xs font-semibold text-neutral-700 hover:underline">Открыть</a>
+                        class="profile-button profile-button-text">Открыть</a>
                     </div>
                     <div class="profile-card-preview-body">
-                      <div id="profile-card-live-preview"
-                        class="rounded-2xl border border-neutral-200 bg-white p-3 sm:p-4">
-                      </div>
+                      <iframe id="profile-card-live-preview" title="Предпросмотр черновика визитки" loading="lazy"></iframe>
                     </div>
                   </div>
                 </div>
@@ -794,7 +718,6 @@
 
           <article data-tab-panel="analytics"
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-bold">АНАЛИТИКА</h2>
             <section id="profile-analytics-empty-state"
               class="hidden mt-5 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-10 text-center"></section>
             <section id="profile-analytics-content" class="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
@@ -878,23 +801,27 @@
             </section>
           </article>
 
-          <article data-tab-panel="posts"
-            class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
-            <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
-              <div>
-                <h2 class="text-lg font-bold">ПОСТЫ</h2>
-              </div>
-              <button id="profile-wall-open-composer" type="button"
-                class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
-                Добавить пост
-              </button>
-            </div>
-            <div id="profile-wall-summary" class="mt-4 rounded-xl border border-neutral-200 bg-neutral-50 p-4"></div>
-            <div id="profile-wall-list" class="mt-4 space-y-3"></div>
-            <div class="mt-4 flex justify-center">
-              <button id="profile-wall-load-more" type="button"
-                class="interactive-btn hidden min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Показать
-                ещё</button>
+          <article data-tab-panel="posts" class="profile-tab-panel profile-workspace-flat hidden">
+            <div class="profile-workspace-posts">
+              <section>
+                <div id="profile-wall-filters" class="profile-workspace-segment hidden" role="group" aria-label="Фильтр публикаций">
+                  <button type="button" data-profile-post-filter="all" aria-pressed="true">Все</button>
+                  <button type="button" data-profile-post-filter="published" aria-pressed="false">Опубликованные</button>
+                  <button type="button" data-profile-post-filter="hidden" aria-pressed="false">Скрытые</button>
+                </div>
+                <div id="profile-wall-summary" class="rounded-xl border border-neutral-200 bg-neutral-50 p-4"></div>
+                <div id="profile-wall-list" class="mt-3 space-y-3"></div>
+                <div class="mt-4 flex justify-center">
+                  <button id="profile-wall-load-more" type="button" class="profile-button hidden">Показать ещё</button>
+                </div>
+              </section>
+              <aside class="profile-workspace-surface profile-workspace-note">
+                <h2>Публикации на визитке</h2>
+                <p>Опубликованные записи видны в разделе «Посты». Настройки комментариев можно менять для каждой записи.</p>
+                <a data-profile-public-link class="profile-button profile-button-text hidden" target="_blank" rel="noopener noreferrer">
+                  <%- icon("external") %> Посмотреть визитку
+                </a>
+              </aside>
             </div>
           </article>
 
@@ -902,7 +829,6 @@
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
             <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <div>
-                <h2 class="text-lg font-bold">ХОТЕЛКИ</h2>
                 <p class="mt-1 text-sm text-neutral-500">Соберите до 12 желаний. Гость увидит цену в долларах и кнопку для связи с вами.</p>
               </div>
               <button id="profile-wishlist-add" type="button"
@@ -925,7 +851,6 @@
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
             <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
               <div>
-                <h2 class="text-lg font-bold">СООБЩЕСТВО</h2>
                 <p class="mt-1 text-sm text-neutral-500">Подписчики, подписки и быстрые действия для твоего круга на
                   UNQX.</p>
               </div>
@@ -944,7 +869,6 @@
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
             <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
               <div>
-                <h2 class="text-lg font-bold">ЗАЯВКИ</h2>
                 <p class="mt-1 text-sm text-neutral-500">История заказов, текущие статусы и быстрые действия в одном
                   месте.</p>
               </div>
@@ -973,7 +897,6 @@
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
             <div class="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center">
               <div>
-                <h2 class="text-lg font-bold">МОЙ КРЕДИТ</h2>
                 <p class="mt-1 text-sm text-neutral-500">График платежей, ближайшая дата оплаты и текущий статус.</p>
               </div>
               <button id="profile-credit-new-request" type="button"
@@ -984,7 +907,6 @@
 
           <article data-tab-panel="referrals"
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-bold">РЕФЕРАЛЫ</h2>
             <div
               class="mt-4 grid gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:p-4 md:grid-cols-[1fr_auto_auto]">
               <input id="profile-ref-link" type="text" readonly
@@ -1086,88 +1008,82 @@
           </article>
 
           <article data-tab-panel="settings"
-            class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-bold">НАСТРОЙКИ</h2>
-            <div id="profile-settings-categories" class="mt-4 profile-settings-categories" role="tablist"
+            class="profile-tab-panel profile-workspace-flat hidden min-w-0">
+            <div id="profile-settings-categories" class="profile-settings-categories profile-workspace-tabs" role="group"
               aria-label="Категории настроек">
               <button type="button" data-a="settings-category" data-settings-category="account"
                 class="interactive-btn profile-settings-category-btn is-active" aria-pressed="true">Аккаунт</button>
               <button type="button" data-a="settings-category" data-settings-category="security"
-                class="interactive-btn profile-settings-category-btn" aria-pressed="false">Безопасность и связь</button>
+                class="interactive-btn profile-settings-category-btn" aria-pressed="false">Безопасность</button>
               <button type="button" data-a="settings-category" data-settings-category="privacy"
-                class="interactive-btn profile-settings-category-btn" aria-pressed="false">Приватность и
-                доверие</button>
+                class="interactive-btn profile-settings-category-btn" aria-pressed="false">Приватность</button>
             </div>
-            <div class="mt-4 profile-settings-stack">
-              <section class="profile-settings-section" data-settings-panel="account">
-                <div class="profile-settings-section-head">
-                  <div>
-                    <h3 class="profile-settings-section-title">Аккаунт</h3>
-                    <p class="profile-settings-section-text">Основные данные профиля и восстановления доступа.</p>
+            <div class="profile-workspace-settings-layout">
+            <div class="profile-settings-stack">
+              <section class="profile-workspace-account" data-settings-panel="account">
+                <div class="profile-workspace-section-head"><h2>Личные данные</h2></div>
+                <div class="profile-workspace-surface profile-workspace-account-rows">
+                  <details>
+                    <summary class="profile-workspace-account-row">
+                      <span class="profile-workspace-tile"><%- icon("user") %></span>
+                      <strong>Имя</strong><span data-profile-setting-value="name"></span><%- icon("chevron") %>
+                    </summary>
+                    <div class="profile-workspace-account-field">
+                      <label for="profile-settings-display-name">Имя отображения</label>
+                      <input id="profile-settings-display-name" type="text" autocomplete="name"
+                        class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm">
+                    </div>
+                  </details>
+                  <details>
+                    <summary class="profile-workspace-account-row">
+                      <span class="profile-workspace-tile profile-workspace-tile-violet"><%- icon("link") %></span>
+                      <strong>Логин</strong><span data-profile-setting-value="login"></span><%- icon("chevron") %>
+                    </summary>
+                    <div class="profile-workspace-account-field">
+                      <label for="profile-settings-login">Логин</label>
+                      <input id="profile-settings-login" type="text" readonly
+                        class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm">
+                      <p id="profile-settings-login-status" class="mt-1 text-xs text-neutral-500">Логин можно менять в
+                        любой момент, если он свободен.</p>
+                    </div>
+                  </details>
+                  <button type="button" id="profile-settings-change-email" class="profile-workspace-account-row">
+                    <span class="profile-workspace-tile profile-workspace-tile-green"><%- icon("mail") %></span>
+                    <strong>Email</strong><span id="profile-settings-email">Не указан</span><%- icon("chevron") %>
+                  </button>
+                  <details>
+                    <summary class="profile-workspace-account-row">
+                      <span class="profile-workspace-tile profile-workspace-tile-rose"><%- icon("pin") %></span>
+                      <strong>Город</strong><span data-profile-setting-value="city"></span><%- icon("chevron") %>
+                    </summary>
+                    <div class="profile-workspace-account-field">
+                      <label for="profile-settings-city">Город</label>
+                      <select id="profile-settings-city" class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm">
+                        <option value="" selected disabled>Выберите город</option>
+                        <%- include('../partials/city-options') %>
+                      </select>
+                    </div>
+                  </details>
+                  <div class="profile-workspace-account-row profile-workspace-account-readonly">
+                    <span class="profile-workspace-tile profile-workspace-tile-neutral"><%- icon("card") %></span>
+                    <strong>Тип профиля</strong><span id="profile-settings-profile-type">—</span>
                   </div>
                 </div>
-                <div class="profile-settings-grid">
-                  <div class="profile-settings-item">
-                    <label class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Имя
-                      отображения</label>
-                    <input id="profile-settings-display-name" type="text"
-                      class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" />
-                  </div>
-                  <div class="profile-settings-item">
-                    <label
-                      class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Город</label>
-                    <select id="profile-settings-city"
-                      class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm">
-                      <option value="" selected disabled>Выберите город</option>
-                      <%- include('../partials/city-options') %>
-                    </select>
-                  </div>
-                  <div class="profile-settings-item">
-                    <label
-                      class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Логин</label>
-                    <input id="profile-settings-login" type="text" readonly
-                      class="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm" />
-                    <p id="profile-settings-login-status" class="mt-1 text-xs text-neutral-500">Логин можно менять в
-                      любой момент, если он свободен.</p>
-                  </div>
-                  <div class="profile-settings-item">
-                    <label class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Email
-                      для
-                      восстановления</label>
-                    <div class="profile-settings-inline-actions">
-                      <input id="profile-settings-email" type="email" readonly
-                        class="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm" />
-                      <button id="profile-settings-change-email" type="button"
-                        class="interactive-btn profile-settings-action-btn profile-settings-action-btn--compact rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold">Изменить
-                        email</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="mt-4 profile-settings-section--danger">
-                  <div class="profile-settings-section-head">
-                    <div>
-                      <h3 class="profile-settings-section-title">Опасная зона</h3>
-                      <p class="profile-settings-section-text">Действия, которые влияют на доступность всех твоих UNQ.
-                      </p>
-                    </div>
-                  </div>
-                  <div class="profile-settings-danger-card">
-                    <div>
-                      <p class="profile-settings-card-title">Деактивация аккаунта</p>
-                      <p class="profile-settings-card-text">После деактивации твои UNQ и визитка станут недоступны.</p>
-                    </div>
-                    <button id="profile-settings-deactivate" type="button"
-                      class="interactive-btn profile-settings-action-btn rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700">Деактивировать
-                      аккаунт</button>
-                  </div>
+                <div class="profile-workspace-section-head mt-4"><h2>Тариф</h2></div>
+                <div class="profile-workspace-surface profile-workspace-account-rows">
+                  <button type="button" class="profile-workspace-account-row" data-order-link data-order-plan="premium"
+                    data-order-kind="subscription_renewal">
+                    <span class="profile-workspace-tile profile-workspace-tile-gold"><%- icon("star") %></span>
+                    <span><strong id="profile-settings-current-plan">Тариф</strong><small id="profile-settings-current-expiry"></small></span>
+                    <span class="profile-unq-pill is-active hidden" id="profile-settings-plan-active">Активен</span><%- icon("chevron") %>
+                  </button>
                 </div>
               </section>
 
               <section class="profile-settings-section hidden" data-settings-panel="security">
                 <div class="profile-settings-section-head">
                   <div>
-                    <h3 class="profile-settings-section-title">Безопасность и связь</h3>
+                    <h3 class="profile-settings-section-title">Вход и связь</h3>
                     <p class="profile-settings-section-text">Пароль, Telegram и уведомления по заявкам.</p>
                   </div>
                 </div>
@@ -1217,6 +1133,37 @@
                             class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5"></span>
                         </span>
                       </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-4 profile-settings-section--danger">
+                  <div class="profile-settings-section-head">
+                    <div>
+                      <h3 class="profile-settings-section-title">Управление аккаунтом</h3>
+                    </div>
+                  </div>
+                  <button id="profile-logout-btn" type="button" class="profile-button profile-logout mb-3"><%- icon("logout") %> Выйти из аккаунта</button>
+                  <div class="profile-settings-danger-card">
+                    <div>
+                      <p class="profile-settings-card-title">Деактивация аккаунта</p>
+                      <p class="profile-settings-card-text">После деактивации твои UNQ и визитка станут недоступны.</p>
+                    </div>
+                    <button id="profile-settings-deactivate" type="button"
+                      class="interactive-btn profile-settings-action-btn rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700">Деактивировать
+                      аккаунт</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="profile-settings-section hidden" data-settings-panel="privacy">
+                <div class="profile-settings-section-head">
+                  <div>
+                    <h3 class="profile-settings-section-title">Видимость и доступ</h3>
+                    <p class="profile-settings-section-text">Контроль доступа к визитке и статус верификации.</p>
+                  </div>
+                </div>
+                <div class="profile-settings-grid">
+                  <div class="profile-settings-item is-full">
                       <label
                         class="profile-settings-toggle-row inline-flex cursor-pointer items-center justify-between gap-3 text-sm select-none">
                         <span>
@@ -1232,19 +1179,12 @@
                             class="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5"></span>
                         </span>
                       </label>
-                    </div>
                   </div>
-                </div>
-              </section>
-
-              <section class="profile-settings-section hidden" data-settings-panel="privacy">
-                <div class="profile-settings-section-head">
-                  <div>
-                    <h3 class="profile-settings-section-title">Приватность и доверие</h3>
-                    <p class="profile-settings-section-text">Контроль доступа к визитке и статус верификации.</p>
-                  </div>
-                </div>
-                <div class="profile-settings-grid">
+                  <a href="#slugs" class="profile-workspace-row profile-settings-item is-full profile-workspace-surface">
+                    <span class="profile-workspace-tile"><%- icon("lock") %></span>
+                    <span><strong>Доступ к визитке</strong><small id="profile-settings-card-visibility">Управление доступом</small></span>
+                    <%- icon("chevron") %>
+                  </a>
                   <div class="profile-settings-item is-full rounded-xl border border-neutral-200 bg-neutral-50 p-3">
                     <div class="profile-settings-card-head">
                       <div>
@@ -1326,12 +1266,26 @@
               </div>
 
             </div>
+            <aside class="profile-workspace-settings-side">
+              <section class="profile-workspace-surface profile-workspace-settings-user">
+              <div>
+                <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="51" height="51">
+                <span><strong data-profile-account-name>Профиль</strong><small data-profile-account-login></small></span>
+              </div>
+              <p id="profile-settings-plan" class="profile-workspace-settings-plan"></p>
+              </section>
+              <section class="profile-workspace-surface profile-workspace-note">
+                <h2>Публичные данные</h2>
+                <p>Имя, фото и контакты для посетителей меняются в редакторе визитки.</p>
+                <a href="#card" class="profile-button profile-button-text"><%- icon("edit") %> Редактировать визитку</a>
+              </section>
+            </aside>
+            </div>
           </article>
 
           <!-- ===== Payment Cards Tab ===== -->
           <article data-tab-panel="payment-cards"
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
-            <h2 class="text-lg font-bold">ПЛАТЁЖНЫЕ КАРТЫ</h2>
 
             <section id="pc-empty-state"
               class="mt-5 hidden rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-10 text-center text-sm text-neutral-500">
@@ -1472,6 +1426,7 @@
           </article>
 
         </section>
+        </div>
       </div>
     </main>
 
@@ -1499,12 +1454,11 @@
     </div>
 
     <div id="profile-wall-composer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-      <div id="profile-wall-composer-dialog" class="modal-panel w-full max-w-2xl rounded-2xl bg-white p-4 sm:p-5"
+      <div id="profile-wall-composer-dialog" class="modal-panel w-full rounded-2xl bg-white p-4 sm:p-5"
         role="dialog" aria-modal="true" aria-labelledby="profile-wall-editor-title" tabindex="-1">
         <div id="profile-wall-composer" class="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">
           <div class="modal-header-safe flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">Редактор поста</p>
               <h3 id="profile-wall-editor-title" class="mt-1 text-lg font-semibold text-neutral-900">Новый пост</h3>
               <p id="profile-wall-editor-note" class="mt-1 text-xs text-neutral-500">Короткий текст без фото.</p>
             </div>
@@ -1519,34 +1473,49 @@
               </button>
             </div>
           </div>
-          <textarea id="profile-wall-editor" rows="6" maxlength="280"
-            placeholder="Напиши короткий пост для своей визитки..."
-            class="mt-4 w-full rounded-xl border border-neutral-200 px-3 py-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400"></textarea>
-          <label for="profile-wall-comments-enabled"
-            class="mt-4 inline-flex items-center gap-3 text-sm text-neutral-700">
-            <input id="profile-wall-comments-enabled" type="checkbox" checked
-              class="h-4 w-4 rounded border border-neutral-300 text-neutral-900 focus:ring-neutral-900">
-            <span>Разрешить комментарии</span>
-          </label>
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="profile-wall-submit" type="button"
-                class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Опубликовать</button>
-              <button id="profile-wall-cancel" type="button"
-                class="interactive-btn hidden min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Отменить
-                редактирование</button>
+          <div class="profile-wall-composer-grid">
+            <div>
+              <textarea id="profile-wall-editor" rows="6" maxlength="280"
+                placeholder="Напиши короткий пост для своей визитки..."
+                class="mt-4 w-full rounded-xl border border-neutral-200 px-3 py-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400"></textarea>
+              <label for="profile-wall-comments-enabled"
+                class="mt-4 inline-flex items-center gap-3 text-sm text-neutral-700">
+                <input id="profile-wall-comments-enabled" type="checkbox" checked
+                  class="h-4 w-4 rounded border border-neutral-300 text-neutral-900 focus:ring-neutral-900">
+                <span>Разрешить комментарии</span>
+              </label>
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="profile-wall-submit" type="button"
+                    class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Опубликовать</button>
+                  <button id="profile-wall-cancel" type="button"
+                    class="interactive-btn hidden min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Отменить
+                    редактирование</button>
+                </div>
+                <button id="profile-wall-composer-close" type="button"
+                  class="interactive-btn min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Закрыть</button>
+              </div>
             </div>
-            <button id="profile-wall-composer-close" type="button"
-              class="interactive-btn min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Закрыть</button>
+            <aside class="profile-wall-composer-preview" aria-label="Предпросмотр публикации">
+              <h4>Как увидят читатели</h4>
+              <div>
+                <div class="profile-wall-composer-author">
+                  <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="34" height="34">
+                  <strong data-profile-account-name>Профиль</strong>
+                </div>
+                <p id="profile-wall-draft-preview">Текст публикации появится здесь.</p>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
     </div>
 
     <div id="profile-qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-      <div class="modal-panel w-full max-w-md rounded-2xl bg-white p-5">
+      <div id="profile-qr-dialog" class="modal-panel w-full max-w-md rounded-2xl bg-white p-5" role="dialog"
+        aria-modal="true" aria-labelledby="profile-qr-title" tabindex="-1">
         <div class="modal-header-safe mb-3 flex items-center justify-between">
-          <h3 class="text-lg font-bold text-neutral-900">Мой QR</h3>
+          <h3 id="profile-qr-title" class="text-lg font-bold text-neutral-900">Поделиться визиткой</h3>
           <button id="profile-qr-close" type="button"
             class="interactive-btn modal-close-corner inline-flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300"
             aria-label="Закрыть">
@@ -1852,13 +1821,12 @@
       <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
-      <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=5"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>&workspace=1"></script>
       <script nonce="<%= cspNonce %>" id="profile-style-presets-data" type="application/json"><%- JSON.stringify({
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=5"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&workspace=1"></script>
   </body>
 
   </html>

@@ -2653,12 +2653,19 @@ router.get(
   }),
 );
 
-router.get(
-  "/:slug",
-  asyncHandler(async (req, res) => {
+async function renderSlugPage(req, res, editorPreview = null) {
     const slug = sanitizeSlug(req.params.slug);
 
     const slugRow = await findPublicHandleForRoute(slug);
+    if (editorPreview) {
+      const userId = getUserSession(req)?.userId;
+      const isOwned = userId && String(slugRow?.ownerId) === String(userId);
+      res.set("Cache-Control", "private, no-store");
+      if (!isOwned || !["approved", "active", "private", "paused"].includes(slugRow.status)) {
+        res.status(404).send("Визитка не найдена");
+        return;
+      }
+    }
 
     // Нет строки в slugs, но код валидного UNQ (AAA000) — считаем инвентарь свободным, без предсидирования всех комбинаций.
     if (!slugRow && isValidSlug(slug)) {
@@ -2723,7 +2730,7 @@ router.get(
         return;
       }
 
-      if (slugRow.status === "paused") {
+      if (slugRow.status === "paused" && editorPreview !== "draft") {
         const owner = slugRow.owner
           ? slugRow.owner
           : slugRow.ownerId
@@ -2779,7 +2786,7 @@ router.get(
         return;
       }
 
-      if (slugRow.status === "approved" || slugRow.status === "active" || slugRow.status === "private") {
+      if (["approved", "active", "private"].includes(slugRow.status) || (editorPreview === "draft" && slugRow.status === "paused")) {
         if (!slugRow.ownerId) {
           res.status(200).render("public/slug-state", {
             title: "Скоро",
@@ -2982,15 +2989,17 @@ router.get(
         });
         const image = card.avatarUrl ? absoluteUrl(card.avatarUrl) : absoluteUrl("/brand/logo.PNG");
         const score = null;
-        try {
-          await logTapEventFromPageRequest({
-            req,
-            res,
-            ownerSlug: slug,
-            ownerId: slugRow.ownerId,
-          });
-        } catch (error) {
-          console.error("[public] failed to log page tap event", error);
+        if (!editorPreview) {
+          try {
+            await logTapEventFromPageRequest({
+              req,
+              res,
+              ownerSlug: slug,
+              ownerId: slugRow.ownerId,
+            });
+          } catch (error) {
+            console.error("[public] failed to log page tap event", error);
+          }
         }
 
         const topBadge = await getSlugTopBadge(slug);
@@ -3020,7 +3029,7 @@ router.get(
           placeholder: "Добавьте ответ...",
         };
         const customTheme = await resolvePublicCustomTheme(card);
-        if (customTheme) {
+        if (customTheme && !editorPreview) {
           res.set("Cache-Control", "no-cache, must-revalidate");
         }
         res.render("public/card", {
@@ -3043,7 +3052,8 @@ router.get(
           limitedCardBadge,
           viewerCommentComposer,
           followSummary,
-          noindex: slugRow.status === "private",
+          editorPreview,
+          noindex: Boolean(editorPreview) || slugRow.status === "private",
           privateAccess: null,
           adminSession: getAdminSession(req),
         });
@@ -3069,8 +3079,28 @@ router.get(
       adminSession: getAdminSession(req),
     });
     return;
+}
+
+router.get(
+  "/profile/card-preview/theme/:key",
+  requireUserPage,
+  asyncHandler(async (req, res) => {
+    const key = normalizePublicThemeKey(req.params.key);
+    const theme = key ? await findPublicThemeConfigByKey(key) : null;
+    res.set("Cache-Control", "private, no-store");
+    res.json({
+      theme: theme ? { config: theme.config, overlaySvg: theme.overlaySvg, cacheVersion: theme.cacheVersion } : null,
+    });
   }),
 );
+
+router.get(
+  "/profile/card-preview/:slug",
+  requireUserPage,
+  asyncHandler((req, res) => renderSlugPage(req, res, req.query.draft === "1" ? "draft" : "published")),
+);
+
+router.get("/:slug", asyncHandler((req, res) => renderSlugPage(req, res)));
 
 module.exports = {
   publicPagesRouter: router,

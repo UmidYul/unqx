@@ -773,6 +773,7 @@ async function getCurrentUser(req) {
       lastName: true,
       city: true,
       username: true,
+      profileType: true,
       telegramUsername: true,
       telegramChatId: true,
       displayName: true,
@@ -986,6 +987,15 @@ async function getUserSlugsWithStats(userId) {
     );
   }
 
+  const clickRows = fullSlugs.length && prisma.analyticsClick
+    ? await prisma.analyticsClick.groupBy({
+        by: ["slug"],
+        where: { slug: { in: fullSlugs } },
+        _count: { _all: true },
+      })
+    : [];
+  const clicksBySlug = new Map(clickRows.map((row) => [row.slug, row._count._all]));
+
   const slugItems = slugs.map((item) => {
     const stat = viewsBySlug.get(item.fullSlug) || { views: 0, since: item.createdAt };
     return {
@@ -1005,6 +1015,7 @@ async function getUserSlugsWithStats(userId) {
       createdAt: item.createdAt,
       stats: {
         views: stat.views,
+        clicks: clicksBySlug.get(item.fullSlug) || 0,
         since: stat.since,
       },
     };
@@ -1030,6 +1041,7 @@ async function getUserSlugsWithStats(userId) {
       type: "free",
       stats: {
         views: stat.views,
+        clicks: clicksBySlug.get(freeHandle.value) || 0,
         since: stat.since,
       },
     });
@@ -1128,7 +1140,8 @@ router.get(
         emailVerified: Boolean(user.emailVerified),
         firstName: user.firstName,
         lastName: user.lastName,
-        city: user.city || "",
+        city: resolveUzbekistanCity(user.city) || user.city || "",
+        profileType: user.profileType === "company" ? "company" : "person",
         username: user.login || user.username || "",
         telegramUsername: user.telegramUsername || "",
         displayName: normalizeDisplayName(user.displayName, user.firstName),
@@ -1433,12 +1446,14 @@ router.get(
 
     const page = resolveWallPage(req.query.page);
     const pageSize = resolveWallPageSize(req.query.pageSize, WALL_OWNER_PAGE_SIZE, 50);
+    const status = String(req.query.status || "");
     try {
       const payload = await listWallPostsByOwner({
         ownerId: user.id,
         viewerUserId: user.id,
         page,
         pageSize,
+        statuses: ["published", "hidden"].includes(status) ? [status] : undefined,
       });
       res.json(payload);
     } catch (error) {

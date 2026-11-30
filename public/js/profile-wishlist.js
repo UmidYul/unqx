@@ -9,27 +9,6 @@
 
   if (!root || root.getAttribute("data-page") !== "profile-page" || !list || !addButton || !saveButton) return;
 
-  // Keep this tab available even while a visitor has an older cached profile.js.
-  const wishlistTab = document.querySelector('[data-tab-target="wishlist"]');
-  const wishlistPanel = document.querySelector('[data-tab-panel="wishlist"]');
-  const syncWishlistTab = () => {
-    if (!wishlistTab || !wishlistPanel || String(window.location.hash || "").toLowerCase() !== "#wishlist") return;
-    document.querySelectorAll(".profile-tab-panel").forEach((panel) => {
-      panel.classList.toggle("hidden", panel !== wishlistPanel);
-    });
-    document.querySelectorAll(".profile-tab-btn").forEach((tab) => {
-      tab.classList.toggle("profile-tab-btn--active", tab === wishlistTab);
-    });
-  };
-  const queueWishlistTabSync = () => window.requestAnimationFrame(syncWishlistTab);
-  wishlistTab?.addEventListener("click", (event) => {
-    event.preventDefault();
-    if (window.location.hash !== "#wishlist") window.location.hash = "wishlist";
-    queueWishlistTabSync();
-  });
-  window.addEventListener("hashchange", queueWishlistTabSync);
-  queueWishlistTabSync();
-
   let items = [];
   const esc = (value) => String(value ?? "")
     .replace(/&/g, "&amp;")

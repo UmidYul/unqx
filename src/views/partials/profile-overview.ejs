@@ -1,0 +1,91 @@
+<article data-tab-panel="overview" class="profile-tab-panel profile-overview">
+  <div class="profile-overview-column">
+    <section class="profile-workspace-identity">
+      <div class="profile-workspace-person">
+        <img id="profile-sidebar-avatar" src="/brand/default-avatar.svg" alt="" width="88" height="88">
+        <div class="min-w-0">
+          <div class="profile-workspace-name">
+            <h2 id="profile-sidebar-name">Профиль</h2>
+            <span id="profile-overview-verified" class="hidden" title="Подтверждённый профиль"><%- icon("verified") %></span>
+          </div>
+          <p id="profile-sidebar-username" class="profile-workspace-muted">@—</p>
+          <p id="profile-sidebar-plan" class="profile-workspace-pill">Тариф</p>
+          <p id="profile-sidebar-expiry" class="profile-workspace-muted hidden"></p>
+        </div>
+      </div>
+      <div class="profile-workspace-actions">
+        <a href="#card" class="profile-button profile-button-primary"><%- icon("edit") %> Редактировать визитку</a>
+        <button type="button" class="profile-button hidden" id="profile-overview-share"><%- icon("share") %> Поделиться</button>
+        <button id="profile-sidebar-choose-plan" type="button" data-order-link data-order-plan="premium"
+          data-order-kind="subscription_renewal" class="profile-button hidden">Подключить Премиум</button>
+      </div>
+      <div class="profile-workspace-address hidden" id="profile-overview-address">
+        <%- icon("link") %>
+        <span id="profile-overview-address-label"></span>
+        <button type="button" id="profile-overview-copy" class="profile-button profile-button-text">Скопировать</button>
+      </div>
+    </section>
+
+    <div class="profile-workspace-metrics">
+      <% [
+        ["Просмотры", "profile-header-stat-views", "eye"],
+        ["Переходы", "profile-overview-clicks", "click"],
+        ["Подписчики", "profile-overview-followers", "people"]
+      ].forEach(([label, id, name]) => { %>
+        <div class="profile-workspace-surface profile-workspace-metric">
+          <span><%= label %><%- icon(name) %></span>
+          <strong id="<%= id %>">—</strong>
+        </div>
+      <% }) %>
+    </div>
+
+    <section>
+      <div class="profile-workspace-section-head"><h2>Быстрые действия</h2></div>
+      <div class="profile-workspace-surface">
+        <a class="profile-workspace-row" href="#slugs">
+          <span class="profile-workspace-tile"><%- icon("numbers") %></span>
+          <span><strong>Мои UNQ</strong><small id="profile-overview-unq-note">Номера и параметры доступа</small></span>
+          <%- icon("chevron") %>
+        </a>
+        <button type="button" class="profile-workspace-row" id="profile-overview-create">
+          <span class="profile-workspace-tile profile-workspace-tile-violet"><%- icon("posts") %></span>
+          <span><strong>Создать пост</strong><small>Опубликовать на визитке</small></span>
+          <%- icon("chevron") %>
+        </button>
+        <a class="profile-workspace-row" href="#settings">
+          <span class="profile-workspace-tile profile-workspace-tile-neutral"><%- icon("settings") %></span>
+          <span><strong>Настройки аккаунта</strong><small>Личные данные, вход и видимость</small></span>
+          <%- icon("chevron") %>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div class="profile-overview-column">
+    <section>
+      <div class="profile-workspace-section-head">
+        <h2>Публичная визитка</h2>
+        <a data-profile-public-link class="profile-button profile-button-text hidden" target="_blank" rel="noopener noreferrer">
+          <%- icon("external") %> Открыть
+        </a>
+      </div>
+      <div class="profile-workspace-surface profile-workspace-preview">
+        <iframe id="profile-overview-preview" title="Опубликованная визитка" loading="lazy" class="hidden"></iframe>
+        <div id="profile-overview-preview-empty" class="profile-workspace-empty">
+          <span class="profile-workspace-tile"><%- icon("card") %></span>
+          <p>У визитки пока нет публичной ссылки.</p>
+          <a class="profile-button" href="#card">К визитке</a>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="profile-workspace-section-head">
+        <h2>Последний пост</h2>
+        <a class="profile-button profile-button-text" href="#posts">Все посты</a>
+      </div>
+      <div class="profile-workspace-surface profile-workspace-last-post" id="profile-overview-last-post" aria-live="polite">
+        <p>Загрузка публикаций…</p>
+      </div>
+    </section>
+  </div>
+</article>

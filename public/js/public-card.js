@@ -12,6 +12,7 @@
     payload = {};
   }
 
+  const editorPreview = payload.editorPreview === "draft" || payload.editorPreview === "published";
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
   const slugSearchForm = document.getElementById("card-slug-search-form");
   const slugSearchInput = document.getElementById("card-slug-search-input");
@@ -489,7 +490,7 @@
   }
 
   function renderCard() {
-    syncWallSeenState();
+    if (!editorPreview) syncWallSeenState();
     const root = window.CardView.mountCardView(host, state.card || {}, {
       shareUrl: state.shareUrl,
       viewsLabel: state.viewsLabel,
@@ -508,6 +509,7 @@
       wall: buildWallOptions(),
       wishlist: state.wishlist,
     });
+    if (editorPreview) return root;
     syncFollowDialogPortal(root);
     syncFollowDialogBodyLock();
     syncAvatarFallback(root);
@@ -1613,6 +1615,50 @@
       });
     }
   };
+
+  if (editorPreview) {
+    renderCard();
+    if (payload.editorPreview === "draft" && window.parent !== window) {
+      const savedCard = state.card;
+      const themeConfigs = new Map([[savedCard.theme, Promise.resolve(state.customTheme)]]);
+      let revision = 0;
+      window.addEventListener("message", async (event) => {
+        if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "unqx:card-draft") return;
+        const fields = event.data.card;
+        if (!fields || typeof fields !== "object") return;
+        const currentRevision = ++revision;
+        const draft = { ...savedCard };
+        [
+          "name", "bio", "hashtag", "address", "postcode", "email", "extraPhone",
+          "avatarUrl", "tags", "buttons", "theme", "avatarFrame", "emojiBackgroundPack",
+          "selectedTrack", "selectedPet", "selectedPets", "showBranding",
+        ].forEach((key) => {
+          if (Object.hasOwn(fields, key)) draft[key] = fields[key];
+        });
+        const theme = savedCard.tariff === "premium" ? draft.theme : "default_dark";
+        if (!themeConfigs.has(theme)) {
+          themeConfigs.set(theme, fetch(`/profile/card-preview/theme/${encodeURIComponent(theme)}`)
+            .then((response) => response.ok ? response.json() : {})
+            .then((result) => result.theme || null)
+            .catch(() => {
+              themeConfigs.delete(theme);
+              return null;
+            }));
+        }
+        const customTheme = await themeConfigs.get(theme);
+        if (currentRevision !== revision) return;
+        state.card = { ...draft, theme };
+        state.customTheme = customTheme;
+        document.documentElement.dataset.pageTheme = theme;
+        document.documentElement.dir = /[\u0600-\u06FF]/.test(draft.name) ? "rtl" : "ltr";
+        document.body.dataset.cardTheme = theme;
+        syncCustomThemePageBackground();
+        renderCard();
+      });
+      window.parent.postMessage({ type: "unqx:card-preview-ready" }, location.origin);
+    }
+    return;
+  }
 
   host.addEventListener("click", handleCardClick);
   followDialogPortal.addEventListener("click", handleCardClick);

@@ -27,6 +27,7 @@ describe("profile page", () => {
 
   test("renders all profile tabs", async () => {
     const html = await renderProfileTemplate();
+    expect(html).toContain('data-tab-target="overview"');
     expect(html).toContain('data-tab-target="slugs"');
     expect(html).toContain('data-tab-target="card"');
     expect(html).toContain('data-tab-target="posts"');
@@ -72,9 +73,9 @@ describe("profile page", () => {
 
   test("renders new theme groups, emoji backgrounds, and avatar frame picker", async () => {
     const html = await renderProfileTemplate();
-    expect(html).toContain("Signature Themes");
-    expect(html).toMatch(/Color\s+Presets/);
-    expect(html).toMatch(/Фоновый\s+emoji/);
+    expect(html).toContain("Темы визитки");
+    expect(html).toContain("Цветовые пресеты");
+    expect(html).toContain("Фоновые эмодзи");
     expect(html).toMatch(/Рамка\s+аватара/);
     expect(html).toContain('data-theme="graffiti_neon"');
     expect(html).toContain('data-theme="color_blue"');
@@ -109,7 +110,8 @@ describe("profile page", () => {
     expect(html).toContain('data-card-editor-panel="pets"');
     expect(html).toContain('id="profile-card-pets-list"');
     expect(html).toContain('id="profile-preview-slug-label"');
-    expect(html).toContain("Live Preview");
+    expect(html).toContain('<iframe id="profile-card-live-preview"');
+    expect(html).toContain("Предпросмотр");
   });
 
   test("renders login inline status for editable login setup", async () => {
@@ -146,8 +148,8 @@ describe("profile page", () => {
     expect(source).toContain("s.user.telegramUsername");
     expect(source).toContain("PROFILE_AVATAR_FRAMES");
     expect(source).toContain("PROFILE_EMOJI_BACKGROUND_PACKS");
-    expect(source).toContain("avatarFrame: effectiveAvatarFrame");
-    expect(source).toContain("emojiBackgroundPack: effectiveEmojiBackgroundPack");
+    expect(source).toContain("avatarFrame: resolveEditableAvatarFrame(s.avatarFrame)");
+    expect(source).toContain("emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack)");
     expect(source).toContain('data-avatar-frame');
     expect(source).toContain('data-emoji-background-pack');
     expect(source).toContain("normalizeCardEditorCategory");

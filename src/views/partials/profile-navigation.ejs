@@ -1,0 +1,59 @@
+<% const current = (key) => key === "overview" ? 'aria-current="page"' : ''; %>
+<aside class="profile-workspace-sidebar">
+  <a href="/" class="profile-workspace-brand" aria-label="UNQX · На главную">
+    <img src="/brand/logojjs.svg" alt="UNQX" width="87" height="35">
+    <span>Кабинет</span>
+  </a>
+  <nav class="profile-workspace-links" aria-label="Разделы кабинета">
+    <% groups.forEach(([group, items]) => { %>
+      <div class="profile-nav-group">
+        <p><%= group %></p>
+        <% items.forEach(([key, label, name]) => { %>
+          <a href="#<%= key %>" data-tab-target="<%= key %>" class="profile-tab-btn" <%- current(key) %>>
+            <%- icon(name) %><span><%= label %></span>
+            <% if (key === "community") { %>
+              <span id="profile-community-tab-unread" class="profile-nav-count hidden">0</span>
+            <% } %>
+          </a>
+        <% }) %>
+      </div>
+    <% }) %>
+  </nav>
+  <a href="#settings" data-tab-target="settings" class="profile-workspace-sidebar-user">
+    <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="38" height="38">
+    <span><strong data-profile-account-name>Профиль</strong><small data-profile-account-login></small></span>
+    <%- icon("chevron") %>
+  </a>
+</aside>
+<nav class="profile-workspace-mobile" aria-label="Основные разделы">
+  <% groups.flatMap(([, items]) => items).filter(([key]) => ['overview', 'card', 'posts', 'settings'].includes(key))
+       .forEach(([key, label, name]) => { %>
+    <a href="#<%= key %>" data-tab-target="<%= key %>" class="profile-tab-btn" <%- current(key) %>>
+      <%- icon(name) %><span><%= label %></span>
+    </a>
+  <% }) %>
+  <button type="button" id="profile-more-open" class="profile-tab-btn" aria-haspopup="dialog">
+    <%- icon("more") %><span>Ещё</span>
+  </button>
+</nav>
+<dialog id="profile-more-dialog" class="profile-workspace-dialog" aria-labelledby="profile-more-title">
+  <div class="profile-workspace-section-head">
+    <h2 id="profile-more-title">Ещё</h2>
+    <form method="dialog">
+      <button type="submit" class="profile-button profile-button-icon" aria-label="Закрыть"><%- icon("close") %></button>
+    </form>
+  </div>
+  <nav class="profile-workspace-links" aria-label="Другие разделы">
+    <% groups.slice(0, 2).forEach(([group, items]) => { %>
+      <div class="profile-nav-group">
+        <p><%= group %></p>
+        <% items.filter(([key]) => !['overview', 'card', 'posts'].includes(key)).forEach(([key, label, name]) => { %>
+          <a href="#<%= key %>" data-tab-target="<%= key %>" class="profile-tab-btn">
+            <%- icon(name) %><span><%= label %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% }) %>
+  </nav>
+  <a href="/" class="profile-button profile-home-link"><%- icon("arrow") %> На главную</a>
+</dialog>
