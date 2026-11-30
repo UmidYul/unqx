@@ -2639,7 +2639,7 @@ router.get(
       description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
       image,
       card,
-      wishlist: await listWishlistItems(paymentCard.ownerId, { visibleOnly: true }),
+      wishlist: await listWishlistItems(paymentCard.ownerId, { visibleOnly: true, viewerUserId: String(getUserSession(req)?.userId || "") }),
       customTheme,
       topBadge,
       score: null,
@@ -3028,7 +3028,7 @@ router.get(
           description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
           image,
           card,
-          wishlist: await listWishlistItems(slugRow.ownerId, { visibleOnly: true }),
+          wishlist: await listWishlistItems(slugRow.ownerId, { visibleOnly: true, viewerUserId }),
           customTheme,
           wall: wall
             ? {

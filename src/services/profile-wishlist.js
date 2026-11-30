@@ -31,24 +31,27 @@ function normalizeContact(input = {}) {
 }
 
 function normalizeWishlistItem(input = {}) {
+  const id = String(input.id || "").trim();
   const title = String(input.title || "").trim().slice(0, 140);
   const description = String(input.description || "").trim().slice(0, 600);
   const priceUsd = Number(input.priceUsd ?? input.price_usd);
   const actionLabel = String(input.actionLabel ?? input.action_label ?? "Подарить").trim().slice(0, 48) || "Подарить";
   const contact = normalizeContact(input);
+  const isFulfilled = input.isFulfilled === true || input.is_fulfilled === true;
+  const fulfilledBy = String(input.fulfilledBy ?? input.fulfilled_by ?? "").trim().slice(0, 120);
   if (!title || !Number.isFinite(priceUsd) || priceUsd < 0 || !contact) return null;
-  return { title, description, priceUsd: Math.round(priceUsd * 100) / 100, actionLabel, ...contact, isVisible: input.isVisible !== false };
+  return { id: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) ? id : "", title, description, priceUsd: Math.round(priceUsd * 100) / 100, actionLabel, ...contact, isFulfilled, fulfilledBy: isFulfilled ? fulfilledBy : "", isVisible: input.isVisible !== false };
 }
 
-async function listWishlistItems(ownerId, { visibleOnly = false } = {}) {
+async function listWishlistItems(ownerId, { visibleOnly = false, viewerUserId = "" } = {}) {
   try {
     return await prisma.$queryRawUnsafe(
-      `SELECT id, title, description, price_usd AS "priceUsd", action_label AS "actionLabel", contact_platform AS "contactPlatform", contact_username AS "contactUsername", contact_url AS "contactUrl", sort_order AS "sortOrder", is_visible AS "isVisible" FROM profile_wishlist_items WHERE owner_id = $1 ${visibleOnly ? "AND is_visible = true" : ""} ORDER BY sort_order ASC, created_at ASC`,
-      ownerId,
+      `SELECT w.id, w.title, w.description, w.price_usd AS "priceUsd", w.action_label AS "actionLabel", w.contact_platform AS "contactPlatform", w.contact_username AS "contactUsername", w.contact_url AS "contactUrl", w.is_fulfilled AS "isFulfilled", w.fulfilled_by AS "fulfilledBy", w.sort_order AS "sortOrder", w.is_visible AS "isVisible", COUNT(l.user_id)::integer AS "likesCount", BOOL_OR(l.user_id = NULLIF($2, '')::uuid) AS "viewerHasLiked" FROM profile_wishlist_items w LEFT JOIN profile_wishlist_item_likes l ON l.wishlist_item_id = w.id WHERE w.owner_id = $1 ${visibleOnly ? "AND w.is_visible = true" : ""} GROUP BY w.id ORDER BY w.sort_order ASC, w.created_at ASC`,
+      ownerId, viewerUserId || "",
     );
   } catch (error) {
     // A rolling deploy must not make public profiles unavailable before this migration reaches the database.
-    if (error?.code === "42P01" || /profile_wishlist_items/.test(String(error?.message || ""))) return [];
+    if (["42P01", "42703"].includes(error?.code)) return [];
     throw error;
   }
 }

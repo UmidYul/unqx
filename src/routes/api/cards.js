@@ -46,6 +46,7 @@ const { requireSameOrigin } = require("../../middleware/same-origin");
 const { requireCsrfToken } = require("../../middleware/csrf");
 const { publicOrderRateLimit, publicGameSpinRateLimit } = require("../../middleware/rate-limit");
 const { getUserSession, requireUserApi } = require("../../middleware/auth");
+const { listWishlistItems } = require("../../services/profile-wishlist");
 const { OrderRequestSchema } = require("../../validation/order-request");
 const { getSetting, getManySettings } = require("../../services/platform-settings");
 const { resolveSlugTotalLimit } = require("../../services/slug-capacity");
@@ -3065,6 +3066,38 @@ router.delete(
       }
       throw error;
     }
+  }),
+);
+
+router.put(
+  "/:slug/wishlist/:itemId/like",
+  requireUserApi,
+  requireSameOrigin,
+  requireCsrfToken,
+  asyncHandler(async (req, res) => {
+    const slugRow = await findPublicWallSlugOwner(sanitizeSlug(req.params.slug));
+    const viewerUserId = String(getUserSession(req)?.userId || "").trim();
+    if (!slugRow || slugRow.status !== "active" || !slugRow.ownerId || !viewerUserId || !isPublicOwnerAvailable(slugRow.owner)) {
+      return res.status(404).json({ error: "Card not found" });
+    }
+    const itemId = String(req.params.itemId || "").trim();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(itemId)) {
+      return res.status(404).json({ error: "Хотелка не найдена" });
+    }
+    const result = await prisma.$transaction(async (tx) => {
+      const owned = await tx.$queryRawUnsafe("SELECT id FROM profile_wishlist_items WHERE id = $1::uuid AND owner_id = $2::uuid LIMIT 1", itemId, slugRow.ownerId);
+      if (!owned[0]) return null;
+      const existing = await tx.$queryRawUnsafe("SELECT 1 FROM profile_wishlist_item_likes WHERE wishlist_item_id = $1::uuid AND user_id = $2::uuid", itemId, viewerUserId);
+      if (existing[0]) {
+        await tx.$executeRawUnsafe("DELETE FROM profile_wishlist_item_likes WHERE wishlist_item_id = $1::uuid AND user_id = $2::uuid", itemId, viewerUserId);
+      } else {
+        await tx.$executeRawUnsafe("INSERT INTO profile_wishlist_item_likes (wishlist_item_id, user_id) VALUES ($1::uuid, $2::uuid) ON CONFLICT DO NOTHING", itemId, viewerUserId);
+      }
+      return !existing[0];
+    });
+    if (result === null) return res.status(404).json({ error: "Хотелка не найдена" });
+    const item = (await listWishlistItems(slugRow.ownerId, { visibleOnly: true, viewerUserId })).find((entry) => entry.id === itemId);
+    res.json({ ok: true, item });
   }),
 );
 

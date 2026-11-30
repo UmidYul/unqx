@@ -89,6 +89,7 @@
     slug: String(payload.slug || payload?.card?.slug || "").trim().toUpperCase(),
     wall: normalizeWallPayload(payload.wall),
     wishlist: Array.isArray(payload.wishlist) ? payload.wishlist.filter((item) => item && item.isVisible !== false) : [],
+    wishlistBusyIds: new Set(),
     followSummary: normalizeFollowSummary(payload.followSummary),
     followBusySlugs: new Set(),
     followDialog: {
@@ -513,6 +514,23 @@
     initProfileMusic(root);
     scrollToWallHashTarget();
     return root;
+  }
+
+  async function toggleWishlistLike(itemId) {
+    const item = state.wishlist.find((entry) => String(entry?.id || "") === itemId);
+    if (!item || state.wishlistBusyIds.has(itemId)) return;
+    state.wishlistBusyIds.add(itemId);
+    try {
+      const { response, data } = await requestJson(`/api/cards/${encodeURIComponent(state.slug)}/wishlist/${encodeURIComponent(itemId)}/like`, { method: "PUT" });
+      if (response.status === 401) { window.location.assign(wallLoginUrl()); return; }
+      if (!response.ok || !data.item) throw new Error(data.error || "Не удалось обновить лайк");
+      state.wishlist = state.wishlist.map((entry) => String(entry?.id || "") === itemId ? data.item : entry);
+    } catch (error) {
+      showToast(error?.message || "Не удалось обновить лайк", "error");
+    } finally {
+      state.wishlistBusyIds.delete(itemId);
+      renderCard();
+    }
   }
 
   function setProfileMusicPlaying(playing) {
@@ -1433,6 +1451,13 @@
       event.preventDefault();
       const postId = String(likeButton.getAttribute("data-post-id") || "").trim();
       await toggleWallLike(postId);
+      return;
+    }
+
+    const wishlistLikeButton = target.closest("[data-wishlist-like]");
+    if (wishlistLikeButton instanceof HTMLElement) {
+      event.preventDefault();
+      await toggleWishlistLike(String(wishlistLikeButton.getAttribute("data-wishlist-id") || ""));
       return;
     }
 

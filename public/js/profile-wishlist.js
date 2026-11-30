@@ -37,14 +37,17 @@
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-  const emptyItem = () => ({ title: "", description: "", priceUsd: "", actionLabel: "Подарить", contactPlatform: "telegram", contactUsername: "", isVisible: true });
+  const emptyItem = () => ({ title: "", description: "", priceUsd: "", actionLabel: "Подарить", contactPlatform: "telegram", contactUsername: "", isFulfilled: false, fulfilledBy: "", isVisible: true });
   const normalItem = (item) => ({
+    id: String(item?.id || ""),
     title: String(item?.title || ""),
     description: String(item?.description || ""),
     priceUsd: item?.priceUsd === 0 || item?.priceUsd ? String(item.priceUsd) : "",
     actionLabel: String(item?.actionLabel || "Подарить"),
     contactPlatform: String(item?.contactPlatform || "").toLowerCase() === "instagram" ? "instagram" : "telegram",
     contactUsername: String(item?.contactUsername || "").replace(/^@+/, ""),
+    isFulfilled: item?.isFulfilled === true,
+    fulfilledBy: String(item?.fulfilledBy || ""),
     isVisible: item?.isVisible !== false,
   });
 
@@ -99,6 +102,15 @@
           <input data-wishlist-field="isVisible" data-wishlist-index="${index}" type="checkbox" ${item.isVisible ? "checked" : ""} class="h-4 w-4 rounded border-neutral-300">
           Показывать в моей визитке
         </label>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <label class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-neutral-700">
+            <input data-wishlist-field="isFulfilled" data-wishlist-index="${index}" type="checkbox" ${item.isFulfilled ? "checked" : ""} class="h-4 w-4 rounded border-neutral-300">
+            Уже подарено / выполнено
+          </label>
+          <label class="block text-sm font-medium text-neutral-700">Кто подарил
+            <input data-wishlist-field="fulfilledBy" data-wishlist-index="${index}" value="${esc(item.fulfilledBy)}" maxlength="120" class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="Имя или @username">
+          </label>
+        </div>
       </article>`).join("");
   }
 

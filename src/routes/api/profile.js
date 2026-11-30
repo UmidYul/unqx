@@ -3591,11 +3591,21 @@ router.put("/wishlist", requireUserApi, requireSameOrigin, requireCsrfToken, asy
   const items = rawItems.map(normalizeWishlistItem);
   if (items.some((item) => !item)) return res.status(400).json({ error: "Проверь название, цену и ссылку для связи каждой хотелки" });
   await prisma.$transaction(async (tx) => {
-    await tx.$executeRawUnsafe("DELETE FROM profile_wishlist_items WHERE owner_id = $1", user.id);
+    const existingRows = await tx.$queryRawUnsafe("SELECT id FROM profile_wishlist_items WHERE owner_id = $1::uuid FOR UPDATE", user.id);
+    const existingIds = new Set(existingRows.map((row) => String(row.id)));
+    const retainedIds = new Set();
     for (let index = 0; index < items.length; index += 1) {
       const item = items[index];
-      await tx.$executeRawUnsafe("INSERT INTO profile_wishlist_items (owner_id, title, description, price_usd, action_label, contact_platform, contact_username, contact_url, sort_order, is_visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)", user.id, item.title, item.description, item.priceUsd, item.actionLabel, item.contactPlatform, item.contactUsername, item.contactUrl, index, item.isVisible);
+      const keepId = item.id && existingIds.has(item.id) && !retainedIds.has(item.id) ? item.id : "";
+      if (keepId) {
+        retainedIds.add(keepId);
+        await tx.$executeRawUnsafe("UPDATE profile_wishlist_items SET title = $3, description = $4, price_usd = $5, action_label = $6, contact_platform = $7, contact_username = $8, contact_url = $9, is_fulfilled = $10, fulfilled_by = $11, sort_order = $12, is_visible = $13, updated_at = now() WHERE id = $1::uuid AND owner_id = $2::uuid", keepId, user.id, item.title, item.description, item.priceUsd, item.actionLabel, item.contactPlatform, item.contactUsername, item.contactUrl, item.isFulfilled, item.fulfilledBy, index, item.isVisible);
+      } else {
+        await tx.$executeRawUnsafe("INSERT INTO profile_wishlist_items (owner_id, title, description, price_usd, action_label, contact_platform, contact_username, contact_url, is_fulfilled, fulfilled_by, sort_order, is_visible) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)", user.id, item.title, item.description, item.priceUsd, item.actionLabel, item.contactPlatform, item.contactUsername, item.contactUrl, item.isFulfilled, item.fulfilledBy, index, item.isVisible);
+      }
     }
+    const removedIds = [...existingIds].filter((id) => !retainedIds.has(id));
+    if (removedIds.length) await tx.$executeRawUnsafe("DELETE FROM profile_wishlist_items WHERE owner_id = $1::uuid AND id = ANY($2::uuid[])", user.id, removedIds);
   });
   res.json({ ok: true, items: await listWishlistItems(user.id), limit: MAX_WISHLIST_ITEMS });
 }));
