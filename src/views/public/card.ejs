@@ -315,7 +315,7 @@
 
     <head>
       <%- include('../partials/head', { title: pageTitle, description: pageDescription, image: pageImage, styles:
-        ['/css/public-card.css?wishlist=8'], ogType: 'profile' , jsonLd: pageJsonLd, viewportFitCover: true, browserThemeKey: pageCardTheme, browserThemeBackground: [pageCustomTheme?.config?.pageBg, pageCustomTheme?.config?.cardBg].filter(Boolean).join(' '), noindex: typeof noindex==='boolean' ? noindex
+        ['/css/public-card.css?wishlist=9'], ogType: 'profile' , jsonLd: pageJsonLd, viewportFitCover: true, browserThemeKey: pageCardTheme, browserThemeBackground: [pageCustomTheme?.config?.pageBg, pageCustomTheme?.config?.cardBg].filter(Boolean).join(' '), noindex: typeof noindex==='boolean' ? noindex
         : false }) %>
     </head>
 
@@ -380,8 +380,8 @@
     paused: false,
     trackViaPageRequest: true,
   }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=8"></script>
-      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=8"></script>
+      <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=9"></script>
+      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=9"></script>
       <script nonce="<%= cspNonce %>" src="/js/public-private-access-session.js"></script>
     </body>
 

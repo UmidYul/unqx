@@ -11442,7 +11442,16 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   padding: 16px;
 }
 
+.unq-wishlist-heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .unq-wishlist-title {
+  min-width: 0;
   margin: 0;
   color: var(--theme-name-color, #202020);
   font-size: 16px;
@@ -11512,18 +11521,40 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-wishlist-like {
-  align-self: flex-start;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: 0;
   background: transparent;
   color: var(--theme-muted-color, #737373);
-  padding: 0;
-  font-size: 13px;
+  padding: 1px 0 1px 4px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
 
+.unq-wishlist-like svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transition: transform .16s ease, fill .16s ease;
+}
+
+.unq-wishlist-like:hover svg {
+  transform: scale(1.08);
+}
+
 .unq-wishlist-like.is-liked {
   color: var(--theme-accent-color, #202020);
+}
+
+.unq-wishlist-like.is-liked svg {
+  fill: currentColor;
 }
 
 .unq-wall-posts {
