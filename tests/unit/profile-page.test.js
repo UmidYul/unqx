@@ -54,6 +54,8 @@ describe("profile page", () => {
     expect(html).toContain('id="profile-wall-comments-enabled"');
     expect(html).toContain('id="profile-wall-submit"');
     expect(html).toContain('id="profile-wall-composer-close"');
+    expect(html).toContain('id="profile-wall-discussion" class="profile-wall-discussion" hidden');
+    expect(html).toContain('aria-labelledby="profile-wall-discussion-title"');
     expect(html).not.toContain("1 пост в день");
   });
 
@@ -110,6 +112,8 @@ describe("profile page", () => {
     expect(html).toContain('data-card-editor-panel="pets"');
     expect(html).toContain('id="profile-card-pets-list"');
     expect(html).toContain('id="profile-preview-slug-label"');
+    expect(html).toContain('id="profile-theme-preview"');
+    expect(html).toContain('id="profile-card-preview-back"');
     expect(html).toContain('<iframe id="profile-card-live-preview"');
     expect(html).toContain("Предпросмотр");
   });
@@ -138,7 +142,8 @@ describe("profile page", () => {
     expect(source).toContain("Комментарий опубликован");
     expect(source).toContain("Комментарий пустой");
     expect(source).toContain("wallDraftCommentsEnabled");
-    expect(source).toContain("Комментарии отключены автором.");
+    expect(source).toContain("Комментарии отключены");
+    expect(source).toContain("data-wall-discussion-open");
     expect(source).toContain("Комментарии отключены автором для этого поста.");
     expect(source).toContain("/api/auth/check-availability?login=");
     expect(source).toContain("profile-settings-login-status");

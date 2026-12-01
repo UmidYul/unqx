@@ -234,61 +234,56 @@
   `;
   }
   };
-  const renderThemeButton = (item, collectionOnly = false) => `
-  <button type="button" data-theme="${item.id}" ${item.premiumRequired ? 'data-premium-required="1"' : "" }
-    ${collectionOnly ? "data-profile-theme-collection-item" : ""} title="${escapeFn(item.label)}"
-    class="profile-theme-btn profile-style-choice-btn rounded-lg border border-neutral-200 px-2 py-1.5 text-xs">
-    <span class="flex min-w-0 items-center gap-2">
-      <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border"
-        style="${item.swatchStyle}" data-theme-swatch>
-        <span
-          class="pointer-events-none absolute inset-0 hidden items-center justify-center rounded-md bg-black/35 text-[10px] text-white"
-          data-theme-lock>🔒</span>
-      </span>
-      <span class="min-w-0 flex-1 text-left">
-        <span class="block font-semibold leading-tight">${item.label}</span>
-        <span class="block truncate text-[10px] text-neutral-500">${item.description}</span>
-      </span>
+  const appearanceLabels = {
+    "АРКАДИЯ · Живописный сад": "Аркадия", "Багряная корона · 2D": "Багряная корона", "FORGED · Кованый карбон": "Кованый карбон",
+    Red: "Красный", Orange: "Оранжевый", Yellow: "Жёлтый", Green: "Зелёный",
+    Teal: "Бирюзовый", Blue: "Синий", Purple: "Фиолетовый", Pink: "Розовый",
+    "Без фона": "Без эмодзи", Stars: "Звёзды", Ghosts: "Привидения", Lightning: "Молнии",
+    Crowns: "Короны", Webs: "Паутина", Hearts: "Сердца",
+    "Chrome Ring": "Хром", "Neon Spray": "Неон", "Chain Link": "Цепочка", "Pixel Glow": "Пиксельное свечение",
+    "Laurel Wreath": "Лавровый венок", "Tape Collage": "Коллаж из лент", "Medal Ribbon": "Медальная лента",
+  };
+  const appearanceLabel = (item) => Object.hasOwn(appearanceLabels, item.label) ? appearanceLabels[item.label] : item.label;
+  const appearanceCheck = `
+    <span class="profile-appearance-check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#profile-icon-check"></use></svg>
     </span>
-  </button>
+  `;
+  const appearanceLock = (attribute) => `
+    <span class="profile-appearance-lock hidden" ${attribute} aria-label="Доступно на Премиум" title="Доступно на Премиум">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><use href="#profile-icon-lock"></use></svg>
+    </span>
+  `;
+  const appearanceTitle = (item) =>
+    `<span class="profile-appearance-name">${escapeFn(appearanceLabel(item))}</span>`;
+  const renderThemeButton = (item, collectionOnly = false) => `
+    <button type="button" data-theme="${escapeFn(item.id)}" ${item.premiumRequired ? 'data-premium-required="1"' : ""}
+      ${collectionOnly ? "data-profile-theme-collection-item" : ""} title="${escapeFn(item.label)}"
+      class="profile-theme-btn profile-style-choice-btn profile-appearance-tile">
+      <span class="profile-appearance-swatch" style="${escapeFn(item.swatchStyle)}" data-theme-swatch></span>
+      ${appearanceTitle(item)}${appearanceCheck}${appearanceLock("data-theme-lock")}
+    </button>
   `;
   const renderFrameButton = (item) => `
-  <button type="button" data-avatar-frame="${item.id}" ${item.premiumRequired ? 'data-premium-required="1"' : "" }
-    class="profile-avatar-frame-btn profile-style-choice-btn rounded-lg border border-neutral-200 px-2 py-1.5 text-xs">
-    <span class="flex min-w-0 items-center gap-2">
-      <span class="profile-frame-swatch profile-frame-swatch--${frameClassName(item.id)}" data-frame-swatch>
-        <span class="profile-frame-swatch-core"></span>
-        <span class="profile-frame-swatch-deco"></span>
-        <span
-          class="pointer-events-none absolute inset-0 hidden items-center justify-center rounded-full bg-black/35 text-[10px] text-white"
-          data-frame-lock>🔒</span>
+    <button type="button" data-avatar-frame="${escapeFn(item.id)}" ${item.premiumRequired ? 'data-premium-required="1"' : ""}
+      title="${escapeFn(item.label)}" class="profile-avatar-frame-btn profile-style-choice-btn profile-appearance-tile">
+      <span class="profile-appearance-swatch profile-appearance-frame">
+        <span class="profile-frame-swatch profile-frame-swatch--${escapeFn(frameClassName(item.id))}" data-frame-swatch>
+          <img class="profile-frame-swatch-core" data-profile-design-avatar src="/brand/default-avatar.svg" alt="" width="31" height="31">
+          <span class="profile-frame-swatch-deco"></span>
+        </span>
       </span>
-      <span class="min-w-0 flex-1 text-left">
-        <span class="block font-semibold leading-tight">${item.label}</span>
-        <span class="block truncate text-[10px] text-neutral-500">${item.description}</span>
-      </span>
-    </span>
-  </button>
+      ${appearanceTitle(item)}${appearanceCheck}${appearanceLock("data-frame-lock")}
+    </button>
   `;
   const renderEmojiPackButton = (item) => `
-  <button type="button" data-emoji-background-pack="${item.id}" ${item.premiumRequired ? 'data-premium-required="1"'
-    : "" }
-    class="profile-emoji-pack-btn profile-style-choice-btn rounded-lg border border-neutral-200 px-2 py-1.5 text-xs">
-    <span class="flex min-w-0 items-center gap-2">
-      <span
-        class="profile-emoji-pack-swatch profile-emoji-pack-swatch--${emojiPackClassName(item.id)} relative inline-flex shrink-0 items-center justify-center rounded-md border"
-        style="${item.swatchStyle}" data-emoji-pack-swatch>
-        ${renderEmojiPackIcon(item.id, "profile-emoji-pack-svg")}
-        <span
-          class="pointer-events-none absolute inset-0 hidden items-center justify-center rounded-md bg-black/35 text-[10px] text-white"
-          data-emoji-pack-lock>🔒</span>
+    <button type="button" data-emoji-background-pack="${escapeFn(item.id)}" ${item.premiumRequired ? 'data-premium-required="1"' : ""}
+      title="${escapeFn(item.label)}" class="profile-emoji-pack-btn profile-style-choice-btn profile-appearance-tile">
+      <span class="profile-appearance-swatch profile-appearance-pattern" style="${escapeFn(item.swatchStyle)}" data-emoji-pack-swatch>
+        ${item.id === "none" ? "" : renderEmojiPackIcon(item.id, "profile-emoji-pack-svg").repeat(5)}
       </span>
-      <span class="min-w-0 flex-1 text-left">
-        <span class="block font-semibold leading-tight">${item.label}</span>
-        <span class="block truncate text-[10px] text-neutral-500">${item.description}</span>
-      </span>
-    </span>
-  </button>
+      ${appearanceTitle(item)}${appearanceCheck}${appearanceLock("data-emoji-pack-lock")}
+    </button>
   `;
   %>
   <!doctype html>
@@ -297,7 +292,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css' ], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2' ], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -313,7 +308,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["arcadia_painted", "default_dark", "maftun", "marble", "crimson_crown_2d", "forged_carbon"];
+      const featuredThemeKeys = ["scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {
@@ -362,7 +357,7 @@
                 </button>
               <% } %>
               <% if (key === "card") { %>
-                <button type="button" id="profile-mobile-preview" class="profile-button" aria-expanded="false" aria-controls="profile-card-preview-column">
+                <button type="button" id="profile-mobile-preview" class="profile-button" data-profile-preview-open aria-expanded="false" aria-controls="profile-card-preview-column">
                   <%- icon("eye") %> Предпросмотр
                 </button>
               <% } %>
@@ -571,13 +566,21 @@
                       <section class="profile-card-editor-panel hidden" data-card-editor-panel="design">
                         <div class="profile-card-editor-panel-head">
                           <h3 class="profile-card-editor-panel-title">Оформление</h3>
-                          <p class="profile-card-editor-panel-text">Выбери визуальный стиль визитки, настрой рамку и
-                            затем
-                            сохрани итоговый вариант.</p>
                         </div>
 
                         <div class="profile-workspace-design">
-                          <div class="profile-workspace-segment" role="group" aria-label="Оформление визитки">
+                          <div class="profile-theme-summary">
+                            <span class="profile-theme-summary-swatch" data-profile-theme-cover aria-hidden="true"></span>
+                            <div class="profile-theme-summary-copy">
+                              <span>Выбранная тема</span>
+                              <strong data-profile-theme-current>Obsidian Noir</strong>
+                            </div>
+                            <button type="button" id="profile-theme-preview" class="profile-button profile-button-text"
+                              data-profile-preview-open aria-expanded="false" aria-controls="profile-card-preview-column">
+                              <%- icon("eye") %> Предпросмотр
+                            </button>
+                          </div>
+                          <div class="profile-workspace-segment profile-appearance-tabs" role="group" aria-label="Оформление визитки">
                             <% [["themes", "Темы"], ["colors", "Цвет"], ["background", "Фон"], ["frame", "Рамка"], ["effects", "Эффекты"]]
                               .forEach(([key, label]) => { %>
                               <button type="button" data-profile-design-tab="<%= key %>" aria-pressed="<%= key === "themes" %>"><%= label %></button>
@@ -612,7 +615,7 @@
 
                           <div id="profile-card-emoji-background-wrap" class="hidden" data-profile-design-panel="background">
                             <h4 class="mb-2">Фоновые эмодзи</h4>
-                            <div id="profile-card-emoji-background-options" class="profile-style-choice-grid profile-style-choice-grid--compact">
+                            <div id="profile-card-emoji-background-options" class="profile-style-choice-grid profile-workspace-theme-gallery">
                               <% emojiBackgroundPacks.forEach((item) => { %>
                                 <%- renderEmojiPackButton(item) %>
                               <% }) %>
@@ -622,7 +625,7 @@
 
                           <div id="profile-card-frame-wrap" class="hidden" data-profile-design-panel="frame">
                             <h4 class="mb-2">Рамка аватара</h4>
-                            <div id="profile-card-frame-options" class="profile-style-choice-grid profile-style-choice-grid--compact">
+                            <div id="profile-card-frame-options" class="profile-style-choice-grid profile-workspace-theme-gallery">
                               <% avatarFrames.forEach((item) => { %>
                                 <%- renderFrameButton(item) %>
                               <% }) %>
@@ -631,9 +634,17 @@
                           </div>
 
                           <div class="hidden" data-profile-design-panel="effects">
-                            <p class="profile-card-editor-panel-text">Анимация и декоративные эффекты зависят от выбранной темы.</p>
-                            <label class="profile-settings-toggle-row mt-3 inline-flex cursor-pointer items-center justify-between gap-3">
-                              <span>Скрыть брендинг UNQX</span>
+                            <h4 class="mb-2">Эффекты темы</h4>
+                            <div class="profile-theme-effects">
+                              <div class="profile-theme-effects-cover" data-profile-theme-cover aria-hidden="true"></div>
+                              <div class="profile-theme-effects-copy">
+                                <strong data-profile-theme-current>Obsidian Noir</strong>
+                                <p>Движение и декоративные эффекты задаются темой.</p>
+                              </div>
+                            </div>
+                            <label class="profile-settings-toggle-row profile-theme-branding mt-3">
+                              <span class="profile-workspace-tile"><%- icon("card") %></span>
+                              <span><strong>Скрыть брендинг UNQX</strong><small>На публичной визитке</small></span>
                               <span class="relative inline-flex h-6 w-11 shrink-0 items-center">
                                 <input id="profile-card-show-branding" type="checkbox" class="peer sr-only" />
                                 <span class="block h-6 w-11 rounded-full bg-neutral-300 transition-colors peer-checked:bg-neutral-900"></span>
@@ -688,6 +699,9 @@
                       </section>
                     </div>
                     <div class="profile-card-editor-savebar">
+                      <button type="button" id="profile-card-preview-back" class="profile-button profile-button-text">
+                        <%- icon("edit") %> <span data-profile-preview-back-label>К оформлению</span>
+                      </button>
                       <p class="profile-card-editor-savehint" id="profile-card-save-status" role="status">Все изменения сохранены</p>
                       <button id="profile-card-save" type="button"
                         class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
@@ -697,13 +711,14 @@
                   </div>
                 </div>
 
-                <div class="profile-card-preview-column" id="profile-card-preview-column">
+                <div class="profile-card-preview-column" id="profile-card-preview-column" tabindex="-1">
                   <div class="profile-card-preview-shell">
                     <div class="profile-card-preview-head">
                       <div class="min-w-0">
                         <p class="profile-card-preview-eyebrow">Предпросмотр</p>
                         <p id="profile-preview-slug-label" class="profile-card-preview-slug">Черновик визитки</p>
                       </div>
+                      <span class="profile-preview-status" id="profile-preview-status">Черновик</span>
                       <a id="profile-preview-open-link" href="#" target="_blank" rel="noopener noreferrer"
                         class="profile-button profile-button-text">Открыть</a>
                     </div>
@@ -1453,6 +1468,24 @@
       </div>
     </div>
 
+    <div id="profile-wall-discussion" class="profile-wall-discussion" hidden>
+      <section class="profile-wall-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-wall-discussion-title" tabindex="-1">
+        <header class="profile-wall-sheet-header">
+          <div class="profile-wall-sheet-heading">
+            <h2 id="profile-wall-discussion-title">Комментарии <span id="profile-wall-discussion-count"></span></h2>
+            <button type="button" id="profile-wall-discussion-close" class="profile-button profile-button-icon" aria-label="Закрыть комментарии">
+              <%- icon("close") %>
+            </button>
+          </div>
+          <div class="profile-wall-post-context">
+            <span class="profile-workspace-tile"><%- icon("posts") %></span>
+            <div><strong id="profile-wall-discussion-date">К публикации</strong><p id="profile-wall-discussion-excerpt"></p></div>
+          </div>
+        </header>
+        <div id="profile-wall-discussion-content"></div>
+      </section>
+    </div>
+
     <div id="profile-wall-composer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
       <div id="profile-wall-composer-dialog" class="modal-panel w-full rounded-2xl bg-white p-4 sm:p-5"
         role="dialog" aria-modal="true" aria-labelledby="profile-wall-editor-title" tabindex="-1">
@@ -1826,7 +1859,7 @@
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&workspace=1"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2"></script>
   </body>
 
   </html>
