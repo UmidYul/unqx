@@ -1,0 +1,165 @@
+/* Applies to the existing UNQX workspace and preserves its controls. */
+.profile-workspace, .profile-wall-discussion {
+  --profile-ink: #1c1e22;
+  --profile-muted: #535f6f;
+  --profile-border: #dce2ea;
+  --profile-canvas: #f5f7fa;
+  --profile-blue: #1856b9;
+  --profile-blue-soft: #e8f0fc;
+  --profile-surface: #fff;
+  --cab-shadow: 0 5px 18px #2030450a, 0 1px 3px #25385508;
+}
+
+.profile-workspace {
+  grid-template-columns: 212px minmax(0, 1fr);
+  background: var(--profile-canvas) !important;
+}
+.profile-workspace-sidebar {
+  background: #fcfdfe;
+  border-right-color: #e0e5ec;
+  padding: 18px 13px 12px;
+}
+.profile-workspace-brand { margin-bottom: 21px; }
+.profile-workspace-brand span { color: #616d7f; }
+.profile-workspace-links { gap: 15px; }
+.profile-workspace.profile-dashboard .profile-nav-group > a.profile-tab-btn {
+  min-height: 38px !important;
+  border-radius: 11px !important;
+}
+.profile-workspace-links .profile-tab-btn { color: #364254; }
+.profile-workspace-links .profile-tab-btn .profile-icon { color: #607388; }
+.profile-workspace-links .profile-tab-btn[aria-current="page"] {
+  background: #e8f0fc !important;
+  color: #164b9e !important;
+}
+.profile-workspace-links .profile-tab-btn[aria-current="page"] .profile-icon { color: #1856b9; }
+.profile-workspace-top { background: #fcfdfeeb; border-bottom-color: #e0e5ec; }
+.profile-workspace-top-actions .profile-workspace-public { color: #1856b9 !important; }
+.profile-workspace-intro h1 {
+  color: var(--profile-ink);
+  font-size: 42px;
+  font-weight: 690;
+  letter-spacing: -.05em;
+}
+.profile-workspace-intro p { color: var(--profile-muted); }
+.profile-workspace-section-head h2 { color: var(--profile-ink); font-weight: 685; letter-spacing: -.032em; }
+.profile-workspace-surface,
+.profile-workspace.profile-dashboard .profile-card-editor-main,
+.profile-workspace.profile-dashboard .profile-settings-section,
+.profile-workspace.profile-dashboard .profile-card-preview-shell,
+.profile-workspace.profile-dashboard [data-tab-panel]:not(.profile-overview, .profile-workspace-flat) {
+  border-color: var(--profile-border);
+  border-radius: 21px;
+  box-shadow: var(--cab-shadow);
+}
+.profile-workspace :is(.profile-workspace-note,.profile-workspace-settings-user) { background: #fff; }
+.profile-workspace .profile-workspace-row + .profile-workspace-row { border-top-color: #e7ecf1; }
+.profile-workspace-tile { color: #205bb8; background: #edf3fd; }
+.profile-workspace-tile-violet { color: #4b5b74; background: #eef2f7; }
+.profile-workspace-tile-neutral { color: #4d6178; background: #eef2f7; }
+
+.profile-workspace.profile-dashboard .profile-workspace-identity {
+  padding: 21px;
+  border: 1px solid #4c5563;
+  border-radius: 24px;
+  color: #fbfcfe;
+  background: linear-gradient(143deg,#343d4b,#272d38 50%,#1b202a 100%);
+  box-shadow: 0 12px 27px #2432492c, inset 0 1px #ffffff20;
+}
+.profile-workspace.profile-dashboard .profile-workspace-name h2 { color: #fbfcfe; font-weight: 690; }
+.profile-workspace-person .profile-workspace-muted,
+.profile-workspace-address,
+.profile-workspace-person #profile-sidebar-expiry { color: #ced7e4; }
+.profile-workspace-name span { color: #8abaff; }
+.profile-workspace-person img { border-color: #ebf0f9; }
+.profile-workspace-person .profile-workspace-pill[data-plan="premium"] {
+  color: #f0dbb4 !important;
+  background: #f1ce8e21 !important;
+}
+.profile-workspace .profile-workspace-identity .profile-button-primary {
+  border-color: #f5f7fb !important;
+  background: #f5f7fb !important;
+  color: #202c40 !important;
+}
+.profile-workspace .profile-workspace-identity #profile-overview-share {
+  border-color: #f1f5fd46 !important;
+  background: #fff1 !important;
+  color: #f9fafe !important;
+}
+.profile-workspace .profile-workspace-address .profile-button { color: #a8ccff !important; }
+.profile-workspace-metrics { gap: 8px; }
+.profile-workspace-metric { background: #fff; }
+.profile-workspace-metric .profile-icon { color: #547399; }
+.profile-workspace-metric strong { color: #202732; font-weight: 675; }
+
+.profile-workspace.profile-dashboard :is(button, a).bg-neutral-900:not([disabled]),
+.profile-workspace.profile-dashboard :is(#profile-card-save, #profile-wall-open-composer, #profile-settings-save, #profile-add-slug-btn):not([disabled]),
+.profile-workspace .profile-button-primary {
+  background: #1856b9 !important;
+  border-color: #1856b9 !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 6px #214b8a22;
+}
+.profile-workspace .profile-button:not(.profile-button-primary) { border-radius: 999px; }
+.profile-workspace .profile-button-text { color: #1856b9; }
+.profile-workspace.profile-dashboard .profile-workspace-tabs {
+  border-radius: 14px;
+  border-color: #e0e7ef;
+  background: #edf1f6;
+}
+.profile-workspace.profile-dashboard .profile-workspace-tabs button[aria-pressed="true"],
+.profile-workspace .profile-workspace-segment button[aria-pressed="true"],
+.profile-workspace .profile-workspace-design .profile-appearance-tabs button[aria-pressed="true"] {
+  color: #1856b9 !important;
+  background: white !important;
+  border-color: #e0e8f5 !important;
+}
+.profile-workspace.profile-dashboard .profile-appearance-tile[aria-pressed="true"] {
+  border-color: #729bd5 !important;
+  background: #eff5fd !important;
+  color: #194e9f !important;
+}
+.profile-workspace.profile-dashboard .profile-appearance-tile { border-radius: 14px; }
+.profile-workspace.profile-dashboard .profile-card-editor-panel-title,
+.profile-workspace .profile-settings-section-title { font-weight: 685; letter-spacing: -.027em; }
+.profile-workspace .profile-workspace-dialog,
+.profile-wall-discussion .profile-wall-discussion-sheet,
+.profile-root-overlay [role="dialog"] { border-color: #dce2ea; }
+.profile-workspace .profile-wall-post-card,
+.profile-workspace .profile-wall-post {
+  border-color: #dce2ea !important;
+  box-shadow: var(--cab-shadow);
+}
+.profile-workspace :is(input,textarea,select):not([type='checkbox'], [type='radio'],[type='file']) {
+  border-color: #d6dee9 !important;
+}
+.profile-workspace .profile-workspace-account-row { color: #253044; }
+
+@media (max-width: 850px) {
+  .profile-workspace { display: block; }
+  .profile-workspace-intro h1 { font-size: 33px; }
+  .profile-workspace.profile-dashboard .profile-workspace-identity { padding: 14px; }
+  .profile-workspace .profile-workspace-mobile {
+    background: #fbfcfee8;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1px #dce3ef, 0 6px 17px #233b5e26;
+    backdrop-filter: blur(21px) saturate(135%);
+  }
+  .profile-workspace.profile-dashboard .profile-workspace-mobile :is([aria-current="page"], #profile-more-open.is-current) {
+    color: #1856b9 !important;
+    border-color: #e1e9f6 !important;
+    background: #eaf1fc !important;
+    box-shadow: inset 0 1px #ffffffda;
+  }
+}
+
+.profile-workspace .profile-workspace-identity #profile-sidebar-name { color: #fbfcfe !important; }
+.profile-workspace .profile-workspace-person #profile-sidebar-plan[data-plan="premium"] {
+  color: #f0dbb4 !important;
+  background: #f1ce8e21 !important;
+}
+.profile-workspace :is(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--profile-blue);
+  outline-offset: 2px;
+}

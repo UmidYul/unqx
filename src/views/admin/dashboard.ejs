@@ -37,6 +37,7 @@
     testimonials:    { title: "Отзывы",                desc: "Модерация и управление отзывами пользователей.",                             action: null },
     managers:        { title: "Менеджеры",             desc: "Управление доступом и правами менеджеров платформы.",                        action: null },
     activity:        { title: "Активность",             desc: "Лог действий пользователей: входы, обновления визиток, смены паролей.",      action: null },
+    broadcasts:      { title: "Рассылки", desc: "Сообщения в центр уведомлений UNQX", action: null },
     logs:            { title: "Логи системы",          desc: "Журнал событий, ошибок и действий администраторов.",                         action: null },
   };
   const _tabMeta = TAB_META[pageActiveTab] || { title: "Управление платформой", desc: "Мониторинг заявок, пользователей и маркетинговых инструментов.", action: null };
@@ -48,7 +49,7 @@
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css'] }) %>
+    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : [])] }) %>
   </head>
 
   <body class="antialiased" data-admin-layout="1" data-page="admin-dashboard"
@@ -2408,6 +2409,9 @@
               <div id="user-activity-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
             </section>
 
+            <% if (pageActiveTab === "broadcasts" && adminSession?.role === "admin") { %>
+              <%- include('../partials/admin-notification-broadcasts') %>
+            <% } %>
             <section id="tab-logs" class="<%= pageActiveTab === 'logs' ? '' : 'hidden' %> space-y-4">
               <article class="rounded-2xl border border-neutral-200 bg-white p-4 space-y-4">
                 <div>
@@ -3176,6 +3180,9 @@
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/vendor/chartjs/chart.umd.min.js') %>"></script>
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/card-view.js') %>"></script>
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-dashboard.js') %>"></script>
+        <% if (pageActiveTab === "broadcasts" && adminSession?.role === "admin") { %>
+          <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-notification-broadcasts.js') %>"></script>
+        <% } %>
         <% if (adminSession?.role !=='manager' ) { %>
           <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-features.js') %>"></script>
           <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-settings.js') %>"></script>

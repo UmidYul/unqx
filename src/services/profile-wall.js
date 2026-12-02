@@ -3,6 +3,7 @@ const { fromZonedTime, toZonedTime } = require("date-fns-tz");
 
 const { prisma } = require("../db/prisma");
 const { env } = require("../config/env");
+const { createActivity } = require("./cabinet-notifications");
 const { canCreateCard } = require("./profile");
 const { isPublicProfileVisible } = require("./subscription");
 const {
@@ -1226,12 +1227,20 @@ async function addWallPostLike({ ownerId, postId, viewerUserId }) {
   });
 
   try {
-    await prisma.profileWallPostLike.create({
-      data: {
-        postId: normalizedPostId,
-        userId: normalizedViewerUserId,
-      },
-    });
+    const data = { postId: normalizedPostId, userId: normalizedViewerUserId };
+    if (normalizedOwnerId === normalizedViewerUserId) {
+      await prisma.profileWallPostLike.create({ data });
+    } else {
+      await prisma.$transaction(async (tx) => {
+        await tx.profileWallPostLike.create({ data });
+        await createActivity(tx, {
+          ownerId: normalizedOwnerId,
+          actorId: normalizedViewerUserId,
+          type: "post_like",
+          postId: normalizedPostId,
+        });
+      });
+    }
   } catch (error) {
     if (String(error?.code || "") !== "P2002") {
       throw error;
@@ -1341,12 +1350,22 @@ async function addWallPostComment({ ownerId, postId, viewerUserId, content, scop
     }
   }
 
-  await prisma.profileWallPostComment.create({
-    data: {
+  await prisma.$transaction(async (tx) => {
+    const comment = await tx.profileWallPostComment.create({
+      data: {
+        postId: normalizedPostId,
+        userId: normalizedViewerUserId,
+        content: normalizedContent,
+      },
+      select: { id: true },
+    });
+    await createActivity(tx, {
+      ownerId: normalizedOwnerId,
+      actorId: normalizedViewerUserId,
+      type: "post_comment",
       postId: normalizedPostId,
-      userId: normalizedViewerUserId,
-      content: normalizedContent,
-    },
+      commentId: comment.id,
+    });
   });
 
   return normalizedScope === "owner"

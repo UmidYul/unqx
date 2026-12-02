@@ -2,6 +2,7 @@ const { createHash } = require("node:crypto");
 
 const express = require("express");
 
+const { createActivity } = require("../../services/cabinet-notifications");
 const { prisma } = require("../../db/prisma");
 const { asyncHandler } = require("../../middleware/async");
 const { getUserSession } = require("../../middleware/auth");
@@ -443,7 +444,7 @@ async function createTapEvent({
   visitorIp,
 }) {
   try {
-    await prisma.$executeRaw`
+    const [tap] = await prisma.$queryRaw`
       INSERT INTO tap_events (
         owner_slug,
         visitor_slug,
@@ -464,7 +465,11 @@ async function createTapEvent({
         ${city || null},
         ${country || null}
       )
+      RETURNING id
     `;
+    if (tap) {
+      await createActivity(prisma, { ownerId, actorId: visitorUserId, type: "tap", tapId: tap.id, ownerSlug, visitorSlug, source });
+    }
 
     if (ownerId && visitorUserId && ownerId !== visitorUserId && visitorSlug) {
       await prisma.$executeRaw`
@@ -493,23 +498,6 @@ async function createTapEvent({
           contact_user_id = EXCLUDED.contact_user_id,
           last_tap_at = now(),
           tap_count = user_contacts.tap_count + 1
-      `;
-
-      await prisma.$executeRaw`
-        INSERT INTO notifications (
-          user_id,
-          type,
-          title,
-          body,
-          data
-        )
-        VALUES (
-          ${ownerId},
-          'tap',
-          'Новый тап',
-          ${`${visitorSlug} открыл вашу визитку`},
-          ${JSON.stringify({ ownerSlug, visitorSlug, source })}
-        )
       `;
 
       void sendTapPushNotification({

@@ -3,10 +3,10 @@
 
 <head>
   <% const safeItems=Array.isArray(items) ? items : []; const pageBaseUrl=typeof baseUrl==="string" ? baseUrl : "" ; const leaderSession=typeof userSession !== "undefined" && userSession ? userSession : null; const isAuthenticated=Boolean(leaderSession && leaderSession.userId); const viewerName=isAuthenticated ? String(leaderSession.displayName || leaderSession.firstName || leaderSession.login || "UNQX User").trim() : "UNQX User"; const viewerLogin=isAuthenticated ? String(leaderSession.login || leaderSession.username || leaderSession.telegramUsername || "").replace(/^@+/, "").trim() : ""; const viewerAvatar=isAuthenticated ? String(leaderSession.avatarUrl || leaderSession.photoUrl || "/brand/default-avatar.svg").trim() : "/brand/default-avatar.svg"; const leadersJsonLd={ "@context": "https://schema.org", "@type": "ItemList", name: "UNQX Leaders", itemListOrder: "https://schema.org/ItemListOrderDescending", itemListElement: safeItems.slice(0, 10).map((item, index)=> ({ "@type": "ListItem", position: index + 1, url: item.profileUrl ? `${pageBaseUrl}${item.profileUrl}` : pageBaseUrl, name: item.name })) }; %>
-  <%- include('../partials/head', { title: title || 'UNQX Leaders | UNQX', description: description || 'Top 100 донатеров UNQX', image: typeof image === 'string' ? image : undefined, jsonLd: leadersJsonLd }) %>
+  <%- include('../partials/head', { styles: ['/css/public-refresh.css'], title: title || 'UNQX Leaders | UNQX', description: description || 'Top 100 донатеров UNQX', image: typeof image === 'string' ? image : undefined, jsonLd: leadersJsonLd }) %>
 </head>
 
-<body class="antialiased bg-neutral-50" data-page="unqx-leaders">
+<body data-route="unqx-leaders" class="public-refresh antialiased bg-neutral-50" data-page="unqx-leaders">
   <main class="mx-auto w-full max-w-6xl px-4 py-6">
     <section class="mb-4 rounded-xl border border-neutral-200 bg-white/90 p-2 shadow-sm backdrop-blur">
       <div class="flex flex-wrap items-center justify-between gap-2">

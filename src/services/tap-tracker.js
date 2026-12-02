@@ -1,6 +1,7 @@
 const { createHash, randomUUID } = require("node:crypto");
 const { Prisma } = require("@prisma/client");
 
+const { createActivity } = require("./cabinet-notifications");
 const { prisma } = require("../db/prisma");
 const { getUserSession } = require("../middleware/auth");
 const { detectDevice } = require("./ua");
@@ -182,7 +183,7 @@ async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId,
       ? { city: resolvedCity, country: "" }
       : await resolveGeoByIp(visitorIp);
 
-    await prisma.$executeRaw`
+    const [tap] = await prisma.$queryRaw`
       INSERT INTO tap_events (
         owner_slug,
         visitor_slug,
@@ -211,7 +212,11 @@ async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId,
           AND te.visitor_ip IS NOT DISTINCT FROM ${visitorIp || null}
           AND te.created_at >= now() - interval '5 seconds'
       )
+      RETURNING id
     `;
+    if (tap) {
+      await createActivity(prisma, { ownerId, actorId: viewerUserId, type: "tap", tapId: tap.id, ownerSlug, visitorSlug, source });
+    }
   } catch (error) {
     console.error("[tap-tracker] failed to write tap event", {
       ownerSlug,
@@ -252,23 +257,6 @@ async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId,
         contact_user_id = EXCLUDED.contact_user_id,
         last_tap_at = now(),
         tap_count = user_contacts.tap_count + 1
-    `;
-
-    await prisma.$executeRaw`
-      INSERT INTO notifications (
-        user_id,
-        type,
-        title,
-        body,
-        data
-      )
-      VALUES (
-        ${ownerId},
-        'tap',
-        'New tap',
-        ${`${visitorSlug} opened your card`},
-        ${JSON.stringify({ ownerSlug, visitorSlug, source })}
-      )
     `;
 
     void sendTapPushNotification({

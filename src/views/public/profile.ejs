@@ -292,7 +292,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2' ], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2', '/css/profile-refresh.css', '/css/notification-ui.css' ], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -303,7 +303,7 @@
       const icon = (name) => `<svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
       const groups = [
         ["Кабинет", [["overview", "Профиль", "home"], ["slugs", "Мои UNQ", "numbers"], ["card", "Визитка", "card"],
-          ["posts", "Посты", "posts"], ["wishlist", "Список желаний", "heart"], ["community", "Сообщество", "people"]]],
+          ["posts", "Посты", "posts"], ["wishlist", "Список желаний", "heart"], ["community", "Сообщество", "people"], ["notifications", "Уведомления", "bell"]]],
         ["Управление", [["analytics", "Аналитика", "chart"], ["requests", "Заявки", "list"],
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
@@ -317,6 +317,7 @@
         card: ["Моя визитка", "Редактируй данные и оформление публичной визитки."],
         posts: ["Мои посты", "Публикуй новости и управляй обсуждениями."],
         wishlist: ["Список желаний", "Решай, какие желания видны на публичной визитке."],
+        notifications: ["Уведомления", "Нет непрочитанных"],
         community: ["Сообщество", "Подписчики, подписки и уведомления."],
         analytics: ["Аналитика", "Просмотры, переходы и активность на визитке."],
         requests: ["Заявки", "Отслеживай статус своих заявок."],
@@ -331,6 +332,9 @@
       <%- include('../partials/profile-navigation', { groups, icon }) %>
       <div class="profile-workspace-main">
         <header class="profile-workspace-top">
+          <a href="#overview" data-tab-target="overview" class="profile-notice-back hidden" aria-label="Вернуться в профиль">
+            <%- icon("chevron") %>
+          </a>
           <a class="profile-workspace-mobile-brand" href="/" aria-label="UNQX · На главную">
             <img src="/brand/logojjs.svg" alt="UNQX" width="87" height="35">
           </a>
@@ -339,7 +343,7 @@
             <a data-profile-public-link class="profile-button profile-button-text profile-workspace-public hidden" target="_blank" rel="noopener noreferrer">
               <%- icon("external") %> Публичный просмотр
             </a>
-            <button id="profile-notifications-open" class="profile-button profile-button-icon" type="button" aria-label="Уведомления">
+            <button id="profile-notifications-open" class="profile-button profile-button-icon" type="button" aria-label="Уведомления" aria-controls="profile-notice-feed">
               <%- icon("bell") %><span id="profile-notifications-dot" class="hidden"></span>
             </button>
             <a href="#settings" class="profile-workspace-top-user" aria-label="Настройки аккаунта">
@@ -350,7 +354,12 @@
         <div class="profile-workspace-content">
           <% Object.entries(pages).forEach(([key, [heading, description]]) => { %>
             <header class="profile-workspace-intro<%= key === "overview" ? "" : " hidden" %>" data-profile-intro="<%= key %>">
-              <div><h1><%= heading %></h1><p><%= description %></p></div>
+              <div><h1><%= heading %></h1><p<% if (key === "notifications") { %> id="profile-notice-unread"<% } %>><%= description %></p></div>
+              <% if (key === "notifications") { %>
+                <button type="button" id="profile-notice-read-all" class="profile-button" disabled>
+                  <%- icon("check") %> Прочитать всё
+                </button>
+              <% } %>
               <% if (key === "posts") { %>
                 <button id="profile-wall-open-composer" type="button" class="profile-button profile-button-primary" disabled>
                   <%- icon("plus") %><span id="profile-wall-open-label">Новый пост</span>
@@ -861,6 +870,8 @@
               </button>
             </div>
           </article>
+
+          <%- include('../partials/profile-notifications', { icon }) %>
 
           <article data-tab-panel="community"
             class="profile-tab-panel hidden min-w-0 rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5">

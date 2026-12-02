@@ -236,7 +236,7 @@ describe("home page", () => {
     expect(html).toContain('class="calc-result-logo"');
     expect(html).toContain('id="order-modal-root"');
     expect(html).toContain('id="order-modal-close-top"');
-    expect(html).toContain('<body class="antialiased" style="background-color: #FAFAFA;">');
+    expect(html).toContain('<body class="unqx-home antialiased"');
     expect(html).toContain('data-page="public-home" style="background-color: #FAFAFA;"');
     expect(html).not.toContain("UNQX&nbsp;Leaders");
     expect(html).not.toContain("pointer-events-none fixed inset-0");
@@ -291,17 +291,17 @@ describe("home page", () => {
     expect(html).toMatch(/5 минут[ау]? назад/);
   });
 
-  test("renders latest UNQ and views ranking with shared showcase UI", async () => {
+  test("renders latest UNQ and the daily views podium", async () => {
     const html = await renderHomeTemplateWithShowcaseCards();
 
     expect(html).toContain('id="latest-slack"');
     expect(html).toContain('id="weekly-top-views"');
     expect(html).toContain("home-latest-unq-list");
     expect(html).toContain("home-latest-unq-card");
-    expect(html).toContain("home-showcase-card");
-    expect(html).toContain("home-showcase-score");
+    expect(html).toContain("home-podium-card");
+    expect(html).toContain("home-view-count");
     expect(html).toContain('class="mt-3 text-3xl font-bold tracking-tight text-neutral-900 md:text-4xl">Последние созданные UNQ</h2>');
-    expect(html).toContain('class="mt-3 text-3xl font-bold tracking-tight text-neutral-900 md:text-4xl">Рейтинг по просмотрам</h2>');
+    expect(html).toContain("<h2>Рейтинг по просмотрам</h2>");
     expect(html).toContain("unqx.uz/AKL444");
     expect(html).toContain("unqx.uz/ZZZ777");
     expect(html).toContain("unqx.uz/MUK111");
@@ -310,7 +310,7 @@ describe("home page", () => {
     expect(html).not.toContain("@suxrob");
     expect(html).toContain("unqx.uz/KHK007");
     expect(html).toContain("home-showcase-item--rank-1");
-    expect(html).toContain("home-showcase-rank-crown");
+    expect(html).toContain("home-place-label");
     expect(html).toContain(">1 289<");
   });
 
@@ -377,25 +377,12 @@ describe("home page", () => {
     expect(styles).toContain("border: 2px solid #000000 !important;");
   });
 
-  test("home showcase ranking sections use compact reference cards", () => {
-    const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "public-card.css"), "utf-8");
+  test("home podium highlights first place and switches to ranked rows on mobile", () => {
+    const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "home-refresh.css"), "utf-8");
 
-    expect(styles).toContain("[data-page=\"public-home\"] .home-showcase-heading");
-    expect(styles).toContain("background-image: none;");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-latest-unq-list");
-    expect(styles).toContain("flex-wrap: nowrap;");
-    expect(styles).toContain("box-shadow: none;");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-latest-unq-card");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-showcase-item--rank-1 .home-showcase-rank");
-    expect(styles).toContain("background: #f2c94c;");
-    expect(styles).toContain("border: 2px solid #000000;");
-    expect(styles).toContain("transform: translateY(-50%);");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-showcase-rank-crown");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-showcase-rank");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-showcase-card");
-    expect(styles).toContain("border-radius: 30px;");
-    expect(styles).toContain("[data-page=\"public-home\"] .home-showcase-score");
-    expect(styles).toContain("background: transparent;");
+    expect(styles).toMatch(/\.home-podium-item\[data-place="1"\] \{[^}]*grid-column: 2;/);
+    expect(styles).toContain('[data-place="1"] .home-podium-card { min-height: 284px; }');
+    expect(styles).toMatch(/@media \(max-width: 767px\) \{[\s\S]*?\.home-rating \.home-podium-item \{ grid-column: auto; grid-row: auto; \}/);
   });
 
   test("flash sale client source shares countdown wiring, flash modal tone, and hero pricing follow-up", () => {

@@ -13,11 +13,11 @@
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: title || "UNQ Directory" , description: description || "Каталог UNQX" ,
+    <%- include('../partials/head', { styles: ['/css/public-refresh.css'], title: title || "UNQ Directory" , description: description || "Каталог UNQX" ,
       image: typeof image==='string' ? image : undefined, noindex: false, jsonLd }) %>
   </head>
 
-  <body class="bg-neutral-50 antialiased">
+  <body data-route="directory" class="public-refresh bg-neutral-50 antialiased">
     <main class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6">
       <div class="mb-4 flex items-center justify-between">
         <a href="/"

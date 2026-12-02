@@ -3,10 +3,10 @@
 <html lang="ru">
 
 <head>
-  <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css'], image: typeof image==='string' ? image : undefined, ogType: 'website' }) %>
+  <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/public-refresh.css'], image: typeof image==='string' ? image : undefined, ogType: 'website' }) %>
 </head>
 
-<body class="antialiased" style="background-color: #FAFAFA;">
+<body data-route="posts" class="public-refresh antialiased" style="background-color: #FAFAFA;">
   <main class="public-posts-page relative min-h-screen overflow-hidden" data-page="public-home" style="background-color: #FAFAFA;">
     <div class="relative z-10">
       <nav class="site-header fixed left-0 right-0 top-0 z-50 border-b border-neutral-200 bg-white/80 backdrop-blur-md">

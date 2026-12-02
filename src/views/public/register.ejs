@@ -2,11 +2,11 @@
 <html lang="ru">
 
 <head>
-  <%- include('../partials/head', { title: title || "Регистрация | UNQX" , description: typeof description==='string' ?
+  <%- include('../partials/head', { styles: ['/css/public-refresh.css'], title: title || "Регистрация | UNQX" , description: typeof description==='string' ?
     description : undefined, noindex: true }) %>
 </head>
 
-<body class="antialiased bg-neutral-50">
+<body data-route="register" class="public-refresh antialiased bg-neutral-50">
   <main class="mx-auto flex min-h-screen w-full max-w-md items-center px-4 py-10">
     <form id="register-form" class="w-full rounded-2xl border border-neutral-200 bg-white p-5">
       <a href="/"

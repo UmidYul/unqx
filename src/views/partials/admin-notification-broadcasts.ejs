@@ -1,0 +1,96 @@
+<section id="tab-broadcasts" class="notification-ui broadcast-surface">
+  <%- include('./profile-icons') %>
+  <div class="notice-segments" role="group" aria-label="Разделы рассылок">
+    <button type="button" data-broadcast-section="compose" aria-pressed="true">Новая рассылка</button>
+    <button type="button" data-broadcast-section="history" aria-pressed="false">История</button>
+  </div>
+  <p id="broadcast-status" class="notice-status" role="status"></p>
+  <form id="broadcast-compose">
+    <div class="broadcast-fields">
+      <div class="broadcast-edit">
+        <section class="broadcast-pane">
+          <h2>Сообщение</h2>
+          <label class="broadcast-field">Заголовок
+            <input name="title" placeholder="Заголовок уведомления" maxlength="120" required>
+            <small data-broadcast-count="title">0/120</small>
+          </label>
+          <label class="broadcast-field">Текст
+            <textarea name="body" placeholder="Напишите сообщение" rows="4" maxlength="512" required></textarea>
+            <small data-broadcast-count="body">0/512</small>
+          </label>
+          <label class="broadcast-field">По нажатию
+            <select name="target">
+              <option value="">Отметить прочитанным</option>
+              <option value="overview">Открыть профиль</option>
+              <option value="card">Открыть визитку</option>
+              <option value="posts">Открыть посты</option>
+              <option value="credit">Открыть кредит</option>
+              <option value="settings">Открыть настройки</option>
+            </select>
+          </label>
+        </section>
+        <section class="broadcast-pane">
+          <h2>Аудитория</h2>
+          <div class="broadcast-audience">
+            <label class="broadcast-field">Тариф
+              <select name="plan">
+                <option value="all">Все тарифы</option>
+                <option value="none">Без подписки</option>
+                <option value="premium">Premium</option>
+              </select>
+            </label>
+            <label class="broadcast-field">Аккаунты
+              <select name="status">
+                <option value="active">Активные</option>
+                <option value="all">Все</option>
+                <option value="blocked">Заблокированные</option>
+                <option value="deactivated">Деактивированные</option>
+              </select>
+            </label>
+          </div>
+          <div class="broadcast-total"><span>Получатели</span><strong id="broadcast-count" aria-live="polite">—</strong></div>
+        </section>
+      </div>
+      <aside class="broadcast-pane">
+        <h2>Предпросмотр</h2>
+        <p>Как уведомление выглядит в кабинете</p>
+        <div class="broadcast-preview-card">
+          <strong>Уведомления</strong>
+          <div class="notice-row is-unread">
+            <span class="notice-avatar" aria-hidden="true">UNQX</span>
+            <span class="notice-copy"><strong id="broadcast-preview-title">Заголовок</strong><span id="broadcast-preview-body">Текст уведомления</span></span>
+            <span class="notice-meta"><time id="broadcast-preview-time"></time><span class="notice-dot"></span></span>
+          </div>
+        </div>
+        <div class="broadcast-preview-target"><span>По нажатию</span><strong id="broadcast-preview-target">Отметить прочитанным</strong></div>
+      </aside>
+    </div>
+    <footer class="broadcast-actions">
+      <span class="broadcast-channel">Канал · В кабинете</span>
+      <button class="broadcast-button" type="submit" value="draft">Сохранить черновик</button>
+      <button id="broadcast-review" class="broadcast-button is-primary" type="submit" value="review">Перейти к отправке</button>
+    </footer>
+  </form>
+  <section id="broadcast-history" class="broadcast-pane broadcast-history" hidden>
+    <h2>История рассылок</h2>
+    <table>
+      <thead><tr><th scope="col">Сообщение</th><th scope="col">Получатели</th><th scope="col">Статус</th></tr></thead>
+      <tbody id="broadcast-history-rows"></tbody>
+    </table>
+    <div class="broadcast-actions">
+      <button id="broadcast-history-prev" class="broadcast-button" type="button" hidden>Назад</button>
+      <button id="broadcast-history-next" class="broadcast-button" type="button" hidden>Далее</button>
+    </div>
+  </section>
+  <dialog id="broadcast-confirm" class="broadcast-pane broadcast-dialog" aria-labelledby="broadcast-confirm-heading">
+    <h2 id="broadcast-confirm-heading">Отправить рассылку?</h2>
+    <p id="broadcast-confirm-title"></p>
+    <div class="broadcast-total"><span>Получатели</span><strong id="broadcast-confirm-count"></strong></div>
+    <div class="broadcast-preview-target"><span>Канал</span><strong>В кабинете</strong></div>
+    <p id="broadcast-confirm-error" role="alert"></p>
+    <form class="broadcast-actions" method="dialog">
+      <button id="broadcast-cancel" type="submit" class="broadcast-button">Редактировать</button>
+      <button id="broadcast-send" type="button" class="broadcast-button is-primary">Отправить</button>
+    </form>
+  </dialog>
+</section>

@@ -10,7 +10,7 @@ const bcrypt = require("bcryptjs");
 
 const { prisma } = require("../../db/prisma");
 const { env } = require("../../config/env");
-const { requireStaffApi } = require("../../middleware/auth");
+const { requireAdminApi, requireStaffApi } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/async");
 const { adminApiRateLimit } = require("../../middleware/rate-limit");
 const { requireSameOrigin } = require("../../middleware/same-origin");
@@ -27,6 +27,15 @@ const {
   isReservedSlugPath,
   normalizeAssignableSlug,
 } = require("../../services/slug");
+const { ID_PATTERN } = require("../../services/cabinet-notifications");
+const {
+  normalizeAudience,
+  normalizeDraft,
+  estimateRecipients,
+  listBroadcasts,
+  saveBroadcast,
+  sendBroadcast,
+} = require("../../services/notification-broadcasts");
 const { getGlobalStats } = require("../../services/stats");
 const { calculateSlugPrice, getSlugPricingConfig } = require("../../services/slug-pricing");
 const {
@@ -2530,6 +2539,40 @@ router.use((req, res, next) => {
   }
   next();
 });
+
+router.get("/notification-broadcasts", requireAdminApi, asyncHandler(async (req, res) => {
+  const page = Math.min(4000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
+  res.set("Cache-Control", "no-store");
+  res.json(await listBroadcasts(page));
+}));
+
+router.get("/notification-broadcasts/estimate", requireAdminApi, asyncHandler(async (req, res) => {
+  const audience = normalizeAudience(req.query);
+  if (!audience) return res.status(400).json({ error: "Проверьте фильтры аудитории." });
+  res.set("Cache-Control", "no-store");
+  res.json({ count: await estimateRecipients(audience) });
+}));
+
+router.post("/notification-broadcasts", requireAdminApi, asyncHandler(async (req, res) => {
+  const draft = normalizeDraft(req.body);
+  if (!draft) return res.status(400).json({ error: "Проверьте заголовок, текст и аудиторию рассылки." });
+
+  const actor = String(req.session.admin.login || "admin").slice(0, 190);
+  const saved = await saveBroadcast(draft, actor);
+  if (!saved) return res.status(409).json({ error: "Черновик изменился. Откройте его снова." });
+  res.json(saved);
+}));
+
+router.post("/notification-broadcasts/:id/send", requireAdminApi, asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { revision, count } = req.body || {};
+  if (!ID_PATTERN.test(id) || !Number.isInteger(revision) || revision < 1
+    || !Number.isInteger(count) || count < 1 || count > 2147483647) {
+    return res.status(400).json({ error: "Проверьте черновик и число получателей." });
+  }
+  const result = await sendBroadcast({ id, revision, count });
+  res.status(result.error ? 409 : 200).json(result);
+}));
 
 router.get(
   "/auctions",

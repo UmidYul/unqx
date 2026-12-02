@@ -184,11 +184,11 @@
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css'],
+    <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/home-refresh.css'],
       image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd }) %>
   </head>
 
-  <body class="antialiased" style="background-color: #FAFAFA;">
+  <body class="unqx-home antialiased" style="background-color: #FAFAFA;">
     <main class="relative min-h-screen overflow-hidden" data-page="public-home" style="background-color: #FAFAFA;">
       <div class="relative z-10">
         <nav
@@ -873,50 +873,52 @@
 
                 <% if (homeBlockVisible("homepage_views_ranking_visible")) { %>
                 <section id="weekly-top-views" class="home-content-section px-6 py-16" data-observe-reveal>
-                  <div class="mx-auto max-w-6xl">
-                    <p class="font-mono text-xs uppercase tracking-[0.18em] text-neutral-400">Топ 3 дня</p>
-                    <h2 class="mt-3 text-3xl font-bold tracking-tight text-neutral-900 md:text-4xl">Рейтинг по просмотрам</h2>
-
+                  <div class="home-rating mx-auto max-w-6xl">
+                    <header class="home-rating-head">
+                      <p class="home-range">Топ 3 дня</p>
+                      <h2>Рейтинг по просмотрам</h2>
+                    </header>
                     <% if (!weeklyViewsTopList.length) { %>
-                      <div class="mt-8 rounded-2xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
-                        За эту неделю пока нет данных по просмотрам.
-                      </div>
-                      <% } else { %>
-                        <div class="home-showcase-list">
-                          <% weeklyViewsTopList.forEach((item, index)=> {
-                            const rankNumber = index + 1;
-                            const slugs = (Array.isArray(item.slugs) ? item.slugs : []).filter(Boolean);
-                            const primaryWeeklySlug = String(item.primarySlug || slugs[0] || "").trim();
-                            const weeklyViewsCount = Number(item.views || 0).toLocaleString('ru-RU');
-                          %>
-                            <a href="/<%= encodeURIComponent(item.primarySlug || (Array.isArray(item.slugs) ? item.slugs[0] : '')) %>"
-                              aria-label="Открыть профиль <%= item.name %>"
-                              class="home-showcase-item home-showcase-item--views home-showcase-item--rank-<%= rankNumber %> interactive-card">
-                              <span class="home-showcase-rank"><%= rankNumber %><% if (rankNumber === 1) { %><span class="home-showcase-rank-crown" aria-hidden="true">♛</span><% } %></span>
-                              <span class="home-showcase-card">
-                                <img src="<%= item.avatarUrl || '/brand/default-avatar.svg' %>" alt="<%= item.name %>"
-                                  onerror="this.onerror=null;this.src='/brand/default-avatar.svg';"
-                                  class="home-showcase-avatar" />
-                                <span class="home-showcase-copy">
-                                  <span class="home-showcase-name-row">
-                                    <span class="home-showcase-name"><%= item.name %></span>
-                                    <% if (item.isVerified) { %>
-                                      <svg class="home-showcase-verified" viewBox="0 0 24 24" aria-hidden="true"
-                                        fill="currentColor" title="Верифицированный аккаунт">
-                                        <path
-                                          d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z">
-                                        </path>
-                                      </svg>
-                                    <% } %>
-                                  </span>
-                                  <span class="home-showcase-slug">unqx.uz/<%= primaryWeeklySlug || "UNQ" %></span>
+                      <p class="mt-6 text-sm text-neutral-500">За сегодня пока нет данных по просмотрам.</p>
+                    <% } else { %>
+                      <ol class="home-podium">
+                        <% weeklyViewsTopList.forEach((item, index) => {
+                          const place = index + 1;
+                          const slugs = (Array.isArray(item.slugs) ? item.slugs : []).filter(Boolean);
+                          const slug = String(item.primarySlug || slugs[0] || "").trim();
+                          const views = Math.max(0, Number(item.views) || 0);
+                          const unit = new Intl.PluralRules('ru').select(views);
+                        %>
+                          <li class="home-podium-item home-showcase-item--rank-<%= place %>" data-place="<%= place %>">
+                            <a href="/<%= encodeURIComponent(slug) %>" class="home-podium-card">
+                              <span class="home-place-label"><span class="home-place-dot" aria-hidden="true"></span><%= place %>-е место</span>
+                              <span class="home-profile-arrow" aria-hidden="true">
+                                <svg class="home-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+                              </span>
+                              <span class="home-avatar-ring">
+                                <img src="<%= item.avatarUrl || '/brand/default-avatar.svg' %>" alt=""
+                                  onerror="this.onerror=null;this.src='/brand/default-avatar.svg';" class="home-avatar" loading="lazy" />
+                              </span>
+                              <span class="home-identity">
+                                <span class="home-name"><%= item.name %>
+                                  <% if (item.isVerified) { %>
+                                    <svg class="home-showcase-verified" viewBox="0 0 24 24" role="img" aria-label="Верифицированный аккаунт" fill="currentColor">
+                                      <path d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z"/>
+                                    </svg>
+                                  <% } %>
                                 </span>
-                                <span class="home-showcase-score"><%= weeklyViewsCount %></span>
+                                <span class="home-profile-link">unqx.uz/<%= slug || "UNQ" %></span>
+                              </span>
+                              <span class="home-views">
+                                <svg class="home-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                                <span class="home-view-count"><%= views.toLocaleString('ru-RU') %></span>
+                                <span class="home-view-unit"><%= unit === 'one' ? 'просмотр' : unit === 'few' ? 'просмотра' : 'просмотров' %></span>
                               </span>
                             </a>
-                            <% }) %>
-                        </div>
-                        <% } %>
+                          </li>
+                        <% }) %>
+                      </ol>
+                    <% } %>
                   </div>
                 </section>
                 <% } %>
@@ -1027,57 +1029,44 @@
 
                 <%- include('../partials/order-modal') %>
 
-                  <footer class="border-t border-neutral-200 px-6 py-16">
-                    <div class="mx-auto max-w-6xl">
-                      <div class="flex flex-col items-start justify-between gap-10 md:flex-row md:items-end">
-                        <div>
-                          <div class="home-footer-brand-row">
-                            <% if (footerPartnerList.length) { %>
-                              <div class="home-ad-grid" aria-label="Партнёры UNQX">
-                                <% footerPartnerList.forEach((banner)=> { %>
-                                  <a
-                                    href="<%= banner.targetUrl %>"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="home-ad-card"
-                                    aria-label="Открыть сайт партнёра">
-                                    <img
-                                      src="<%= banner.imageUrl %>"
-                                      alt="Партнёр UNQX"
-                                      loading="lazy"
-                                      class="home-ad-logo" />
-                                  </a>
-                                <% }) %>
-                              </div>
-                            <% } %>
-                          </div>
-                          <p class="mt-2 text-sm text-neutral-400">Цифровая визитка нового поколения</p>
-                        </div>
-
-                        <div class="flex flex-wrap gap-8 text-sm text-neutral-400">
-                          <a href="/directory" class="transition-colors hover:text-neutral-900">Резиденты</a>
-                          <a href="/guides" class="transition-colors hover:text-neutral-900">Инструкции</a>
-                          <% if (leaderboardEnabled) { %><a href="/leaderboard"
-                              class="whitespace-nowrap transition-colors hover:text-neutral-900">UNQ&nbsp;ELITE</a>
-                            <% } %>
-                              <a href="/terms" class="transition-colors hover:text-neutral-900">Условия</a>
-                              <a href="/policy" class="transition-colors hover:text-neutral-900">Политика</a>
-                              <a href="/child-safety" class="transition-colors hover:text-neutral-900">Child Safety</a>
-                        </div>
-
-                        <p class="hidden text-4xl font-bold tracking-tight text-neutral-200 md:block">unqx.uz</p>
-                      </div>
-
-                      <div class="mt-12 border-t border-neutral-200 pt-6">
-                        <% if (supportPhone) { %>
-                          <p class="mb-2 text-xs text-neutral-400">Телефон: <a href="tel:<%= supportPhoneHref %>"
-                              class="underline transition-colors hover:text-neutral-700">
-                              <%= supportPhone %>
-                            </a></p>
+                  <footer class="home-footer-section">
+                    <div class="home-site-footer mx-auto max-w-6xl">
+                      <div class="home-footer-core">
+                        <div class="home-brand">
+                          <% if (footerPartnerList.length) { %>
+                            <div class="home-footer-partners" aria-label="Партнёры UNQX">
+                              <% footerPartnerList.forEach((banner, index) => { %>
+                                <a class="home-partner-mark" href="<%= banner.targetUrl %>" target="_blank" rel="noopener noreferrer"
+                                  aria-label="Открыть сайт партнёра UNQX <%= index + 1 %>">
+                                  <img src="<%= banner.imageUrl %>" alt="" loading="lazy" />
+                                </a>
+                              <% }) %>
+                            </div>
                           <% } %>
-                            <p class="text-xs text-neutral-400">&copy; 2026 <%= platformName %> · <%=
-                                  String(pagePublicSettings.contact_address || "Ташкент, Узбекистан" ) %>
-                            </p>
+                          <p class="home-tagline">Цифровая визитка нового поколения</p>
+                        </div>
+                        <nav class="home-footer-nav" aria-label="Ссылки в подвале">
+                          <a href="/directory">Резиденты</a>
+                          <a href="/guides">Инструкции</a>
+                          <% if (leaderboardEnabled) { %><a href="/leaderboard">UNQ&nbsp;ELITE</a><% } %>
+                          <a href="/terms">Условия</a>
+                          <a href="/policy">Политика</a>
+                          <a href="/child-safety">Child Safety</a>
+                        </nav>
+                        <span class="home-domain">unqx.uz</span>
+                      </div>
+                      <div class="home-footer-meta">
+                        <% if (supportPhone) { %>
+                          <a class="home-contact" href="tel:<%= supportPhoneHref %>">
+                            <span class="home-contact-icon" aria-hidden="true">
+                              <svg class="home-phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2Z"/></svg>
+                            </span>
+                            <span class="home-contact-label">Телефон</span>
+                            <span class="home-contact-number"><%= supportPhone %></span>
+                            <svg class="home-contact-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                          </a>
+                        <% } %>
+                        <p class="home-legal-copy">&copy; 2026 <%= platformName %> · <%= String(pagePublicSettings.contact_address || "Ташкент, Узбекистан") %></p>
                       </div>
                     </div>
                   </footer>

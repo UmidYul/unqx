@@ -6,6 +6,7 @@ const { prisma } = require("../../db/prisma");
 const { env } = require("../../config/env");
 const { asyncHandler } = require("../../middleware/async");
 const { requireUserApi, getUserSession, logoutUserSession } = require("../../middleware/auth");
+const { listNotifications, markNotificationsRead, ID_PATTERN } = require("../../services/cabinet-notifications");
 const { logUserActivity } = require("../../utils/user-activity");
 const { requireSameOrigin } = require("../../middleware/same-origin");
 const { requireCsrfToken } = require("../../middleware/csrf");
@@ -32,6 +33,7 @@ const {
   isWallStorageMissing,
   canUseWall,
   getWallSummary,
+  getOwnerWallPostItem,
   listWallPostsByOwner,
   createWallPost,
   updateWallPostContentAsOwner,
@@ -1234,6 +1236,28 @@ router.get(
   }),
 );
 
+router.get("/notifications", asyncHandler(async (req, res) => {
+  const user = await getCurrentUser(req);
+  if (!assertUserActive(user, res)) return;
+  const { category = "all", cursor = null, summary } = req.query;
+  if (!["all", "activity", "payments", "unqx"].includes(category) || (cursor !== null && (typeof cursor !== "string" || !ID_PATTERN.test(cursor)))) {
+    return res.status(400).json({ error: "Некорректный фильтр уведомлений." });
+  }
+  res.set("Cache-Control", "no-store");
+  res.json(await listNotifications(user.id, { category, cursor, summary: summary === "1" }));
+}));
+
+router.post("/notifications/read", asyncHandler(async (req, res) => {
+  const user = await getCurrentUser(req);
+  if (!assertUserActive(user, res)) return;
+  const { id, all } = req.body || {};
+  if (all !== true && (typeof id !== "string" || !ID_PATTERN.test(id))) {
+    return res.status(400).json({ error: "Выберите уведомление." });
+  }
+  await markNotificationsRead(user.id, all === true ? null : id);
+  res.json({ ok: true });
+}));
+
 router.post(
   "/follows/notifications/read-all",
   asyncHandler(async (req, res) => {
@@ -1510,6 +1534,18 @@ router.post(
     }
   }),
 );
+
+router.get("/wall-posts/:postId", asyncHandler(async (req, res) => {
+  const user = await getCurrentUser(req);
+  if (!assertUserActive(user, res) || !assertPlanAllowsWall(user, res)) return;
+  if (!ID_PATTERN.test(req.params.postId)) return res.status(404).json({ error: "Пост недоступен." });
+  try {
+    res.json({ item: await getOwnerWallPostItem({ ownerId: user.id, postId: req.params.postId, viewerUserId: user.id }) });
+  } catch (error) {
+    if (error.code === "WALL_POST_NOT_FOUND") return res.status(404).json({ error: "Пост недоступен." });
+    throw error;
+  }
+}));
 
 router.patch(
   "/wall-posts/:postId",

@@ -14,11 +14,11 @@
     };
     %>
     <%- include('../partials/head', { title: title || 'Топ визиток недели · UNQX' , description: description
-      || 'Топ визиток UNQX' , image: typeof image==='string' ? image : undefined, styles: ['/css/public-card.css'],
+      || 'Топ визиток UNQX' , image: typeof image==='string' ? image : undefined, styles: ['/css/public-card.css', '/css/public-refresh.css'],
       jsonLd: leaderboardJsonLd }) %>
 </head>
 
-<body class="antialiased bg-neutral-50" data-page="leaderboard" data-period="<%= period %>" data-type="<%= type %>">
+<body data-route="leaderboard" class="public-refresh antialiased bg-neutral-50" data-page="leaderboard" data-period="<%= period %>" data-type="<%= type %>">
   <% const activePeriod=period==="week" || period==="month" || period==="all" ? period : "day" ; %>
     <% const activeType=type==="company" || type==="person" ? type : "all" ; %>
       <main class="leaderboard-page-shell mx-auto w-full max-w-6xl px-4 py-5 sm:py-6">

@@ -262,6 +262,7 @@ router.get(
       "score",
       "testimonials",
       "logs",
+      "broadcasts",
       "leaderboard",
       "referrals",
       "promocodes",

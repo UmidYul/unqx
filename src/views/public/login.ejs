@@ -2,7 +2,7 @@
 <html lang="ru">
 
 <head>
-  <%- include('../partials/head', { title: title || "Войти | UNQX" , description: typeof description==='string' ?
+  <%- include('../partials/head', { styles: ['/css/public-refresh.css'], title: title || "Войти | UNQX" , description: typeof description==='string' ?
     description : undefined, noindex: true }) %>
   <style nonce="<%= cspNonce %>">
     .login-password-wrap {
@@ -36,7 +36,7 @@
   </style>
 </head>
 
-<body class="antialiased bg-neutral-50" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
+<body data-route="login" class="public-refresh antialiased bg-neutral-50" data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
   <main class="mx-auto flex min-h-screen w-full max-w-md items-center px-4 py-10">
     <form id="login-form" class="w-full rounded-2xl border border-neutral-200 bg-white p-5" data-bwignore="true"
       data-lpignore="true" data-1p-ignore="true" autocomplete="off">

@@ -1913,6 +1913,8 @@ Email: ${userEmail}
         restoreDraft();
         renderCardEditorCategory();
       }
+      $(".profile-notice-back")?.classList.toggle("hidden", active !== "notifications");
+      if (active === "notifications") void loadNotices();
       if (active === "analytics") {
         void refreshAnalytics();
       }
@@ -2948,6 +2950,7 @@ Email: ${userEmail}
     };
 
     let wallFilter = "all";
+    let wallPostFromNotice = null;
     let wallLoadRevision = 0;
     let overviewLastPost = null;
 
@@ -3055,7 +3058,6 @@ Email: ${userEmail}
       const unread = Math.max(0, Number(s.followSummary?.unreadFollowersCount || 0));
       el.communityTabUnread.textContent = unread > 99 ? "99+" : String(unread || "");
       el.communityTabUnread.classList.toggle("hidden", unread <= 0);
-      $("#profile-notifications-dot")?.classList.toggle("hidden", unread <= 0);
       if (el.overviewFollowers) {
         el.overviewFollowers.textContent = normalizeFollowSummary(s.followSummary).counts.followers.toLocaleString("ru-RU");
       }
@@ -3311,7 +3313,11 @@ Email: ${userEmail}
         const payload = await api(`/api/profile/wall-posts?${query}`);
         if (revision !== wallLoadRevision) return;
         const nextItems = Array.isArray(payload.items) ? payload.items.map(normalizeWallPost).filter(Boolean) : [];
-        s.wallPosts = append ? mergeWallItems(s.wallPosts, nextItems) : nextItems;
+        const focusedPost = wallPostFromNotice && filter === "all" && !nextItems.some((item) => item.id === wallPostFromNotice.id);
+        s.wallPosts = append
+          ? mergeWallItems(s.wallPosts, nextItems)
+          : focusedPost ? [wallPostFromNotice, ...nextItems] : nextItems;
+        wallPostFromNotice = null;
         s.wallPagination = normalizeWallPagination(payload.pagination);
         if (filter !== "hidden") {
           const latest = s.wallPosts.find((post) => post.status === "published");
@@ -4517,7 +4523,7 @@ Email: ${userEmail}
           type: "doughnut",
           data: {
             labels: sourceEntries.map((item) => item[0]),
-            datasets: [{ data: sourceEntries.map((item) => Number(item[1] || 0)), backgroundColor: ["#111827", "#374151", "#6b7280", "#d1d5db", "#9ca3af"] }],
+            datasets: [{ data: sourceEntries.map((item) => Number(item[1] || 0)), backgroundColor: ["#1856b9", "#5483c6", "#8195ad", "#cfd9e8", "#9caec3"] }],
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } },
         },
@@ -4529,7 +4535,7 @@ Email: ${userEmail}
           type: "bar",
           data: {
             labels: deviceEntries.map((item) => item[0]),
-            datasets: [{ data: deviceEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#111827" }],
+            datasets: [{ data: deviceEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#1856b9" }],
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
         },
@@ -4541,7 +4547,7 @@ Email: ${userEmail}
           type: "bar",
           data: {
             labels: buttonEntries.map((item) => item[0]),
-            datasets: [{ data: buttonEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#374151" }],
+            datasets: [{ data: buttonEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#5483c6" }],
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
         },
@@ -4553,7 +4559,7 @@ Email: ${userEmail}
           type: "bar",
           data: {
             labels: geoEntries.map((item) => item[0]),
-            datasets: [{ data: geoEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#6b7280" }],
+            datasets: [{ data: geoEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#8195ad" }],
           },
           options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
         },
@@ -5238,7 +5244,164 @@ Email: ${userEmail}
       openWorkspaceTab(link.dataset.tabTarget);
     }));
 
-    $("#profile-notifications-open")?.addEventListener("click", () => openWorkspaceTab("community"));
+    const noticeFeed = $("#profile-notice-feed");
+    const noticeStatus = $("#profile-notice-status");
+    const noticeMore = $("#profile-notice-more");
+    const noticeReadAll = $("#profile-notice-read-all");
+    const noticeFilters = $$("[data-notice-category]");
+    const localZone = "Asia/Tashkent";
+    const noticeDay = new Intl.DateTimeFormat("en-CA", { timeZone: localZone, year: "numeric", month: "2-digit", day: "2-digit" });
+    const noticeDate = new Intl.DateTimeFormat("ru-RU", { timeZone: localZone, dateStyle: "long" });
+    const noticeTime = new Intl.DateTimeFormat("ru-RU", { timeZone: localZone, hour: "2-digit", minute: "2-digit" });
+    const noticeIcons = { tap: "eye", visit: "eye", follow: "people", post_like: "heart", post_comment: "comment", credit_due: "wallet", credit_overdue: "wallet" };
+    const noticeTones = { post_like: "like", post_comment: "comment", credit_due: "credit", credit_overdue: "overdue" };
+    let noticeCategory = "all";
+    let noticeItems = [];
+    let noticeCursor = null;
+    let noticeRevision = 0;
+
+    const renderNoticeCount = (value) => {
+      const count = Math.max(0, Number(value) || 0);
+      const dot = $("#profile-notifications-dot");
+      dot.classList.toggle("hidden", count === 0);
+      dot.textContent = count > 99 ? "99+" : count || "";
+      $("#profile-notifications-open").setAttribute("aria-label", count ? `Уведомления, непрочитанных: ${count}` : "Уведомления");
+      $("#profile-notice-unread").textContent = count ? `${count} непрочитанных` : "Нет непрочитанных";
+      noticeReadAll.disabled = count === 0;
+    };
+
+    const noticeIcon = (name) => `<svg class="notice-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
+
+    const renderNoticeItems = () => {
+      const today = new Date();
+      const yesterday = new Date(today.getTime() - 86400000);
+      const groups = new Map();
+      for (const item of noticeItems) {
+        const date = new Date(item.createdAt);
+        const day = noticeDay.format(date);
+        if (!groups.has(day)) groups.set(day, { date, items: [] });
+        groups.get(day).items.push(item);
+      }
+      noticeFeed.innerHTML = [...groups].map(([day, group]) => {
+        const label = day === noticeDay.format(today) ? "Сегодня" : day === noticeDay.format(yesterday) ? "Вчера" : noticeDate.format(group.date);
+        const dateText = label === "Сегодня" || label === "Вчера" ? noticeDate.format(group.date) : "";
+        const items = group.items.map((item) => {
+          const iconName = noticeIcons[item.type] || "bell";
+          const initials = String(item.actorName || "").trim().split(/\s+/u).slice(0, 2).map((part) => Array.from(part)[0] || "").join("").toUpperCase();
+          const icon = noticeIcon(iconName);
+          const tone = noticeTones[item.type] || "";
+          return `<button type="button" class="notice-row ${item.read ? "" : "is-unread"}" data-notice-id="${esc(item.id)}" data-tone="${tone}">
+            <span class="notice-avatar ${initials ? "is-person" : ""}" aria-hidden="true">
+              ${initials ? `${esc(initials)}<span class="notice-badge">${icon}</span>` : noticeIcons[item.type] ? icon : "UNQX"}
+            </span>
+            <span class="notice-copy"><strong>${esc(item.title)}</strong><span>${esc(item.body)}</span></span>
+            <span class="notice-meta"><time datetime="${esc(item.createdAt)}">${noticeTime.format(new Date(item.createdAt))}</time>${item.read ? "" : '<span class="notice-dot"><span class="sr-only">Непрочитано</span></span>'}</span>
+          </button>`;
+        }).join("");
+        return `<section class="notice-day"><header><h2>${esc(label)}</h2><span>${esc(dateText)}</span></header><div class="notice-list">${items}</div></section>`;
+      }).join("");
+      noticeMore.classList.toggle("hidden", !noticeCursor);
+    };
+
+    const loadNotices = async ({ append = false, summary = false } = {}) => {
+      if (!noticeFeed) return;
+      const revision = ++noticeRevision;
+      const params = new URLSearchParams({ category: noticeCategory });
+      if (append && noticeCursor) params.set("cursor", noticeCursor);
+      if (summary) params.set("summary", "1");
+      if (!summary) {
+        noticeMore.disabled = true;
+        noticeStatus.textContent = noticeItems.length ? "" : "Загружаем уведомления…";
+      }
+      try {
+        const data = await api(`/api/profile/notifications?${params}`, { cache: "no-store" });
+        if (revision !== noticeRevision) return;
+        renderNoticeCount(data.unread);
+        if (summary) return;
+        noticeItems = append ? [...noticeItems, ...(data.items || [])] : data.items || [];
+        noticeCursor = data.nextCursor;
+        renderNoticeItems();
+        noticeStatus.textContent = noticeItems.length ? "" : "Здесь пока нет уведомлений.";
+      } catch (error) {
+        if (!summary && revision === noticeRevision) noticeStatus.textContent = error.message || "Не удалось загрузить уведомления.";
+      } finally {
+        if (!summary && revision === noticeRevision) noticeMore.disabled = false;
+      }
+    };
+
+    const markNotice = (id) => api("/api/profile/notifications/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(id ? { id } : { all: true }),
+    });
+
+    const refreshNoticeBadge = () => {
+      if (!document.hidden && currentTab() !== "notifications") void loadNotices({ summary: true });
+    };
+
+    noticeFilters.forEach((button) => button.addEventListener("click", () => {
+      noticeCategory = button.dataset.noticeCategory;
+      noticeFilters.forEach((filter) => filter.setAttribute("aria-pressed", String(button === filter)));
+      noticeItems = [];
+      noticeCursor = null;
+      renderNoticeItems();
+      void loadNotices();
+    }));
+    noticeMore?.addEventListener("click", () => void loadNotices({ append: true }));
+    noticeReadAll?.addEventListener("click", async () => {
+      noticeReadAll.disabled = true;
+      try {
+        await markNotice();
+        await loadNotices();
+      } catch (error) {
+        noticeStatus.textContent = error.message;
+        noticeReadAll.disabled = false;
+      }
+    });
+    noticeFeed?.addEventListener("click", async (event) => {
+      const row = event.target.closest("[data-notice-id]");
+      const item = noticeItems.find((notice) => notice.id === row?.dataset.noticeId);
+      if (!item || row.disabled) return;
+      row.disabled = true;
+      try {
+        if (!item.read) await markNotice(item.id);
+        if (currentTab() !== "notifications") return;
+        if (!item.target) {
+          await loadNotices();
+          noticeFeed.querySelector(`[data-notice-id="${CSS.escape(item.id)}"]`)?.focus();
+          return;
+        }
+        const post = item.postId
+          ? await api(`/api/profile/wall-posts/${encodeURIComponent(item.postId)}`).then((result) => normalizeWallPost(result.item)).catch(() => null)
+          : null;
+        if (currentTab() !== "notifications") return;
+        if (post) {
+          postFilters.find((button) => button.dataset.profilePostFilter === "all")?.click();
+          wallPostFromNotice = post;
+          s.wallPosts = mergeWallItems([post], s.wallPosts);
+        }
+        openWorkspaceTab(item.target);
+        if (!s.wallLoading) wallPostFromNotice = null;
+        refreshNoticeBadge();
+        if (post) {
+          renderWallList();
+          const postElement = el.wallList?.querySelector(`.profile-wall-post[data-wall-post-id="${CSS.escape(post.id)}"]`);
+          postElement?.scrollIntoView({ block: "center" });
+          postElement?.setAttribute("tabindex", "-1");
+          postElement?.focus({ preventScroll: true });
+          if (item.type === "post_comment") postElement?.querySelector("[data-wall-discussion-open]")?.click();
+        } else if (item.postId) {
+          showModal("Пост недоступен", "Возможно, публикация была удалена или скрыта.");
+        }
+      } catch (error) {
+        noticeStatus.textContent = error.message || "Не удалось открыть уведомление.";
+      } finally {
+        row.disabled = false;
+      }
+    });
+    $("#profile-notifications-open")?.addEventListener("click", () => openWorkspaceTab("notifications"));
+    window.setInterval(refreshNoticeBadge, 60000);
+    window.addEventListener("focus", refreshNoticeBadge);
     el.cPreviewButtons.forEach((button) => button.addEventListener("click", openCardPreview));
     el.cPreviewBack?.addEventListener("click", () => closeCardPreview());
     compactCardLayout.addEventListener("change", () => {
@@ -5312,6 +5475,7 @@ Email: ${userEmail}
       const filter = button.dataset.profilePostFilter;
       if (filter === wallFilter) return;
       wallFilter = filter;
+      wallPostFromNotice = null;
       postFilters.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
       s.wallPosts = [];
       s.wallPagination = emptyWallPagination();
@@ -5507,6 +5671,7 @@ Email: ${userEmail}
       window.scrollTo(0, 0);
     });
     setTab();
+    refreshNoticeBadge();
 
     el.modalClose?.addEventListener("click", closeModal);
     el.modalCloseTop?.addEventListener("click", closeModal);

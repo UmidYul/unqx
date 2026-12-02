@@ -1,0 +1,93 @@
+.public-refresh {
+  --pub-paper: #f5f7fa;
+  --pub-panel: #fff;
+  --pub-line: #dce2ea;
+  --pub-accent: #1856b9;
+  --pub-ink: #1c1e22;
+  --pub-muted: #535f6f;
+  color: var(--pub-ink);
+  background: var(--pub-paper) !important;
+}
+.public-refresh > main { background: var(--pub-paper) !important; }
+.public-refresh .site-header {
+  border-bottom-color: var(--pub-line);
+  background: #fbfcfde9 !important;
+  box-shadow: 0 1px 3px #2039510a;
+}
+.public-refresh .site-header-login { border-radius: 999px !important; }
+.public-refresh :is(h1,h2,h3) { letter-spacing: -.035em; font-weight: 690; }
+.public-refresh :is(.text-neutral-400,.text-neutral-500) { color: var(--pub-muted); }
+.public-refresh :is(article,section,form,header,div).border-neutral-200 { border-color: var(--pub-line) !important; }
+.public-refresh :is(article,section,header,form).border.bg-white {
+  border-radius: 21px;
+  box-shadow: 0 6px 20px #1d35530b, 0 1px 4px #1d355308;
+}
+.public-refresh :is(button,a).bg-neutral-900:not([disabled]),
+.public-refresh .site-header-cta {
+  background: var(--pub-accent) !important;
+  border-color: var(--pub-accent) !important;
+  color: white !important;
+  border-radius: 999px !important;
+}
+.public-refresh :is(a,input,button,select):focus-visible { outline: 2px solid #1856b9; outline-offset: 2px; }
+.public-refresh :is(input,textarea,select):not([type="checkbox"]) {
+  border-color: #d8e1ec;
+  background: #fff;
+}
+.public-refresh .home-latest-post-author-verified { color: var(--pub-accent); }
+.public-refresh .home-post-follow-btn { color: #1856b9; background: #eaf1fb; border-color: #dce7f8; }
+.public-refresh .leaderboard-control-panel { background: #fcfdff !important; border-radius: 21px; }
+.public-refresh .leaderboard-podium-card--first {
+  color: #fbfcff;
+  border-color: #474f60 !important;
+  background: linear-gradient(142deg,#363e4c,#1b202b) !important;
+}
+.public-refresh .leaderboard-podium-card--first :is(.text-neutral-900,.text-neutral-800) { color: #fbfcff !important; }
+.public-refresh .leaderboard-podium-card--first :is(.text-neutral-600,.text-neutral-500) { color: #c7d2e5 !important; }
+.public-refresh .leaderboard-podium-card--first > .inline-flex { color: #f7ddb2; border-color: #e3c89458; background: #ffffff16; }
+.public-refresh[data-route="unqx-leaders"] header {
+  background: linear-gradient(145deg,#303947,#1e2632) !important;
+  border-color: #475266 !important;
+}
+.public-refresh[data-route="unqx-leaders"] header h1 { color: #f9fbff; }
+.public-refresh[data-route="unqx-leaders"] header p { color: #d2dcea; }
+.public-refresh[data-route="directory"] button[type="submit"] { min-height: 40px; }
+.public-refresh[data-route="directory"] article { color: #253245; }
+.public-refresh[data-route="directory"] article a { color: #1856b9; }
+.public-refresh:is([data-route="login"],[data-route="register"]) main > :is(section, form) {
+  border-color: #dce3ed;
+  border-radius: 24px;
+  box-shadow: 0 10px 35px #253c6016;
+}
+.public-refresh[data-route="posts"] .home-latest-post-card {
+  border-color: #dce4ee !important;
+  border-radius: 21px !important;
+  box-shadow: 0 5px 17px #2034500d;
+}
+.public-refresh .social-auth-block { margin-top: 14px; }
+.public-refresh .social-auth-divider { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: #566579; font-size: 12px; }
+.public-refresh .social-auth-divider::before,
+.public-refresh .social-auth-divider::after { content: ''; flex: 1; height: 1px; background: #e0e6ee; }
+.public-refresh .social-auth-button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #d9e1ec;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #354256;
+  font-size: 13px;
+  font-weight: 630;
+  text-decoration: none;
+}
+.public-refresh .social-auth-button svg { width: 19px; height: 19px; flex: none; }
+.public-refresh[data-route="unqx-leaders"] article.bg-yellow-50 {
+  border-color: #495466;
+  background: linear-gradient(135deg,#333d4d,#232b38);
+  color: #f4ddb1;
+}
+.public-refresh[data-route="unqx-leaders"] article.bg-yellow-50 :is(.text-neutral-900,.text-yellow-900) { color: #f6f8fd; }
+.public-refresh[data-route="unqx-leaders"] article.bg-yellow-50 :is(.text-neutral-500,.text-neutral-600) { color: #d3dfeb; }
+.public-refresh[data-route="unqx-leaders"] article.bg-orange-50 { border-color: #eaded1; background: #fdf9f5; color: #73513c; }
