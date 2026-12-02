@@ -718,6 +718,7 @@
       if (!(btn instanceof HTMLElement)) return;
       const active = btn.getAttribute("data-settings-subtab") === nextSubtab;
       btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
     });
     state.activeSubtab = nextSubtab;
   }
@@ -780,6 +781,14 @@
   async function saveGroup(group) {
     updateCurrentFromForm(group);
     const payload = state.currentByGroup[group] || {};
+    const saved = state.originalByGroup[group] || {};
+    if (group === "platform" && Object.hasOwn(payload, "maintenance_mode") && payload.maintenance_mode !== saved.maintenance_mode) {
+      const enabled = payload.maintenance_mode === true || payload.maintenance_mode === "true" || payload.maintenance_mode === "1";
+      const message = enabled
+        ? "Включить режим обслуживания? Публичная часть сайта станет недоступна посетителям."
+        : "Выключить режим обслуживания и открыть публичную часть сайта посетителям?";
+      if (!await showConfirm(message)) return;
+    }
     try {
       const result = await jsonFetch(`/api/admin/settings/${encodeURIComponent(group)}`, {
         method: "PATCH",
@@ -851,6 +860,13 @@
     return Object.values(state.dirtyByGroup).some(Boolean);
   }
 
+  document.getElementById("admin-settings-search")?.addEventListener("input", (event) => {
+    const query = event.currentTarget.value.trim().toLocaleLowerCase("ru");
+    const buttons = Array.from(document.querySelectorAll("[data-settings-subtab]"));
+    buttons.forEach(button => { button.hidden = !button.textContent.toLocaleLowerCase("ru").includes(query); });
+    document.getElementById("admin-settings-empty").hidden = buttons.some(button => !button.hidden);
+  });
+
   document.querySelectorAll("[data-settings-subtab]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const nextSubtab = btn.getAttribute("data-settings-subtab");
@@ -860,6 +876,10 @@
         if (!ok) return;
       }
       toggleSubtab(nextSubtab);
+      const url = new URL(location.href);
+      url.searchParams.set("setting", nextSubtab);
+      history.replaceState(null, "", url);
+      if (window.matchMedia("(max-width: 767px)").matches) panelByGroup[nextSubtab]?.scrollIntoView({ block: "start" });
       if (groups.includes(nextSubtab) && !state.loaded[nextSubtab]) {
         await loadGroup(nextSubtab);
       }
@@ -889,7 +909,8 @@
   });
 
   void (async () => {
-    toggleSubtab("pricing");
+    const queryGroup = new URLSearchParams(location.search).get("setting");
+    toggleSubtab(Object.hasOwn(panelByGroup, queryGroup) ? queryGroup : "pricing");
     for (const group of groups) {
       await loadGroup(group);
     }

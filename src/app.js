@@ -12,6 +12,7 @@ const pgSession = require("connect-pg-simple")(session);
 const { env } = require("./config/env");
 const { errorHandler } = require("./middleware/error");
 const { getAdminSession } = require("./middleware/auth");
+const { getStaffNavigation } = require("./services/admin-navigation");
 const { getUserSession } = require("./middleware/auth");
 const { adminApiRouter } = require("./routes/api/admin");
 const { authApiRouter } = require("./routes/api/auth");
@@ -180,6 +181,7 @@ function createApp() {
   app.set("trust proxy", env.TRUST_PROXY);
   app.set("view engine", "ejs");
   app.locals.resolveBrowserTheme = resolveBrowserTheme;
+  app.locals.getStaffNavigation = getStaffNavigation;
   app.set("views", path.join(__dirname, "views"));
   app.set("etag", false);
 

@@ -1,175 +1,151 @@
 (function initAdminLayout() {
-  const body = document.body;
-  if (!body || body.getAttribute("data-admin-layout") !== "1") {
-    return;
-  }
+  if (document.body.dataset.adminLayout !== "1") return;
 
-  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
-  const sidebar = document.getElementById("admin-sidebar");
-  const backdrop = document.getElementById("admin-sidebar-backdrop");
-  const openButton = document.getElementById("admin-sidebar-toggle");
-  const closeButton = document.getElementById("admin-sidebar-close");
-  const notifyButton = document.getElementById("admin-notify-toggle");
-  const notifyMenu = document.getElementById("admin-notify-menu");
-  const notifyList = document.getElementById("admin-notify-list");
-  const notifyDot = document.getElementById("admin-notify-dot");
-  const badgeNodes = Array.from(document.querySelectorAll(".js-nav-badge"));
+  const select = (id) => document.getElementById(id);
+  const dialog = select("admin-navigation");
+  const search = select("admin-nav-search-input");
+  const groups = Array.from(dialog?.querySelectorAll("[data-admin-nav-group]") || []);
+  const notifyButton = select("admin-notify-toggle");
+  const notifyMenu = select("admin-notify-menu");
+  const notifyList = select("admin-notify-list");
+  const notifyDot = select("admin-notify-dot");
+  const desktop = window.matchMedia("(min-width: 768px)");
+  let navOpener = null;
 
-  function isMobileViewport() {
-    return window.matchMedia("(max-width: 767px)").matches;
-  }
-
-  function setSidebarOpen(isOpen) {
-    if (!isMobileViewport()) {
-      body.classList.remove("is-sidebar-open");
-      if (openButton instanceof HTMLButtonElement) {
-        openButton.setAttribute("aria-expanded", "false");
+  function filterNavigation() {
+    const words = (search?.value || "").toLocaleLowerCase("ru").trim().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const [index, group] of groups.entries()) {
+      let visible = 0;
+      for (const item of group.querySelectorAll("[data-admin-nav-item]")) {
+        const keys = (item.dataset.adminNavKeywords || "").toLocaleLowerCase("ru");
+        item.hidden = !words.every(word => keys.includes(word));
+        if (!item.hidden) visible += 1;
       }
-      return;
+      count += visible;
+      group.hidden = visible === 0;
+      group.open = desktop.matches || words.length > 0 || index === 0 || !!group.querySelector('[aria-current="page"]');
     }
-    body.classList.toggle("is-sidebar-open", isOpen);
-    if (openButton instanceof HTMLButtonElement) {
-      openButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
-    }
+    const empty = select("admin-nav-empty");
+    if (empty) empty.hidden = count > 0;
   }
 
-  function setNotifyOpen(isOpen) {
-    if (!(notifyMenu instanceof HTMLElement) || !(notifyButton instanceof HTMLButtonElement)) {
-      return;
-    }
-    notifyMenu.classList.toggle("is-hidden", !isOpen);
-    notifyButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  function openNavigation(opener, focusSearch = false) {
+    if (!dialog || dialog.open) return;
+    navOpener = opener;
+    if (search) search.value = "";
+    filterNavigation();
+    dialog.showModal();
+    if (focusSearch || desktop.matches) search?.focus();
   }
 
-  function formatRelativeTime(value) {
-    const at = new Date(value);
-    if (Number.isNaN(at.getTime())) {
-      return "";
-    }
-    const diffSec = Math.max(0, Math.floor((Date.now() - at.getTime()) / 1000));
-    if (diffSec < 60) {
-      return "только что";
-    }
-    const diffMin = Math.floor(diffSec / 60);
-    if (diffMin < 60) {
-      return `${diffMin} мин назад`;
-    }
-    const diffHour = Math.floor(diffMin / 60);
-    if (diffHour < 24) {
-      return `${diffHour} ч назад`;
-    }
-    return at.toLocaleString("ru-RU");
-  }
-
-  function renderBadges(badges) {
-    const map =
-      badges && typeof badges === "object"
-        ? Object.fromEntries(
-          Object.entries(badges).map(([key, value]) => [key, Number(value || 0)]),
-        )
-        : {};
-
-    badgeNodes.forEach((node) => {
-      if (!(node instanceof HTMLElement)) return;
-      const type = node.getAttribute("data-badge-type");
-      const count = Number(type ? map[type] || 0 : 0);
-      if (count > 0) {
-        node.textContent = String(count);
-        node.classList.remove("is-hidden");
-      } else {
-        node.textContent = "";
-        node.classList.add("is-hidden");
-      }
-    });
-  }
-
-  function renderEvents(events) {
-    if (!(notifyList instanceof HTMLElement)) {
-      return;
-    }
-    const items = Array.isArray(events) ? events.slice(0, 5) : [];
-    if (!items.length) {
-      notifyList.innerHTML = '<p class="admin-notify-empty">Нет новых событий</p>';
-      if (notifyDot instanceof HTMLElement) {
-        notifyDot.classList.add("is-hidden");
-      }
-      return;
-    }
-
-    notifyList.innerHTML = items
-      .map((event) => {
-        const title = String(event?.title || "Событие");
-        const slug = String(event?.slug || "").trim();
-        const href = String(event?.href || "/admin/dashboard");
-        const relative = formatRelativeTime(event?.at);
-        const suffix = slug ? ` · ${slug}` : "";
-        return `<a class="admin-notify-item" href="${href}">${title}${suffix} · ${relative}</a>`;
-      })
-      .join("");
-
-    if (notifyDot instanceof HTMLElement) {
-      notifyDot.classList.remove("is-hidden");
-    }
-  }
-
-  async function loadNavigationMeta() {
-    try {
-      const response = await fetch("/api/admin/navigation-summary", {
-        headers: csrf ? { "X-CSRF-Token": csrf } : {},
-      });
-      if (!response.ok) {
-        return;
-      }
-      const payload = await response.json();
-      renderBadges(payload?.badges || {});
-      renderEvents(payload?.events || []);
-    } catch {
-      // no-op
-    }
-  }
-
-  openButton?.addEventListener("click", () => setSidebarOpen(!body.classList.contains("is-sidebar-open")));
-  closeButton?.addEventListener("click", () => setSidebarOpen(false));
-  backdrop?.addEventListener("click", () => setSidebarOpen(false));
-
-  notifyButton?.addEventListener("click", () => {
-    const shouldOpen = notifyMenu instanceof HTMLElement ? notifyMenu.classList.contains("is-hidden") : false;
-    setNotifyOpen(shouldOpen);
+  dialog?.addEventListener("close", () => {
+    if (navOpener instanceof HTMLElement && document.contains(navOpener)) navOpener.focus();
+    navOpener = null;
+  });
+  dialog?.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  search?.addEventListener("input", filterNavigation);
+  search?.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    const first = dialog.querySelector("[data-admin-nav-item]:not([hidden]) a");
+    if (first) first.click();
+  });
+  desktop.addEventListener("change", filterNavigation);
+  document.querySelectorAll("[data-open-admin-nav]").forEach((button) => {
+    button.addEventListener("click", () => openNavigation(button, button.classList.contains("admin-nav-search")));
   });
 
-  window.addEventListener("resize", () => {
-    if (!isMobileViewport()) {
-      setSidebarOpen(false);
-    }
-  });
+  function setNotifyOpen(open) {
+    notifyMenu?.classList.toggle("is-hidden", !open);
+    notifyButton?.setAttribute("aria-expanded", String(open));
+  }
 
+  notifyButton?.addEventListener("click", () => setNotifyOpen(notifyMenu.classList.contains("is-hidden")));
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      setSidebarOpen(false);
       setNotifyOpen(false);
-    }
-  });
-
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    if (!(target instanceof Node)) return;
-    if (
-      notifyMenu instanceof HTMLElement &&
-      notifyButton instanceof HTMLButtonElement &&
-      !notifyMenu.classList.contains("is-hidden") &&
-      !notifyMenu.contains(target) &&
-      !notifyButton.contains(target)
-    ) {
-      setNotifyOpen(false);
-    }
-
-    if (isMobileViewport()) {
-      const link = target instanceof Element ? target.closest(".admin-sidebar-link") : null;
-      if (link) {
-        setSidebarOpen(false);
+      if (dialog?.open) {
+        event.preventDefault();
+        dialog.close();
       }
     }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
+      event.preventDefault();
+      openNavigation(document.querySelector(".admin-nav-search"), true);
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (notifyMenu && !notifyMenu.contains(event.target) && !notifyButton?.contains(event.target)) setNotifyOpen(false);
   });
 
-  loadNavigationMeta();
+  const time = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Tashkent", dateStyle: "short", timeStyle: "short" });
+  async function loadNavigationMeta() {
+    try {
+      const response = await fetch("/api/admin/navigation-summary");
+      if (!response.ok) return;
+      const { badges = {}, events = [] } = await response.json();
+      document.querySelectorAll(".js-nav-badge").forEach((node) => {
+        const value = badges[node.dataset.badgeType];
+        node.textContent = Number.isFinite(value) ? value.toLocaleString("ru-RU") : "";
+        node.classList.toggle("is-hidden", !Number.isFinite(value) || (!node.hasAttribute("data-keep-zero") && value === 0));
+      });
+      if (!notifyList || !events.length) return;
+      const items = events.slice(0, 5).flatMap((event) => {
+        const href = new URL(event.href || "/admin/dashboard", location.origin);
+        if (href.origin !== location.origin) return [];
+        const node = document.createElement("a");
+        node.className = "admin-notify-item";
+        node.href = href.href;
+        const date = new Date(event.at);
+        node.textContent = [event.title, event.slug, Number.isFinite(date.getTime()) ? time.format(date) : ""].filter(Boolean).join(" · ");
+        return [node];
+      });
+      if (items.length) {
+        notifyList.replaceChildren(...items);
+        notifyDot?.classList.remove("is-hidden");
+      }
+    } catch {
+      // Navigation and shortcuts stay available if the counts cannot load.
+    }
+  }
+
+  function adaptTables(main) {
+    const pending = new Set();
+    const process = () => {
+      for (const table of pending) {
+        if (!main.contains(table) || !table.tHead || table.tHead.rows.length !== 1) continue;
+        const headers = Array.from(table.tHead.rows[0].cells);
+        if (headers.some(cell => cell.colSpan > 1)) continue;
+        table.classList.add("admin-adaptive-table");
+        if (!table.hasAttribute("role")) table.setAttribute("role", "table");
+        for (const row of table.rows) {
+          for (const cell of row.cells) {
+            if (cell.colSpan === 1 && cell.tagName === "TD") cell.dataset.columnLabel = headers[cell.cellIndex]?.textContent.trim() || "";
+          }
+        }
+      }
+      pending.clear();
+    };
+    const schedule = (root) => {
+      const table = root.closest?.("table");
+      if (table) pending.add(table);
+      for (const child of root.querySelectorAll?.("table") || []) pending.add(child);
+    };
+    schedule(main);
+    process();
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.target instanceof Element && mutation.target.closest("table")) schedule(mutation.target);
+        for (const node of mutation.addedNodes) if (node instanceof Element) schedule(node);
+      }
+      process();
+    }).observe(main, { childList: true, subtree: true });
+  }
+
+  const main = document.querySelector(".admin-main");
+  if (main) adaptTables(main);
+  filterNavigation();
+  void loadNavigationMeta();
 })();

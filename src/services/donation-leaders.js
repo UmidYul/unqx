@@ -802,9 +802,9 @@ async function listFallbackDonationRequests({ status = "all", q = "", page = 1, 
     ) primary_slug ON true
     WHERE op.mode = 'request'
       AND op.note LIKE ${`${DONATION_REQUEST_NOTE_PREFIX}%`}
-      AND (${statusFilter || null} IS NULL OR op.note ILIKE ${`%"status":"${statusFilter}"%`})
+      AND (${statusFilter || null}::text IS NULL OR op.note ILIKE ${`%"status":"${statusFilter}"%`})
       AND (
-        ${searchLike || null} IS NULL
+        ${searchLike || null}::text IS NULL
         OR u.display_name ILIKE ${searchLike || null}
         OR u.first_name ILIKE ${searchLike || null}
         OR u.login ILIKE ${searchLike || null}
@@ -986,9 +986,9 @@ async function listDonationRequests({ status = "all", q = "", page = 1, pageSize
       ORDER BY s.is_primary DESC, s.created_at ASC
       LIMIT 1
     ) primary_slug ON true
-    WHERE (${statusFilter || null} IS NULL OR dr.status = ${statusFilter || null})
+    WHERE (${statusFilter || null}::text IS NULL OR dr.status = ${statusFilter || null})
       AND (
-        ${searchLike || null} IS NULL
+        ${searchLike || null}::text IS NULL
         OR u.display_name ILIKE ${searchLike || null}
         OR u.first_name ILIKE ${searchLike || null}
         OR u.login ILIKE ${searchLike || null}

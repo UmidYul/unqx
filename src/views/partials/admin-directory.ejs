@@ -1,0 +1,26 @@
+<section id="tab-directory" class="space-y-3">
+  <div class="admin-segments" aria-label="Видимость в каталоге">
+    <button type="button" data-directory-visibility="all" aria-pressed="true">Все</button>
+    <button type="button" data-directory-visibility="visible" aria-pressed="false">В каталоге</button>
+    <button type="button" data-directory-visibility="excluded" aria-pressed="false">Исключённые</button>
+  </div>
+  <form id="admin-directory-search" class="admin-workspace-panel admin-directory-search">
+    <label>Поиск <input name="q" type="search" placeholder="Имя или номер UNQ" maxlength="80"></label>
+    <button class="admin-workspace-button" type="submit">Найти</button>
+    <a class="admin-workspace-button" href="/directory" target="_blank" rel="noopener">Публичный каталог</a>
+  </form>
+  <p id="admin-directory-status" role="status" class="text-sm text-neutral-600"></p>
+  <div class="admin-workspace-panel admin-directory-list">
+    <table class="w-full text-left text-sm">
+      <thead><tr><th scope="col">Резидент</th><th scope="col">Номер UNQ</th><th scope="col">Сектор</th><th scope="col">Видимость</th><th scope="col">Действие</th></tr></thead>
+      <tbody id="admin-directory-rows"></tbody>
+    </table>
+    <footer class="admin-record-head">
+      <span id="admin-directory-count" class="text-sm text-neutral-500"></span>
+      <div class="admin-directory-pager">
+        <button type="button" class="admin-workspace-button" id="admin-directory-prev" disabled>Назад</button>
+        <button type="button" class="admin-workspace-button" id="admin-directory-next" disabled>Далее</button>
+      </div>
+    </footer>
+  </div>
+</section>

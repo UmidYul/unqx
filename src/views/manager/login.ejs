@@ -5,9 +5,9 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css'] }) %>
+  <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/admin-refresh.css'] }) %>
 </head>
-<body class="antialiased">
+<body class="antialiased admin-staff-login">
   <main class="flex min-h-screen items-center justify-center px-6">
     <form method="post" action="/manager/login" class="w-full max-w-sm space-y-4 rounded-3xl border border-neutral-300 bg-white p-6 shadow-sm">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />

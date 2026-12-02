@@ -56,7 +56,7 @@
 
   const urlTab = new URLSearchParams(window.location.search).get("tab") || "";
   const bodyTab = String(body.getAttribute("data-active-tab") || "analytics").trim();
-  const tab = String((isManager ? bodyTab : (urlTab || bodyTab || "analytics"))).trim();
+  const tab = bodyTab;
   const tabAliases = { slug: "slugs" };
   const normalizedTab = tabAliases[tab] || tab;
   const tabSections = Array.from(document.querySelectorAll('section[id^="tab-"]'));
@@ -197,6 +197,8 @@
   };
   const assignableSlugHint = "AAA000, 0-999 или A-Z до 3 букв";
   const ICONS = {
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    chart: '<path d="M4 18.5h16M7 15v-4m5 4V8m5 7V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     more: '<circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/>',
     clock: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     userCheck: '<path d="M9 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.8"/><path d="M3 20a6 6 0 0 1 12 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m17 11 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
@@ -1371,6 +1373,7 @@
     const params = new URLSearchParams(location.search);
     const statusFromUrl = String(params.get("r_status") || params.get("status") || "all").trim().toLowerCase();
     const pageFromUrl = String(params.get("r_page") || params.get("page") || "1").trim();
+    setFormValue(form, "q", params.get("r_q") || params.get("q") || "");
     const allowedStatuses = new Set(["all", "new", "processed"]);
     setFormValue(form, "status", allowedStatuses.has(statusFromUrl) ? statusFromUrl : "all");
     setFormValue(form, "page", /^\d+$/.test(pageFromUrl) ? pageFromUrl : "1");
@@ -1552,6 +1555,44 @@
     node.innerHTML = `<div class="inline-flex flex-col items-center gap-2">${I(iconName, 42)}<span>${X(title)}</span><span class="text-xs text-neutral-400">${X(hint)}</span></div>`;
   }
 
+  let analyticsSnapshot = null;
+  let analyticsRevision = 0;
+  const tashkentDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent", year: "numeric", month: "2-digit", day: "2-digit" });
+  const overviewRanges = Array.from(document.querySelectorAll("[data-analytics-days]"));
+  const dateForDaysAgo = (days) => tashkentDay.format(new Date(Date.now() - days * 86400000));
+
+  function setAnalyticsRange(form, days) {
+    setFormValue(form, "dateFrom", dateForDaysAgo(days - 1));
+    setFormValue(form, "dateTo", dateForDaysAgo(0));
+    setFormValue(form, "groupBy", "day");
+  }
+
+  function updateAnalyticsRange(form) {
+    const from = getFormValue(form, "dateFrom", "");
+    const to = getFormValue(form, "dateTo", "");
+    const found = overviewRanges.find(button => {
+      const days = Number(button.dataset.analyticsDays);
+      return Number.isInteger(days) && to === dateForDaysAgo(0) && from === dateForDaysAgo(days - 1);
+    });
+    for (const button of overviewRanges) button.setAttribute("aria-pressed", String(found ? button === found : button.dataset.analyticsDays === "custom"));
+    const fields = document.getElementById("analytics-period-fields");
+    if (fields) fields.hidden = Boolean(found);
+  }
+
+  async function loadRecentOrders() {
+    const node = document.getElementById("analytics-recent-orders");
+    if (!node) return;
+    try {
+      const response = await fetch("/api/admin/orders?pageSize=3");
+      if (!response.ok) throw new Error("load failed");
+      const { items = [] } = await response.json();
+      node.innerHTML = items.length ? items.map(order => `<a href="${dashboardBasePath}?tab=orders&amp;o_q=${encodeURIComponent(order.slug)}">
+        ${recordPerson(order.name, D(order.createdAt))}<span class="font-mono">${X(order.slug)}</span><strong>${P(order.amount)}</strong>${statusChip(order.status)}</a>`).join("") : "<p>Заявок пока нет.</p>";
+    } catch {
+      node.textContent = "Не удалось загрузить последние заявки.";
+    }
+  }
+
   async function loadAnalytics() {
     const kpi = document.getElementById("analytics-kpis");
     const table = document.getElementById("analytics-checker-table");
@@ -1573,9 +1614,19 @@
       a_date_to: q.dateTo,
       a_group_by: q.groupBy,
     });
-    const r = await fetch(`/api/admin/analytics?${Q(q)}`);
-    if (!r.ok) return;
-    const p = await r.json();
+    const revision = ++analyticsRevision;
+    let p;
+    try {
+      const r = await fetch(`/api/admin/analytics?${Q(q)}`);
+      if (!r.ok) throw new Error("load failed");
+      p = await r.json();
+    } catch {
+      if (revision === analyticsRevision) kpi.innerHTML = '<p class="admin-workspace-panel" role="status">Не удалось загрузить аналитику. Выберите период и повторите попытку.</p>';
+      return;
+    }
+    if (revision !== analyticsRevision) return;
+    analyticsSnapshot = p;
+    if (filtersForm) updateAnalyticsRange(filtersForm);
     const s = p.kpis || {};
     const meta = p.meta || {};
     const breakdown = s.breakdown || {};
@@ -1586,8 +1637,9 @@
     ];
     const periodLabel = meta.dateFrom && meta.dateTo ? `${meta.dateFrom} - ${meta.dateTo}` : "выбранный период";
     const analyticsCards = [
-      { n: `Новых заявок (${periodLabel})`, v: s.newOrdersToday || 0, i: "userCheck" },
-      { n: `Выручка (${periodLabel})`, v: P(s.revenueToday || 0), i: "creditCard" },
+      { n: "Выручка", v: P(s.revenueToday || 0), i: "creditCard", primary: true, hint: periodLabel },
+      { n: "Новые заявки", v: s.newOrdersToday || 0, i: "list", hint: periodLabel },
+      { n: "Новые аккаунты", v: Number(s.registrations || 0).toLocaleString("ru-RU"), i: "userCheck", hint: periodLabel },
       { n: "Выручка за период", v: P(s.revenue30Days || 0), i: "calendar" },
       { n: "Выручка всего", v: P(s.revenueTotal || 0), i: "link2" },
       { n: "Средний UNQ Score", v: Number(s.averageUnqScore || 0).toLocaleString("ru-RU"), i: "chart" },
@@ -1613,14 +1665,18 @@
           <button type="submit" class="interactive-btn min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Увеличить</button>
         </form>
       </article>`;
-    kpi.innerHTML = analyticsCards
-      .map((x) => {
+    const analyticsCard = (x) => {
         const valueMarkup = Array.isArray(x.lines)
           ? `<ul class="admin-kpi-list">${x.lines.map((line) => `<li>${X(line)}</li>`).join("")}</ul>`
           : `<p class="admin-kpi-value">${X(x.v)}</p>`;
-        return `<article class="admin-kpi-card"><div class="admin-kpi-icon">${I(x.i, 20)}</div>${valueMarkup}<p class="admin-kpi-label">${x.n}</p></article>`;
-      })
-      .join("") + visitorsCard;
+        return `<article class="admin-kpi-card${x.primary ? " admin-kpi-primary" : ""}"><div class="admin-kpi-icon">${I(x.i, 20)}</div>
+          <p class="admin-kpi-label">${X(x.n)}</p>${valueMarkup}${x.hint ? `<p class="admin-kpi-hint">${X(x.hint)}</p>` : ""}</article>`;
+    };
+    const visitorsMetric = { n: "Посетители сегодня", v: Number(s.todayVisitorsTotal || 0).toLocaleString("ru-RU"), i: "eye" };
+    kpi.innerHTML = [...analyticsCards.slice(0, 3), visitorsMetric].map(analyticsCard).join("");
+    const extraKpis = document.getElementById("analytics-extra-kpis");
+    if (extraKpis) extraKpis.innerHTML = analyticsCards.slice(3).map(analyticsCard).join("") + visitorsCard;
+
     const visitorsAdjustForm = document.getElementById("analytics-visitors-adjust-form");
     if (visitorsAdjustForm instanceof HTMLFormElement) {
       visitorsAdjustForm.addEventListener("submit", async (event) => {
@@ -1700,8 +1756,8 @@
     if (typeof Chart !== "undefined") {
       if (hasRevenueTrend && ordersCanvas instanceof HTMLCanvasElement) {
         analyticsCharts.orders = new Chart(ordersCanvas, {
-          type: "line",
-          data: { labels: d.map((x) => x.date), datasets: [{ label: "Выручка", data: d.map((x) => x.amount), borderColor: "#111827", tension: 0.25 }] },
+          type: "bar",
+          data: { labels: d.map((x) => x.date), datasets: [{ label: "Выручка", data: d.map((x) => x.amount), backgroundColor: "#528ae8", hoverBackgroundColor: "#1856b9", borderRadius: 5 }] },
           options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -1757,6 +1813,37 @@
     setFormValue(analyticsFiltersForm, "dateFrom", getInitial("a_date_from", "dateFrom"));
     setFormValue(analyticsFiltersForm, "dateTo", getInitial("a_date_to", "dateTo"));
     setFormValue(analyticsFiltersForm, "groupBy", getInitial("a_group_by", "groupBy") || "day");
+    if (!getFormValue(analyticsFiltersForm, "dateFrom", "") && !getFormValue(analyticsFiltersForm, "dateTo", "")) setAnalyticsRange(analyticsFiltersForm, 7);
+    updateAnalyticsRange(analyticsFiltersForm);
+    for (const button of overviewRanges) button.addEventListener("click", () => {
+      const days = Number(button.dataset.analyticsDays);
+      if (Number.isFinite(days)) {
+        setAnalyticsRange(analyticsFiltersForm, days);
+        updateAnalyticsRange(analyticsFiltersForm);
+        analyticsFiltersForm.requestSubmit();
+      } else {
+        for (const item of overviewRanges) item.setAttribute("aria-pressed", String(button === item));
+        document.getElementById("analytics-period-fields").hidden = false;
+        analyticsFiltersForm.elements.dateFrom?.focus();
+      }
+    });
+    document.getElementById("analytics-export")?.addEventListener("click", async () => {
+      if (!analyticsSnapshot) {
+        await showAlert("Дождитесь загрузки аналитики.");
+        return;
+      }
+      const lines = ["Дата;Выручка (сум)", ...(analyticsSnapshot.revenueDaily || []).map(row => `${String(row.date).replace(/[^0-9-]/g, "")};${Number(row.amount || 0)}`)];
+      const url = URL.createObjectURL(new Blob(["\uFEFF", lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "unqx-analytics.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    document.querySelector(".admin-extra-analytics")?.addEventListener("toggle", (event) => {
+      if (!event.currentTarget.open) return;
+      [analyticsCharts.tariff, analyticsCharts.score].forEach(chart => chart?.resize());
+    });
 
     analyticsFiltersForm.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -1765,17 +1852,127 @@
 
     analyticsFiltersForm.addEventListener("reset", async () => {
       setTimeout(async () => {
-        setFormValue(analyticsFiltersForm, "groupBy", "day");
+        setAnalyticsRange(analyticsFiltersForm, 7);
+        updateAnalyticsRange(analyticsFiltersForm);
         await loadAnalytics();
       }, 0);
     });
   }
+
+  const recordDialog = document.getElementById("admin-record-dialog");
+  const recordTitle = document.getElementById("admin-record-dialog-title");
+  const recordContent = document.getElementById("admin-record-dialog-content");
+  const recordDesktop = window.matchMedia("(min-width: 1050px)");
+  const recordLists = new Map();
+  let selectedRecordId = "";
+  let recordOpener = null;
+
+  const recordButton = (kind, id, label) => `<button class="admin-workspace-button admin-record-open" type="button"
+    data-act="record-open" data-kind="${kind}" data-id="${X(id)}" aria-label="${X(label)}"><svg class="admin-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><use href="#profile-icon-chevron"></use></svg></button>`;
+  const recordFields = (fields) => `<dl class="admin-record-fields">${fields.map(([label, value]) =>
+    `<div><dt>${X(label)}</dt><dd>${X(value ?? "—")}</dd></div>`).join("")}</dl>`;
+  const recordPerson = (label, hint = "") => {
+    const initials = String(label || "UNQX").trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join("").toUpperCase();
+    return `<span class="admin-record-person"><span class="admin-record-avatar" aria-hidden="true">${X(initials)}</span>
+      <span><strong>${X(label || "UNQX")}</strong><small>${X(hint)}</small></span></span>`;
+  };
+  const recordAside = (kind) => document.querySelector(`[data-admin-record-aside="${kind}"]`);
+
+  function renderRecord(kind, id, opener) {
+    const item = recordLists.get(kind)?.get(id);
+    if (!item) return;
+    selectedRecordId = id;
+    document.querySelectorAll(`[data-record-kind="${kind}"]`).forEach(row => {
+      const active = row.dataset.recordId === id;
+      row.classList.toggle("is-selected", active && recordDesktop.matches);
+      row.querySelector(".admin-record-open")?.setAttribute("aria-expanded", String(active && (recordDesktop.matches || recordDialog.open)));
+    });
+    const aside = recordAside(kind);
+    if (recordDesktop.matches && aside) {
+      aside.hidden = false;
+      aside.innerHTML = `<header class="admin-record-head"><h2>${X(item.title)}</h2></header>${item.html}`;
+      return;
+    }
+    if (!opener && !recordDialog.open) return;
+    recordOpener = opener || recordOpener;
+    recordTitle.textContent = item.title;
+    recordContent.innerHTML = item.html;
+    if (!recordDialog.open) recordDialog.showModal();
+    opener?.setAttribute("aria-expanded", "true");
+  }
+
+  function setRecords(kind, rows) {
+    const records = new Map(rows.map(item => [String(item.id), item]));
+    recordLists.set(kind, records);
+    const aside = recordAside(kind);
+    if (!records.size) {
+      if (aside) aside.hidden = true;
+      if (recordDialog.open) recordDialog.close();
+      return;
+    }
+    const id = records.has(selectedRecordId) ? selectedRecordId : records.keys().next().value;
+    renderRecord(kind, id);
+  }
+
+  recordDialog?.addEventListener("close", () => {
+    recordOpener?.setAttribute("aria-expanded", "false");
+    recordOpener?.focus();
+    recordOpener = null;
+  });
+  recordDesktop.addEventListener("change", () => {
+    if (recordDesktop.matches && recordDialog.open) recordDialog.close();
+    if (selectedRecordId) renderRecord(normalizedTab, selectedRecordId);
+  });
+
+  function refreshStatusSegments(form) {
+    const value = getFormValue(form, "status", "all");
+    document.querySelectorAll(`[data-status-for="${form.id}"]`).forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.statusValue === value));
+    });
+  }
+
+  document.querySelectorAll("[data-status-for]").forEach(button => {
+    button.addEventListener("click", () => {
+      const form = document.getElementById(button.dataset.statusFor);
+      if (!form) return;
+      setFormValue(form, "status", button.dataset.statusValue);
+      refreshStatusSegments(form);
+      form.requestSubmit();
+    });
+  });
+
+  function orderRecord(order) {
+    const status = String(order.status || "new");
+    const tariff = order.tariff === "premium" ? "Премиум" : "Legacy";
+    const contact = order.username
+      ? `<a class="admin-workspace-button" href="https://t.me/${encodeURIComponent(order.username)}" target="_blank" rel="noopener">Связаться</a>`
+      : "";
+    const pay = ["new", "contacted"].includes(status)
+      ? `<button type="button" class="admin-workspace-button is-primary" data-act="os" data-id="${X(order.id)}" data-status="paid">Отметить оплаченной</button>`
+      : "";
+    const timeline = `<div class="admin-record-timeline"><h3>История</h3>
+      ${order.updatedAt && status !== "new" ? `<div><span>${X(order.statusLabel || status)}</span><time>${X(D(order.updatedAt))}</time></div>` : ""}
+      <div><span>Заявка создана</span><time>${X(D(order.createdAt))}</time></div></div>`;
+    return { id: order.id, order, title: `Заявка ${order.slug || ""}`.trim(),
+      html: `<div class="admin-record-body">${statusChip(status)}${recordPerson(order.name, order.contact)}
+        <div class="admin-record-amount"><span>Сумма заявки</span><strong>${P(order.amount || 0)}</strong></div>
+        ${recordFields([["Стоимость номера", P(order.slugPrice)], ["Тариф", tariff], ["Браслет", order.bracelet ? "Да" : "Нет"], ["Дата", D(order.createdAt)], ...(order.adminNote ? [["Примечание", order.adminNote]] : [])])}
+        ${timeline}<div class="admin-record-actions">${contact}${pay}</div></div>` };
+  }
+
+  const orderFiltersToggle = document.getElementById("orders-filters-toggle");
+  orderFiltersToggle?.addEventListener("click", () => {
+    const panel = document.getElementById("orders-advanced-filters");
+    panel.hidden = !panel.hidden;
+    orderFiltersToggle.setAttribute("aria-expanded", String(!panel.hidden));
+  });
 
   async function loadOrders() {
     const form = document.getElementById("orders-filters");
     const table = document.getElementById("orders-table");
     const csv = document.getElementById("orders-export-link");
     if (!(form instanceof HTMLFormElement) || !(table instanceof HTMLElement) || !(csv instanceof HTMLAnchorElement)) return;
+    refreshStatusSegments(form);
 
     const q = {
       q: getFormValue(form, "q", ""),
@@ -1796,9 +1993,14 @@
     const filterQs = Q({ q: q.q, status: q.status, tariff: q.tariff, dateFrom: q.dateFrom, dateTo: q.dateTo });
     csv.href = `/api/admin/orders/export.csv${filterQs ? `?${filterQs}` : ""}`;
     const r = await fetch(`/api/admin/orders?${Q(q)}`);
-    if (!r.ok) return;
+    if (!r.ok) {
+      table.innerHTML = '<tr><td colspan="5">Не удалось загрузить заявки. Повторите поиск.</td></tr>';
+      setRecords("orders", []);
+      return;
+    }
     const payload = await r.json();
     const rows = payload.items || [];
+    const records = rows.map(orderRecord);
     table.innerHTML = rows.length
       ? rows
         .map((x) => {
@@ -1826,10 +2028,17 @@
               ]
               : []),
           ].join(""));
-          return `<tr class="admin-table-row border-t border-neutral-100"><td class="px-4 py-3">${D(x.createdAt)}</td><td class="px-4 py-3">${X(x.name)}</td><td class="px-4 py-3 font-mono">${X(x.slug)}</td><td class="px-4 py-3 text-right">${P(x.slugPrice)}</td><td class="px-4 py-3 text-right font-semibold">${P(x.amount || 0)}</td><td class="px-4 py-3">${x.tariff === "premium" ? "Премиум" : "Legacy"}</td><td class="px-4 py-3">${X(x.contact)}</td><td class="px-4 py-3">${statusBlock}</td><td class="px-4 py-3 text-right"><div class="admin-row-actions justify-end">${menu}</div></td></tr>`;
+          return `<tr class="admin-table-row border-t border-neutral-100" data-record-kind="orders" data-record-id="${X(x.id)}">
+            <td class="order-person">${recordPerson(x.name, D(x.createdAt))}</td>
+            <td class="order-slug font-mono">${X(x.slug)}</td>
+            <td class="order-amount font-semibold">${P(x.amount || 0)}</td>
+            <td class="order-status">${statusBlock}</td>
+            <td class="order-actions"><div class="admin-row-actions">${recordButton("orders", x.id, `Открыть заявку ${x.slug}`)}${menu}</div></td>
+          </tr>`;
         })
         .join("")
-      : `<tr><td colspan="10" class="px-3 py-10 text-center text-neutral-500"><div class="inline-flex flex-col items-center gap-2">${I("creditCard", 48)}<span>Нет заявок</span><span class="text-xs text-neutral-400">Измените фильтры или сбросьте поиск.</span></div></td></tr>`;
+      : `<tr><td colspan="5" class="px-3 py-10 text-center text-neutral-500"><div class="inline-flex flex-col items-center gap-2">${I("creditCard", 48)}<span>Нет заявок</span><span class="text-xs text-neutral-400">Измените фильтры или сбросьте поиск.</span></div></td></tr>`;
+    setRecords("orders", records);
     renderPager("orders-pagination", payload.pagination, (nextPage) => {
       setFormValue(form, "page", String(nextPage));
       void loadOrders();
@@ -1840,6 +2049,7 @@
     const form = document.getElementById("credits-filters");
     const list = document.getElementById("credits-list");
     if (!(form instanceof HTMLFormElement) || !(list instanceof HTMLElement)) return;
+    refreshStatusSegments(form);
     const q = {
       q: getFormValue(form, "q", ""),
       status: getFormValue(form, "status", "all"),
@@ -1847,9 +2057,14 @@
     };
     setDashboardQuery({ cr_q: q.q, cr_status: q.status, cr_page: q.page });
     const r = await fetch(`/api/admin/credits?${Q(q)}`);
-    if (!r.ok) return;
+    if (!r.ok) {
+      list.textContent = "Не удалось загрузить кредиты. Повторите поиск.";
+      setRecords("credits", []);
+      return;
+    }
     const payload = await r.json();
     const rows = Array.isArray(payload.items) ? payload.items : [];
+    const records = [];
     list.innerHTML = rows.length
       ? rows.map((credit) => {
         const next = credit.nextPayment;
@@ -1863,7 +2078,7 @@
           const tone = paid ? "text-emerald-700" : isOverdue ? "text-red-700 font-semibold" : "text-neutral-700";
           const action = paid
             ? `<span class="text-xs text-emerald-700">Оплачено ${D(payment.paidAt)}</span>`
-            : `<button type="button" data-act="credit-pay" data-id="${X(payment.id)}" class="interactive-btn rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-700">Отметить оплату</button>`;
+            : `<button type="button" data-act="credit-pay" data-id="${X(payment.id)}" data-credit-slug="${X(credit.slug)}" data-credit-sum="${P(payment.amount || 0)}" class="interactive-btn rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-700">Отметить оплату</button>`;
           return `<div class="grid gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm md:grid-cols-[1fr_150px_auto] md:items-center">
             <span class="${tone}">${X(String(payment.installment || ""))}/${X(String(credit.termMonths || ""))} · ${D(payment.dueDate)}</span>
             <span class="font-semibold">${P(payment.amount || 0)}</span>
@@ -1874,28 +2089,21 @@
           username ? menuItem({ label: "Написать в Telegram", icon: "send", attrs: `data-act="open-url" data-url="https://t.me/${encodeURIComponent(username)}"` }) : "",
           credit.slug ? menuItem({ label: "Открыть профиль", icon: "external", attrs: `data-act="open-url" data-url="/${encodeURIComponent(credit.slug)}"` }) : "",
         ].join(""));
-        return `<article class="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-          <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-base font-bold">${X(credit.slug || "-")}</span>
-                ${statusChip(overdue > 0 ? "rejected" : String(credit.status || "active"))}
-              </div>
-              <p class="mt-1 text-sm text-neutral-600">${X(credit.user?.name || "UNQX User")} · ${X(credit.user?.contact || "")}</p>
-              <p class="mt-2 text-sm text-neutral-700">Первый взнос: <strong>${P(credit.downPaymentAmount || 0)}</strong> · Остаток: <strong>${P(credit.remainingAmount || 0)}</strong> · ${X(String(credit.termMonths || 0))} мес.</p>
-            </div>
-            <div class="flex items-start gap-2 lg:text-right">
-              <div>
-                <p class="text-xs text-neutral-500">Ближайшая оплата</p>
-                <p class="font-semibold">${next ? `${D(next.dueDate)} · ${P(next.amount || 0)}` : "Нет"}</p>
-              </div>
-              ${menu}
-            </div>
-          </div>
-          <div class="mt-4 grid gap-2">${paymentRows}</div>
+        const creditStatus = statusChip(overdue ? "overdue" : credit.status || "active");
+        const name = credit.user?.name || "UNQX";
+        records.push({ id: credit.id, title: `Кредит ${credit.slug || ""}`, html:
+          `<div class="admin-record-body">${creditStatus}${recordPerson(name, credit.user?.contact || "")}
+            <div class="admin-record-amount"><span>Остаток</span><strong>${P(credit.remainingAmount || 0)}</strong></div>
+            ${recordFields([["Ближайший платёж", next ? D(next.dueDate) : "Нет"], ["Первый взнос", P(credit.downPaymentAmount || 0)], ["Срок", `${credit.termMonths || 0} мес.`]])}
+            <h3 class="font-semibold">График платежей</h3>${paymentRows}</div>` });
+        return `<article class="admin-credit-row" data-record-kind="credits" data-record-id="${X(credit.id)}">
+          ${recordPerson(name, credit.slug || "—")}
+          <span><small>Ближайший платёж</small>${next ? `${D(next.dueDate)} · ${P(next.amount || 0)}` : "Нет"}</span>
+          ${creditStatus}<div class="admin-row-actions">${recordButton("credits", credit.id, `График платежей ${credit.slug}`)}${menu}</div>
         </article>`;
       }).join("")
       : `<div class="rounded-2xl border border-neutral-200 bg-white px-4 py-10 text-center text-neutral-500">${I("creditCard", 48)}<div class="mt-2">Кредитов пока нет</div></div>`;
+    setRecords("credits", records);
     renderPager("credits-pagination", payload.pagination, (nextPage) => {
       setFormValue(form, "page", String(nextPage));
       void loadCredits();
@@ -2222,7 +2430,7 @@
     const r = await fetch(`/api/admin/users?${Q(q)}`);
     if (!r.ok) {
       const msg = await E(r);
-      table.innerHTML = `<tr><td colspan="7" class="px-3 py-8 text-center text-red-700">Не удалось загрузить пользователей: ${X(msg)}</td></tr>`;
+      table.innerHTML = `<tr><td colspan="5" class="px-3 py-8 text-center text-red-700">Не удалось загрузить пользователей: ${X(msg)}</td></tr>`;
       if (managerStatsNode instanceof HTMLElement) {
         managerStatsNode.classList.add("hidden");
         managerStatsNode.textContent = "";
@@ -2246,6 +2454,7 @@
       }
     }
     const rows = payload.items || [];
+    const records = [];
     table.innerHTML = rows.length
       ? rows
         .map((x) => {
@@ -2276,28 +2485,24 @@
           const primaryBadgeType = getPrimaryBadgeType(badgeTypes);
           const badgeTypesCsv = badgeTypes.join(",");
           const userSlugsCsv = allSlugs.join(",");
-          const userNameText = X(x.name);
-          const emailCell = x.email
-            ? `<span class="block break-all text-xs text-neutral-700">${X(x.email)}</span><span class="mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold ${x.emailVerified ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"}">${x.emailVerified ? "email подтвержден" : "email не подтвержден"}</span>`
-            : "—";
           const donationLabel = String(x.donations?.totalDonationsLabel || "0 сум");
           const editSlugAttrs = allSlugs.length
             ? `data-act="us-edit" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"`
             : 'disabled="disabled"';
           const menuItems = [];
           if (!isManager) {
-            menuItems.push(menuItem({ label: "Change login", icon: "at", attrs: `data-act="ul" data-id="${X(x.telegramId)}" data-login="${X(x.login || "")}" data-name="${X(x.name)}"` }));
-            menuItems.push(menuItem({ label: "Change password", icon: "lock", attrs: `data-act="upwd" data-id="${X(x.telegramId)}" data-name="${X(x.name)}"` }));
+            menuItems.push(menuItem({ label: "Изменить логин", icon: "at", attrs: `data-act="ul" data-id="${X(x.telegramId)}" data-login="${X(x.login || "")}" data-name="${X(x.name)}"` }));
+            menuItems.push(menuItem({ label: "Изменить пароль", icon: "lock", attrs: `data-act="upwd" data-id="${X(x.telegramId)}" data-name="${X(x.name)}"` }));
             if (x.email && !x.emailVerified) {
               menuItems.push(menuItem({ label: "Подтвердить почту", icon: "checkCircle", attrs: `data-act="uve" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-email="${X(x.email || "")}"` }));
             }
             menuItems.push(menuItem({ label: "Донаты", icon: "creditCard", attrs: `data-act="udon" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-donations="${X(x.donations?.totalDonations || "0")}" data-public-leader="${x.donations?.isPublicLeader === false ? "0" : "1"}"` }));
-            menuItems.push(menuItem({ label: "Change plan", icon: "crown", attrs: `data-act="up" data-id="${X(x.telegramId)}" data-current-plan="${X(x.plan)}" data-active-slugs="${Number(x.activeSlugCount || 0)}"` }));
+            menuItems.push(menuItem({ label: "Изменить тариф", icon: "crown", attrs: `data-act="up" data-id="${X(x.telegramId)}" data-current-plan="${X(x.plan)}" data-active-slugs="${Number(x.activeSlugCount || 0)}"` }));
             menuItems.push(menuSeparator());
           }
-          menuItems.push(menuItem({ label: "Add slug", icon: "link2", attrs: `data-act="us-add" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"` }));
-          menuItems.push(menuItem({ label: "Edit slug", icon: "linkEdit", attrs: editSlugAttrs }));
-          menuItems.push(menuItem({ label: "Delete slug", icon: "trash", attrs: `data-act="us-delete" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"`, danger: true }));
+          menuItems.push(menuItem({ label: "Добавить номер UNQ", icon: "link2", attrs: `data-act="us-add" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"` }));
+          menuItems.push(menuItem({ label: "Изменить номер UNQ", icon: "linkEdit", attrs: editSlugAttrs }));
+          menuItems.push(menuItem({ label: "Удалить номер UNQ", icon: "trash", attrs: `data-act="us-delete" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"`, danger: true }));
           menuItems.push(menuSeparator());
 
           const verificationLabel = x.isVerified ? "Верификация: активна" : "Верифицировать";
@@ -2319,15 +2524,15 @@
           const cardEditorUrl = `${userCardBasePath}/${encodeURIComponent(String(x.telegramId || ""))}/card`;
           const cardEditorLabel = x.hasCard ? "Редактировать визитку" : "Создать визитку";
           menuItems.push(menuItem({ label: cardEditorLabel, icon: "idCard", attrs: `data-act="open-card" data-url="${cardEditorUrl}"` }));
-          menuItems.push(menuItem({ label: "Payment карточки", icon: "creditCard", attrs: `data-act="open-card" data-url="${dashboardBasePath}?tab=payment-cards&userId=${encodeURIComponent(String(x.telegramId || ""))}"` }));
-          menuItems.push(menuItem({ label: "Open profile", icon: "external", attrs: profileLink ? `data-act="open-url" data-url="${profileLink}"` : 'disabled="disabled"' }));
+          menuItems.push(menuItem({ label: "Страницы оплаты", icon: "creditCard", attrs: `data-act="open-card" data-url="${dashboardBasePath}?tab=payment-cards&userId=${encodeURIComponent(String(x.telegramId || ""))}"` }));
+          menuItems.push(menuItem({ label: "Открыть профиль", icon: "external", attrs: profileLink ? `data-act="open-url" data-url="${profileLink}"` : 'disabled="disabled"' }));
 
           if (!isManager) {
-            menuItems.push(menuItem({ label: "Boost views", icon: "eye", attrs: `data-act="uvb" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"` }));
-            menuItems.push(menuItem({ label: "Reduce views", icon: "xCircle", attrs: `data-act="uvd" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"`, danger: true }));
+            menuItems.push(menuItem({ label: "Добавить просмотры", icon: "eye", attrs: `data-act="uvb" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"` }));
+            menuItems.push(menuItem({ label: "Уменьшить просмотры", icon: "xCircle", attrs: `data-act="uvd" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"`, danger: true }));
             menuItems.push(menuSeparator());
-            menuItems.push(menuItem({ label: x.status === "blocked" ? "Unblock" : "Block", icon: "shieldOff", attrs: `data-act="ub" data-id="${X(x.telegramId)}" data-status="${X(x.status)}"`, danger: x.status !== "blocked" }));
-            menuItems.push(menuItem({ label: "Delete user permanently", icon: "trash", attrs: `data-act="ud" data-id="${X(x.telegramId)}" data-name="${X(x.name)}"`, danger: true }));
+            menuItems.push(menuItem({ label: x.status === "blocked" ? "Разблокировать" : "Заблокировать", icon: "shieldOff", attrs: `data-act="ub" data-id="${X(x.telegramId)}" data-status="${X(x.status)}"`, danger: x.status !== "blocked" }));
+            menuItems.push(menuItem({ label: "Удалить пользователя", icon: "trash", attrs: `data-act="ud" data-id="${X(x.telegramId)}" data-name="${X(x.name)}"`, danger: true }));
           }
 
           const menu = menuWrap(menuItems.join(""));
@@ -2335,14 +2540,28 @@
           const planChipHtml = isPremium
             ? `<span class="inline-flex rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 whitespace-nowrap">Премиум</span>`
             : `<span class="inline-flex rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-xs font-medium text-neutral-600 whitespace-nowrap">Бесплатный</span>`;
-          const rowProfileUrl = profileLink ? X(profileLink) : "";
-          const userCell = rowProfileUrl
-            ? `<a href="${rowProfileUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="font-semibold text-neutral-900 underline-offset-4 hover:underline">${userNameText}</a>`
-            : userNameText;
-          return `<tr class="admin-table-row border-t border-neutral-100 hover:bg-neutral-50"><td class="px-4 py-3">${userCell}<span class="mt-1 block text-[11px] font-semibold text-emerald-700">${X(donationLabel)}</span></td><td class="px-4 py-3">${emailCell}</td><td class="px-4 py-3">${planChipHtml}</td><td class="admin-col-slugs px-4 py-3 text-xs" title="${X(slugTitle)}">${X(slugText)}</td><td class="px-4 py-3">${statusChip(x.status === "blocked" ? "rejected" : "approved")}</td><td class="px-4 py-3">${DATE_ONLY(x.createdAt)}</td><td class="px-4 py-3 text-center" onclick="event.stopPropagation()"><div class="admin-row-actions justify-center">${menu}</div></td></tr>`;
+          const userStatus = x.status === "blocked" ? "Заблокирован" : x.status === "deactivated" ? "Деактивирован" : "Активен";
+          const userTone = x.status === "active" ? "" : "is-excluded";
+          const details = recordFields([["Почта", x.email || "—"], ["Подтверждение почты", x.emailVerified ? "Да" : "Нет"],
+            ["Тариф", isPremium ? "Премиум" : "Бесплатный"], ["Номера", slugTitle || slugText], ["Статус", userStatus], ["Дата регистрации", DATE_ONLY(x.createdAt)], ["Взносы", donationLabel]]);
+          const paymentHref = `${dashboardBasePath}?tab=payment-cards&userId=${encodeURIComponent(String(x.telegramId || ""))}`;
+          records.push({ id: x.telegramId, title: "Пользователь", html: `<div class="admin-record-body">
+            ${recordPerson(x.name, x.login ? `@${x.login}` : "")}${details}
+            <div class="admin-record-actions">
+              <a class="admin-workspace-button" href="${X(cardEditorUrl)}">Визитка</a>
+              <a class="admin-workspace-button" href="${X(paymentHref)}">Страницы оплаты</a>
+              ${isManager ? "" : `<a class="admin-workspace-button" href="${dashboardBasePath}?tab=activity&amp;userId=${encodeURIComponent(x.telegramId)}">Активность</a>`}
+              ${isManager ? "" : `<a class="admin-workspace-button" href="${dashboardBasePath}?tab=accounts&amp;ac_q=${encodeURIComponent(x.login || x.email || x.name)}">Аккаунт и доступ</a>`}
+            </div></div>` });
+          return `<tr class="admin-table-row border-t border-neutral-100" data-record-kind="users" data-record-id="${X(x.telegramId)}">
+            <td>${recordPerson(x.name, x.login ? `@${x.login}` : "")}</td><td>${planChipHtml}</td>
+            <td title="${X(slugTitle)}">${X(slugText)}</td><td><span class="admin-directory-pill ${userTone}">${X(userStatus)}</span></td>
+            <td><div class="admin-row-actions">${recordButton("users", x.telegramId, `Открыть пользователя ${x.name}`)}${menu}</div></td>
+          </tr>`;
         })
         .join("")
-      : `<tr><td colspan="7" class="px-3 py-10 text-center text-neutral-500"><div class="inline-flex flex-col items-center gap-2">${I("userCheck", 48)}<span>No users found</span></div></td></tr>`;
+      : `<tr><td colspan="5" class="px-3 py-10 text-center text-neutral-500"><div class="inline-flex flex-col items-center gap-2">${I("userCheck", 48)}<span>Пользователи не найдены</span></div></td></tr>`;
+    setRecords("users", records);
     renderPager("users-pagination", payload.pagination, (nextPage) => {
       setFormValue(form, "page", String(nextPage));
       void loadUsers();
@@ -2403,10 +2622,7 @@
     document.querySelectorAll("[data-payment-panel-tab]").forEach((node) => {
       if (!(node instanceof HTMLElement)) return;
       const active = node.getAttribute("data-payment-panel-tab") === nextPanel;
-      node.classList.toggle("bg-neutral-900", active);
-      node.classList.toggle("text-white", active);
-      node.classList.toggle("shadow-sm", active);
-      node.classList.toggle("text-neutral-600", !active);
+      node.setAttribute("aria-pressed", String(active));
     });
   }
 
@@ -2553,12 +2769,12 @@
       return;
     }
     const profile = selected.profile || {};
-    box.innerHTML = `<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    box.innerHTML = `<div class="flex w-full flex-wrap items-center justify-between gap-3">
       <div class="min-w-0"><span class="font-semibold text-neutral-900">${X(profile.name || selected.user.name || "UNQX User")}</span>
-      <span class="text-neutral-500"> · ID ${X(selected.user.id || "")}</span>
+      <span class="text-xs text-neutral-500">Получатель · ${X(selected.user.login ? `@${selected.user.login}` : selected.user.email || "UNQX")}</span>
       <div class="mt-1 text-xs text-neutral-500">${profile.hasCard ? "Основная визитка найдена" : "Основная визитка не создана"}</div></div>
       <div class="flex flex-wrap gap-2">
-        <button type="button" data-payment-panel-goto="pages" class="rounded-lg border border-neutral-300 px-3 py-2 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100">Страницы</button>
+        <button type="button" data-payment-panel-goto="profiles" class="admin-workspace-button">Сменить</button>
         <button type="button" data-act="pc-create-selected" class="rounded-lg bg-neutral-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-neutral-800">Новая страница</button>
       </div>
     </div>`;
@@ -3261,64 +3477,62 @@
     const form = document.getElementById("reports-filters");
     const table = document.getElementById("reports-table");
     if (!(form instanceof HTMLFormElement) || !(table instanceof HTMLElement)) return;
-    table.innerHTML = '<tr><td colspan="9" class="px-3 py-8 text-center text-neutral-500">Загрузка...</td></tr>';
+    refreshStatusSegments(form);
+    table.innerHTML = '<tr><td colspan="4" class="px-3 py-8 text-center text-neutral-500">Загрузка...</td></tr>';
 
     try {
       const q = {
+        q: getFormValue(form, "q", ""),
         status: getFormValue(form, "status", "all"),
         page: getFormValue(form, "page", "1"),
       };
-      setDashboardQuery({ r_status: q.status, r_page: q.page });
+      setDashboardQuery({ r_q: q.q, r_status: q.status, r_page: q.page });
       const response = await fetch(`/api/admin/violation-reports?${Q(q)}`);
       if (!response.ok) {
-        table.innerHTML = '<tr><td colspan="9" class="px-3 py-8 text-center text-rose-600">Не удалось загрузить репорты</td></tr>';
+        table.innerHTML = '<tr><td colspan="4" class="px-3 py-8 text-center text-rose-600">Не удалось загрузить жалобы</td></tr>';
         return;
       }
 
       const payload = await response.json();
       const rows = Array.isArray(payload.items) ? payload.items : [];
+      const records = [];
       table.innerHTML = rows.length
         ? rows
           .map((item) => {
             const user = item.user || {};
             const displayName = String(user.displayName || "—");
             const login = String(user.login || "").trim();
-            const userCell = `${X(displayName)}${login ? `<div class="text-xs text-neutral-500">@${X(login)}</div>` : ""}`;
-            const contacts = [
-              user.email ? `<div class="text-xs break-all">${X(String(user.email))}</div>` : "",
-              user.telegramUsername ? `<div class="text-xs text-neutral-500">@${X(String(user.telegramUsername).replace(/^@+/, ""))}</div>` : "",
-            ].filter(Boolean).join("");
-            const ipCell = [
-              item.reporterIp ? `<div class="text-xs font-mono">${X(String(item.reporterIp))}</div>` : "—",
-              item.userAgent ? `<div class="mt-1 max-w-[260px] break-words text-xs text-neutral-500">${X(String(item.userAgent))}</div>` : "",
-            ].join("");
             const menu = String(item.status || "").toLowerCase() === "processed"
               ? "—"
               : menuWrap([
                 menuItem({ label: "Пометить обработанным", icon: "checkCircle", attrs: `data-act="rr-process" data-id="${X(item.id)}"` }),
               ].join(""));
 
-            return `<tr class="admin-table-row border-t border-neutral-100">
-              <td class="px-4 py-3">${X(reportTypeLabel(item.type))}</td>
-              <td class="px-4 py-3">${userCell}</td>
-              <td class="px-4 py-3">${contacts || "—"}</td>
-              <td class="px-4 py-3"><div class="max-w-[320px] whitespace-pre-wrap break-words text-xs">${X(String(item.message || "—"))}</div></td>
-              <td class="px-4 py-3">${ipCell}</td>
-              <td class="px-4 py-3">${statusChip(item.status || "new")}</td>
-              <td class="px-4 py-3 text-xs">${D(item.createdAt)}</td>
-              <td class="px-4 py-3 text-xs">${D(item.updatedAt)}</td>
-              <td class="px-4 py-3"><div class="admin-row-actions">${menu}</div></td>
+            const reportTitle = reportTypeLabel(item.type);
+            const statusLabel = item.status === "processed" ? "Обработана" : "Новая";
+            records.push({id:item.id, title:reportTitle, html: `<div class="admin-record-body">
+              ${statusChip(item.status || "new")}
+              ${recordPerson(displayName, login ? `@${login}` : "")}
+              ${recordFields([["Создана",D(item.createdAt)],["Обновлена",D(item.updatedAt)],["Статус",statusLabel],
+                ["Почта",user.email || "—"],["Telegram",user.telegramUsername || "—"],["IP",item.reporterIp || "—"],["Устройство",item.userAgent || "—"]])}
+              <div class="admin-record-amount"><strong class="admin-record-note">Описание</strong><p class="break-words whitespace-pre-wrap">${X(item.message || "—")}</p></div>
+              ${item.status === "processed" ? "" : `<button type="button" data-act="rr-process" data-id="${X(item.id)}" class="admin-workspace-button is-primary">Отметить обработанной</button>`}</div>`});
+            return `<tr class="admin-table-row border-t border-neutral-100" data-record-kind="reports" data-record-id="${X(item.id)}">
+              <td>${recordPerson(reportTitle, D(item.createdAt))}</td><td>${X(displayName)}</td>
+              <td>${statusChip(item.status || "new")}</td>
+              <td><div class="admin-row-actions">${recordButton("reports", item.id, "Открыть жалобу")}${menu}</div></td>
             </tr>`;
           })
           .join("")
-        : '<tr><td colspan="9" class="px-3 py-8 text-center text-neutral-500">Репортов нет</td></tr>';
+        : '<tr><td colspan="4" class="px-3 py-8 text-center text-neutral-500">Жалоб нет</td></tr>';
 
+      setRecords("reports", records);
       renderPager("reports-pagination", payload.pagination, (nextPage) => {
         setFormValue(form, "page", String(nextPage));
         void loadViolationReports();
       });
     } catch {
-      table.innerHTML = '<tr><td colspan="9" class="px-3 py-8 text-center text-rose-600">Не удалось загрузить репорты</td></tr>';
+      table.innerHTML = '<tr><td colspan="4" class="px-3 py-8 text-center text-rose-600">Не удалось загрузить жалобы</td></tr>';
     }
   }
 
@@ -4649,20 +4863,6 @@
   document.addEventListener("change", async (e) => {
     const t = e.target;
     if (!(t instanceof HTMLElement)) return;
-    if (t.matches('[data-act="os"]') && t instanceof HTMLSelectElement) {
-      const id = t.getAttribute("data-id");
-      if (!id) return;
-      const previousNote = t.getAttribute("data-note") || "";
-      let adminNote = previousNote;
-      if (t.value === "rejected") {
-        const entered = await showPrompt("Причина отклонения (будет отправлена в Telegram)", previousNote);
-        if (entered === null) return;
-        adminNote = entered;
-      }
-      const r = await fetch(`/api/admin/orders/${id}/status`, { method: "PATCH", headers: H({ "Content-Type": "application/json" }), body: JSON.stringify({ status: t.value, adminNote }) });
-      if (!r.ok) showAlert(await E(r));
-      else void loadOrders();
-    }
     if (t.matches('[data-act="ct"]') && t instanceof HTMLSelectElement) {
       const id = t.getAttribute("data-id");
       if (!id) return;
@@ -4725,6 +4925,10 @@
     if (!(n instanceof HTMLElement)) return;
     const a = n.getAttribute("data-act");
     closeAllRowMenus();
+    if (a === "record-open") {
+      renderRecord(n.dataset.kind, n.dataset.id, n);
+      return;
+    }
     if (a === "open-url") {
       const url = n.getAttribute("data-url");
       if (url) window.open(url, "_blank", "noopener,noreferrer");
@@ -4854,18 +5058,22 @@
       const status = n.getAttribute("data-status");
       const previousNote = n.getAttribute("data-note") || "";
       if (!id || !status) return;
-      let adminNote = previousNote;
-      if (status === "approved") {
-        const row = n.closest("tr");
-        const cells = row ? Array.from(row.querySelectorAll("td")) : [];
-        const userText = cells[1]?.textContent?.trim() || "—";
-        const slugText = cells[2]?.textContent?.trim() || "—";
-        const amountText = cells[4]?.textContent?.trim() || "—";
-        const tariffText = cells[5]?.textContent?.trim() || "—";
-        const ok = await showConfirm(
-          `Подтвердить одобрение заявки?\n\nПользователь: ${userText}\nSlug: ${slugText}\nТариф: ${tariffText}\nОплата: ${amountText} получена\n\nПосле подтверждения:\n· Slug ${slugText} будет закреплён за пользователем\n· Тариф ${tariffText} будет активирован\n· Пользователь получит уведомление в Telegram`,
-        );
-        if (!ok) return;
+      const order = recordLists.get("orders")?.get(id)?.order;
+      let adminNote = order?.adminNote || previousNote;
+      if (status === "approved" || status === "paid") {
+        if (!order) return;
+        if (recordDialog?.open) recordDialog.close();
+        const activate = status === "approved";
+        const next = activate ? "Активирована" : "Оплачена";
+        const message = [
+          activate ? "Активировать заявку?" : "Подтвердить оплату?",
+          `Номер UNQ: ${order.slug}`,
+          `Пользователь: ${order.name}`,
+          `Сумма: ${P(order.amount || 0)}`,
+          `Новый статус: ${next}`,
+          activate ? "Номер и тариф будут активированы. Пользователь получит уведомление." : "",
+        ].filter(Boolean).join("\n");
+        if (!await showConfirm(message)) return;
       }
       if (status === "rejected") {
         const entered = await showPrompt("Причина отклонения (будет отправлена в Telegram)", previousNote);
@@ -5220,7 +5428,9 @@
     if (a === "credit-pay") {
       const id = n.getAttribute("data-id");
       if (!id) return;
-      const adminNote = await showPrompt("Комментарий к оплате", "Оплата получена");
+      if (recordDialog?.open) recordDialog.close();
+      const sum = n.dataset.creditSum || "—";
+      const adminNote = await showPrompt(`Подтвердить платёж по кредиту ${n.dataset.creditSlug || "UNQ"}. Сумма ${sum}. Комментарий`, "Оплата получена");
       if (adminNote === null) return;
       const r = await fetch(`/api/admin/credit-payments/${encodeURIComponent(id)}/pay`, {
         method: "POST",
@@ -5514,7 +5724,8 @@
     if (a === "rr-process") {
       const id = n.getAttribute("data-id");
       if (!id) return;
-      const ok = await showConfirm("Пометить репорт как обработанный?");
+      if (recordDialog?.open) recordDialog.close();
+      const ok = await showConfirm("Пометить жалобу обработанной?");
       if (!ok) return;
       const r = await fetch(`/api/admin/violation-reports/${encodeURIComponent(id)}/process`, {
         method: "POST",
@@ -6860,6 +7071,7 @@
   if (tab === "analytics") {
     dbg("load", "analytics");
     void loadAnalytics();
+    void loadRecentOrders();
   }
   if (tab === "orders") {
     dbg("load", "orders");

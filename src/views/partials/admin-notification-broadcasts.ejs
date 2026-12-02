@@ -1,8 +1,8 @@
 <section id="tab-broadcasts" class="notification-ui broadcast-surface">
-  <%- include('./profile-icons') %>
   <div class="notice-segments" role="group" aria-label="Разделы рассылок">
     <button type="button" data-broadcast-section="compose" aria-pressed="true">Новая рассылка</button>
     <button type="button" data-broadcast-section="history" aria-pressed="false">История</button>
+    <button type="button" data-broadcast-section="push" aria-pressed="false">Push-центр</button>
   </div>
   <p id="broadcast-status" class="notice-status" role="status"></p>
   <form id="broadcast-compose">
@@ -82,6 +82,7 @@
       <button id="broadcast-history-next" class="broadcast-button" type="button" hidden>Далее</button>
     </div>
   </section>
+  <div id="broadcast-push" hidden><%- include('./admin-push-center') %></div>
   <dialog id="broadcast-confirm" class="broadcast-pane broadcast-dialog" aria-labelledby="broadcast-confirm-heading">
     <h2 id="broadcast-confirm-heading">Отправить рассылку?</h2>
     <p id="broadcast-confirm-title"></p>

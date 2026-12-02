@@ -3161,7 +3161,7 @@ router.get(
       return `Новая заявка: ${petLabel}`;
     };
 
-    const [newOrdersCount, pendingPetsCount, orderEvents, petEvents] = await Promise.all([
+    const [newOrdersCount, pendingPetsCount, orderEvents, petEvents, overdueCredits, newReports] = await Promise.all([
       prisma.slugRequest.count({
         where: andWhere({ status: "new" }, managerOrdersWhere),
       }),
@@ -3199,6 +3199,8 @@ router.get(
           },
         })
         : Promise.resolve([]),
+      managerScope.isManager ? 0 : prisma.credit.count({ where: { status: { in: ["active", "overdue"] }, payments: { some: { OR: [{ status: "overdue" }, { status: "pending", dueDate: { lt: new Date() } }] } } } }),
+      managerScope.isManager ? 0 : prisma.violationReport.count({ where: { status: "new" } }),
     ]);
 
     const mergedEvents = [
@@ -3224,6 +3226,8 @@ router.get(
       badges: {
         orders: newOrdersCount,
         pets: pendingPetsCount,
+        credits: overdueCredits,
+        reports: newReports,
       },
       events: mergedEvents,
     });
@@ -4476,6 +4480,8 @@ router.get(
         planPrice: row.planPrice || 0,
         amount: Number(row.slugPrice || 0) + Number(row.planPrice || 0),
         tariff: row.requestedPlan,
+        bracelet: row.bracelet,
+        updatedAt: row.updatedAt,
         theme: null,
         contact: row.user?.username ? `@${row.user.username}` : row.user?.telegramChatId || row.user?.id || "",
         telegramId: row.userId,
@@ -9584,6 +9590,7 @@ router.get(
       newOrdersToday,
       allOrdersForChecks,
       todayVisitorsStats,
+      registrations,
     ] = await Promise.all([
       canUsePurchases
         ? prisma.purchase.aggregate({
@@ -9637,6 +9644,7 @@ router.get(
         select: { slug: true, createdAt: true },
       }),
       getTodayVisitorsStats(now),
+      prisma.user.count({ where: { createdAt: { gte: rangeFrom, lte: rangeTo } } }),
     ]);
 
     const revenueToday = Number(purchasesTodayAgg?._sum?.amount || 0);
@@ -9740,6 +9748,7 @@ router.get(
       },
       kpis: {
         newOrdersToday,
+        registrations,
         revenueToday,
         revenue30Days,
         revenueTotal,
@@ -10394,13 +10403,22 @@ router.get(
     const page = Math.max(1, Number(req.query.page || 1) || 1);
     const pageSize = 20;
     const offset = (page - 1) * pageSize;
-    const whereSql = status === "all" ? Prisma.empty : Prisma.sql`WHERE vr.status = ${status}`;
+    const search = String(req.query.q || "").trim().slice(0, 80);
+    const filters = [];
+    if (status !== "all") filters.push(Prisma.sql`vr.status = ${status}`);
+    if (search) {
+      const like = `%${search}%`;
+      filters.push(Prisma.sql`(u.display_name ILIKE ${like} OR u.first_name ILIKE ${like}
+        OR u.login ILIKE ${like} OR vr.violation_type ILIKE ${like} OR vr.message ILIKE ${like})`);
+    }
+    const whereSql = filters.length ? Prisma.sql`WHERE ${Prisma.join(filters, " AND ")}` : Prisma.empty;
 
     try {
       const [countRows, rows] = await Promise.all([
         prisma.$queryRaw`
           SELECT COUNT(*)::int AS total
           FROM violation_reports vr
+          LEFT JOIN users u ON u.id = vr.user_id
           ${whereSql}
         `,
         prisma.$queryRaw`
@@ -10637,6 +10655,53 @@ router.post(
     res.json({ ok: true });
   }),
 );
+
+router.get("/directory-entries", requireAdminApi, asyncHandler(async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 80);
+  const visibility = ["visible", "excluded"].includes(req.query.visibility) ? req.query.visibility : "all";
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const pageSize = 24;
+  const exclusions = await prisma.directoryExclusion.findMany({ select: { slug: true, reason: true } });
+  const exclusionBySlug = new Map(exclusions.map(item => [item.slug, item]));
+  const excluded = [...exclusionBySlug.keys()];
+  const searchable = q ? {
+    OR: [
+      { fullSlug: { contains: q, mode: "insensitive" } },
+      { owner: { displayName: { contains: q, mode: "insensitive" } } },
+      { owner: { firstName: { contains: q, mode: "insensitive" } } },
+      { owner: { profileCard: { name: { contains: q, mode: "insensitive" } } } },
+    ],
+  } : {};
+  const excludedOnly = visibility === "excluded";
+  const where = {
+    ...searchable,
+    ...(excludedOnly ? { fullSlug: { in: excluded } } : { status: "active", owner: { status: "active", showInDirectory: true } }),
+    ...(visibility === "visible" ? { fullSlug: { notIn: excluded } } : {}),
+  };
+  const [rows, total] = await Promise.all([
+    prisma.slug.findMany({
+      where,
+      orderBy: [{ updatedAt: "desc" }, { fullSlug: "asc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      select: {
+        fullSlug: true,
+        owner: { select: { displayName: true, firstName: true, directorySector: true, profileCard: { select: { name: true } } } },
+      },
+    }),
+    prisma.slug.count({ where }),
+  ]);
+  res.json({
+    items: rows.map(({ fullSlug, owner }) => ({
+      slug: fullSlug,
+      name: owner?.displayName || owner?.profileCard?.name || owner?.firstName || "—",
+      sector: owner?.directorySector || "",
+      excluded: exclusionBySlug.has(fullSlug),
+      reason: exclusionBySlug.get(fullSlug)?.reason || "",
+    })),
+    pagination: { page, total, totalPages: Math.max(1, Math.ceil(total / pageSize)) },
+  });
+}));
 
 router.get(
   "/directory-exclusions",

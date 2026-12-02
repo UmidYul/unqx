@@ -13,6 +13,7 @@
   const send = get("broadcast-send");
   const cancel = get("broadcast-cancel");
   const history = get("broadcast-history");
+  const push = get("broadcast-push");
   const historyRows = get("broadcast-history-rows");
   const historyPrev = get("broadcast-history-prev");
   const historyNext = get("broadcast-history-next");
@@ -81,6 +82,7 @@
     sections.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.broadcastSection === section)));
     form.hidden = section !== "compose";
     history.hidden = section !== "history";
+    push.hidden = section !== "push";
   };
 
   const openDraft = (draft) => {
@@ -147,13 +149,11 @@
     status.textContent = "";
     switchSection(section);
     if (section === "history") void loadHistory();
-    if (section === "compose" && revision) {
-      form.reset();
-      draftId = crypto.randomUUID();
-      revision = 0;
-      renderPreview();
-      void estimate();
-    }
+    const url = new URL(location.href);
+    if (section === "push" || section === "history") url.searchParams.set("channel", section);
+    else url.searchParams.delete("channel");
+    window.history.replaceState(null, "", url);
+
   }));
   historyPrev.addEventListener("click", () => void loadHistory(page - 1));
   historyNext.addEventListener("click", () => void loadHistory(page + 1));
@@ -228,6 +228,9 @@
     }
   });
 
+  const initialSection = new URLSearchParams(location.search).get("channel");
+  switchSection(["history","push"].includes(initialSection) ? initialSection : "compose");
+  if (initialSection === "history") void loadHistory();
   renderPreview();
   void estimate();
 })();

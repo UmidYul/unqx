@@ -37,19 +37,21 @@
     testimonials:    { title: "Отзывы",                desc: "Модерация и управление отзывами пользователей.",                             action: null },
     managers:        { title: "Менеджеры",             desc: "Управление доступом и правами менеджеров платформы.",                        action: null },
     activity:        { title: "Активность",             desc: "Лог действий пользователей: входы, обновления визиток, смены паролей.",      action: null },
+    directory:       { title: "Каталог резидентов", desc: "Видимость визиток в публичном каталоге и список исключений.", action: null },
     broadcasts:      { title: "Рассылки", desc: "Сообщения в центр уведомлений UNQX", action: null },
     logs:            { title: "Логи системы",          desc: "Журнал событий, ошибок и действий администраторов.",                         action: null },
   };
   const _tabMeta = TAB_META[pageActiveTab] || { title: "Управление платформой", desc: "Мониторинг заявок, пользователей и маркетинговых инструментов.", action: null };
-  const pageHeroTitle = adminSession?.role === "manager" ? "Рабочий стол менеджера" : _tabMeta.title;
-  const pageHeroDesc  = adminSession?.role === "manager" ? "Полный user flow: создание аккаунтов, продажи и верификация." : _tabMeta.desc;
+  const pageNav = typeof getStaffNavigation === "function" ? getStaffNavigation(adminSession?.role === "manager" ? "manager" : "admin") : [];
+  const pageHeroTitle = pageNav.flatMap(group => group.items).find(item => item.id === pageActiveTab)?.label || _tabMeta.title;
+  const pageHeroDesc = _tabMeta.desc;
   const pageHeroAction = adminSession?.role === "manager" ? null : _tabMeta.action;
   %>
   <!doctype html>
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : [])] }) %>
+    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : []), '/css/admin-refresh.css'] }) %>
   </head>
 
   <body class="antialiased" data-admin-layout="1" data-page="admin-dashboard"
@@ -67,7 +69,7 @@
               class="interactive-btn min-h-11 rounded-xl border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100">Отключить</button>
           </div>
         </div>
-        <div class="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-200 pb-4">
+        <header class="admin-page-heading">
           <div>
             <h1 class="text-2xl font-black"><%= pageHeroTitle %></h1>
             <p class="mt-1 text-sm text-neutral-600"><%= pageHeroDesc %></p>
@@ -81,15 +83,17 @@
               <span><%= pageHeroAction.label %></span>
             </a>
           <% } %>
-        </div>
+        </header>
 
         <section id="tab-analytics" class="<%= pageActiveTab === 'analytics' ? '' : 'hidden' %> space-y-4">
-          <header class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <h2 class="text-base font-bold text-neutral-900">Аналитика</h2>
-            <p class="mt-1 text-sm text-neutral-600">Ключевые метрики и динамика продаж платформы.</p>
-          </header>
-          <section class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <h3 class="text-sm font-semibold text-neutral-900">Фильтры аналитики</h3>
+          <div class="admin-segments" aria-label="Период аналитики">
+            <% [["1","Сегодня"],["7","7 дней"],["30","30 дней"],["custom","Период"]].forEach(([days,label]) => { %>
+              <button type="button" data-analytics-days="<%= days %>" aria-pressed="false"><%= label %></button>
+            <% }) %>
+            <button type="button" id="analytics-export">Экспорт CSV</button>
+          </div>
+          <section id="analytics-period-fields" class="rounded-2xl border border-neutral-200 bg-white p-4">
+            <h3 class="text-sm font-semibold text-neutral-900">Период и группировка</h3>
             <form id="analytics-filters" class="mt-3 grid gap-3 md:grid-cols-[220px_220px_220px_auto_auto]">
               <label class="block text-sm">
                 <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Период с</span>
@@ -120,10 +124,9 @@
             <div id="analytics-kpis" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3"></div>
           </section>
           <section class="space-y-2">
-            <h3 class="text-sm font-semibold text-neutral-900">Графики</h3>
-            <div class="grid gap-4 lg:grid-cols-2">
+            <div class="admin-overview-grid">
               <article class="rounded-2xl border border-neutral-200 bg-white p-4">
-                <h2 class="text-sm font-semibold text-neutral-900">Выручка по дням (30 дней)</h2>
+                <h2 class="text-sm font-semibold text-neutral-900">Выручка по дням</h2>
                 <div class="mt-3 h-[280px]">
                   <canvas id="analytics-orders-chart"></canvas>
                   <div id="analytics-orders-empty"
@@ -131,6 +134,27 @@
                   </div>
                 </div>
               </article>
+              <article class="admin-workspace-panel">
+                <h2>Требуют внимания</h2>
+                <nav class="admin-queue" aria-label="Текущие задачи">
+                  <% [["orders","Новые заявки","list","o_status=new","orders"],["credits","Просроченные платежи","wallet","cr_status=overdue","credits"],["reports","Новые жалобы","bell","r_status=new","reports"]].forEach(([id,label,icon,query,badge]) => { %>
+                    <a href="<%= pageDashboardBase %>?tab=<%= id %>&amp;<%= query %>">
+                      <span class="admin-nav-tile"><%- include('../partials/admin-nav-icon', { name:icon }) %></span>
+                      <strong><%= label %></strong><span class="admin-task-count js-nav-badge is-hidden" data-badge-type="<%= badge %>" data-keep-zero></span>
+                      <%- include('../partials/admin-nav-icon', { name:"chevron" }) %>
+                    </a>
+                  <% }) %>
+                </nav>
+              </article>
+            </div>
+            <article class="admin-workspace-panel">
+              <div class="admin-record-head"><h2>Последние заявки</h2><a href="<%= pageDashboardBase %>?tab=orders" class="admin-workspace-button">Все заявки</a></div>
+              <div id="analytics-recent-orders" class="admin-recent-orders" aria-live="polite"><p>Загрузка заявок…</p></div>
+            </article>
+            <details class="admin-workspace-panel admin-extra-analytics">
+              <summary>Дополнительные показатели</summary>
+              <div id="analytics-extra-kpis" class="admin-extra-kpis"></div>
+              <div class="grid gap-4 lg:grid-cols-2">
               <article class="rounded-2xl border border-neutral-200 bg-white p-4">
                 <h2 class="text-sm font-semibold text-neutral-900">Разбивка выручки</h2>
                 <div class="mt-3 h-[280px]">
@@ -140,7 +164,6 @@
                   </div>
                 </div>
               </article>
-            </div>
             <article class="rounded-2xl border border-neutral-200 bg-white p-4">
               <h2 class="text-sm font-semibold text-neutral-900">Распределение UNQ Score</h2>
               <div class="mt-3 h-[260px]">
@@ -149,6 +172,7 @@
                   class="analytics-empty hidden h-full items-center justify-center text-center text-neutral-500"></div>
               </div>
             </article>
+            </div></details>
           </section>
           <section class="space-y-2">
             <h3 class="text-sm font-semibold text-neutral-900">Инсайты</h3>
@@ -170,18 +194,24 @@
 
         </section>
         <section id="tab-orders" class="<%= pageActiveTab === 'orders' ? '' : 'hidden' %> space-y-4">
-          <header class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <h2 class="text-base font-bold text-neutral-900">Заявки</h2>
-            <p class="mt-1 text-sm text-neutral-600">Управление заявками на покупку slug и тарифа.</p>
-          </header>
-          <section class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <h3 class="text-sm font-semibold text-neutral-900">Фильтры заявок</h3>
-            <form id="orders-filters" class="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              <label class="block text-sm">
-                <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Поиск</span>
-                <input name="q" type="text" placeholder="Имя, slug, контакт"
-                  class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
+          <div class="admin-segments" aria-label="Статус заявки">
+            <% [["all","Все"],["new","Новые"],["contacted","В работе"],["paid","Оплачены"]].forEach(([value,label]) => { %>
+              <button type="button" data-status-for="orders-filters" data-status-value="<%= value %>" aria-pressed="false"><%= label %></button>
+            <% }) %>
+          </div>
+          <form id="orders-filters" class="admin-orders-filter admin-workspace-panel">
+            <div class="admin-filter-bar">
+              <label class="admin-nav-query">
+                <%- include('../partials/admin-nav-icon',{name:'search'}) %>
+                <input name="q" type="search" aria-label="Поиск заявки по имени, номеру UNQ или контакту" placeholder="Имя или UNQ">
               </label>
+              <button type="submit" class="admin-workspace-button">Найти</button>
+              <button type="button" class="admin-workspace-button" id="orders-filters-toggle" aria-expanded="false" aria-controls="orders-advanced-filters">
+                <%- include('../partials/admin-nav-icon',{name:'settings'}) %>Фильтры
+              </button>
+              <a id="orders-export-link" href="/api/admin/orders/export.csv" class="admin-workspace-button" aria-label="Скачать CSV">CSV</a>
+            </div>
+            <div id="orders-advanced-filters" class="admin-advanced-filters" hidden>
               <label class="block text-sm">
                 <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Статус</span>
                 <select name="status" class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm">
@@ -210,36 +240,25 @@
                 <input type="date" name="dateTo"
                   class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
               </label>
-              <input type="hidden" name="page" value="1" />
-              <div class="col-span-full flex flex-wrap items-end justify-end gap-2">
-                <button type="submit"
-                  class="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Применить</button>
-                <button type="reset"
-                  class="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Сбросить</button>
-                <a id="orders-export-link" href="/api/admin/orders/export.csv"
-                  class="inline-flex min-h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">
-                  Скачать CSV
-                </a>
+              <div class="admin-record-actions">
+                <button type="submit" class="admin-workspace-button">Применить</button>
+                <button type="reset" class="admin-workspace-button">Сбросить</button>
               </div>
-            </form>
-          </section>
-          <section class="space-y-2">
-            <h3 class="text-sm font-semibold text-neutral-900">Список заявок</h3>
+            </div>
+            <input type="hidden" name="page" value="1">
+          </form>
+          <section class="admin-record-grid">
+            <div class="space-y-2">
             <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
               <div class="overflow-x-auto">
-                <table class="min-w-[980px] w-full text-left text-sm">
+                <table class="admin-compact-order-table w-full text-left text-sm">
                   <thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                     <tr>
-                      <th class="px-4 py-3">Дата</th>
-                      <th class="px-4 py-3">Пользователь</th>
-                      <th class="px-4 py-3">Slug</th>
-                      <th class="px-4 py-3 text-right">Цена slug</th>
-                      <th class="px-4 py-3 text-right">Сумма</th>
-                      <th class="px-4 py-3">Тариф</th>
-                      <th class="px-4 py-3">Браслет</th>
-                      <th class="px-4 py-3">Контакт</th>
-                      <th class="px-4 py-3">Статус</th>
-                      <th class="px-4 py-3 text-right">Действия</th>
+                      <th scope="col">Пользователь</th>
+                      <th scope="col">Номер UNQ</th>
+                      <th scope="col">Сумма</th>
+                      <th scope="col">Статус</th>
+                      <th scope="col"><span class="sr-only">Действия</span></th>
                     </tr>
                   </thead>
                   <tbody id="orders-table"></tbody>
@@ -247,6 +266,8 @@
               </div>
             </div>
             <div id="orders-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
+            </div>
+            <aside class="admin-workspace-panel admin-record-aside" data-admin-record-aside="orders" hidden></aside>
           </section>
         </section>
 
@@ -354,15 +375,16 @@
         </section>
 
         <section id="tab-credits" class="<%= pageActiveTab === 'credits' ? '' : 'hidden' %> space-y-4">
-          <header class="rounded-2xl border border-neutral-200 bg-white p-4">
-            <h2 class="text-base font-bold text-neutral-900">Кредиты</h2>
-            <p class="mt-1 text-sm text-neutral-600">Смотрите ближайшие платежи, просрочки и отмечайте оплату.</p>
-          </header>
+          <div class="admin-segments" aria-label="Статус кредита">
+            <% [["all","Все"],["active","Активные"],["overdue","Просроченные"],["completed","Закрытые"]].forEach(([value,label]) => { %>
+              <button type="button" data-status-for="credits-filters" data-status-value="<%= value %>" aria-pressed="false"><%= label %></button>
+            <% }) %>
+          </div>
           <section class="rounded-2xl border border-neutral-200 bg-white p-4">
             <form id="credits-filters" class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <label class="block text-sm">
                 <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Поиск</span>
-                <input name="q" type="text" placeholder="Имя, slug, контакт"
+                <input name="q" type="text" placeholder="Имя, номер UNQ или контакт"
                   class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
               </label>
               <label class="block text-sm">
@@ -385,7 +407,10 @@
           </section>
           <section class="space-y-2">
             <h3 class="text-sm font-semibold text-neutral-900">Список кредитов</h3>
-            <div id="credits-list" class="grid gap-3"></div>
+            <div class="admin-record-grid">
+              <div id="credits-list" class="admin-credit-list admin-workspace-panel"></div>
+              <aside class="admin-workspace-panel admin-record-aside" data-admin-record-aside="credits" hidden></aside>
+            </div>
             <div id="credits-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
           </section>
         </section>
@@ -499,10 +524,7 @@
         <section id="tab-payment-cards" class="<%= pageActiveTab === 'payment-cards' ? '' : 'hidden' %> space-y-4">
           <header class="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-              <div class="min-w-0">
-                <h2 class="text-base font-bold text-neutral-900">Payment карточки</h2>
-                <p class="mt-1 max-w-3xl text-sm leading-6 text-neutral-600">Отдельные страницы реквизитов для точек профиля. Профильные данные берутся из основной визитки, а адрес и реквизиты хранятся в Payment-странице.</p>
-              </div>
+
               <div class="flex flex-wrap gap-2">
                 <a id="payment-cards-open-public" href="#" target="_blank" rel="noopener noreferrer"
                   class="inline-flex hidden min-h-10 items-center justify-center rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Открыть страницу</a>
@@ -512,21 +534,12 @@
             </div>
           </header>
 
-          <div id="payment-cards-selected-user"
-            class="hidden rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-700 shadow-sm"></div>
-
-          <nav class="overflow-x-auto rounded-xl border border-neutral-200 bg-white p-1 shadow-sm" aria-label="Payment workflow">
-            <div class="grid min-w-[620px] grid-cols-4 gap-1 sm:min-w-0">
-              <button type="button" data-payment-panel-tab="profiles"
-                class="rounded-lg px-3 py-2 text-sm font-semibold text-neutral-600 transition hover:bg-neutral-100">Профили</button>
-              <button type="button" data-payment-panel-tab="pages"
-                class="rounded-lg px-3 py-2 text-sm font-semibold text-neutral-600 transition hover:bg-neutral-100">Страницы</button>
-              <button type="button" data-payment-panel-tab="editor"
-                class="rounded-lg px-3 py-2 text-sm font-semibold text-neutral-600 transition hover:bg-neutral-100">Редактор</button>
-              <button type="button" data-payment-panel-tab="preview"
-                class="rounded-lg px-3 py-2 text-sm font-semibold text-neutral-600 transition hover:bg-neutral-100">Превью</button>
-            </div>
+          <nav class="admin-payment-steps" aria-label="Этапы настройки страницы оплаты">
+            <% [["profiles","Получатель"],["pages","Страницы"],["editor","Редактор"],["preview","Просмотр"]].forEach(([key,label],index) => { %>
+              <button type="button" data-payment-panel-tab="<%= key %>" aria-pressed="<%= index === 0 %>"><span aria-hidden="true"><%= index + 1 %></span><%= label %></button>
+            <% }) %>
           </nav>
+          <div id="payment-cards-selected-user" class="admin-payment-context hidden"></div>
 
           <section data-payment-panel="profiles" class="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -711,48 +724,36 @@
         </section>
 
         <section id="tab-users" class="<%= pageActiveTab === 'users' ? '' : 'hidden' %> space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="text-sm text-neutral-500">Управляйте пользователями и их данными.</p>
-            <button id="users-create-open" type="button"
-              class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">Создать
-              пользователя</button>
-          </div>
           <p id="users-manager-created-stats" class="hidden text-sm font-medium text-neutral-700"></p>
-          <form id="users-filters"
-            class="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 md:grid-cols-[1fr_170px_170px_auto]">
-            <input type="text" name="q" placeholder="Поиск по имени, Telegram или email"
-              class="rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-            <select name="plan" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
+          <form id="users-filters" class="admin-workspace-panel admin-users-filter">
+            <label class="admin-nav-query">
+              <%- include('../partials/admin-nav-icon',{name:'search'}) %>
+              <input type="search" name="q" aria-label="Поиск пользователей" placeholder="Имя, Telegram или email">
+            </label>
+            <select name="plan" aria-label="Тариф" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
               <option value="all">Все тарифы</option>
               <option value="none">Бесплатный</option>
               <option value="premium">Премиум</option>
             </select>
-            <select name="sort" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
-              <option value="created_desc">Сначала новые</option>
-            </select>
-            <input type="hidden" name="page" value="1" />
-            <button type="submit"
-              class="inline-flex min-h-11 w-full items-center justify-center justify-self-start rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 md:w-auto">Применить</button>
+            <input type="hidden" name="sort" value="created_desc">
+            <input type="hidden" name="page" value="1">
+            <button type="submit" class="admin-workspace-button">Найти</button>
+            <button id="users-create-open" type="button" class="admin-workspace-button is-primary">
+              <%- include('../partials/admin-nav-icon',{name:'plus'}) %>Создать пользователя
+            </button>
           </form>
-          <div class="overflow-visible rounded-2xl border border-neutral-200 bg-white shadow-sm">
-            <div class="admin-users-table-wrap overflow-x-auto overflow-y-visible">
-              <table class="admin-users-table w-full table-fixed text-center text-sm">
-                <thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
-                  <tr>
-                    <th class="w-[18%] px-4 py-3">Name</th>
-                    <th class="w-[22%] px-4 py-3">Email</th>
-                    <th class="w-[12%] px-4 py-3">Тариф</th>
-                    <th class="w-[22%] px-4 py-3">Slug(s)</th>
-                    <th class="w-[10%] px-4 py-3">Status</th>
-                    <th class="w-[10%] px-4 py-3">Registered</th>
-                    <th class="w-[6%] px-4 py-3">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="users-table"></tbody>
-              </table>
+          <section class="admin-record-grid">
+            <div class="space-y-2">
+              <div class="admin-users-table-wrap overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
+                <table class="admin-compact-users-table w-full text-left text-sm">
+                  <thead><tr><th scope="col">Пользователь</th><th scope="col">Тариф</th><th scope="col">Номера UNQ</th><th scope="col">Статус</th><th scope="col">Действия</th></tr></thead>
+                  <tbody id="users-table"></tbody>
+                </table>
+              </div>
+              <div id="users-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
             </div>
-          </div>
-          <div id="users-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
+            <aside class="admin-workspace-panel admin-record-aside" data-admin-record-aside="users" hidden></aside>
+          </section>
         </section>
 
         <section id="tab-accounts" class="<%= pageActiveTab === 'accounts' ? '' : 'hidden' %> space-y-4">
@@ -2308,46 +2309,34 @@
             </section>
 
             <section id="tab-reports" class="<%= pageActiveTab === 'reports' ? '' : 'hidden' %> space-y-4">
-              <header class="rounded-2xl border border-neutral-200 bg-white p-4">
-                <h2 class="text-base font-bold text-neutral-900">Репорты о правонарушениях</h2>
-                <p class="mt-1 text-sm text-neutral-600">Жалобы пользователей из приложения. Проверяйте и помечайте
-                  обработанные.</p>
-              </header>
-              <form id="reports-filters" action="<%= pageDashboardBase %>" method="get"
-                class="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 md:grid-cols-[220px_auto]">
-                <input type="hidden" name="tab" value="reports" />
-                <select name="status" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
+              <div class="admin-segments" aria-label="Статус жалобы">
+                <button type="button" data-status-for="reports-filters" data-status-value="all" aria-pressed="false">Все</button>
+                <button type="button" data-status-for="reports-filters" data-status-value="new" aria-pressed="false">Новые</button>
+                <button type="button" data-status-for="reports-filters" data-status-value="processed" aria-pressed="false">Рассмотренные</button>
+              </div>
+              <form id="reports-filters" action="<%= pageDashboardBase %>" method="get" class="admin-workspace-panel admin-users-filter">
+                <input type="hidden" name="tab" value="reports">
+                <label class="admin-nav-query">
+                  <%- include('../partials/admin-nav-icon',{name:'search'}) %>
+                  <input name="q" type="search" aria-label="Поиск жалоб" placeholder="Пользователь, причина или текст" maxlength="80">
+                </label>
+                <select name="status" aria-label="Статус" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
                   <option value="all">Все статусы</option>
                   <option value="new">Новые</option>
                   <option value="processed">Обработанные</option>
                 </select>
-                <input type="hidden" name="page" value="1" />
-                <button type="submit"
-                  class="inline-flex min-h-11 w-full items-center justify-center justify-self-start rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 md:w-auto">
-                  Применить
-                </button>
+                <input type="hidden" name="page" value="1">
+                <button type="submit" class="admin-workspace-button">Найти</button>
               </form>
-              <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
+              <section class="admin-record-grid"><div class="space-y-2"><div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
                 <div class="overflow-x-auto">
-                  <table class="min-w-[1280px] w-full text-left text-sm">
-                    <thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
-                      <tr>
-                        <th class="px-4 py-3">Тип</th>
-                        <th class="px-4 py-3">Пользователь</th>
-                        <th class="px-4 py-3">Контакты</th>
-                        <th class="px-4 py-3">Описание</th>
-                        <th class="px-4 py-3">IP / Устройство</th>
-                        <th class="px-4 py-3">Статус</th>
-                        <th class="px-4 py-3">Создано</th>
-                        <th class="px-4 py-3">Обновлено</th>
-                        <th class="px-4 py-3">Действия</th>
-                      </tr>
-                    </thead>
+                  <table class="admin-compact-reports-table w-full text-left text-sm">
+                  <thead><tr><th scope="col">Обращение</th><th scope="col">Пользователь</th><th scope="col">Статус</th><th scope="col">Действия</th></tr></thead>
                     <tbody id="reports-table"></tbody>
                   </table>
                 </div>
               </div>
-              <div id="reports-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
+              <div id="reports-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div></div><aside class="admin-workspace-panel admin-record-aside" data-admin-record-aside="reports" hidden></aside></section>
             </section>
 
             <section id="tab-activity" class="<%= pageActiveTab === 'activity' ? '' : 'hidden' %> space-y-4">
@@ -2409,102 +2398,14 @@
               <div id="user-activity-pagination" class="flex items-center justify-end gap-2 text-sm text-neutral-600"></div>
             </section>
 
+            <% if (pageActiveTab === "directory" && adminSession?.role === "admin") { %>
+              <%- include('../partials/admin-directory') %>
+            <% } %>
             <% if (pageActiveTab === "broadcasts" && adminSession?.role === "admin") { %>
               <%- include('../partials/admin-notification-broadcasts') %>
             <% } %>
             <section id="tab-logs" class="<%= pageActiveTab === 'logs' ? '' : 'hidden' %> space-y-4">
-              <article class="rounded-2xl border border-neutral-200 bg-white p-4 space-y-4">
-                <div>
-                  <h3 class="text-sm font-semibold text-neutral-900">Push-центр</h3>
-                  <p class="mt-1 text-xs text-neutral-500">Тестовая отправка на одного пользователя и массовая рассылка
-                    по
-                    аудитории.</p>
-                </div>
-
-                <form id="push-test-form" class="space-y-3">
-                  <div class="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
-                    Укажите один идентификатор получателя: <span class="font-semibold text-neutral-800">User ID</span>
-                    или
-                    <span class="font-semibold text-neutral-800">Slug</span>.
-                  </div>
-
-                  <div class="grid gap-3 md:grid-cols-3">
-                    <label class="block">
-                      <span class="mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500">User
-                        ID</span>
-                      <input name="userId" type="text" placeholder="Например: 123456789"
-                        class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-                    </label>
-
-                    <label class="block">
-                      <span
-                        class="mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500">Slug</span>
-                      <input name="slug" type="text" placeholder="Например: SSS555"
-                        class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm uppercase" />
-                    </label>
-
-                    <label class="block">
-                      <span
-                        class="mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500">Заголовок</span>
-                      <input name="title" type="text" placeholder="Заголовок" value="Тестовое уведомление"
-                        class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" required />
-                    </label>
-                  </div>
-
-                  <div class="grid gap-3 md:grid-cols-3">
-                    <textarea name="body" rows="2" placeholder="Текст"
-                      class="rounded-xl border border-neutral-300 px-3 py-2 text-sm md:col-span-2"
-                      required>Проверка доставки push-уведомления</textarea>
-                    <input name="data" type="text"
-                      placeholder='JSON data, например {"type":"admin_test","targetPath":"/notifications"}'
-                      class="rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-                  </div>
-
-                  <div class="grid gap-3 md:grid-cols-3 md:items-center">
-                    <label class="inline-flex items-center gap-2 text-sm text-neutral-700"><input type="checkbox"
-                        name="includeInApp" checked /> Добавить во внутренние уведомления</label>
-                    <button type="submit"
-                      class="interactive-btn min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Отправить
-                      тест</button>
-                  </div>
-                </form>
-
-                <div class="h-px bg-neutral-200"></div>
-
-                <form id="push-broadcast-form" class="grid gap-3 md:grid-cols-4">
-                  <input name="title" type="text" placeholder="Заголовок рассылки"
-                    class="rounded-xl border border-neutral-300 px-3 py-2 text-sm md:col-span-2" required />
-                  <input name="body" type="text" placeholder="Текст рассылки"
-                    class="rounded-xl border border-neutral-300 px-3 py-2 text-sm md:col-span-2" required />
-                  <select name="plan" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
-                    <option value="all">Тариф: все</option>
-                    <option value="none">Без тарифа</option>
-                    <option value="premium">Премиум</option>
-                  </select>
-                  <select name="status" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">
-                    <option value="all">Статус: все</option>
-                    <option value="active">Только активные</option>
-                    <option value="blocked">Только заблокированные</option>
-                  </select>
-                  <input name="limit" type="number" min="1" max="20000" value="20000"
-                    class="rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-                  <input name="data" type="text"
-                    placeholder='JSON data, например {"type":"marketing","targetPath":"/home"}'
-                    class="rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
-                  <label class="inline-flex items-center gap-2 text-sm text-neutral-700"><input type="checkbox"
-                      name="onlyWithPushTokens" checked /> Только с push-токенами</label>
-                  <label class="inline-flex items-center gap-2 text-sm text-neutral-700"><input type="checkbox"
-                      name="includeInApp" checked /> Добавить во внутренние уведомления</label>
-                  <label class="inline-flex items-center gap-2 text-sm text-neutral-700"><input type="checkbox"
-                      name="dryRun" /> Dry-run (без отправки)</label>
-                  <button type="submit"
-                    class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">Запустить
-                    рассылку</button>
-                </form>
-
-                <div id="push-broadcast-status" class="hidden rounded-xl border px-3 py-2 text-sm"></div>
-              </article>
-
+              <% if (adminSession?.role === "admin") { %><a class="admin-workspace-button" href="<%= pageDashboardBase %>?tab=broadcasts&amp;channel=push">Открыть Push-центр</a><% } %>
               <div class="flex items-center justify-between gap-3 border-b border-neutral-200 pb-2">
                 <h2 class="text-base font-bold text-neutral-900">Логи ошибок</h2>
                 <button id="cleanup-logs-btn" type="button"
@@ -2544,37 +2445,29 @@
 
             <section id="tab-settings" class="<%= pageActiveTab === 'settings' ? '' : 'hidden' %>">
               <div class="settings-grid grid gap-4">
-                <aside class="settings-subtabs-aside rounded-2xl border border-neutral-200 bg-white p-3">
-                  <nav class="settings-subtabs-nav flex flex-wrap gap-2" id="settings-subtabs">
-                    <button type="button" data-settings-subtab="pricing"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Тарифы
-                      <span data-settings-unsaved-dot="pricing"
-                        class="hidden h-2 w-2 rounded-full bg-amber-500"></span></button>
-                    <button type="button" data-settings-subtab="algorithm"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Алгоритм
-                      цены slug <span data-settings-unsaved-dot="algorithm"
-                        class="hidden h-2 w-2 rounded-full bg-amber-500"></span></button>
-
-                    <button type="button" data-settings-subtab="contacts"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Контакты
-                      <span data-settings-unsaved-dot="contacts"
-                        class="hidden h-2 w-2 rounded-full bg-amber-500"></span></button>
-                    <button type="button" data-settings-subtab="platform"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Платформа
-                      <span data-settings-unsaved-dot="platform"
-                        class="hidden h-2 w-2 rounded-full bg-amber-500"></span></button>
-                    <button type="button" data-settings-subtab="homepage"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Главная
-                      <span data-settings-unsaved-dot="homepage"
-                        class="hidden h-2 w-2 rounded-full bg-amber-500"></span></button>
-                    <button type="button" data-settings-subtab="official_unq"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Офиц.
-                      UNQ / гос
-                      <span data-settings-unsaved-dot="official_unq"
-                        class="hidden h-2 w-2 rounded-full bg-amber-500"></span></button>
-                    <button type="button" data-settings-subtab="changes"
-                      class="settings-subtab-btn flex shrink-0 items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold">Логи
-                      изменений</button>
+                <aside class="settings-subtabs-aside admin-settings-nav admin-workspace-panel">
+                  <label class="admin-nav-query">
+                    <%- include('../partials/admin-nav-icon',{name:'search'}) %>
+                    <input type="search" id="admin-settings-search" aria-label="Найти настройку" placeholder="Найти настройку">
+                  </label>
+                  <p id="admin-settings-empty" class="text-sm text-neutral-600" hidden>Настройка не найдена.</p>
+                  <nav class="settings-subtabs-nav" id="settings-subtabs" aria-label="Настройки платформы">
+                    <% [
+                      ["pricing","Тарифы и цены","Подписки, стоимость услуг и глобальная наценка","wallet"],
+                      ["algorithm","Алгоритм цены UNQ","Правила и пробный расчёт","numbers"],
+                      ["homepage","Главная страница","Блоки, тексты и FAQ","home"],
+                      ["contacts","Контакты","Поддержка, Telegram и часы ответа","comment"],
+                      ["official_unq","Официальные номера","Префиксы и подписи","card"],
+                      ["platform","Платформа","Доступность и режим обслуживания","settings"],
+                      ["changes","Журнал изменений","Кто и когда обновил настройки","list"]
+                    ].forEach(([key,label,description,icon])=>{ %>
+                      <button type="button" data-settings-subtab="<%= key %>" class="settings-subtab-btn">
+                        <span class="admin-nav-tile"><%- include('../partials/admin-nav-icon',{ name:icon }) %></span>
+                        <span class="admin-settings-label"><strong><%= label %></strong><small><%= description %></small></span>
+                        <% if (key !== "changes") { %><span data-settings-unsaved-dot="<%= key %>" class="hidden h-2 w-2 rounded-full bg-amber-500"></span><% } %>
+                        <%- include('../partials/admin-nav-icon',{name:'chevron'}) %>
+                      </button>
+                    <% }) %>
                   </nav>
                 </aside>
                 <div class="space-y-4">
@@ -2675,6 +2568,13 @@
               </div>
             </section>
       </div>
+      <dialog id="admin-record-dialog" class="admin-record-dialog" aria-labelledby="admin-record-dialog-title">
+        <header class="admin-record-head">
+          <h2 id="admin-record-dialog-title">Детали записи</h2>
+          <form method="dialog"><button class="admin-workspace-button" type="submit" aria-label="Закрыть детали"><%- include('../partials/admin-nav-icon',{name:'close'}) %></button></form>
+        </header>
+        <div id="admin-record-dialog-content"></div>
+      </dialog>
       <%- include('../partials/admin-layout-end') %>
 
         <div id="flash-sale-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
@@ -3180,6 +3080,7 @@
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/vendor/chartjs/chart.umd.min.js') %>"></script>
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/card-view.js') %>"></script>
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-dashboard.js') %>"></script>
+        <% if (pageActiveTab === "directory") { %><script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-directory.js') %>"></script><% } %>
         <% if (pageActiveTab === "broadcasts" && adminSession?.role === "admin") { %>
           <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-notification-broadcasts.js') %>"></script>
         <% } %>

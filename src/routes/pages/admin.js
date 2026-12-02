@@ -13,6 +13,7 @@ const {
 const { prisma } = require("../../db/prisma");
 const { loginRateLimit } = require("../../middleware/rate-limit");
 const { requireCsrfToken } = require("../../middleware/csrf");
+const { resolveStaffTab } = require("../../services/admin-navigation");
 const { getBaseUrl } = require("../../utils/url");
 const { SESSION_COOKIE_NAME, LEGACY_SESSION_COOKIE_NAMES, buildCookieOptions } = require("../../utils/cookies");
 const { getProfileEditorPresetsWithDisplayNames } = require("../../services/profile-editor-presets");
@@ -237,55 +238,12 @@ router.get(
   asyncHandler(async (req, res) => {
     const adminSession = getAdminSession(req);
     const role = adminSession?.role || "admin";
-    const managerTabs = new Set(["users", "orders", "credits", "payment-cards", "posts", "verification", "badges", "pets"]);
     if (role === "manager") {
-      const nextTab =
-        typeof req.query.tab === "string" && managerTabs.has(req.query.tab)
-          ? req.query.tab
-          : "";
-      res.redirect(nextTab ? `/manager/dashboard?tab=${encodeURIComponent(nextTab)}` : "/manager/dashboard");
+      const nextTab = resolveStaffTab(role, req.query.tab);
+      res.redirect(nextTab === "users" ? "/manager/dashboard" : `/manager/dashboard?tab=${nextTab}`);
       return;
     }
-    const adminTabs = new Set([
-      "analytics",
-      "orders",
-      "credits",
-      "purchases",
-      "donations",
-      "payment-cards",
-      "cards",
-      "posts",
-      "users",
-      "accounts",
-      "slugs",
-
-      "score",
-      "testimonials",
-      "logs",
-      "broadcasts",
-      "leaderboard",
-      "referrals",
-      "promocodes",
-      "flash-sales",
-      "auctions",
-      "event-cards",
-      "music",
-      "banner",
-      "drops",
-      "directory",
-      "verification",
-      "badges",
-      "limited",
-      "pets",
-      "reports",
-      "settings",
-      "managers",
-    ]);
-    const allowedTabs = role === "manager" ? managerTabs : adminTabs;
-    const tab =
-      typeof req.query.tab === "string" && allowedTabs.has(req.query.tab)
-        ? req.query.tab
-        : (role === "manager" ? "users" : "analytics");
+    const tab = resolveStaffTab("admin", req.query.tab);
 
     res.render("admin/dashboard", {
       title: "Дашборд",
@@ -359,11 +317,7 @@ router.get(
   requireManagerPage,
   asyncHandler(async (req, res) => {
     const adminSession = getAdminSession(req);
-    const managerTabs = new Set(["users", "orders", "credits", "payment-cards", "posts", "verification", "badges", "pets"]);
-    const tab =
-      typeof req.query.tab === "string" && managerTabs.has(req.query.tab)
-        ? req.query.tab
-        : "users";
+    const tab = resolveStaffTab("manager", req.query.tab);
     res.render("manager/dashboard", {
       title: "Дашборд менеджера",
       adminSession,
