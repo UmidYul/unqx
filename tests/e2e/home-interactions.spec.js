@@ -156,13 +156,15 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   const rating = page.locator(".home-rating");
   const cards = rating.locator(".home-podium-card");
   const footer = page.locator(".home-site-footer");
-  await expect(rating).toHaveCSS("border-top-color", "rgba(214, 220, 228, 0.5)");
+  await expect(rating).toHaveCSS("border-top-width", "0px");
   await expect(rating.locator(".home-place-label, .home-eye, .home-profile-arrow")).toHaveCount(0);
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toHaveAttribute("href", "/AAA000");
+  await expect(cards.first()).toHaveCSS("border-top-width", "1px");
   await expect(cards.first().locator(".home-view-count")).toBeVisible();
   const desktopHeight = (await cards.first().boundingBox()).height;
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(rating).toHaveCSS("border-top-width", "0px");
   const positions = await Promise.all((await cards.all()).map(card => card.boundingBox()));
   expect(positions.map(position => position.y)).toEqual([...positions].sort((a, b) => a.y - b.y).map(position => position.y));
   expect(positions[0].height).toBeLessThan(desktopHeight);

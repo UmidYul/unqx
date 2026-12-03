@@ -266,7 +266,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 .home-rating { --surface: #f1f3f6; --ink: #1c1e22; --muted: #566171; --focus: #1856b9; }
 .home-rating {
   --radius: 27px;
-  border: 1px solid rgb(214 220 228 / 50%);
   border-radius: 20px;
   background: var(--surface);
   box-shadow: 0 13px 28px #1f355416;

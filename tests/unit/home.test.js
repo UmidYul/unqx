@@ -406,7 +406,6 @@ describe("home page", () => {
     const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "home-refresh.css"), "utf-8");
 
     expect(styles).toMatch(/\.home-podium-item\[data-place="1"\] \{[^}]*grid-column: 2;/);
-    expect(styles).toContain('border: 1px solid rgb(214 220 228 / 50%)');
     expect(styles).toMatch(/@media \(max-width: 767px\) \{[\s\S]*?\.home-rating \.home-podium-item \{ grid-column: auto; grid-row: auto; \}/);
   });
 
