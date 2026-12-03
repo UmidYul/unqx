@@ -95,7 +95,9 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     planPremiumPrice: document.getElementById("order-modal-plan-premium-price"),
     planPremiumNote: document.getElementById("order-modal-plan-premium-note"),
     planSection: document.getElementById("order-modal-plan-section"),
-    subscriptionTerm: document.getElementById("order-modal-subscription-term"),
+    subscriptionYear: document.getElementById("order-modal-subscription-year"),
+    subscriptionMonthPrice: document.getElementById("order-modal-subscription-month-price"),
+    subscriptionYearPrice: document.getElementById("order-modal-subscription-year-price"),
     subscriptionTermWrap: document.getElementById("order-modal-subscription-term-wrap"),
     planActivationNote: document.getElementById("order-modal-plan-activation-note"),
     promoSection: document.getElementById("order-modal-promo-section"),
@@ -755,7 +757,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   }
 
   function selectedSubscriptionMonths() {
-    return dom.subscriptionTerm?.value === "12" ? 12 : 1;
+    return dom.subscriptionYear?.checked ? 12 : 1;
   }
 
   function subscriptionPeriodLabel() {
@@ -1714,9 +1716,11 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     if (dom.subscriptionTermWrap instanceof HTMLElement) {
       dom.subscriptionTermWrap.classList.toggle("hidden", !renewalMode && userPlan === "premium");
     }
-    if (dom.subscriptionTerm instanceof HTMLSelectElement) {
-      dom.subscriptionTerm.options[0].textContent = `Месяц · ${formatPrice(pricingSettings.planPremiumMonthlyPriceUzs)} сум`;
-      dom.subscriptionTerm.options[1].textContent = `Год · ${formatPrice(pricingSettings.planPremiumYearlyPriceUzs)} сум`;
+    if (dom.subscriptionMonthPrice) {
+      dom.subscriptionMonthPrice.textContent = `${formatPrice(pricingSettings.planPremiumMonthlyPriceUzs)} сум`;
+    }
+    if (dom.subscriptionYearPrice) {
+      dom.subscriptionYearPrice.textContent = `${formatPrice(pricingSettings.planPremiumYearlyPriceUzs)} сум`;
     }
     const slugBasePrice = Number(state.slugPricing?.basePrice || DEFAULT_SLUG_PRICING.basePrice);
     const fallbackSlugPrice = pricing ? pricing.total : 0;
@@ -2724,7 +2728,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   dom.digits.addEventListener("input", () => void updateTotals());
   dom.planBasic.addEventListener("change", () => void updateTotals());
   dom.planPremium.addEventListener("change", () => void updateTotals());
-  dom.subscriptionTerm?.addEventListener("change", () => void updateTotals());
+  dom.subscriptionTermWrap?.addEventListener("change", () => void updateTotals());
   dom.paymentCash?.addEventListener("change", () => void updateTotals());
   dom.paymentCredit?.addEventListener("change", () => void updateTotals());
   dom.creditMonths?.addEventListener("change", () => void updateTotals());

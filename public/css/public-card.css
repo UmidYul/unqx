@@ -14651,10 +14651,6 @@ body[data-card-theme] main.private-card-screen {
   max-width: 1280px;
 }
 
-[data-page="leaderboard"] .leaderboard-brand {
-  min-width: 190px;
-}
-
 [data-page="leaderboard"] .leaderboard-brand-link {
   display: inline-flex;
   align-items: center;
@@ -14665,28 +14661,9 @@ body[data-card-theme] main.private-card-screen {
 
 [data-page="leaderboard"] .leaderboard-brand-logo {
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 72px;
+  height: 32px;
   object-fit: contain;
-}
-
-[data-page="leaderboard"] .leaderboard-brand-eyebrow,
-[data-page="leaderboard"] .leaderboard-brand-title {
-  display: block;
-}
-
-[data-page="leaderboard"] .leaderboard-brand-eyebrow {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #737373;
-}
-
-[data-page="leaderboard"] .leaderboard-brand-title {
-  margin-top: 1px;
-  font-size: 18px;
-  font-weight: 850;
-  letter-spacing: -0.035em;
 }
 
 [data-page="leaderboard"] .leaderboard-control-panel,

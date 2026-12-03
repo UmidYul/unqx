@@ -223,7 +223,7 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-page="public-home"] :is(.home-latest-post-author-verified,.home-latest-unq-verified,.home-showcase-verified) { color: var(--unq-blue); }
 [data-page="public-home"] .faq-item summary { color: var(--unq-ink); }
 [data-page="public-home"] .faq-item summary > span:last-child { color: var(--unq-blue); }
-[data-page="public-home"] footer { border-color: var(--unq-rule); background: #edf0f4; }
+[data-page="public-home"] footer { border-color: var(--unq-rule); background: var(--unq-paper); }
 [data-page="public-home"] footer .border-t { border-color: #d8dee7; }
 [data-page="public-home"] footer .text-neutral-200 { color: #bdc6d3; }
 
@@ -406,10 +406,7 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   grid-column: 1 / -1;
   min-height: 36px;
   gap: 6px;
-  border: 1px solid var(--metric-line);
-  border-radius: 13px;
-  color: var(--tile-muted);
-  background: var(--metric-fill);
+  color: var(--metric-number);
 }
 .home-eye { width: 15px; height: 15px; flex: 0 0 auto; }
 .home-view-count {
@@ -419,7 +416,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.home-view-unit { font-size: 12px; font-weight: 560; }
 
 @media (max-width: 767px) {
   .home-rating {
@@ -461,22 +457,10 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   .home-rating .home-views {
     grid-column: 3;
     grid-row: 2;
-    border-radius: 10px;
-    min-width: 40px;
-    min-height: 30px;
-    padding-inline: 6px;
     gap: 4px;
   }
   .home-rating .home-eye { width: 13px; height: 13px; }
   .home-rating .home-view-count { font-size: 15px; }
-  .home-rating .home-view-unit {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
   .home-rating .home-profile-arrow {
     grid-column: 4;
     grid-row: 2;
@@ -536,6 +520,11 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   left: 50%;
   transform: translate(-50%, -50%);
   object-fit: contain;
+}
+.home-partner-mark--ego {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .home-tagline {
   max-width: 178px;

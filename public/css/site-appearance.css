@@ -159,6 +159,27 @@ html[data-site-appearance="dark"] :is(.modal-panel,.modal-header-safe,.admin-rec
   border-color: var(--site-line);
 }
 html[data-site-appearance="dark"] :is(.modal-panel,.admin-record-dialog,.profile-workspace-dialog) :is(.border-t,.border-b) { border-color: var(--site-line); }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] :is(#order-modal-dialog,#order-modal-step-auth,#order-modal-step-form,#order-modal-step-success,.order-modal-flash-hero,.order-modal-flash-story) {
+  background: var(--site-panel);
+  border-color: var(--site-line);
+}
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] :is(.order-modal-surface-card,#order-modal-summary-card,.order-modal-flash-rule-card,.order-modal-flash-purchase-card,.order-modal-flash-purchase-state,.order-modal-flash-inline-note,.order-modal-flash-chip,.order-modal-flash-section-label,.order-modal-flash-eligibility-badge,#order-modal-rarity,#order-modal-auth-login,#order-modal-promo-check,#order-modal-close-top,#order-modal-countdown) {
+  background: var(--site-raised);
+  border-color: var(--site-line);
+  color: var(--site-ink);
+}
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] :is(.order-modal-flash-title,.order-modal-flash-rule-title,.order-modal-flash-price-line strong) { color: var(--site-ink); }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] :is(#order-modal-progress-label,#order-modal-progress-auth,#order-modal-progress-no-auth,.order-modal-flash-copy,.order-modal-flash-story-text,.order-modal-flash-rule-item,.order-modal-flash-example-copy,.order-modal-flash-purchase-hint,.order-modal-flash-eligibility-text,.order-modal-flash-price-line) { color: var(--site-muted); }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-example-button {
+  background: var(--site-raised);
+  border-color: var(--site-line);
+  color: var(--site-ink);
+}
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-example-button:is(:hover,:focus-visible) { background: var(--site-control); }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-rule-item::before,
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] #order-modal-progress-bar-inner { background: var(--site-accent); }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-hero::before { display: none; }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-eligibility-badge.is-active { background: var(--site-good-surface); color: var(--site-good); }
 html[data-site-appearance="dark"] :is(img[src^="/brand/logojjs.svg"],img[src^="/brand/unq-mark.svg"]):not(.calc-result-logo) { filter: brightness(0) invert(.94); }
 html[data-site-appearance="dark"] :is(.site-appearance-dialog,.posts-write-dialog)::backdrop { background-color: #05080dba; }
 html[data-site-appearance="dark"] .unqx-site-loader { background: var(--site-canvas); }
@@ -178,12 +199,13 @@ html[data-site-appearance="dark"] .public-refresh :is(.site-header,.leaderboard-
   border-color: var(--site-line) !important;
 }
 html[data-site-appearance="dark"] .public-refresh :is(input,textarea,select):not([type="checkbox"],[type="radio"]) { background: var(--site-panel); border-color: var(--site-field-line); }
-html[data-site-appearance="dark"] .public-refresh :is(.home-latest-post-author-verified,.home-post-follow-btn,.leaderboard-brand-eyebrow) { color: var(--site-accent); }
+html[data-site-appearance="dark"] .public-refresh :is(.home-latest-post-author-verified,.home-post-follow-btn) { color: var(--site-accent); }
 html[data-site-appearance="dark"] .public-refresh .home-post-follow-btn { background: var(--site-accent-surface); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .public-refresh[data-route="directory"] article { color: var(--site-ink); }
 html[data-site-appearance="dark"] .public-refresh[data-route="directory"] article a { color: var(--site-accent); }
-html[data-site-appearance="dark"] .public-refresh :is(.leaderboard-brand-title,.leaderboard-row-name) { color: var(--site-ink); }
-html[data-site-appearance="dark"] .public-refresh :is(.leaderboard-control-panel,.leaderboard-podium-card:not(.leaderboard-podium-card--first)) { background-color: var(--site-panel); }
+html[data-site-appearance="dark"] .public-refresh .leaderboard-row-name { color: var(--site-ink); }
+html[data-site-appearance="dark"] [data-route="leaderboard"] .leaderboard-podium-card:not(.leaderboard-podium-card--first) { background: var(--site-panel); }
+html[data-site-appearance="dark"] [data-route="leaderboard"] .leaderboard-table-intro { background: var(--site-raised); }
 html[data-site-appearance="dark"] .public-refresh .social-auth-button { border-color: var(--site-line); background: var(--site-raised); color: var(--site-ink); }
 html[data-site-appearance="dark"] .public-refresh .social-auth-divider { color: var(--site-muted); }
 html[data-site-appearance="dark"] .public-refresh .social-auth-divider::before,
@@ -233,15 +255,15 @@ html[data-site-appearance="dark"] .unqx-home .home-latest-post-card {
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-post-author-name,.home-latest-post-content,.home-latest-post-action-group) { color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home .home-latest-post-action-group.is-liked { color: var(--site-danger); }
 html[data-site-appearance="dark"] .unqx-home .home-post-follow-btn { border-color: var(--site-line); background: var(--site-accent-surface); color: var(--site-accent); }
-html[data-site-appearance="dark"] .unqx-home footer.home-site-footer {
+html[data-site-appearance="dark"] .unqx-home .home-site-footer {
+  --paper: var(--site-panel);
   --soft-blue: var(--site-accent-surface);
   --accent: var(--site-accent);
   --ink: var(--site-ink);
   --muted: var(--site-muted);
   --line: var(--site-line);
-  background: var(--site-panel);
-  border-color: var(--site-line);
 }
+html[data-site-appearance="dark"] .unqx-home .home-partner-mark--ego img { filter: brightness(0) invert(1); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-contact,.home-contact:hover) { background: var(--site-raised); color: var(--site-ink); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-contact-label,.home-legal-copy,.home-footer-nav a) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .home-rating {
@@ -251,21 +273,16 @@ html[data-site-appearance="dark"] .home-rating {
   --focus: var(--site-accent);
 }
 html[data-site-appearance="dark"] .home-podium-item:not([data-place="1"]) {
-  --card-fill: var(--site-panel);
-  --card-line: var(--site-line);
-  --card-ink: var(--site-ink);
-  --card-muted: var(--site-muted);
+  --tile-fill: var(--site-panel);
+  --tile-line: var(--site-line);
+  --tile-type: var(--site-ink);
+  --tile-muted: var(--site-muted);
+  --place-text: var(--site-muted);
+  --photo-line: var(--site-line);
   --metric-fill: var(--site-control);
+  --metric-line: var(--site-line);
+  --metric-number: var(--site-ink);
 }
-html[data-site-appearance="dark"] .home-podium-item:not([data-place="1"]) :is(.home-podium-card,.home-place-label,.home-views,.home-profile-arrow) {
-  background: var(--site-panel);
-  border-color: var(--site-line);
-  color: var(--site-ink);
-}
-html[data-site-appearance="dark"] .home-podium-item:not([data-place="1"]) :is(.home-name,.home-profile-link,.home-view-unit) { color: var(--site-muted); }
-
-
-html[data-site-appearance="dark"] .unqx-home .home-site-footer { background: var(--site-panel) !important; border-color: var(--site-line) !important; }
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-unq-name,.home-auction-bid-panel strong,.home-auction-history strong) { color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-unq-avatar-fallback,.home-auction-card,.home-auction-bid-panel,.home-auction-history) { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-auction-card,.home-auction-history) :is(time,.home-auction-deadline) { color: var(--site-muted); }

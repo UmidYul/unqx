@@ -50,6 +50,11 @@
 .public-refresh .leaderboard-podium-card--first :is(.text-neutral-900,.text-neutral-800) { color: #fbfcff !important; }
 .public-refresh .leaderboard-podium-card--first :is(.text-neutral-600,.text-neutral-500) { color: #c7d2e5 !important; }
 .public-refresh .leaderboard-podium-card--first > .inline-flex { color: #f7ddb2; border-color: #e3c89458; background: #ffffff16; }
+.leaderboard-views { font-variant-numeric: tabular-nums; }
+.leaderboard-views-track { background: var(--site-control); }
+.leaderboard-views-fill { background: var(--site-accent); }
+.leaderboard-podium-card--first .leaderboard-views-track { background: #ffffff23; }
+.leaderboard-podium-card--first .leaderboard-views-fill { background: #b6c9e6; }
 .public-refresh[data-route="unqx-leaders"] header {
   background: linear-gradient(145deg,#303947,#1e2632) !important;
   border-color: #475266 !important;

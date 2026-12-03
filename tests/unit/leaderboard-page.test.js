@@ -74,7 +74,9 @@ describe("leaderboard page", () => {
     const html = await renderLeaderboardTemplate({ period: "day", type: "all" });
     expect(html).toContain("lg:flex-row");
     expect(html).toContain("min-h-8");
-    expect(html).toContain("Главная");
+    expect(html).toContain('aria-label="На главную UNQX"');
+    expect(html).toContain('class="leaderboard-brand-logo"');
+    expect(html).not.toContain('class="leaderboard-brand-title"');
     expect(html).not.toContain(">Период</p>");
     expect(html).not.toContain(">Сегмент</p>");
     expect(html).not.toContain("min-h-11 items-center justify-center whitespace-nowrap rounded-lg");

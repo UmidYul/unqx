@@ -5,10 +5,10 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
     title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline },
-    baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: null,
+    baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
     testimonials: [], topWeeklyViews: Array.from({ length: count }, (_, i) => ({
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
       avatarUrl: "/brand/default-avatar.svg",
@@ -19,6 +19,16 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
     const url = new URL(route.request().url());
     if (url.hostname !== "unqx.test") return route.abort();
     if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: html });
+    if (checkout && url.pathname === "/api/auth/me") {
+      return route.fulfill({ json: { authenticated: Boolean(checkout.user), user: checkout.user } });
+    }
+    if (checkout && url.pathname === "/api/cards/order-precheck") {
+      return route.fulfill({ json: {
+        authenticated: Boolean(checkout.user), nextAction: checkout.user ? "checkout" : "login",
+        canPurchase: Boolean(checkout.user), currentPlan: checkout.user?.plan || "none",
+        orderKind: url.searchParams.get("orderKind"), pricing: checkout.pricing,
+      } });
+    }
     if (url.pathname === "/api/cards/slug-price") {
       if (price) return price(route, url.searchParams.get("slug"));
       return route.fulfill({ json: { price: 1170000, calculation: { basePrice: 100000, lettersMultiplier: 3, digitsMultiplier: 3, markupPercent: 30, markupAmount: 270000 } } });
@@ -107,6 +117,47 @@ test("moves the check gradient in both themes and respects reduced motion", asyn
   await page.locator("#home-slug-input").fill("JCH843");
   await button.click();
   await expect(page.locator("#home-slug-status-text")).toContainText("JCH843");
+});
+
+test("keeps the purchase dialog and the daily view count readable in both themes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page, { checkout: {} });
+  const count = page.locator('[data-place="2"] .home-view-count');
+  const views = page.locator('[data-place="2"] .home-views');
+  await expect(count).toHaveCSS("color", "rgb(237, 242, 248)");
+  await expect(views).toHaveCSS("border-top-width", "0px");
+  await page.evaluate(() => window.UNQOrderModal.open({ slug: "JCH843", plan: "premium" }));
+  const modal = page.locator("#order-modal-dialog");
+  await expect(page.locator("#order-modal-step-auth")).toBeVisible();
+  await expect(modal).toHaveCSS("background-color", "rgb(26, 32, 42)");
+  await page.locator("#order-modal-root").evaluate((element) => { element.dataset.modalTone = "flash"; });
+  await expect(modal).toHaveCSS("background-image", "none");
+  await expect(page.locator("#order-modal-step-auth")).toHaveCSS("background-color", "rgb(26, 32, 42)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(count).toHaveCSS("color", "rgb(39, 49, 66)");
+  await expect(modal).toHaveCSS("color", "rgb(32, 38, 49)");
+});
+
+test("selects Premium month and year directly and updates the renewal total", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page, { checkout: {
+    user: { id: "test-user", userId: "test-user", plan: "premium", firstName: "UNQX" },
+    pricing: { planPremiumMonthlyPriceUzs: 30000, planPremiumYearlyPriceUzs: 175000 },
+  } });
+  await page.evaluate(() => window.UNQOrderModal.open({ plan: "premium", orderKind: "subscription_renewal" }));
+  const term = page.getByRole("group", { name: "Срок Premium" });
+  const total = page.locator("#order-modal-total-now");
+  await expect(term.getByRole("radio", { name: /На месяц/ })).toBeChecked();
+  await expect(total).toHaveText(/30\s000 сум/);
+  await term.getByText("На год", { exact: true }).click();
+  await expect(term.getByRole("radio", { name: /На год/ })).toBeChecked();
+  await expect(total).toHaveText(/175\s000 сум/);
+  await expect(page.locator("#order-modal-total-monthly")).toContainText("365 дней");
+  await term.getByText("На месяц", { exact: true }).click();
+  await expect(total).toHaveText(/30\s000 сум/);
 });
 
 test("smoothly forms the server price and combination without waiting for recommendations", async ({ page }) => {
