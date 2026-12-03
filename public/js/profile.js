@@ -1932,6 +1932,7 @@ Email: ${userEmail}
       if (active === "card") {
         restoreDraft();
         renderCardEditorCategory();
+        renderPreview();
       }
       $(".profile-notice-back")?.classList.toggle("hidden", active !== "notifications");
       if (active === "notifications") void loadNotices();
@@ -2378,7 +2379,8 @@ Email: ${userEmail}
           return `<article class="rounded-2xl border border-neutral-200 bg-neutral-50 p-4" data-library-pet-card="${esc(String(item.id))}">
             <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div class="flex items-start gap-3">
-                <img src="${esc(item.imageUrl)}" alt="${esc(item.name)}" class="h-20 w-20 shrink-0 object-contain" />
+                <img src="${esc(item.imageUrl)}" alt="${esc(item.name)}" class="h-20 w-20 shrink-0 object-contain"
+                  width="80" height="80" loading="lazy" decoding="async" />
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2">
                     <h4 class="text-base font-bold text-neutral-900">${esc(item.name)}</h4>
@@ -2695,7 +2697,7 @@ Email: ${userEmail}
         else el.cPrevLink.removeAttribute("href");
         el.cPrevLink.classList.toggle("hidden", !href);
       }
-      if (el.cPrev && href) {
+      if (el.cPrev && href && currentTab() === "card") {
         const src = `/profile/card-preview${href}?draft=1&v=${publishedPreviewRevision}`;
         if (el.cPrev.getAttribute("src") !== src) el.cPrev.setAttribute("src", src);
         else sendCardDraft();
