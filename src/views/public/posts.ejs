@@ -20,6 +20,10 @@
   const loginHref = next => "/login?next=" + encodeURIComponent(next);
   const initials = name => String(name || "UN").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
   const visibleName = author => [author.name, author.handle, author.primarySlug].find(value => value && !/@[^@\s]+\.[^@\s]+$/.test(String(value).replace(/^@/, ""))) || "Резидент UNQX";
+  const username = author => {
+    const handle = String(author.handle || "").trim().replace(/^@+/, "");
+    return handle && !handle.includes("@") ? "@" + handle : "";
+  };
   const formatMetric = value => {
     const amount = Math.max(0, Number(value) || 0);
     if (amount >= 1000000) return Number((amount / 1000000).toFixed(amount >= 10000000 ? 0 : 1)) + "M";
@@ -35,6 +39,9 @@
     return date && Number.isFinite(date.getTime()) ? { iso: date.toISOString(), label: format.format(date) } : null;
   };
   const icon = (name, css = "") => `<svg class="posts-icon ${css}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
+  const verifiedBadge = author => author.verified
+    ? '<span class="posts-verified" data-story-verified role="img" aria-label="Верифицированный аккаунт">' + icon("verified") + '</span>'
+    : '';
   const helpers = { icon, formatMetric, visibleName, initials };
 %>
 <!doctype html>
@@ -92,8 +99,8 @@
           <% for (const post of items) {
             const author = post.author || {};
             const name = visibleName(author);
-            const handle = String(author.handle || "").replace(/^@+/, "");
-            const handleLabel = !handle.includes("@") && handle ? "@" + handle : "";
+            const handleLabel = username(author);
+            const separateHandle = handleLabel && handleLabel !== name;
             const date = asTime(post.createdAt, shortDate);
             const href = viewHref(post);
             const commenters = Array.isArray(post.recentCommenters) ? post.recentCommenters : [];
@@ -106,13 +113,21 @@
               <div class="posts-item-main">
                 <header class="posts-item-head">
                   <div class="posts-identity">
-                    <a href="<%= author.profileHref || href %>" class="posts-author" data-story-author><%= name %></a>
-                    <% if (author.verified) { %><span class="posts-verified" data-story-verified aria-label="Верифицированный аккаунт"><%- icon("verified") %></span><% } %>
-                    <% if (handleLabel && handleLabel !== name) { %><span class="posts-handle"><%= handleLabel %></span><% } %>
+                    <span class="posts-identity-label">
+                      <a href="<%= author.profileHref || href %>" class="posts-author" data-story-author><%= name %></a>
+                      <% if (!separateHandle) { %><%- verifiedBadge(author) %><% } %>
+                    </span>
+                    <% if (separateHandle) { %>
+                      <span class="posts-identity-label">
+                        <span class="posts-handle"><%= handleLabel %></span><%- verifiedBadge(author) %>
+                      </span>
+                    <% } %>
                     <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>
                   </div>
                   <details class="posts-menu">
-                    <summary class="posts-icon-button" aria-label="Действия с постом"><%- icon("more") %></summary>
+                    <summary class="posts-icon-button" aria-label="Действия с постом">
+                      <img src="/brand/logojjs.svg" class="posts-menu-logo" width="38" height="15" alt="">
+                    </summary>
                     <div class="posts-menu-links">
                       <a href="<%= author.profileHref || href %>">Открыть визитку</a>
                       <% if (post.viewerFollowState?.canFollow && author.primarySlug) { const followed = post.viewerFollowState.isFollowing; %>
@@ -148,6 +163,9 @@
 
         <% if (current) {
           const author = current.author || {};
+          const name = visibleName(author);
+          const handleLabel = username(author);
+          const separateHandle = handleLabel && handleLabel !== name;
           const date = asTime(current.createdAt, fullDate);
           const comments = Array.isArray(current.comments) ? current.comments : [];
           const backHref = listHref + (reading ? "#feed-post-" + encodeURIComponent(current.id) : "");
@@ -164,11 +182,17 @@
                 <a href="<%= author.profileHref || viewHref(current) %>" class="posts-reader-who" data-story-author-avatar>
                   <%- include('../partials/posts-avatar', { author, initials, visibleName }) %>
                   <span>
-                    <span class="posts-reader-name">
-                      <strong class="posts-author" data-story-author><%= visibleName(author) %></strong>
-                      <% if (author.verified) { %><span class="posts-verified" data-story-verified aria-label="Верифицированный аккаунт"><%- icon("verified") %></span><% } %>
+                    <span class="posts-reader-name posts-identity-label">
+                      <strong class="posts-author" data-story-author><%= name %></strong>
+                      <% if (!separateHandle) { %><%- verifiedBadge(author) %><% } %>
                     </span>
-                    <small><%= author.handle && !String(author.handle).replace(/^@+/, "").includes("@") ? "@" + String(author.handle).replace(/^@+/, "") : author.primarySlug %></small>
+                    <% if (separateHandle) { %>
+                      <span class="posts-identity-label">
+                        <small class="posts-handle"><%= handleLabel %></small><%- verifiedBadge(author) %>
+                      </span>
+                    <% } else if (author.primarySlug) { %>
+                      <small class="posts-handle"><%= author.primarySlug %></small>
+                    <% } %>
                   </span>
                 </a>
                 <% if (author.profileHref) { %><a class="posts-secondary" href="<%= author.profileHref %>"><%- icon("card") %>Визитка</a><% } %>

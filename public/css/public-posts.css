@@ -119,13 +119,14 @@
 
 .posts-item-head, .posts-item-actions { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
 .posts-identity { display: flex; align-items: center; min-width: 0; gap: 6px; }
+.posts-identity-label { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
 .posts-author, .posts-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .posts-author { font-size: 14px; font-weight: 730; }
 .posts-handle, .posts-shell time { color: var(--posts-muted); font-size: 12px; }
 .posts-identity time { display: flex; flex: none; align-items: center; gap: 6px; white-space: nowrap; }
 .posts-identity time::before { width: 3px; height: 3px; border-radius: 50%; background: #929fb0; content: ""; }
-.posts-verified { display: inline-flex; flex: none; color: #2860b1; vertical-align: middle; }
-.posts-verified .posts-icon { width: 15px; height: 15px; }
+.posts-verified { display: inline-flex; flex: none; color: #45638e; }
+.posts-verified .posts-icon { width: 14px; height: 14px; }
 
 .posts-icon-button {
   display: grid;
@@ -142,8 +143,9 @@
 }
 
 .posts-menu { position: relative; flex: none; }
-.posts-menu summary { width: 33px; height: 29px; list-style: none; }
+.posts-menu summary { width: 46px; height: 29px; list-style: none; }
 .posts-menu summary::-webkit-details-marker { display: none; }
+.posts-menu-logo { display: block; width: 38px; height: 15px; object-fit: contain; }
 
 .posts-menu-links {
   position: absolute;
@@ -232,11 +234,9 @@
 .posts-reader-post { padding: 16px 17px 10px; }
 .posts-reader-head, .posts-reader-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .posts-reader-head { justify-content: space-between; }
-.posts-reader-who > span { min-width: 0; }
+.posts-reader-who > span { display: grid; min-width: 0; }
 .posts-reader-who .posts-avatar { width: 43px; height: 43px; }
-.posts-reader-name { display: flex; align-items: center; gap: 4px; }
 .posts-reader-who .posts-author { font-size: 16px; }
-.posts-reader-who small { display: block; overflow: hidden; color: var(--posts-muted); font-size: 12px; text-overflow: ellipsis; }
 .posts-reader-text { margin: 13px 0 8px; font-size: 22px; line-height: 1.36; letter-spacing: -.023em; font-weight: 530; }
 .posts-reader-post > time { display: block; margin-bottom: 5px; }
 .posts-discussion { padding: 12px 17px 0; border-top: 1px solid var(--posts-line); scroll-margin-top: 12px; }

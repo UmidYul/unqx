@@ -66,6 +66,8 @@ describe("public posts page", () => {
     expect(html).toContain('data-home-follow-button');
     expect(html).toContain("/ABC123#wall-post-post_1");
     expect(html).toContain('src="/brand/logojjs.svg"');
+    expect(html).toMatch(/aria-label="Действия с постом">\s*<img src="\/brand\/logojjs.svg" class="posts-menu-logo"/);
+    expect(html).toContain('class="posts-handle">@ali</span><span class="posts-verified"');
     expect(html).not.toContain("home-latest-post-meta-row");
     expect(html).not.toContain("comments&nbsp;");
     expect(html).toContain('data-home-post-like-count>5</span>');
@@ -115,6 +117,7 @@ describe("public posts page", () => {
     expect(html).toContain('<span class="home-latest-post-action-value"></span>');
     expect(html).not.toContain('data-home-post-like-count>0</span>');
     expect(html).not.toContain('<span class="home-latest-post-action-value">0</span>');
+    expect(html).not.toContain('data-story-verified');
   });
 
   test("shows the selected discussion and keeps the feed filter when returning", async () => {
@@ -127,7 +130,7 @@ describe("public posts page", () => {
         content: "Полный текст",
         createdAt: new Date("2026-11-19T13:00:00.000Z"),
         commentsEnabled: true,
-        author: { name: "Ali", primarySlug: "ABC123", profileHref: "/ABC123" },
+        author: { name: "Ali", handle: "ali", primarySlug: "ABC123", profileHref: "/ABC123", verified: true },
         comments: [{ id: "comment_1", content: "Первый ответ", author: { name: "Amina" } }],
       },
     });
@@ -136,6 +139,7 @@ describe("public posts page", () => {
     expect(html).toContain('href="/posts?feed=following&amp;page=3"');
     expect(html).toContain("Первый ответ");
     expect(html).toContain('data-endpoint="/api/cards/ABC123/wall-posts/post_1/comments"');
+    expect(html).toContain('class="posts-handle">@ali</small><span class="posts-verified"');
   });
 
   test("posts page styles switch from a split view to a mobile reader", () => {
