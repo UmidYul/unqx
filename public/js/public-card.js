@@ -164,9 +164,8 @@
     clearHashPostCommentsRequest();
   }
 
-  let searchTimer = null;
-  let lastQuery = "";
-  let lastItems = [];
+  let pendingSlugSearch = null;
+  let lastSlugResult = null;
   let profileAudio = null;
   let profileAudioUrl = "";
   let profileMusicButton = null;
@@ -1320,19 +1319,28 @@
     slugSearchResults.innerHTML = "";
   }
 
-  function renderResults(items, query) {
+  function renderSearchMessage(message) {
+    const empty = document.createElement("div");
+    empty.className = "public-card-search-empty";
+    const label = document.createElement("p");
+    label.textContent = message;
+    empty.append(label);
+    slugSearchResults.replaceChildren(empty);
+    slugSearchResults.classList.remove("hidden");
+  }
+
+  function renderResults({ items, query, available }) {
     if (!(slugSearchResults instanceof HTMLElement)) return;
     slugSearchResults.innerHTML = "";
-    if (!query) {
-      hideResults();
-      return;
-    }
-
-    if (!Array.isArray(items) || items.length === 0) {
+    if (!items.length) {
+      if (!available) {
+        renderSearchMessage("Этот UNQ недоступен.");
+        return;
+      }
       const buyLink = `/?calcSlug=${encodeURIComponent(query)}#calculator`;
       slugSearchResults.innerHTML = `
         <div class="public-card-search-empty">
-          <p>Ничего не найдено</p>
+          <p>Этот UNQ свободен</p>
           <a href="${buyLink}" class="public-card-nav-button">
             Купить ${query}
             <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
@@ -1372,37 +1380,40 @@
     slugSearchResults.classList.remove("hidden");
   }
 
+  function cancelSlugSearch() {
+    pendingSlugSearch?.controller.abort();
+    pendingSlugSearch = null;
+  }
+
   async function searchSlugs(query) {
-    if (!query) {
-      lastItems = [];
-      renderResults([], "");
-      return;
-    }
-
-    if (!STRICT_SLUG_REGEX.test(query)) {
-      hideResults();
-      return;
-    }
-
+    if (pendingSlugSearch?.query === query) return;
+    cancelSlugSearch();
+    const controller = new AbortController();
+    const request = { query, controller };
+    pendingSlugSearch = request;
+    renderSearchMessage("Ищем UNQ…");
     try {
       const response = await fetch(`/api/cards/search?q=${encodeURIComponent(query)}`, {
-        method: "GET",
         headers: { Accept: "application/json" },
+        signal: controller.signal,
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      const nextPayload = await response.json();
-      const items = Array.isArray(nextPayload?.items) ? nextPayload.items : [];
-      if (query !== lastQuery) {
-        return;
+      const data = await response.json();
+      if (pendingSlugSearch !== request) return;
+      if (!Array.isArray(data?.items)) {
+        throw new Error("Invalid search response");
       }
-      lastItems = items;
-      renderResults(items, query);
+      lastSlugResult = { query, items: data.items, available: data.available === true };
+      renderResults(lastSlugResult);
     } catch {
-      if (query === lastQuery) {
-        renderResults([], query);
+      if (pendingSlugSearch === request) {
+        lastSlugResult = null;
+        renderSearchMessage("Не удалось выполнить поиск. Попробуйте ещё раз.");
       }
+    } finally {
+      if (pendingSlugSearch === request) pendingSlugSearch = null;
     }
   }
 
@@ -1702,32 +1713,25 @@
     }
   });
 
-  if (slugSearchInput instanceof HTMLInputElement) {
+  if (slugSearchForm instanceof HTMLFormElement && slugSearchInput instanceof HTMLInputElement && slugSearchResults instanceof HTMLElement) {
     slugSearchInput.addEventListener("input", () => {
       const query = normalizeSearchSlug(slugSearchInput.value);
       slugSearchInput.value = query;
       slugSearchInput.setCustomValidity("");
-      lastQuery = query;
-      if (searchTimer) {
-        window.clearTimeout(searchTimer);
-      }
-      if (query.length < 6) {
+      if (!STRICT_SLUG_REGEX.test(query)) {
+        cancelSlugSearch();
         hideResults();
         return;
       }
-      searchTimer = window.setTimeout(() => {
-        void searchSlugs(query);
-      }, 140);
+      void searchSlugs(query);
     });
 
     slugSearchInput.addEventListener("focus", () => {
-      if (lastQuery) {
-        renderResults(lastItems, lastQuery);
+      if (!pendingSlugSearch && lastSlugResult?.query === slugSearchInput.value) {
+        renderResults(lastSlugResult);
       }
     });
-  }
 
-  if (slugSearchForm instanceof HTMLFormElement && slugSearchInput instanceof HTMLInputElement) {
     slugSearchForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const query = normalizeSearchSlug(slugSearchInput.value);
@@ -1736,24 +1740,21 @@
       if (!STRICT_SLUG_REGEX.test(query)) {
         slugSearchInput.setCustomValidity("Введите UNQ в формате 3 буквы и 3 цифры (AAA001)");
         slugSearchInput.reportValidity();
+        cancelSlugSearch();
         hideResults();
         return;
       }
-      lastQuery = query;
-      if (searchTimer) {
-        window.clearTimeout(searchTimer);
-      }
       void searchSlugs(query);
     });
-  }
 
-  document.addEventListener("click", (event) => {
-    if (!(slugSearchResults instanceof HTMLElement) || !(slugSearchForm instanceof HTMLFormElement)) return;
-    const target = event.target;
-    if (target instanceof Node && !slugSearchForm.contains(target) && !slugSearchResults.contains(target)) {
-      hideResults();
-    }
-  });
+    document.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof Node && !slugSearchForm.contains(target) && !slugSearchResults.contains(target)) {
+        cancelSlugSearch();
+        hideResults();
+      }
+    });
+  }
 
   if (state.wall || state.wishlist.length) {
     window.addEventListener("hashchange", () => {

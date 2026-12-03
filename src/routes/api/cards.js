@@ -114,7 +114,7 @@ const {
   resolveFollowPage,
   resolveFollowPageSize: resolveFollowListPageSize,
 } = require("../../services/follows");
-const { findPublicHandleByValue, normalizePublicHandleValue } = require("../../services/public-handle");
+const { findPublicHandleByValue, normalizePublicHandleValue, PUBLIC_HANDLE_SLUG_STATUSES } = require("../../services/public-handle");
 const {
   getActiveAuction,
   placeBid,
@@ -1018,77 +1018,53 @@ router.get(
       return;
     }
 
-    const newItems = await withMissingTableFallback("Slug", [], () =>
-      prisma.slug.findMany({
+    const select = {
+      fullSlug: true,
+      status: true,
+      price: true,
+      owner: { select: { firstName: true, status: true, profileCard: { select: { name: true } } } },
+    };
+    const exact = SLUG_REGEX.test(query);
+    let availability = {};
+    let rows;
+    if (exact) {
+      const row = await prisma.slug.findUnique({ where: { fullSlug: query }, select });
+      availability = { available: !row || row.status === "free" };
+      rows = row ? [row] : [];
+    } else {
+      rows = await prisma.slug.findMany({
         where: {
-          status: { in: ["active", "private"] },
-          fullSlug: {
-            startsWith: query,
-            mode: "insensitive",
-          },
+          status: { in: PUBLIC_HANDLE_SLUG_STATUSES },
+          owner: { status: "active" },
+          fullSlug: { startsWith: query, mode: "insensitive" },
         },
-        select: {
-          fullSlug: true,
-          price: true,
-          owner: {
-            select: {
-              firstName: true,
-              status: true,
-              plan: true,
-              subscriptionStartedAt: true,
-              subscriptionExpiresAt: true,
-              profileCard: {
-                select: {
-                  name: true,
-                },
-              },
-            },
-          },
-        },
-        orderBy: {
-          fullSlug: "asc",
-        },
+        select,
+        orderBy: { fullSlug: "asc" },
         take: 8,
-      }),
-    );
-
-    const [slugPricingConfig, globalPricing] = await Promise.all([
-      getSlugPricingConfig(),
-      getPricingSettings(),
-    ]);
-
-    const itemsMap = new Map();
-    for (const row of newItems) {
-      if (!isPublicOwnerAvailable(row.owner)) {
-        continue;
-      }
-      const parts = splitSlug(row.fullSlug);
-      const calculatedPrice = parts
-        ? Number(
-          calculateSlugPrice({
-            letters: parts.letters,
-            digits: parts.digits,
-            config: slugPricingConfig,
-          }).total,
-        )
-        : 0;
-      const resolvedPrice = applySlugPriceMarkup(
-        typeof row.price === "number" ? Number(row.price) : calculatedPrice,
-        globalPricing,
-      ).finalPrice;
-
-      itemsMap.set(row.fullSlug, {
-        slug: row.fullSlug,
-        name: row.owner?.profileCard?.name || row.owner?.firstName || "UNQX User",
-        slugPrice: resolvedPrice,
       });
     }
 
-    const items = Array.from(itemsMap.values())
-      .sort((a, b) => (a.slug > b.slug ? 1 : -1))
-      .slice(0, 8);
+    const matches = rows.filter((row) => PUBLIC_HANDLE_SLUG_STATUSES.includes(row.status) && isPublicOwnerAvailable(row.owner));
+    if (!matches.length) {
+      res.json({ items: [], ...availability });
+      return;
+    }
 
-    res.json({ items });
+    const [slugPricingConfig, markupPercent] = await Promise.all([
+      matches.some((row) => row.price == null && SLUG_REGEX.test(row.fullSlug)) ? getSlugPricingConfig() : null,
+      getSetting("pricing_slug_markup_percent", 0),
+    ]);
+    const items = matches.map((row) => {
+      const parts = splitSlug(row.fullSlug);
+      const basePrice = row.price ?? (parts ? calculateSlugPrice({ ...parts, config: slugPricingConfig }).total : 0);
+      return {
+        slug: row.fullSlug,
+        name: row.owner.profileCard?.name || row.owner.firstName || "UNQX User",
+        slugPrice: applySlugPriceMarkup(basePrice, { slugPriceMarkupPercent: markupPercent }).finalPrice,
+      };
+    });
+
+    res.json({ items, ...availability });
   }),
 );
 
