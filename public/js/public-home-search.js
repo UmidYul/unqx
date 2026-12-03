@@ -2612,82 +2612,6 @@ function initOrderLinks(orderApi) {
   });
 }
 
-function initHomeHeadline(motion) {
-  const title = document.querySelector("[data-hero-title]");
-  const text = title?.querySelector("[data-hero-title-text]")?.firstChild;
-  if (!(text instanceof Text) || typeof Intl.Segmenter !== "function") return;
-
-  const pool = "0123456789АБВЖИКМНОПХAZ#*+%/×";
-  const nextSymbol = () => pool[Math.floor(Math.random() * pool.length)];
-  const durationMs = 2500;
-
-  function play() {
-    const bounds = title.getBoundingClientRect();
-    if (motion.matches || document.hidden || bounds.bottom <= 0 || bounds.top >= innerHeight) return;
-
-    // Draw over the real text so the title keeps its original line breaks and accessible name.
-    const layer = document.createElement("span");
-    layer.className = "home-hero-title-symbols";
-    layer.setAttribute("aria-hidden", "true");
-    const range = document.createRange();
-    const glyphs = [];
-
-    for (const { segment, index } of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text.data)) {
-      if (!segment.trim()) continue;
-      range.setStart(text, index);
-      range.setEnd(text, index + segment.length);
-      const box = range.getBoundingClientRect();
-      if (!box.width || !box.height) continue;
-
-      const glyph = document.createElement("span");
-      glyph.className = "home-hero-title-symbol";
-      glyph.style.left = `${box.left - bounds.left + box.width / 2}px`;
-      glyph.style.top = `${box.top - bounds.top + box.height / 2}px`;
-      glyph.style.setProperty("--symbol-width", `${box.width}px`);
-      glyph.style.setProperty("--symbol-delay", `${Math.min(glyphs.length * 4, 120) + Math.round(Math.random() * 28)}ms`);
-      glyph.textContent = nextSymbol();
-      layer.appendChild(glyph);
-      glyphs.push(glyph);
-      if (glyphs.length === 72) break;
-    }
-
-    if (!glyphs.length) return;
-    const viewportWidth = window.innerWidth;
-    title.style.setProperty("--hero-title-duration", `${durationMs}ms`);
-    title.appendChild(layer);
-    title.classList.add("is-scrambling");
-    const shuffle = window.setInterval(() => {
-      for (const glyph of glyphs) glyph.textContent = nextSymbol();
-    }, 135);
-    const cleanup = window.setTimeout(finish, durationMs);
-    window.addEventListener("resize", onResize);
-
-    function onResize() {
-      if (window.innerWidth !== viewportWidth) finish();
-    }
-
-    function finish() {
-      window.clearInterval(shuffle);
-      window.clearTimeout(cleanup);
-      window.removeEventListener("resize", onResize);
-      layer.remove();
-      title.classList.remove("is-scrambling");
-    }
-  }
-
-  const root = document.documentElement;
-  if (root.classList.contains("unqx-site-loading")) {
-    const observer = new MutationObserver(() => {
-      if (root.classList.contains("unqx-site-loading")) return;
-      observer.disconnect();
-      requestAnimationFrame(play);
-    });
-    observer.observe(root, { attributeFilter: ["class"] });
-  } else {
-    requestAnimationFrame(play);
-  }
-}
-
 function initHomeMotion() {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (motion.matches) {
@@ -2725,7 +2649,6 @@ function initHomeMotion() {
   document.querySelectorAll("[data-observe-reveal]").forEach((node) => {
     observer.observe(node);
   });
-  initHomeHeadline(motion);
 }
 
 function showToast(message, tone = "neutral") {

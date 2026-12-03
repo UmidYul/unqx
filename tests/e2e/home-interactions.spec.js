@@ -218,45 +218,42 @@ async function setCombination(page, letters, digits) {
   await page.locator("#calc-digits").fill(digits);
 }
 
-test("animates the current admin headline over 2.5 seconds without moving the text", async ({ page }) => {
+test("displays the admin headline without animation", async ({ page }) => {
   const tagline = "Новый год уже близок 🎄 & 2027";
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
-    window.headlineFrames = [];
-    const observer = new MutationObserver(() => {
-      const layer = document.querySelector(".home-hero-title-symbols");
-      if (!layer) {
-        if (window.headlineFrames.length && window.headlineFinishedAt === undefined) {
-          window.headlineFinishedAt = performance.now();
-        }
-        return;
-      }
-      const title = layer.parentElement;
-      const symbols = layer.textContent;
-      if (window.headlineFrames.at(-1)?.symbols !== symbols) {
-        window.headlineFrames.push({ symbols, height: title.getBoundingClientRect().height, hidden: layer.getAttribute("aria-hidden"), time: performance.now() });
-      }
-    });
-    observer.observe(document, { childList: true, characterData: true, subtree: true });
-  });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, { tagline });
-  const title = page.locator("[data-hero-title]");
-  await expect.poll(() => page.evaluate(() => window.headlineFrames.length)).toBeGreaterThan(1);
-  await expect(title.locator("[data-hero-title-text]")).toHaveCSS("animation-duration", "2.5s");
-  await expect(title).toHaveAccessibleName(tagline);
-  await page.setViewportSize({ width: 390, height: 820 });
-  await expect(title).toHaveClass(/is-scrambling/);
-  await expect(title.locator(".home-hero-title-symbols")).toHaveCount(0);
-  await expect(title).toHaveText(tagline);
-  const height = await title.evaluate((element) => element.getBoundingClientRect().height);
-  const { frames, elapsed } = await page.evaluate(() => ({
-    frames: window.headlineFrames,
-    elapsed: window.headlineFinishedAt - window.headlineFrames[0].time,
-  }));
-  expect(elapsed).toBeGreaterThanOrEqual(2400);
-  expect(elapsed).toBeLessThan(3300);
-  expect(frames.every((frame) => frame.hidden === "true" && Math.abs(frame.height - height) < 1)).toBe(true);
+  await expect(page.locator("body")).toHaveClass(/motion-ready/);
+  const title = page.getByRole("heading", { level: 1, name: tagline, exact: true });
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS("opacity", "1");
+  expect(await title.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
+test.describe("touch focus", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("highlights the rounded field without an inner outline in either theme", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+    await openHome(page);
+    const input = page.locator("#home-slug-input");
+    const wrapper = page.locator("#hero-check > div");
+
+    for (const theme of ["dark", "light"]) {
+      await page.emulateMedia({ colorScheme: theme });
+      await expect(page.locator("html")).toHaveAttribute("data-site-appearance", theme);
+      await input.blur();
+      const restingShadow = await wrapper.evaluate((element) => getComputedStyle(element).boxShadow);
+      await input.tap();
+      await expect(input).toBeFocused();
+      await expect(input).toHaveCSS("outline-style", "none");
+      await expect(wrapper).not.toHaveCSS("box-shadow", restingShadow);
+    }
+
+    await input.fill("BBB002");
+    await expect(input).toHaveValue("BBB002");
+  });
 });
 
 test("moves the check gradient in both themes and respects reduced motion", async ({ page }) => {
@@ -281,7 +278,6 @@ test("moves the check gradient in both themes and respects reduced motion", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect.poll(async () => (await surface()).animation).toBe("none");
-  await expect(page.locator("[data-hero-title]")).not.toHaveClass(/is-scrambling/);
   await page.locator("#home-slug-input").fill("JCH843");
   await button.click();
   await expect(page.locator("#home-slug-status-text")).toContainText("JCH843");

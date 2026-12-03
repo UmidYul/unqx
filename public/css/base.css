@@ -41,6 +41,14 @@ body.modal-open {
   }
 }
 
+@media (hover: none) and (pointer: coarse) {
+  /* Keep the field's border or its wrapper's focus style on touch screens. */
+  :is(input:not([type="button"],[type="submit"],[type="reset"],[type="image"],[type="hidden"],[type="checkbox"],[type="radio"],[type="range"],[type="color"],[type="file"]), textarea, select):focus {
+    outline: none !important;
+    border-color: var(--site-accent, #1856b9) !important;
+  }
+}
+
 .modal-panel {
   position: relative;
   opacity: 1;
