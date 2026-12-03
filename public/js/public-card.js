@@ -1339,10 +1339,10 @@
       }
       const buyLink = `/?calcSlug=${encodeURIComponent(query)}#calculator`;
       slugSearchResults.innerHTML = `
-        <div class="public-card-search-empty">
+        <div class="public-card-search-empty public-card-search-empty--available">
           <p>Этот UNQ свободен</p>
-          <a href="${buyLink}" class="public-card-nav-button">
-            Купить ${query}
+          <a href="${buyLink}" class="public-card-nav-button" aria-label="Купить ${query}">
+            Купить
             <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
           </a>
         </div>
@@ -1361,7 +1361,7 @@
       const row = document.createElement("a");
       row.href = `/${encodeURIComponent(slugValue)}`;
       row.className = "public-card-search-row";
-      const slug = document.createElement("strong");
+      const slug = document.createElement("span");
       slug.textContent = slugValue;
       const details = document.createElement("span");
       details.className = "public-card-search-details";

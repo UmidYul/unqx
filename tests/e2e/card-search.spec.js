@@ -43,6 +43,41 @@ test("omits the original purchase amount while keeping the owner's current sale 
   await expect(sale).toBeVisible();
 });
 
+for (const theme of ["crimson_crown_2d", "arctic", "default_dark"]) {
+  test(`keeps follower names, verification and addresses together in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openCard(page, (route) => route.fulfill({ json: { items: [] } }), { tariff: "premium", theme });
+    await page.route("**/api/cards/ABC123/follows?*", (route) => route.fulfill({ json: {
+      items: [
+        { userId: "verified", name: "Резидент с очень длинным именем", primarySlug: "BBB001", verified: true },
+        { userId: "ordinary", name: "Classic", primarySlug: "CCC002", verified: false },
+      ],
+    } }));
+
+    for (const [type, title] of [["followers", "Подписчики"], ["following", "Подписки"]]) {
+      await page.locator(`[data-follow-open="${type}"]`).click();
+      const dialog = page.getByRole("dialog", { name: title });
+      const rows = dialog.getByRole("article");
+      await expect(rows).toHaveCount(2);
+      const row = rows.first();
+      const name = row.getByRole("link", { name: "Резидент с очень длинным именем" });
+      const badge = row.getByRole("img", { name: "Подтверждённый профиль" });
+      const address = row.getByText("unqx.uz/BBB001");
+      const action = row.getByRole("button", { name: "Подписаться" });
+      await expect(badge).toBeVisible();
+      await expect(rows.last().getByRole("img", { name: "Подтверждённый профиль" })).toHaveCount(0);
+      const [nameBox, badgeBox, addressBox, actionBox] = await Promise.all(
+        [name, badge, address, action].map((part) => part.boundingBox()),
+      );
+      expect(addressBox.y - (nameBox.y + nameBox.height)).toBeCloseTo(2, 0);
+      expect(addressBox.x).toBe(nameBox.x);
+      expect(badgeBox.x + badgeBox.width).toBeLessThan(actionBox.x);
+      await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
+    }
+  });
+}
+
 test("starts lookup immediately on the sixth character and does not duplicate it on submit", async ({ page }) => {
   await openCard(page, (route) => route.fulfill({
     json: { items: [{ slug: "BBB001", name: "Резидент", slugPrice: 90000 }], available: false },
@@ -68,6 +103,7 @@ test("starts lookup immediately on the sixth character and does not duplicate it
 });
 
 test("offers to buy only after a confirmed free result and ignores stale search responses", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
   let releaseStale;
   await openCard(page, (route, slug) => {
     if (slug === "BBB001") {
@@ -80,8 +116,9 @@ test("offers to buy only after a confirmed free result and ignores stale search 
     if (slug === "CCC002") return route.fulfill({ json: { items: [], available: false } });
     if (slug === "DDD003") return route.fulfill({ status: 503, json: { error: "Unavailable" } });
     return route.fulfill({ json: { items: [], available: true } });
-  });
+  }, { tariff: "premium", theme: "kawaii_kitty" });
   const input = page.getByRole("textbox", { name: "Поиск UNQ" });
+  await expect(input).toHaveCSS("font-weight", "400");
   const results = page.locator("#card-slug-search-results");
   await input.fill("BBB001");
   await expect.poll(() => Boolean(releaseStale)).toBe(true);
@@ -94,6 +131,12 @@ test("offers to buy only after a confirmed free result and ignores stale search 
   await expect(results).toContainText("Не удалось выполнить поиск");
   await expect(results.getByRole("link")).toHaveCount(0);
 
-  await input.fill("EEE004");
-  await expect(results.getByRole("link", { name: /Купить EEE004/ })).toHaveAttribute("href", "/?calcSlug=EEE004#calculator");
+  await input.fill("BBB003");
+  const status = results.getByText("Этот UNQ свободен");
+  const buy = results.getByRole("link", { name: "Купить BBB003" });
+  await expect(buy).toHaveAttribute("href", "/?calcSlug=BBB003#calculator");
+  await expect(buy).toHaveText("Купить");
+  const [statusBox, buyBox] = await Promise.all([status.boundingBox(), buy.boundingBox()]);
+  expect(statusBox.x + statusBox.width).toBeLessThan(buyBox.x);
+  expect(statusBox.y + statusBox.height / 2).toBeCloseTo(buyBox.y + buyBox.height / 2, 0);
 });

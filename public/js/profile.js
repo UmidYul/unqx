@@ -3096,16 +3096,17 @@ Email: ${userEmail}
                           ? `<img src="${esc(item.avatarUrl)}" alt="${esc(item.name)}" class="h-full w-full object-cover" />`
                           : esc(item.initials)}
                       </span>
-                      <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
+                      <div class="unq-follow-identity">
+                        <div class="unq-follow-name-row">
                           ${item.profileHref
-                            ? `<a href="${esc(item.profileHref)}" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-semibold text-neutral-900 hover:underline">${esc(item.name)}</a>`
-                            : `<span class="truncate text-sm font-semibold text-neutral-900">${esc(item.name)}</span>`}
-                          ${unavailableBadge}
+                            ? `<a href="${esc(item.profileHref)}" target="_blank" rel="noopener noreferrer" class="unq-follow-name hover:underline">${esc(item.name)}</a>`
+                            : `<span class="unq-follow-name">${esc(item.name)}</span>`}
+                          ${item.verified ? `<span class="unq-follow-verified" role="img" aria-label="Подтверждённый профиль">${workspaceIcon("verified")}</span>` : ""}
                         </div>
-                        <p class="mt-1 truncate text-xs text-neutral-500">${esc(item.primarySlug ? `unqx.uz/${item.primarySlug}` : "Публичный адрес недоступен")}</p>
-                        <p class="mt-1 text-xs text-neutral-500">${esc(item.role || "Без роли")}</p>
-                        ${item.followedAt ? `<p class="mt-1 text-[11px] uppercase tracking-[0.12em] text-neutral-400">${type === "followers" ? "Подписался" : "Ты подписан"}: ${esc(fdt(item.followedAt))}</p>` : ""}
+                        <p class="unq-follow-meta">${esc(item.primarySlug ? `unqx.uz/${item.primarySlug}` : "Публичный адрес недоступен")}</p>
+                        ${unavailableBadge}
+                        <p class="text-xs text-neutral-500">${esc(item.role || "Без роли")}</p>
+                        ${item.followedAt ? `<p class="text-[11px] uppercase tracking-[0.12em] text-neutral-400">${type === "followers" ? "Подписался" : "Ты подписан"}: ${esc(fdt(item.followedAt))}</p>` : ""}
                       </div>
                     </div>
                     <div class="flex shrink-0 items-center gap-2">

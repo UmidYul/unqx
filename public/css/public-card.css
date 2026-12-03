@@ -3953,7 +3953,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 
 .unq-follow-dialog-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   border: 2px solid var(--theme-border, var(--theme-accent-color, #000000)) !important;
@@ -3964,34 +3964,49 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   padding: 14px;
 }
 
-.unq-follow-dialog-text {
+.unq-follow-identity {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 2px;
 }
 
-.unq-follow-dialog-name-row {
+.unq-follow-name-row {
   min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
-.unq-follow-dialog-name {
+.unq-follow-name {
   font-size: 14px;
   font-weight: 700;
-  color: var(--theme-text-primary, var(--theme-name-color, #111827));
+  line-height: 1.2;
+  color: var(--theme-text-primary, var(--theme-name-color, var(--site-ink, #111827)));
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.unq-follow-dialog-meta {
+.unq-follow-meta {
   font-size: 12px;
-  color: var(--theme-text-secondary, var(--theme-role-color, #6b7280));
-  overflow-wrap: anywhere;
+  line-height: 1.3;
+  color: var(--theme-text-secondary, var(--theme-role-color, var(--site-muted, #6b7280)));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unq-follow-verified {
+  display: inline-flex;
+  flex: none;
+  color: var(--theme-text-primary, var(--theme-name-color, var(--profile-blue, #1856b9)));
+}
+
+.unq-follow-verified svg {
+  width: 14px;
+  height: 14px;
+  color: inherit;
 }
 
 .unq-follow-dialog-badge {
@@ -14797,13 +14812,7 @@ body[data-card-theme] main.private-card-screen {
   }
 
   .unq-follow-dialog-item {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
     gap: 10px;
-  }
-
-  .unq-follow-dialog-action {
-    width: 30px;
   }
 }
 

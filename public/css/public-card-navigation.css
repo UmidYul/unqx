@@ -101,7 +101,7 @@
   background: transparent !important;
   border: 0;
   color: var(--public-card-nav-text) !important;
-  font-weight: 500;
+  font-weight: 400 !important;
   text-transform: uppercase;
 }
 
@@ -150,7 +150,13 @@
   color: inherit !important;
   font-size: 13px;
 }
-.public-card-search-empty .public-card-nav-button { margin-block-start: 6px; }
+.public-card-search-empty--available {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.public-card-search-empty--available .public-card-nav-button { flex: none; }
 
 @media (max-width: 375px) {
   .public-card-nav-bar { gap: 5px; }
