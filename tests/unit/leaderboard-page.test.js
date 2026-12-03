@@ -62,13 +62,13 @@ describe("leaderboard page", () => {
     expect(html).toContain("89");
   });
 
-  test("keeps type and period when navigating the segmented filters", async () => {
+  test("renders both filter values in one GET form with the current options selected", async () => {
     const html = await renderLeaderboardTemplate({ period: "week", type: "company" });
-    expect(html).toContain('/leaderboard?period=day&amp;type=company');
-    expect(html).toContain('/leaderboard?period=week&amp;type=company" aria-current="page">Неделя');
-    expect(html).toContain('/leaderboard?period=week&amp;type=company" aria-current="page">Компании');
-    expect(html).toContain('/leaderboard?period=week&amp;type=all');
-    expect(html).toContain('/leaderboard?period=week&amp;type=person');
+    expect(html).toContain('class="leaderboard-controls" method="get" action="/leaderboard"');
+    expect(html).toMatch(/<select name="period">[\s\S]*?<option value="week" selected>Неделя<\/option>/);
+    expect(html).toMatch(/<select name="type">[\s\S]*?<option value="company" selected>Компании<\/option>/);
+    expect(html).toContain('<option value="all">Всё</option>');
+    expect(html).toContain('<option value="person">Личности</option>');
   });
 
   test("renders the shared navigation above the compact filter bar", async () => {
@@ -77,7 +77,7 @@ describe("leaderboard page", () => {
     expect(html).toContain('href="/leaderboard" aria-current="page">UNQ ELITE');
     expect(html).toContain('href="/login?next=%2Fleaderboard"');
     expect(html.indexOf("public-site-header")).toBeLessThan(html.indexOf("leaderboard-controls"));
-    expect(html).toContain('class="public-control leaderboard-filter"');
+    expect(html).toContain('class="leaderboard-filter"');
     expect(html).not.toContain(">Период</p>");
     expect(html).not.toContain(">Сегмент</p>");
     expect(html).not.toContain("min-h-11 items-center justify-center whitespace-nowrap rounded-lg");
@@ -90,6 +90,20 @@ describe("leaderboard page", () => {
     });
     expect(html).toMatch(/class="leaderboard-podium-identity"[\s\S]*?class="leaderboard-podium-name"[\s\S]*?Alex[\s\S]*?class="leaderboard-podium-place"[\s\S]*?class="leaderboard-podium-slug"/);
     expect(html).toContain('data-share-slug="ABC123" data-share-rank="1"');
+  });
+
+  test("shows only rank, owner, UNQ and views in the table", async () => {
+    const items = Array.from({ length: 4 }, (_, index) => ({
+      rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index}`, views: 20, score: 512,
+    }));
+    const html = await renderLeaderboardTemplate({ items });
+    const table = html.match(/<table\b[\s\S]*?<\/table>/)[0];
+    expect(table.match(/<th\b/g)).toHaveLength(4);
+    expect(table.match(/<td\b/g)).toHaveLength(4);
+    expect(table).toContain('href="/ABC123"');
+    expect(table).not.toMatch(/UNQ Score|Тариф|ПРЕМИУМ/);
+    expect(html).toContain('UNQ Score <strong>512</strong>');
+    expect(html).toMatch(/class="leaderboard-views">\s*<span class="sr-only">Просмотры<\/span>\s*20/);
   });
 
   test("contains leaderboard share live region for accessibility", async () => {

@@ -1,4 +1,7 @@
 (function initLeaderboard() {
+  const filters = document.querySelector(".leaderboard-controls");
+  filters?.addEventListener("change", () => filters.requestSubmit());
+
   const buttons = Array.from(document.querySelectorAll("[data-share-slug]"));
   if (!buttons.length) return;
   const region = document.getElementById("leaderboard-toast-region");

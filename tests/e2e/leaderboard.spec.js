@@ -1,0 +1,64 @@
+const { test, expect } = require("@playwright/test");
+const ejs = require("ejs");
+const path = require("node:path");
+
+test("fits the shared header and both ranking filters on mobile and preserves filter selections", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  const items = Array.from({ length: 4 }, (_, index) => ({
+    rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index + 1}`, views: 24 - index, score: 510,
+  }));
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.host !== "unqx.test") return route.abort();
+    if (url.pathname === "/leaderboard") {
+      const html = await ejs.renderFile(path.resolve("src/views/public/leaderboard.ejs"), {
+        title: "UNQ ELITE", description: "Рейтинг UNQX", cspNonce: "test", assetVersion: "test", csrfToken: "test",
+        period: url.searchParams.get("period") || "day", type: url.searchParams.get("type") || "all",
+        items, userSummary: null, userSession: { userId: "test-user" },
+      });
+      return route.fulfill({ contentType: "text/html", body: html });
+    }
+    if (!/^\/(css|js|brand)\//.test(url.pathname)) return route.abort();
+    return route.fulfill({ path: path.join(process.cwd(), "public", url.pathname) }).catch(() => route.abort());
+  });
+
+  await page.goto("http://unqx.test/leaderboard");
+  const period = page.getByRole("combobox", { name: "Период рейтинга" });
+  const type = page.getByRole("combobox", { name: "Тип профиля" });
+  await expect(period).toHaveValue("day");
+  await expect(type).toHaveValue("all");
+  const active = page.getByRole("navigation", { name: "Навигация UNQX" }).getByRole("link", { name: "UNQ ELITE" });
+  await expect(active).toHaveAttribute("aria-current", "page");
+  await expect(active).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(active).toHaveCSS("color", "rgb(237, 242, 248)");
+  const cards = page.locator(".leaderboard-podium-card");
+  await expect(cards.locator(".leaderboard-views svg")).toHaveCount(0);
+  await expect(page.locator(".leaderboard-podium")).toHaveCSS("gap", "8px");
+  await expect(page.getByRole("columnheader")).toHaveText(["Место", "Владелец", "UNQ", "Просмотры"]);
+
+  for (const width of [320, 375, 376, 390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const first = page.getByRole("link", { name: "Резиденты", exact: true });
+    const last = page.getByRole("link", { name: "Посты", exact: true });
+    const logo = page.locator(".public-site-logo");
+    const account = page.locator(".public-site-account");
+    const [firstBox, lastBox, logoBox, accountBox, periodBox, typeBox] = await Promise.all(
+      [first, last, logo, account, period, type].map((control) => control.boundingBox()),
+    );
+    expect(firstBox.x, `logo and navigation at ${width}px`).toBeGreaterThanOrEqual(logoBox.x + logoBox.width);
+    expect(lastBox.x + lastBox.width, `navigation and account at ${width}px`).toBeLessThanOrEqual(accountBox.x);
+    expect(periodBox.y).toBe(typeBox.y);
+    expect(periodBox.x + periodBox.width).toBeLessThan(typeBox.x);
+  }
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(active).toHaveCSS("color", "rgb(39, 51, 67)");
+  await period.selectOption("month");
+  await expect(page).toHaveURL(/\?period=month&type=all$/);
+  await type.selectOption("company");
+  await expect(page).toHaveURL(/\?period=month&type=company$/);
+  await expect(period).toHaveValue("month");
+  await expect(type).toHaveValue("company");
+});

@@ -14769,10 +14769,6 @@ body[data-card-theme] main.private-card-screen {
     grid-template-columns: 1fr;
   }
 
-  [data-page="leaderboard"] .leaderboard-podium {
-    gap: 0.85rem;
-  }
-
 }
 
 @media (max-width: 640px) {
