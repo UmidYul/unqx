@@ -43,15 +43,15 @@ test("omits the original purchase amount while keeping the owner's current sale 
   await expect(sale).toBeVisible();
 });
 
-for (const theme of ["crimson_crown_2d", "arctic", "default_dark"]) {
-  test(`keeps follower names, verification and addresses together in ${theme}`, async ({ page }) => {
+for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes", "codex_da_vinci"]) {
+  test(`shows compact, borderless follow rows in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openCard(page, (route) => route.fulfill({ json: { items: [] } }), { tariff: "premium", theme });
     await page.route("**/api/cards/ABC123/follows?*", (route) => route.fulfill({ json: {
       items: [
         { userId: "verified", name: "Резидент с очень длинным именем", primarySlug: "BBB001", verified: true },
-        { userId: "ordinary", name: "Classic", primarySlug: "CCC002", verified: false },
+        { userId: "ordinary", name: "Classic", primarySlug: "CCC002", verified: false, isFollowing: true },
       ],
     } }));
 
@@ -65,11 +65,19 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark"]) {
       const badge = row.getByRole("img", { name: "Подтверждённый профиль" });
       const address = row.getByText("unqx.uz/BBB001");
       const action = row.getByRole("button", { name: "Подписаться" });
+      await expect(row).toHaveCSS("border-top-width", "0px");
+      await expect(row).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(row).toHaveCSS("box-shadow", "none");
+      await expect(action).toHaveText("Подписаться");
+      expect(await action.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+      await expect(rows.last().getByRole("button", { name: "Отписаться" })).toHaveText("Отписаться");
       await expect(badge).toBeVisible();
+      expect(await address.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
       await expect(rows.last().getByRole("img", { name: "Подтверждённый профиль" })).toHaveCount(0);
-      const [nameBox, badgeBox, addressBox, actionBox] = await Promise.all(
-        [name, badge, address, action].map((part) => part.boundingBox()),
+      const [nameBox, badgeBox, addressBox, actionBox, rowBox, nextRowBox] = await Promise.all(
+        [name, badge, address, action, row, rows.last()].map((part) => part.boundingBox()),
       );
+      expect(nextRowBox.y - rowBox.y - rowBox.height).toBeCloseTo(8, 0);
       expect(addressBox.y - (nameBox.y + nameBox.height)).toBeCloseTo(2, 0);
       expect(addressBox.x).toBe(nameBox.x);
       expect(badgeBox.x + badgeBox.width).toBeLessThan(actionBox.x);

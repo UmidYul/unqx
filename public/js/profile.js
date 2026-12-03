@@ -3080,39 +3080,35 @@ Email: ${userEmail}
             .map((item) => {
               const unavailableBadge = item.isPubliclyReachable
                 ? ""
-                : '<span class="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Визитка недоступна</span>';
+                : '<span class="unq-follow-unavailable">Визитка недоступна</span>';
               const isBusyFollow = s.communityBusySlugs instanceof Set && s.communityBusySlugs.has(String(item.primarySlug || "").trim().toUpperCase());
               const followButton = item.canFollow
-                ? `<button type="button" data-community-follow-toggle data-community-slug="${esc(item.primarySlug)}" data-community-following="${item.isFollowing ? "true" : "false"}" class="interactive-btn min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold ${item.isFollowing ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-neutral-700"}" ${isBusyFollow ? "disabled" : ""}>
-                    ${isBusyFollow ? "..." : item.isFollowing ? "Отписаться" : "Подписаться"}
+                ? `<button type="button" data-community-follow-toggle data-community-slug="${esc(item.primarySlug)}" data-community-following="${item.isFollowing ? "true" : "false"}" class="unq-follow-list-action${item.isFollowing ? " is-active" : ""}" ${isBusyFollow ? "disabled" : ""}>
+                    ${item.isFollowing ? "Отписаться" : "Подписаться"}
                   </button>`
                 : "";
               return `
-                <article class="rounded-xl border border-neutral-200 bg-white p-4">
-                  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="flex min-w-0 items-center gap-3">
-                      <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-neutral-100 text-sm font-semibold text-neutral-600">
-                        ${item.avatarUrl
-                          ? `<img src="${esc(item.avatarUrl)}" alt="${esc(item.name)}" class="h-full w-full object-cover" />`
-                          : esc(item.initials)}
-                      </span>
-                      <div class="unq-follow-identity">
-                        <div class="unq-follow-name-row">
-                          ${item.profileHref
-                            ? `<a href="${esc(item.profileHref)}" target="_blank" rel="noopener noreferrer" class="unq-follow-name hover:underline">${esc(item.name)}</a>`
-                            : `<span class="unq-follow-name">${esc(item.name)}</span>`}
-                          ${item.verified ? `<span class="unq-follow-verified" role="img" aria-label="Подтверждённый профиль">${workspaceIcon("verified")}</span>` : ""}
-                        </div>
-                        <p class="unq-follow-meta">${esc(item.primarySlug ? `unqx.uz/${item.primarySlug}` : "Публичный адрес недоступен")}</p>
-                        ${unavailableBadge}
-                        <p class="text-xs text-neutral-500">${esc(item.role || "Без роли")}</p>
-                        ${item.followedAt ? `<p class="text-[11px] uppercase tracking-[0.12em] text-neutral-400">${type === "followers" ? "Подписался" : "Ты подписан"}: ${esc(fdt(item.followedAt))}</p>` : ""}
-                      </div>
+                <article class="unq-follow-list-item">
+                  <span class="unq-follow-avatar">
+                    ${item.avatarUrl
+                      ? `<img src="${esc(item.avatarUrl)}" alt="" class="unq-follow-avatar-img" />`
+                      : esc(item.initials)}
+                  </span>
+                  <div class="unq-follow-identity">
+                    <div class="unq-follow-name-row">
+                      ${item.profileHref
+                        ? `<a href="${esc(item.profileHref)}" target="_blank" rel="noopener noreferrer" class="unq-follow-name hover:underline">${esc(item.name)}</a>`
+                        : `<span class="unq-follow-name">${esc(item.name)}</span>`}
+                      ${item.verified ? `<span class="unq-follow-verified" role="img" aria-label="Подтверждённый профиль">${workspaceIcon("verified")}</span>` : ""}
                     </div>
-                    <div class="flex shrink-0 items-center gap-2">
-                      ${followButton}
-                    </div>
+                    <p class="unq-follow-meta">
+                      ${esc(item.primarySlug ? `unqx.uz/${item.primarySlug}` : "Публичный адрес недоступен")}
+                      ${item.role ? ` · ${esc(item.role)}` : ""}
+                    </p>
+                    ${unavailableBadge}
+                    ${item.followedAt ? `<p class="unq-follow-meta">${type === "followers" ? "Подписался" : "Ты подписан"}: ${esc(fdt(item.followedAt))}</p>` : ""}
                   </div>
+                  ${followButton}
                 </article>
               `;
             })

@@ -5841,15 +5841,15 @@
               ${followDialog.loading
                 ? '<div class="unq-follow-dialog-empty">Загрузка списка...</div>'
                 : followDialog.items.length
-                  ? `<div class="unq-follow-dialog-list">
+                  ? `<div class="unq-follow-list">
                       ${followDialog.items.map((item) => {
                         const busy = busyFollowSlugs.has(item.primarySlug);
                         const following = busy ? !item.isFollowing : item.isFollowing;
                         return `
-                          <article class="unq-follow-dialog-item">
-                            <span class="unq-follow-dialog-avatar">
+                          <article class="unq-follow-list-item">
+                            <span class="unq-follow-avatar">
                               ${item.avatarUrl
-                                ? `<img src="${esc(item.avatarUrl)}" alt="${esc(item.name)}" class="unq-follow-dialog-avatar-img" />`
+                                ? `<img src="${esc(item.avatarUrl)}" alt="" class="unq-follow-avatar-img" />`
                                 : `<span>${esc(item.initials)}</span>`}
                             </span>
                             <span class="unq-follow-identity">
@@ -5863,21 +5863,20 @@
                                 ${esc(item.primarySlug ? `unqx.uz/${item.primarySlug}` : "Визитка недоступна")}
                                 ${item.role ? ` · ${esc(item.role)}` : ""}
                               </span>
-                              ${!item.isPubliclyReachable ? '<span class="unq-follow-dialog-badge">Визитка недоступна</span>' : ""}
+                              ${!item.isPubliclyReachable ? '<span class="unq-follow-unavailable">Визитка недоступна</span>' : ""}
                             </span>
                             ${item.canFollow
                               ? `<button
                                   type="button"
-                                  class="unq-follow-dialog-action${following ? " is-active" : ""}"
+                                  class="unq-follow-list-action${following ? " is-active" : ""}"
                                   data-follow-toggle
                                   data-follow-slug="${esc(item.primarySlug || "")}"
                                   data-following="${item.isFollowing ? "true" : "false"}"
                                   data-login-next="${esc(item.profileHref || ownerProfileHref || "/")}"
-                                  aria-label="${following ? "Отписаться" : "Подписаться"}"
                                   aria-pressed="${following ? "true" : "false"}"
                                   ${busy ? "disabled" : ""}
                                 >
-                                  <span aria-hidden="true">${following ? "×" : "+"}</span>
+                                  ${following ? "Отписаться" : "Подписаться"}
                                 </button>`
                               : ""}
                           </article>
