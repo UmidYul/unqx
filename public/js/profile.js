@@ -1881,6 +1881,26 @@ Email: ${userEmail}
       el.cPreviewColumn.focus({ preventScroll: true });
     };
 
+    const chartColorsScript = document.currentScript?.dataset.chartColorsScript || "/js/site-chart-colors.js";
+    const vendorScripts = new Map();
+    const loadVendorScript = (src) => {
+      if (!vendorScripts.has(src)) {
+        const request = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.addEventListener("load", resolve, { once: true });
+          script.addEventListener("error", () => {
+            script.remove();
+            vendorScripts.delete(src);
+            reject(new Error(`Не удалось загрузить ${src}`));
+          }, { once: true });
+          document.head.appendChild(script);
+        });
+        vendorScripts.set(src, request);
+      }
+      return vendorScripts.get(src);
+    };
+
     const setTab = () => {
       const active = currentTab();
       if (active !== "card") closeCardPreview(false);
@@ -1916,6 +1936,18 @@ Email: ${userEmail}
       $(".profile-notice-back")?.classList.toggle("hidden", active !== "notifications");
       if (active === "notifications") void loadNotices();
       if (active === "analytics") {
+        if (typeof window.siteChartColor !== "function") {
+          void loadVendorScript("/vendor/chartjs/chart.umd.min.js")
+            .then(() => loadVendorScript(chartColorsScript))
+            .then(() => {
+              if (currentTab() !== "analytics") return;
+              renderScore();
+              renderAnalytics();
+            })
+            .catch((error) => console.error("[profile] charts unavailable", error));
+        } else {
+          renderScore();
+        }
         void refreshAnalytics();
       }
       if ((active === "posts" || active === "overview") && !s.wallLoaded && normalizeWallSummary(s.wallSummary).canUseWall) {
@@ -4164,6 +4196,69 @@ Email: ${userEmail}
       }
     };
 
+    let verificationLoading = false;
+    const renderVerificationSettings = () => {
+      if (!s.user) return;
+      if (el.verificationStatus) {
+        const latest = s.verification?.latestRequest;
+        const latestStatus = String(latest?.status || "").toLowerCase();
+        let label = "Статус: не запрошено";
+        if (latestStatus === "pending") {
+          label = "Статус: на проверке";
+        } else if (s.user.isVerified) {
+          label = "Статус: верифицировано";
+        } else if (latestStatus === "rejected") {
+          label = "Статус: отклонено";
+        }
+        el.verificationStatus.textContent = verificationLoading ? "Загрузка статуса…" : label;
+
+        if (el.verificationNote instanceof HTMLElement) {
+          if (latestStatus === "pending") {
+            el.verificationNote.textContent = "Новая заявка недоступна до решения администратора. Для правок используйте форму исправления ниже.";
+            el.verificationNote.classList.remove("hidden");
+          } else if (latestStatus === "rejected" && latest?.adminNote) {
+            el.verificationNote.textContent = `Причина отклонения: ${latest.adminNote}`;
+            el.verificationNote.classList.remove("hidden");
+          } else {
+            el.verificationNote.textContent = "";
+            el.verificationNote.classList.add("hidden");
+          }
+        }
+      }
+
+      if (el.verificationOpen instanceof HTMLButtonElement) {
+        const latest = s.verification?.latestRequest;
+        const latestStatus = String(latest?.status || "").toLowerCase();
+        const canSubmit =
+          typeof s.verification?.canSubmitRequest === "boolean"
+            ? s.verification.canSubmitRequest
+            : latestStatus !== "pending";
+        el.verificationOpen.disabled = verificationLoading || !canSubmit;
+        el.verificationOpen.classList.toggle("opacity-60", verificationLoading || !canSubmit);
+        if (latestStatus === "pending") {
+          el.verificationOpen.textContent = "Заявка отправлена";
+        } else if (s.user.isVerified) {
+          el.verificationOpen.textContent = "Запросить повторно";
+        } else if (latestStatus === "rejected") {
+          el.verificationOpen.textContent = "Подать повторно";
+        } else {
+          el.verificationOpen.textContent = "Подать заявку";
+        }
+      }
+
+      if (el.verificationCorrectionWrap instanceof HTMLElement) {
+        const latestStatus = String(s.verification?.latestRequest?.status || "").toLowerCase();
+        const canSendCorrection =
+          typeof s.verification?.canSendCorrection === "boolean"
+            ? s.verification.canSendCorrection
+            : latestStatus === "pending";
+        el.verificationCorrectionWrap.classList.toggle("hidden", !canSendCorrection);
+      }
+
+      renderBadgeStatuses();
+
+    };
+
     const renderSettings = () => {
       if (!s.user) return;
       if (el.stName) el.stName.value = s.user.displayName || s.user.firstName || "";
@@ -4202,63 +4297,7 @@ Email: ${userEmail}
       if (el.stNotif) el.stNotif.checked = Boolean(s.user.notificationsEnabled);
       renderTelegramNotificationActions(Boolean(s.user.notificationsEnabled));
       if (el.stDirectory) el.stDirectory.checked = Boolean(s.user.showInDirectory);
-      if (el.verificationStatus) {
-        const latest = s.verification?.latestRequest;
-        const latestStatus = String(latest?.status || "").toLowerCase();
-        let label = "Статус: не запрошено";
-        if (latestStatus === "pending") {
-          label = "Статус: на проверке";
-        } else if (s.user.isVerified) {
-          label = "Статус: верифицировано";
-        } else if (latestStatus === "rejected") {
-          label = "Статус: отклонено";
-        }
-        el.verificationStatus.textContent = label;
-
-        if (el.verificationNote instanceof HTMLElement) {
-          if (latestStatus === "pending") {
-            el.verificationNote.textContent = "Новая заявка недоступна до решения администратора. Для правок используйте форму исправления ниже.";
-            el.verificationNote.classList.remove("hidden");
-          } else if (latestStatus === "rejected" && latest?.adminNote) {
-            el.verificationNote.textContent = `Причина отклонения: ${latest.adminNote}`;
-            el.verificationNote.classList.remove("hidden");
-          } else {
-            el.verificationNote.textContent = "";
-            el.verificationNote.classList.add("hidden");
-          }
-        }
-      }
-
-      if (el.verificationOpen instanceof HTMLButtonElement) {
-        const latest = s.verification?.latestRequest;
-        const latestStatus = String(latest?.status || "").toLowerCase();
-        const canSubmit =
-          typeof s.verification?.canSubmitRequest === "boolean"
-            ? s.verification.canSubmitRequest
-            : latestStatus !== "pending";
-        el.verificationOpen.disabled = !canSubmit;
-        el.verificationOpen.classList.toggle("opacity-60", !canSubmit);
-        if (latestStatus === "pending") {
-          el.verificationOpen.textContent = "Заявка отправлена";
-        } else if (s.user.isVerified) {
-          el.verificationOpen.textContent = "Запросить повторно";
-        } else if (latestStatus === "rejected") {
-          el.verificationOpen.textContent = "Подать повторно";
-        } else {
-          el.verificationOpen.textContent = "Подать заявку";
-        }
-      }
-
-      if (el.verificationCorrectionWrap instanceof HTMLElement) {
-        const latestStatus = String(s.verification?.latestRequest?.status || "").toLowerCase();
-        const canSendCorrection =
-          typeof s.verification?.canSendCorrection === "boolean"
-            ? s.verification.canSendCorrection
-            : latestStatus === "pending";
-        el.verificationCorrectionWrap.classList.toggle("hidden", !canSendCorrection);
-      }
-
-      renderBadgeStatuses();
+      renderVerificationSettings();
 
       if (!emailRequiredModalShown) {
         const hasEmail = Boolean(String(s.user.email || s.user.pendingEmail || "").trim());
@@ -4414,7 +4453,7 @@ Email: ${userEmail}
         scoreChart.destroy();
         scoreChart = null;
       }
-      if (el.scoreHistoryChart && typeof Chart !== "undefined") {
+      if (currentTab() === "analytics" && el.scoreHistoryChart && typeof window.siteChartColor === "function") {
         scoreChart = new Chart(el.scoreHistoryChart, {
           type: "line",
           data: {
@@ -4501,6 +4540,8 @@ Email: ${userEmail}
       if (el.analyticsCtr) el.analyticsCtr.textContent = `${Number(payload.kpi?.ctr || 0)}%`;
       if (el.analyticsLock) el.analyticsLock.classList.toggle("hidden", Boolean(payload.flags?.isPremium));
       renderHeaderStats();
+
+      if (currentTab() !== "analytics" || typeof window.siteChartColor !== "function") return;
 
       const viewsByDay = Array.isArray(payload.chart?.viewsByDay) ? payload.chart.viewsByDay : [];
       const sourceEntries = Object.entries(payload.chart?.trafficSources || {});
@@ -4910,11 +4951,14 @@ Email: ${userEmail}
       }
     };
 
+    let loadRevision = 0;
     const load = async () => {
+      const revision = ++loadRevision;
       setLoading(true);
       try {
         const prevAvatarUrl = s.card?.avatarUrl || "";
         const payload = await api("/api/profile/bootstrap");
+        if (revision !== loadRevision) return;
         s.user = payload.user || null;
         if (typeof window !== "undefined") {
           window.UNQProfileUser = s.user;
@@ -4987,16 +5031,18 @@ Email: ${userEmail}
           s.analyticsPayload = null;
           s.analyticsSelectedSlug = "";
         }
-        try {
-          s.referrals = await api("/api/referrals/bootstrap");
-        } catch {
-          s.referrals = null;
-        }
-        try {
-          s.verification = await api("/api/profile/verification");
-        } catch {
-          s.verification = null;
-        }
+        verificationLoading = true;
+        void api("/api/profile/verification").catch(() => null).then((verification) => {
+          if (revision !== loadRevision) return;
+          s.verification = verification;
+          verificationLoading = false;
+          renderVerificationSettings();
+        });
+        void api("/api/referrals/bootstrap").catch(() => null).then((referrals) => {
+          if (revision !== loadRevision) return;
+          s.referrals = referrals;
+          renderReferrals();
+        });
         publishedPreviewRevision += 1;
         renderAll();
         if (s.wallSummary.canUseWall) {
@@ -5014,7 +5060,7 @@ Email: ${userEmail}
         }
         throw error;
       } finally {
-        setLoading(false);
+        if (revision === loadRevision) setLoading(false);
       }
     };
 
@@ -6642,8 +6688,20 @@ Email: ${userEmail}
         return;
       }
 
+      try {
+        await loadVendorScript("/vendor/cropperjs/cropper.min.js");
+      } catch {
+        if (el.cAvFile?.files?.[0] === file) {
+          showModal("Ошибка", "Не удалось загрузить редактор фотографии. Попробуйте выбрать файл ещё раз.");
+          hideAvatarCrop();
+        }
+        return;
+      }
+      if (el.cAvFile?.files?.[0] !== file) return;
+
       const reader = new FileReader();
       reader.onload = () => {
+        if (el.cAvFile?.files?.[0] !== file) return;
         if (!(el.cAvCropImage instanceof HTMLImageElement) || !(el.cAvCropWrap instanceof HTMLElement)) return;
 
         el.cAvCropImage.src = String(reader.result || "");

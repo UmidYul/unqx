@@ -73,7 +73,9 @@ body.unqx-home { background: var(--unq-paper) !important; }
 [data-page="public-home"] .home-hero-section h1 { letter-spacing: -.04em; font-weight: 680; }
 [data-page="public-home"] :is(.text-neutral-400,.text-neutral-500) { color: var(--unq-tertiary); }
 [data-page="public-home"] :is(.home-hero-section h1 + p,#calculator h2 + p) { color: var(--unq-secondary); }
+[data-page="public-home"] .is-awaiting-live-data { visibility: hidden; }
 [data-page="public-home"] #home-live-stats {
+  min-height: 38px;
   background: #ffffffb8 !important;
   border-color: #e2e7ef !important;
   color: #424c59;
@@ -98,6 +100,11 @@ body.unqx-home { background: var(--unq-paper) !important; }
   box-shadow: 0 0 0 3px #dbe8ff !important;
 }
 [data-page="public-home"] :is(#hero-slug-occupancy,#calc-preview) { color: var(--unq-secondary); }
+[data-page="public-home"] #hero-slug-occupancy { min-height: 1.25rem; }
+@media (max-width: 600px) {
+  [data-page="public-home"] #home-live-stats { min-height: 58px; }
+  [data-page="public-home"] #hero-slug-occupancy { min-height: 2.5rem; }
+}
 [data-page="public-home"] .home-promo-section { background: var(--unq-white); }
 [data-page="public-home"] .home-promo-section a { border-radius: 25px; box-shadow: var(--unq-shadow); }
 

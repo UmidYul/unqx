@@ -278,7 +278,7 @@ describe("home page", () => {
     expect(html).toContain('data-home-post-like');
     expect(html).toContain('data-home-post-comment');
     expect(html).toContain('data-home-post-share');
-    expect(html).toContain('/vendor/html2canvas/html2canvas.min.js');
+    expect(html).not.toContain('/vendor/html2canvas/html2canvas.min.js');
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("/ABC123#wall-post-post_1");
     expect(html).toContain('data-post-comments-href="/ABC123?comments=1#wall-post-post_1"');

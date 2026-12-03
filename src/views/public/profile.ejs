@@ -292,7 +292,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2', '/css/profile-refresh.css', '/css/notification-ui.css' ], noindex: true }) %>
+      ['/css/public-shell.generated.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2', '/css/profile-refresh.css', '/css/notification-ui.css' ], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -1863,9 +1863,6 @@
     <%- include('../partials/order-modal') %>
 
       <script nonce="<%= cspNonce %>" src="/vendor/sortablejs/Sortable.min.js"></script>
-      <script nonce="<%= cspNonce %>" src="/vendor/cropperjs/cropper.min.js"></script>
-      <script nonce="<%= cspNonce %>" src="/vendor/chartjs/chart.umd.min.js"></script>
-      <script nonce="<%= cspNonce %>" src="/js/site-chart-colors.js?v=<%= encodeURIComponent(assetVersion || "") %>"></script>
       <script nonce="<%= cspNonce %>" src="/vendor/qrcode/qrcode.min.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
@@ -1875,7 +1872,8 @@
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2"
+        data-chart-colors-script="/js/site-chart-colors.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
   </body>
 
   </html>
