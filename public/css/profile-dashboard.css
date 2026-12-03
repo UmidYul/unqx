@@ -1853,19 +1853,6 @@
   background: #888888;
 }
 
-.profile-dashboard #profile-sidebar-plan[data-plan="premium"],
-.profile-dashboard #profile-sidebar-plan[data-plan="basic"] {
-  background: #eafaf2;
-  color: #1a7a45 !important;
-  border-color: #eafaf2 !important;
-}
-
-.profile-dashboard #profile-sidebar-plan[data-plan="none"] {
-  background: #f4f4f4;
-  color: #888888 !important;
-  border-color: #e0e0e0 !important;
-}
-
 .profile-dashboard #profile-logout-btn,
 .profile-dashboard #profile-card-avatar-remove,
 .profile-dashboard #profile-settings-deactivate {

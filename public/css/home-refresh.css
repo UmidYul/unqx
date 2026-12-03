@@ -39,19 +39,21 @@ body.unqx-home { background: var(--unq-paper) !important; }
 [data-page="public-home"] .site-header-mobile-toggle { color: #384252; }
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check,#home-slug-primary-action,#calc-reserve-link) {
   color: white !important;
-  background: var(--unq-blue) !important;
-  border-color: var(--unq-blue) !important;
   border-radius: 999px !important;
   box-shadow: 0 2px 5px rgba(27, 66, 131, .15);
 }
-[data-page="public-home"] :is(.site-header-cta,#home-slug-check,#home-slug-primary-action,#calc-reserve-link):hover {
+[data-page="public-home"] :is(#home-slug-primary-action,#calc-reserve-link) {
+  background: var(--unq-blue) !important;
+  border-color: var(--unq-blue) !important;
+}
+[data-page="public-home"] :is(#home-slug-primary-action,#calc-reserve-link):hover {
   background: var(--unq-blue-hover) !important;
   border-color: var(--unq-blue-hover) !important;
 }
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check),
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check):hover {
-  background: linear-gradient(180deg, #29303c 0%, #191f27 100%) !important;
-  border-color: #29303c !important;
+  background: var(--unqx-graphite-gradient) !important;
+  border-color: var(--unqx-graphite-border) !important;
 }
 [data-page="public-home"] .btn-shimmer::after { opacity: 0; }
 [data-page="public-home"] .home-hero-section {

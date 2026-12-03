@@ -37,6 +37,11 @@
 .public-refresh .home-latest-post-author-verified { color: var(--pub-accent); }
 .public-refresh .home-post-follow-btn { color: #1856b9; background: #eaf1fb; border-color: #dce7f8; }
 .public-refresh .leaderboard-control-panel { background: #fcfdff !important; border-radius: 21px; }
+.public-refresh[data-route="leaderboard"] .leaderboard-control-panel [role="tab"][aria-selected="true"],
+.public-refresh[data-route="directory"] form[action="/directory"] button[type="submit"] {
+  background: var(--unqx-graphite-gradient) !important;
+  border-color: var(--unqx-graphite-border) !important;
+}
 .public-refresh .leaderboard-podium-card--first {
   color: #fbfcff;
   border-color: #474f60 !important;

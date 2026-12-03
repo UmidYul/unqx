@@ -2043,12 +2043,15 @@ Email: ${userEmail}
       }
       if (el.ex) {
         const expiresAt = s.subscription?.expiresAt || s.user.subscriptionExpiresAt || null;
+        const expirationDate = expiresAt ? fd(expiresAt) : "";
         const isActive = plan === "premium";
         el.ex.classList.toggle("hidden", !isActive);
         el.ex.textContent = isActive
-          ? (expiresAt ? `Активна до: ${fd(expiresAt)}` : SUBSCRIPTION_ACTIVE_LABEL)
+          ? (expirationDate ? `До ${expirationDate}` : SUBSCRIPTION_ACTIVE_LABEL)
           : SUBSCRIPTION_INACTIVE_LABEL;
-        $("#profile-settings-current-expiry").textContent = isActive ? el.ex.textContent : "";
+        $("#profile-settings-current-expiry").textContent = isActive
+          ? (expirationDate ? `Активна до: ${expirationDate}` : SUBSCRIPTION_ACTIVE_LABEL)
+          : "";
         if (isActive && expiresAt) {
           el.ex.title = `Подписка активна до ${fd(expiresAt)}`;
         } else {

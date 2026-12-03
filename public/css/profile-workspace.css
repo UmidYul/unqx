@@ -228,43 +228,6 @@
 .profile-overview-column { display: grid; gap: 14px; min-width: 0; }
 .profile-workspace-surface { background: white; border: 1px solid var(--profile-border); border-radius: 17px; }
 
-.profile-workspace-identity {
-  display: grid;
-  gap: 14px;
-  padding: 19px 21px 13px;
-  border-radius: 19px;
-  border: 1px solid #dfe6f8;
-  background: linear-gradient(115deg, #f6f8ff 3%, #e6edff 58%, #e7eafc 99%);
-}
-
-.profile-workspace-person { display: flex; gap: 16px; align-items: center; }
-.profile-workspace-person img { border: 4px solid white; box-shadow: 0 3px 13px #253c6b20; }
-.profile-workspace-name { display: flex; gap: 7px; align-items: center; }
-.profile-workspace-name h2 { font-size: clamp(21px, 2.65vw, 32px); font-weight: 760; letter-spacing: -.037em; line-height: 1.13; overflow-wrap: anywhere; }
-.profile-workspace-name span { flex: none; color: var(--profile-blue); }
-.profile-workspace-person .profile-workspace-muted { font-size: 13px; margin-top: 4px; }
-.profile-workspace-person #profile-sidebar-expiry { font-size: 11px; }
-.profile-workspace-person .profile-workspace-pill {
-  display: inline-flex;
-  margin-top: 6px;
-  padding: 3px 9px;
-  border: 1px solid transparent;
-  border-radius: 50px;
-  font-size: 11px;
-  font-weight: 680;
-}
-
-.profile-workspace-actions, .profile-workspace-address { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
-.profile-workspace-address { color: #304159; font-size: 13px; }
-.profile-workspace-address span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
-.profile-workspace-address .profile-button { min-height: 36px; }
-
-.profile-workspace-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-.profile-workspace-metric { padding: 11px 12px; }
-.profile-workspace-metric > span { display: flex; gap: 5px; align-items: center; justify-content: space-between; color: var(--profile-muted); font-size: 12px; }
-.profile-workspace-metric .profile-icon { width: 15px; height: 15px; color: #536797; }
-.profile-workspace-metric strong { display: block; font-size: clamp(18px, 2.1vw, 26px); font-variant-numeric: tabular-nums; font-weight: 730; letter-spacing: -.03em; overflow-wrap: anywhere; }
-
 .profile-workspace-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .profile-workspace-section-head h2 { font-size: 22px; font-weight: 710; line-height: 1.18; letter-spacing: -.025em; }
 .profile-workspace-section-head .profile-button-text { min-height: 36px; }
@@ -519,14 +482,6 @@ body[data-page="profile-page"] :is(#profile-modal-confirm, #profile-wall-submit)
 @media (max-width: 625px) {
   .profile-overview, .profile-workspace-settings-layout { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .profile-overview-column { gap: 13px; }
-  .profile-workspace-identity { padding: 13px; gap: 10px; }
-  .profile-workspace-person { gap: 11px; }
-  .profile-workspace-person img { width: 63px; height: 63px; border-width: 3px; }
-  .profile-workspace-actions { gap: 5px; }
-  .profile-workspace-actions .profile-button { padding-inline: 9px; }
-  .profile-workspace-metric { padding: 9px 8px; }
-  .profile-workspace-metric > span { font-size: 11px; }
-  .profile-workspace-metric .profile-icon { width: 12px; height: 12px; }
   .profile-workspace-section-head h2 { font-size: 19px; }
   .profile-workspace.profile-dashboard .profile-card-editor-layout { grid-template-columns: minmax(0, 1fr); gap: 13px; }
   .profile-workspace.profile-dashboard .profile-card-preview-column { display: none; }
@@ -547,8 +502,6 @@ body[data-page="profile-page"] :is(#profile-modal-confirm, #profile-wall-submit)
   letter-spacing: -.039em;
 }
 
-.profile-workspace-person .profile-workspace-pill { background: #eef0f7; color: #4c576f; }
-.profile-workspace-person .profile-workspace-pill[data-plan="premium"] { background: #fcf1dd !important; color: #76521c !important; }
 
 .profile-workspace .profile-workspace-row { border: 0; }
 .profile-workspace .profile-workspace-row + .profile-workspace-row { border-top: 1px solid var(--profile-border); }

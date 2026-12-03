@@ -1,43 +1,49 @@
 <article data-tab-panel="overview" class="profile-tab-panel profile-overview">
   <div class="profile-overview-column">
     <section class="profile-workspace-identity">
-      <div class="profile-workspace-person">
-        <img id="profile-sidebar-avatar" src="/brand/default-avatar.svg" alt="" width="88" height="88">
-        <div class="min-w-0">
-          <div class="profile-workspace-name">
-            <h2 id="profile-sidebar-name">Профиль</h2>
-            <span id="profile-overview-verified" class="hidden" title="Подтверждённый профиль"><%- icon("verified") %></span>
+      <img class="profile-overview-cover" src="/brand/profile-cover-unqx.webp" width="3460" height="574" alt="">
+      <div class="profile-overview-details">
+        <div class="profile-workspace-person">
+          <div class="profile-overview-portrait">
+            <img id="profile-sidebar-avatar" src="/brand/default-avatar.svg" alt="" width="88" height="88">
+            <span id="profile-overview-verified" class="hidden" role="img" aria-label="Подтверждённый профиль" title="Подтверждённый профиль"><%- icon("verified") %></span>
           </div>
-          <p id="profile-sidebar-username" class="profile-workspace-muted">@—</p>
-          <p id="profile-sidebar-plan" class="profile-workspace-pill">Тариф</p>
-          <p id="profile-sidebar-expiry" class="profile-workspace-muted hidden"></p>
+          <div class="min-w-0">
+            <h2 id="profile-sidebar-name">Профиль</h2>
+            <p id="profile-sidebar-username" class="profile-workspace-muted">@—</p>
+            <div class="profile-overview-plan">
+              <p id="profile-sidebar-plan" class="profile-workspace-pill">Тариф</p>
+              <p id="profile-sidebar-expiry" class="profile-workspace-muted hidden"></p>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="profile-workspace-actions">
-        <a href="#card" class="profile-button profile-button-primary"><%- icon("edit") %> Редактировать визитку</a>
-        <button type="button" class="profile-button hidden" id="profile-overview-share"><%- icon("share") %> Поделиться</button>
-        <button id="profile-sidebar-choose-plan" type="button" data-order-link data-order-plan="premium"
-          data-order-kind="subscription_renewal" class="profile-button hidden">Подключить Премиум</button>
-      </div>
-      <div class="profile-workspace-address hidden" id="profile-overview-address">
-        <%- icon("link") %>
-        <span id="profile-overview-address-label"></span>
-        <button type="button" id="profile-overview-copy" class="profile-button profile-button-text">Скопировать</button>
+        <div class="profile-workspace-actions">
+          <a href="#card" class="profile-button profile-overview-edit"><%- icon("edit") %> Редактировать визитку</a>
+          <button type="button" class="profile-button hidden" id="profile-overview-share"><%- icon("share") %> Поделиться</button>
+          <button id="profile-sidebar-choose-plan" type="button" data-order-link data-order-plan="premium"
+            data-order-kind="subscription_renewal" class="profile-button hidden">Подключить Премиум</button>
+        </div>
+        <div class="profile-workspace-metrics" aria-label="Статистика профиля">
+          <% [
+            ["Просмотры", "profile-header-stat-views", "eye"],
+            ["Переходы", "profile-overview-clicks", "click"],
+            ["Подписчики", "profile-overview-followers", "people"]
+          ].forEach(([label, id, name]) => { %>
+            <div class="profile-workspace-metric">
+              <span><%- icon(name) %><%= label %></span>
+              <strong id="<%= id %>">—</strong>
+            </div>
+          <% }) %>
+        </div>
+        <div class="profile-workspace-address hidden" id="profile-overview-address">
+          <a class="profile-overview-public-link" data-profile-public-link target="_blank" rel="noopener noreferrer">
+            <span class="profile-overview-link-icon"><%- icon("link") %></span>
+            <span><small>Публичная визитка</small><strong id="profile-overview-address-label"></strong></span>
+          </a>
+          <button type="button" id="profile-overview-copy" class="profile-button">Скопировать</button>
+        </div>
       </div>
     </section>
-
-    <div class="profile-workspace-metrics">
-      <% [
-        ["Просмотры", "profile-header-stat-views", "eye"],
-        ["Переходы", "profile-overview-clicks", "click"],
-        ["Подписчики", "profile-overview-followers", "people"]
-      ].forEach(([label, id, name]) => { %>
-        <div class="profile-workspace-surface profile-workspace-metric">
-          <span><%= label %><%- icon(name) %></span>
-          <strong id="<%= id %>">—</strong>
-        </div>
-      <% }) %>
-    </div>
 
     <section>
       <div class="profile-workspace-section-head"><h2>Быстрые действия</h2></div>

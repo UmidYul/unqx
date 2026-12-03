@@ -1,6 +1,8 @@
 :root {
   --background: #fafafa;
   --foreground: #0a0a0a;
+  --unqx-graphite-gradient: linear-gradient(180deg, #29303c, #191f27);
+  --unqx-graphite-border: #29303c;
 }
 
 *,
