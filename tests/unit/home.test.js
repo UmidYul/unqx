@@ -325,6 +325,7 @@ describe("home page", () => {
     expect(html).toContain("home-latest-unq-card");
     expect(html).toContain("home-podium-card");
     expect(html).toContain("home-view-count");
+    expect(html).not.toMatch(/home-(?:place-label|eye|profile-arrow)/);
     expect(html).toContain('class="mt-3 text-3xl font-bold tracking-tight text-neutral-900 md:text-4xl">Последние созданные UNQ</h2>');
     expect(html).toContain("<h2>Рейтинг по просмотрам</h2>");
     expect(html).toContain("unqx.uz/AKL444");
@@ -335,7 +336,6 @@ describe("home page", () => {
     expect(html).not.toContain("@suxrob");
     expect(html).toContain("unqx.uz/KHK007");
     expect(html).toContain("home-showcase-item--rank-1");
-    expect(html).toContain("home-place-label");
     expect(html).toContain(">1 289<");
   });
 
@@ -406,7 +406,7 @@ describe("home page", () => {
     const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "home-refresh.css"), "utf-8");
 
     expect(styles).toMatch(/\.home-podium-item\[data-place="1"\] \{[^}]*grid-column: 2;/);
-    expect(styles).toContain('[data-place="1"] .home-podium-card { min-height: 284px; }');
+    expect(styles).toContain('border: 1px solid rgb(214 220 228 / 50%)');
     expect(styles).toMatch(/@media \(max-width: 767px\) \{[\s\S]*?\.home-rating \.home-podium-item \{ grid-column: auto; grid-row: auto; \}/);
   });
 

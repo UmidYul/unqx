@@ -5,9 +5,9 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, banners } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, banners, supportPhone } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
-    title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline },
+    title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline, contact_phone: supportPhone },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
     testimonials: [], topWeeklyViews: Array.from({ length: count }, (_, i) => ({
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
@@ -147,6 +147,30 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
   await expect(page.locator("#home-live-stats")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator(".home-profile-marquee")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator(".home-footer-meta")).toHaveCSS("border-top-width", "0px");
+});
+
+test("keeps the compact ranking clickable and the homepage footer transparent", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page, { supportPhone: "+998 33 000 00 00" });
+  const rating = page.locator(".home-rating");
+  const cards = rating.locator(".home-podium-card");
+  const footer = page.locator(".home-site-footer");
+  await expect(rating).toHaveCSS("border-top-color", "rgba(214, 220, 228, 0.5)");
+  await expect(rating.locator(".home-place-label, .home-eye, .home-profile-arrow")).toHaveCount(0);
+  await expect(cards).toHaveCount(3);
+  await expect(cards.first()).toHaveAttribute("href", "/AAA000");
+  await expect(cards.first().locator(".home-view-count")).toBeVisible();
+  const desktopHeight = (await cards.first().boundingBox()).height;
+  await page.setViewportSize({ width: 390, height: 844 });
+  const positions = await Promise.all((await cards.all()).map(card => card.boundingBox()));
+  expect(positions.map(position => position.y)).toEqual([...positions].sort((a, b) => a.y - b.y).map(position => position.y));
+  expect(positions[0].height).toBeLessThan(desktopHeight);
+  await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(footer.getByRole("navigation")).toHaveCSS("border-top-width", "0px");
+  const phone = footer.getByRole("link", { name: /Телефон/ });
+  await expect(phone).toHaveAttribute("href", "tel:+998330000000");
+  await expect(phone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 test("selects and remembers a theme using the visual theme previews", async ({ page }) => {

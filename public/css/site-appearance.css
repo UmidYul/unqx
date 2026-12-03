@@ -309,16 +309,13 @@ html[data-site-appearance="dark"] .unqx-home :is(.home-latest-post-author-name,.
 html[data-site-appearance="dark"] .unqx-home .home-latest-post-action-group.is-liked { color: var(--site-danger); }
 html[data-site-appearance="dark"] .unqx-home .home-post-follow-btn { border-color: var(--site-line); background: var(--site-accent-surface); color: var(--site-accent); }
 html[data-site-appearance="dark"] .unqx-home .home-site-footer {
-  --paper: var(--site-panel);
-  --soft-blue: var(--site-accent-surface);
   --accent: var(--site-accent);
   --ink: var(--site-ink);
   --muted: var(--site-muted);
   --line: var(--site-line);
 }
 html[data-site-appearance="dark"] .unqx-home .home-partner-mark--ego img { filter: brightness(0) invert(1); }
-html[data-site-appearance="dark"] .unqx-home :is(.home-contact,.home-contact:hover) { background: var(--site-raised); color: var(--site-ink); }
-html[data-site-appearance="dark"] .unqx-home :is(.home-contact-label,.home-legal-copy,.home-footer-nav a) { color: var(--site-muted); }
+html[data-site-appearance="dark"] .unqx-home .home-footer-nav a:not(:hover) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .home-rating {
   --surface: var(--site-canvas);
   --ink: var(--site-ink);
@@ -330,10 +327,8 @@ html[data-site-appearance="dark"] .home-podium-item:not([data-place="1"]) {
   --tile-line: var(--site-line);
   --tile-type: var(--site-ink);
   --tile-muted: var(--site-muted);
-  --place-text: var(--site-muted);
   --photo-line: var(--site-line);
   --metric-fill: var(--site-control);
-  --metric-line: var(--site-line);
   --metric-number: var(--site-ink);
 }
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-unq-name,.home-auction-bid-panel strong,.home-auction-history strong) { color: var(--site-ink); }

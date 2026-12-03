@@ -53,21 +53,23 @@ html[data-site-appearance="dark"] .public-site-header {
   white-space: nowrap;
 }
 @media (max-width: 767px) {
-  .public-site-inner { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 48px; gap: 5px; padding-inline: 12px; }
-  .public-site-logo { width: 54px; height: 23px; }
-  .public-site-nav { justify-content: center; gap: 1px; font-size: 11px; }
-  .public-site-header .public-site-nav a { padding: 7px 6px; }
+  .public-site-inner { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 56px; gap: 5px; padding-inline: 10px; }
+  .public-site-logo { width: 54px; height: 25px; }
+  .public-site-nav { justify-content: center; align-items: center; gap: 2px; font-size: 13px; }
+  .public-site-header .public-site-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
   .public-site-account { gap: 4px; }
-  .public-site-account .site-appearance-trigger { width: 34px; height: 36px; }
-  .public-site-avatar { width: 27px; height: 27px; }
-  .public-site-header .public-site-sign-in { min-height: 32px; padding-inline: 7px; font-size: 11px; }
+  .public-site-account .site-appearance-trigger { width: 40px; height: 44px; }
+  .public-site-account > a:has(.public-site-avatar) { display: grid; place-items: center; min-height: 44px; }
+  .public-site-avatar { width: 30px; height: 30px; }
+  .public-site-header .public-site-sign-in { display: none; }
 }
-@media (max-width: 360px) {
+@media (max-width: 375px) {
   .public-site-inner { padding-inline: 7px; gap: 3px; }
-  .public-site-logo { width: 45px; }
-  .public-site-nav { font-size: 10px; }
-  .public-site-header .public-site-nav a { padding-inline: 3px; }
-  .public-site-header .public-site-sign-in { padding-inline: 5px; }
+  .public-site-logo { width: 44px; }
+  .public-site-nav { font-size: 12px; }
+  .public-site-header .public-site-nav a { padding-inline: 4px; }
+  .public-site-account .site-appearance-trigger { width: 34px; }
+  .public-site-avatar { width: 28px; height: 28px; }
 }
 
 .public-refresh {
