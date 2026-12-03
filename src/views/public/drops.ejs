@@ -6,7 +6,7 @@
     : "https://schema.org" , "@type" : "CollectionPage" , name: title || "Релизы UNQ · UNQX" , description: description
     || "Актуальные и прошедшие релизы UNQ на UNQX" , url: pageCanonicalUrl, }; %>
     <%- include('../partials/head', { title: title || 'Релизы UNQ · UNQX' , description: description
-      || 'Релизы UNQ UNQX' , image: typeof image==='string' ? image : undefined, styles: ['/css/public-shell.generated.css', '/css/drops-premium.css'],
+      || 'Релизы UNQ UNQX' , image: typeof image==='string' ? image : undefined, styles: ['/css/public-card.css', '/css/drops-premium.css'],
       jsonLd: dropsJsonLd }) %>
 </head>
 

@@ -2879,9 +2879,9 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   dom.root.style.display = "none";
   dom.root.classList.remove("is-open");
   document.body.classList.remove("modal-open");
-  if (readPendingPurchaseIntent()) {
-    void refreshUser().then(restorePurchaseIntentIfNeeded);
-  }
+  void refreshUser().then(() => {
+    restorePurchaseIntentIfNeeded();
+  });
   bindCtas();
   void syncQuickPayState();
   window.addEventListener("focus", () => {

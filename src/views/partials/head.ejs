@@ -47,6 +47,7 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="<%= withAssetVersion('/brand/favicon.svg?icon=transparent') %>" />
 <link rel="mask-icon" href="<%= withAssetVersion('/brand/safari-pinned-tab.svg') %>" color="#647da0" />
 <link rel="apple-touch-icon" sizes="180x180" href="<%= withAssetVersion('/brand/touch-icon.png?icon=transparent') %>" />
+<link rel="preload" as="video" href="/brand/unqx-logo-loader.mp4" type="video/mp4" />
 <meta name="theme-color" content="<%= pageBrowserThemeColor %>" />
 <% if (!pageBrowserTheme) { %>
 <meta name="color-scheme" content="light" />
@@ -77,7 +78,7 @@
 <link rel="alternate" hreflang="x-default" href="<%= pageCanonical %>" />
 <% } %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/tailwind.generated.css') %>" />
-<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css') %>" />
+<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css?loader=2') %>" />
 <% pageStyles.forEach((styleHref) => { %>
 <link rel="stylesheet" href="<%= withAssetVersion(styleHref) %>" />
 <% }); %>
@@ -88,9 +89,8 @@
 <link rel="stylesheet" href="<%= withAssetVersion('/css/site-snow.css') %>" />
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-snow.js') %>" defer></script>
 <% } %>
-<% if (typeof brandIntro !== "undefined" && brandIntro) { %>
-<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js') %>" defer></script>
-<% } %>
+<script nonce="<%= pageCspNonce %>">document.documentElement.classList.add('unqx-site-loading');</script>
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=3') %>" defer></script>
 <% if (pageBrowserTheme) { %>
 <meta name="color-scheme" content="<%= pageBrowserTheme.scheme %>" />
 <style nonce="<%= pageCspNonce %>">

@@ -13,7 +13,7 @@ const {
   PROFILE_EMOJI_BACKGROUNDS,
 } = require("../../services/profile");
 const { absoluteUrl } = require("../../utils/url");
-const { buildLeaderboard, normalizePeriod, normalizeLeaderboardType, getSlugTopBadge, summarizeLeaderboardForUser } = require("../../services/leaderboard");
+const { buildLeaderboard, normalizePeriod, normalizeLeaderboardType, getSlugTopBadge, getUserLeaderboardSummary } = require("../../services/leaderboard");
 const { listDonationLeaders } = require("../../services/donation-leaders");
 const { getActiveLimitedCardBadgeForUser } = require("../../services/limited-card-badges");
 const { getFeatureSetting } = require("../../services/feature-settings");
@@ -1880,8 +1880,18 @@ router.get(
 
     const period = normalizePeriod(req.query.period);
     const type = normalizeLeaderboardType(req.query.type);
-    const board = await buildLeaderboard(period, type);
-    const userSummary = summarizeLeaderboardForUser(board, getUserSession(req)?.userId);
+    const [board, userSummary] = await Promise.all([
+      buildLeaderboard(period, type),
+      (() => {
+        const user = getUserSession(req);
+        if (!user?.userId) return Promise.resolve(null);
+        return getUserLeaderboardSummary({
+          userId: user.userId,
+          period,
+          type,
+        });
+      })(),
+    ]);
     const periodTitleMap = {
       day: "Топ визиток дня",
       week: "Топ визиток недели",

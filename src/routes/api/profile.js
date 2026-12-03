@@ -1066,7 +1066,9 @@ router.get(
     if (!assertUserActive(user, res)) {
       return;
     }
-    const [slugs, card, slugRequests, credits, petRequests, pets, petCatalog, score, pricing, supportTelegramRaw, privatePasswords, followSummary, wallSummary] = await Promise.all([
+    await touchProfileUserLastSeen(user.id);
+
+    const [slugs, card, slugRequests, credits, petRequests, pets, petCatalog, score, pricing, supportTelegramRaw, privatePasswords, followSummary] = await Promise.all([
       getUserSlugsWithStats(user.id),
       findProfileCardByOwnerId(user.id),
       prisma.slugRequest.findMany({
@@ -1095,13 +1097,13 @@ router.get(
         ownerId: user.id,
         viewerUserId: user.id,
       }),
-      getWallSummary(user),
     ]);
     const supportTelegram = normalizeTelegramUsername(supportTelegramRaw);
 
     const effective = getEffectivePlan(user);
     const publicHandle = getActivePublicHandle(user);
     const capabilityPlan = effective.plan;
+    const wallSummary = await getWallSummary(user);
     const requestItems = mergeProfileRequests({
       slugRequests,
       petRequests,

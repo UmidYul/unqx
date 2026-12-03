@@ -1,6 +1,5 @@
 (() => {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const compact = window.matchMedia("(pointer: coarse)");
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -18,7 +17,6 @@
   let frame = 0;
   let previousTime = 0;
   let elapsed = 0;
-  let ready = false;
   let needsResize = true;
   let needsMeasure = true;
   let sprites = [];
@@ -86,7 +84,7 @@
     const oldHeight = height;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const scale = Math.min(window.devicePixelRatio || 1, compact.matches ? 1 : 1.5);
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -142,8 +140,6 @@
   }
 
   function draw(time) {
-    frame = window.requestAnimationFrame(draw);
-    if (compact.matches && previousTime && time - previousTime < 30) return;
     if (needsResize) sizeCanvas();
     if (needsMeasure) measureLedges();
     const dt = previousTime ? Math.min((time - previousTime) / 1000, .05) : 0;
@@ -176,10 +172,11 @@
         }
       }
     }
+    frame = window.requestAnimationFrame(draw);
   }
 
   function syncAnimation() {
-    if (!ready || motion.matches || document.hidden) {
+    if (motion.matches || document.hidden) {
       window.cancelAnimationFrame(frame);
       frame = 0;
       previousTime = 0;
@@ -206,17 +203,5 @@
   document.addEventListener("visibilitychange", syncAnimation);
   window.addEventListener("unqx:appearancechange", refreshPalette);
   motion.addEventListener("change", syncAnimation);
-  function scheduleSnow() {
-    window.setTimeout(() => {
-      const start = () => {
-        ready = true;
-        syncAnimation();
-      };
-      if (window.requestIdleCallback) window.requestIdleCallback(start);
-      else start();
-    }, 1500);
-  }
-
-  if (document.readyState === "complete") scheduleSnow();
-  else window.addEventListener("load", scheduleSnow, { once: true });
+  syncAnimation();
 })();

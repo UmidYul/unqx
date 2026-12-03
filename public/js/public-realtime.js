@@ -112,16 +112,9 @@
   function animateNumber(node, value) {
     if (!(node instanceof HTMLElement)) return;
     const target = Math.max(0, Number(value || 0));
-    const saved = node.getAttribute("data-value");
-    if (saved === null || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      node.textContent = target.toLocaleString("ru-RU");
-      node.setAttribute("data-value", String(target));
-      return;
-    }
-    const from = Number(saved);
-    if (from === target) return;
     const start = performance.now();
     const duration = 800;
+    const from = Number(node.getAttribute("data-value") || 0);
     const tick = (time) => {
       const progress = Math.min(1, (time - start) / duration);
       const next = Math.round(from + (target - from) * progress);
@@ -150,10 +143,10 @@
           : Number(payload.todayCreated || 0) + Number(payload.todayActivated || 0);
       animateNumber(todayNode, todayValue);
       animateNumber(visitorsNode, payload.todayVisitors || 0);
-      bar.classList.remove("is-awaiting-live-data");
+      bar.classList.remove("hidden");
       liveStatsFailureCount = 0;
     } catch {
-      bar.classList.add("is-awaiting-live-data");
+      bar.classList.add("hidden");
       liveStatsFailureCount += 1;
     }
   }
@@ -162,7 +155,6 @@
     if (liveStatsTimer) {
       clearTimeout(liveStatsTimer);
     }
-    if (document.hidden || !(bar instanceof HTMLElement)) return;
     const delayMs = liveStatsFailureCount >= 3 ? 120_000 : 20_000;
     liveStatsTimer = setTimeout(async () => {
       await loadLiveStats();
@@ -170,6 +162,5 @@
     }, delayMs);
   }
 
-  document.addEventListener("visibilitychange", scheduleLiveStatsPoll);
-  if (!document.hidden) void loadLiveStats().finally(scheduleLiveStatsPoll);
+  void loadLiveStats().finally(scheduleLiveStatsPoll);
 })();

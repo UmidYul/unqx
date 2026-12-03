@@ -1,4 +1,3 @@
-const { Prisma } = require("@prisma/client");
 const { startOfDay, startOfMonth, addDays, addMonths, subDays, subMonths } = require("date-fns");
 const { fromZonedTime, toZonedTime } = require("date-fns-tz");
 
@@ -76,23 +75,32 @@ async function buildLeaderboard(period = "day", type = "all") {
   const settings = await getFeatureSetting("leaderboard");
   const range = getPeriodRange(period);
   const leaderboardType = normalizeLeaderboardType(type);
-  const dateFilter = range.period === "all"
-    ? Prisma.empty
-    : Prisma.sql`WHERE visited_at >= ${range.startUtc} AND visited_at < ${range.endUtc}`;
-  const rows = await prisma.$queryRaw`
-    SELECT UPPER(BTRIM(slug)) AS slug, SUM(views)::bigint AS views
-    FROM (
-      SELECT slug, COUNT(DISTINCT session_id) AS views
-      FROM analytics_views
-      ${dateFilter}
-      GROUP BY slug
-    ) AS counts
-    WHERE BTRIM(slug) <> ''
-    GROUP BY UPPER(BTRIM(slug))
-    ORDER BY views DESC, slug ASC
-    LIMIT 1000
-  `;
-  const rankedByViews = rows.map(({ slug, views }) => ({ slug, views: Number(views) }));
+  const groupedViews = prisma.analyticsView && typeof prisma.analyticsView.groupBy === "function"
+    ? await prisma.analyticsView.groupBy({
+      by: ["slug", "sessionId"],
+      where:
+        range.period === "all"
+          ? undefined
+          : {
+              visitedAt: {
+                gte: range.startUtc,
+                lt: range.endUtc,
+              },
+            },
+    })
+    : [];
+
+  const uniqueViewsBySlug = new Map();
+  groupedViews.forEach((row) => {
+    const slug = String(row?.slug || "").trim().toUpperCase();
+    if (!slug) return;
+    uniqueViewsBySlug.set(slug, (uniqueViewsBySlug.get(slug) || 0) + 1);
+  });
+
+  const rankedByViews = Array.from(uniqueViewsBySlug.entries())
+    .map(([slug, views]) => ({ slug, views }))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 1000);
 
   const slugRows = rankedByViews.length
     ? await prisma.slug.findMany({
@@ -244,11 +252,6 @@ async function getUserLeaderboardSummary({ userId, telegramId, period = "day", t
   const targetId = userId || telegramId;
   if (!targetId) return null;
   const board = await buildLeaderboard(period, type);
-  return summarizeLeaderboardForUser(board, targetId);
-}
-
-function summarizeLeaderboardForUser(board, targetId) {
-  if (!targetId) return null;
   const target = board.items.find((item) => item.userId === targetId || item.telegramId === targetId);
   if (!target) return null;
 
@@ -326,7 +329,6 @@ async function getSlugTopBadge(slug) {
 module.exports = {
   buildLeaderboard,
   getUserLeaderboardSummary,
-  summarizeLeaderboardForUser,
   getPeriodRange,
   normalizePeriod,
   normalizeLeaderboardType,

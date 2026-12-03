@@ -40,57 +40,37 @@ function requireUser(req, res) {
   return userSession;
 }
 
-const LIVE_STATS_TTL_MS = 5_000;
-let liveStatsSnapshot;
-let liveStatsRead;
-
-async function readLiveStats() {
-  const now = new Date();
-  const todayStart = getUtcDayStart(now);
-  const activeOwnerWhere = { status: "active" };
-
-  const [activeCardsTotal, todayCreated, todayActivated, todayTotal, todayVisitorsStats] = await Promise.all([
-    prisma.slug.count({
-      where: {
-        status: { in: ["active", "private", "approved"] },
-        owner: activeOwnerWhere,
-      },
-    }),
-    prisma.slug.count({ where: { createdAt: { gte: todayStart } } }),
-    prisma.slug.count({ where: { activatedAt: { gte: todayStart } } }),
-    prisma.slug.count({
-      where: {
-        OR: [{ createdAt: { gte: todayStart } }, { activatedAt: { gte: todayStart } }],
-      },
-    }),
-    getTodayVisitorsStats(now),
-  ]);
-
-  return {
-    activeCardsTotal,
-    todayCreated,
-    todayActivated,
-    todayTotal,
-    todayVisitors: todayVisitorsStats.total,
-  };
-}
-
 router.get(
   "/public/live-stats",
   asyncHandler(async (_req, res) => {
-    if (liveStatsSnapshot?.expiresAt > Date.now()) {
-      res.json(liveStatsSnapshot.data);
-      return;
-    }
-    if (!liveStatsRead) {
-      liveStatsRead = readLiveStats().then((data) => {
-        liveStatsSnapshot = { data, expiresAt: Date.now() + LIVE_STATS_TTL_MS };
-        return data;
-      }).finally(() => {
-        liveStatsRead = undefined;
-      });
-    }
-    res.json(await liveStatsRead);
+    const now = new Date();
+    const todayStart = getUtcDayStart(now);
+    const activeOwnerWhere = { status: "active" };
+
+    const [activeCardsTotal, todayCreated, todayActivated, todayTotal, todayVisitorsStats] = await Promise.all([
+      prisma.slug.count({
+        where: {
+          status: { in: ["active", "private", "approved"] },
+          owner: activeOwnerWhere,
+        },
+      }),
+      prisma.slug.count({ where: { createdAt: { gte: todayStart } } }),
+      prisma.slug.count({ where: { activatedAt: { gte: todayStart } } }),
+      prisma.slug.count({
+        where: {
+          OR: [{ createdAt: { gte: todayStart } }, { activatedAt: { gte: todayStart } }],
+        },
+      }),
+      getTodayVisitorsStats(now),
+    ]);
+
+    res.json({
+      activeCardsTotal,
+      todayCreated,
+      todayActivated,
+      todayTotal,
+      todayVisitors: todayVisitorsStats.total,
+    });
   }),
 );
 

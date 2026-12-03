@@ -1,51 +1,76 @@
 (() => {
   "use strict";
 
-  const lastShownKey = "unqx-site-loader-last-shown-at";
+  const root = document.documentElement;
+  const shownKey = "unqx-site-loader-last-shown-at";
   const replayIntervalMs = 60 * 60 * 1000;
 
-  function playBrandIntro() {
-    const connection = navigator.connection;
-    if (document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        connection?.saveData || (connection?.effectiveType && connection.effectiveType !== "4g")) return;
+  const revealPage = () => {
+    root.classList.remove("unqx-site-loading");
+  };
 
+  const wasShownRecently = () => {
     try {
       const now = Date.now();
-      const lastShown = Number(localStorage.getItem(lastShownKey));
-      if (now - lastShown < replayIntervalMs) return;
-      localStorage.setItem(lastShownKey, String(now));
+      const lastShownAt = Number(window.localStorage.getItem(shownKey) || 0);
+      if (Number.isFinite(lastShownAt) && now - lastShownAt < replayIntervalMs) return true;
+      window.localStorage.setItem(shownKey, String(now));
     } catch {
+      // The loader remains available when session storage is unavailable.
+    }
+    return false;
+  };
+
+  const mount = () => {
+    if (wasShownRecently()) {
+      revealPage();
       return;
     }
 
+    const loader = document.createElement("div");
+    loader.className = "unqx-site-loader";
+    loader.setAttribute("role", "status");
+    loader.setAttribute("aria-label", "Загрузка страницы");
+
     const video = document.createElement("video");
-    video.className = "unqx-brand-intro";
+    video.className = "unqx-site-loader__video";
     video.src = "/brand/unqx-logo-loader.mp4";
+    video.autoplay = true;
     video.muted = true;
+    video.defaultMuted = true;
     video.playsInline = true;
+    video.preload = "auto";
     video.setAttribute("aria-hidden", "true");
-    const timeout = window.setTimeout(finish, 8000);
 
-    function finish() {
-      window.clearTimeout(timeout);
-      video.classList.remove("is-visible");
-      window.setTimeout(() => video.remove(), 240);
-    }
+    loader.append(video);
+    document.body.prepend(loader);
 
-    video.addEventListener("playing", () => video.classList.add("is-visible"), { once: true });
+    let completed = false;
+    let fallbackTimer = 0;
+
+    const finish = () => {
+      if (completed) return;
+      completed = true;
+      window.clearTimeout(fallbackTimer);
+      loader.classList.add("is-leaving");
+      revealPage();
+      window.setTimeout(() => loader.remove(), 260);
+    };
+
     video.addEventListener("ended", finish, { once: true });
     video.addEventListener("error", finish, { once: true });
-    document.body.append(video);
-    video.play().catch(finish);
-  }
+    video.addEventListener("loadeddata", () => {
+      video.play().catch(finish);
+    }, { once: true });
 
-  function scheduleIntro() {
-    window.setTimeout(() => {
-      if (window.requestIdleCallback) window.requestIdleCallback(playBrandIntro);
-      else playBrandIntro();
-    }, 1200);
-  }
+    // The normal path is always the full video; this only prevents a stuck screen if media cannot play.
+    fallbackTimer = window.setTimeout(finish, 12000);
+    window.requestAnimationFrame(() => loader.classList.add("is-visible"));
+  };
 
-  if (document.readyState === "complete") scheduleIntro();
-  else window.addEventListener("load", scheduleIntro, { once: true });
+  if (document.body) {
+    mount();
+  } else {
+    document.addEventListener("DOMContentLoaded", mount, { once: true });
+  }
 })();

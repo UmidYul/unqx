@@ -20,10 +20,7 @@ let slugPricingConfig = { ...DEFAULT_HOME_SLUG_PRICING };
     return;
   }
 
-  if (document.body.classList.contains("unqx-home")) {
-    prefetchPublicNavigation(document.currentScript);
-  }
-
+  // --- RANDOM SLUG ON HOMEPAGE CALCULATOR ---
   // Only for homepage main calculator input (home-slug-input)
   (async function setRandomSlugOnHomeCalculator() {
     const lettersInput = document.getElementById("calc-letters");
@@ -57,56 +54,21 @@ let slugPricingConfig = { ...DEFAULT_HOME_SLUG_PRICING };
     }
   })();
 
-  initTelegramAuth();
+  const authApi = initTelegramAuth(pageNode);
   const orderApi = initOrderModalBridge();
   initMobileMenu();
   initHeroSlugOccupancy();
   initSlugAvailability(orderApi);
   initSlugCalculator(orderApi);
-  if (document.getElementById("calc-letters")) void loadSlugPricingConfig();
+  void loadSlugPricingConfig();
   initNextDropOneClick();
   initOrderLinks(orderApi);
   const requestJson = createHomeJsonRequester();
   initHomeAuctionWidget(pageNode, requestJson);
-  initHomeFollowButtons(pageNode, requestJson);
+  initHomeFollowButtons(pageNode, authApi, requestJson);
   initHomeLatestPostButtons(pageNode, requestJson);
   initHomeMotion();
 })();
-
-function prefetchPublicNavigation(script) {
-  const connection = navigator.connection;
-  const probe = document.createElement("link");
-  if (!script || !probe.relList?.supports?.("prefetch") || !matchMedia("(hover: hover)").matches) return;
-  const version = new URL(script.src).searchParams.get("v");
-  const routeAssets = new Map([
-    ["/posts", ["/css/public-posts.css", "/js/public-posts.js"]],
-    ["/directory", ["/css/public-refresh.css"]],
-    ["/leaderboard", ["/css/public-refresh.css", "/js/leaderboard.js"]],
-  ]);
-  let timer;
-  let prefetched = false;
-
-  document.addEventListener("pointerover", (event) => {
-    const link = event.target instanceof Element ? event.target.closest("nav a[href]") : null;
-    const assets = link?.origin === location.origin ? routeAssets.get(link.pathname) : null;
-    if (!assets || prefetched || event.pointerType !== "mouse" || link.contains(event.relatedTarget)) return;
-
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      if (document.hidden || document.readyState !== "complete" || connection?.saveData ||
-          (connection?.effectiveType && connection.effectiveType !== "4g")) return;
-      prefetched = true;
-      for (const path of assets) {
-        const resource = document.createElement("link");
-        resource.rel = "prefetch";
-        resource.as = path.endsWith(".css") ? "style" : "script";
-        resource.href = version && path !== "/js/leaderboard.js" ? `${path}?v=${encodeURIComponent(version)}` : path;
-        document.head.appendChild(resource);
-      }
-    }, 150);
-    link.addEventListener("pointerleave", () => clearTimeout(timer), { once: true });
-  }, { passive: true });
-}
 
 function createHomeJsonRequester() {
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -334,7 +296,7 @@ function initHomeAuctionWidget(pageNode, requestJson) {
   }, 30000);
 }
 
-function initHomeFollowButtons(pageNode, requestJson) {
+function initHomeFollowButtons(pageNode, authApi, requestJson) {
   function setButtonsState(slug, following) {
     const normalizedSlug = String(slug || "").trim().toUpperCase();
     if (!normalizedSlug) return;
@@ -379,8 +341,11 @@ function initHomeFollowButtons(pageNode, requestJson) {
       });
 
       if (response.status === 401) {
-        window.location.href = `/login?next=${encodeURIComponent(loginNext)}`;
-        return;
+        const user = authApi && typeof authApi.getUser === "function" ? authApi.getUser() : null;
+        if (!user) {
+          window.location.href = `/login?next=${encodeURIComponent(loginNext)}`;
+          return;
+        }
       }
 
       if (!response.ok) {
@@ -805,33 +770,10 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     });
   }
 
-  let storyRendererRequest;
-
-  function loadStoryRenderer() {
-    if (typeof window.html2canvas === "function") return Promise.resolve();
-    if (!storyRendererRequest) {
-      storyRendererRequest = new Promise((resolve) => {
-        const script = document.createElement("script");
-        script.src = "/vendor/html2canvas/html2canvas.min.js";
-        script.addEventListener("load", resolve, { once: true });
-        script.addEventListener("error", () => {
-          script.remove();
-          storyRendererRequest = undefined;
-          resolve();
-        }, { once: true });
-        document.head.appendChild(script);
-      });
-    }
-    return storyRendererRequest;
-  }
-
   async function generateAndDownloadStory(postCard) {
     let canvas = null;
 
-    const supportsDomRender = !postCard.closest("[data-posts-page]");
-    if (supportsDomRender) await loadStoryRenderer();
-
-    if (supportsDomRender && typeof window.html2canvas === "function") {
+    if (!postCard.closest("[data-posts-page]") && typeof window.html2canvas === "function") {
       const root = createStoryRenderRoot(postCard);
       document.body.appendChild(root);
 
@@ -1265,16 +1207,23 @@ function getRarityBadge(total) {
   return { label: "COMMON", color: "bg-neutral-100 text-neutral-600 border-neutral-200" };
 }
 
-function initTelegramAuth() {
+function initTelegramAuth(pageNode) {
   const loginButtons = Array.from(document.querySelectorAll("[data-auth-login]"));
   const profileLinks = Array.from(document.querySelectorAll("[data-auth-profile]"));
   const profileNames = Array.from(document.querySelectorAll("[data-auth-name]"));
   const profileAvatars = Array.from(document.querySelectorAll("[data-auth-avatar]"));
-  if (!loginButtons.length && !profileLinks.length) return;
-  let lastCheckAt = Date.now();
-  let authRevision = 0;
+  let currentUser = null;
+  let authRetryAfter = 0;
 
-  function renderAuthUi(currentUser) {
+  function getSafeNextPath(rawValue) {
+    const raw = String(rawValue || "").trim();
+    if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+      return "/profile";
+    }
+    return raw;
+  }
+
+  function renderAuthUi() {
     for (const node of loginButtons) {
       node.classList.toggle("hidden", Boolean(currentUser));
     }
@@ -1295,35 +1244,80 @@ function initTelegramAuth() {
   }
 
   async function refreshUser() {
-    if (document.hidden || Date.now() - lastCheckAt < 30_000) return;
-    lastCheckAt = Date.now();
-    const revision = ++authRevision;
+    if (Date.now() < authRetryAfter) {
+      renderAuthUi();
+      return currentUser;
+    }
     try {
       const response = await fetch("/api/auth/me", {
+        method: "GET",
         headers: { Accept: "application/json" },
         cache: "no-store",
       });
-      if (!response.ok && response.status !== 401) return;
-      const payload = await response.json();
-      if (revision !== authRevision) return;
-      const user = payload?.authenticated ? payload.user : null;
-      renderAuthUi(user);
-      window.dispatchEvent(new CustomEvent("unqx:auth:ready", { detail: user }));
+      const payload = await response.json().catch(() => ({}));
+      currentUser = payload && payload.authenticated ? payload.user : null;
+      authRetryAfter = 0;
     } catch {
-      // Keep the rendered state during a network error. Navigation verifies the session server-side.
+      currentUser = null;
+      authRetryAfter = Date.now() + 30_000;
     }
+    renderAuthUi();
+    window.dispatchEvent(
+      new CustomEvent("unqx:auth:ready", {
+        detail: currentUser,
+      }),
+    );
+    return currentUser;
   }
 
+  loginButtons.forEach((node) => {
+    node.addEventListener("click", async () => {
+      await refreshUser();
+      if (currentUser) {
+        window.location.href = "/profile";
+        return;
+      }
+      window.location.href = "/login";
+    });
+  });
+
+  profileLinks.forEach((node) => {
+    node.addEventListener("click", async (event) => {
+      event.preventDefault();
+      await refreshUser();
+      if (currentUser) {
+        window.location.href = "/profile";
+        return;
+      }
+      window.location.href = "/login";
+    });
+  });
+
   window.addEventListener("unqx:auth:success", (event) => {
-    authRevision += 1;
-    renderAuthUi(event?.detail || null);
+    currentUser = event?.detail || null;
+    renderAuthUi();
   });
   window.addEventListener("unqx:auth:logout", () => {
-    authRevision += 1;
-    renderAuthUi(null);
+    currentUser = null;
+    renderAuthUi();
   });
-  document.addEventListener("visibilitychange", refreshUser);
-  window.addEventListener("pageshow", refreshUser);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void refreshUser();
+    }
+  });
+  window.addEventListener("focus", () => {
+    void refreshUser();
+  });
+
+  void refreshUser();
+
+  return {
+    getUser() {
+      return currentUser;
+    },
+    refreshUser,
+  };
 }
 
 function initMobileMenu() {
@@ -1390,9 +1384,9 @@ function initHeroSlugOccupancy() {
       const safeTaken = Math.max(0, Math.min(limit, taken));
       const left = Math.max(0, limit - safeTaken);
       lineNode.textContent = `Занято ${format(safeTaken)} из ${format(limit)} · осталось ${format(left)}`;
-      lineNode.classList.remove("is-awaiting-live-data");
+      lineNode.classList.remove("hidden");
     } catch {
-      lineNode.classList.add("is-awaiting-live-data");
+      lineNode.classList.add("hidden");
       lineNode.textContent = "";
     }
   }
