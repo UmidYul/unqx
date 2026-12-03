@@ -258,8 +258,6 @@ html[data-site-appearance="dark"] .public-refresh :is(.home-latest-post-author-v
 html[data-site-appearance="dark"] .public-refresh .home-post-follow-btn { background: var(--site-accent-surface); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .public-refresh[data-route="directory"] article { color: var(--site-ink); }
 html[data-site-appearance="dark"] .public-refresh[data-route="directory"] article a { color: var(--site-accent); }
-html[data-site-appearance="dark"] .public-refresh .leaderboard-row-name { color: var(--site-ink); }
-html[data-site-appearance="dark"] [data-route="leaderboard"] .leaderboard-table-intro { background: var(--site-raised); }
 html[data-site-appearance="dark"] .public-refresh .social-auth-button { border-color: var(--site-line); background: var(--site-raised); color: var(--site-ink); }
 html[data-site-appearance="dark"] .public-refresh .social-auth-divider { color: var(--site-muted); }
 html[data-site-appearance="dark"] .public-refresh .social-auth-divider::before,

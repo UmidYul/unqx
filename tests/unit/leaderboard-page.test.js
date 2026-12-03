@@ -92,15 +92,16 @@ describe("leaderboard page", () => {
     expect(html).toContain('data-share-slug="ABC123" data-share-rank="1"');
   });
 
-  test("shows only rank, owner, UNQ and views in the table", async () => {
+  test("shows rank, owner with all linked UNQs, and views in the table", async () => {
     const items = Array.from({ length: 4 }, (_, index) => ({
       rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index}`, views: 20, score: 512,
     }));
+    items[3].slugs = ["ABC123", "DEF456"];
     const html = await renderLeaderboardTemplate({ items });
     const table = html.match(/<table\b[\s\S]*?<\/table>/)[0];
-    expect(table.match(/<th\b/g)).toHaveLength(4);
-    expect(table.match(/<td\b/g)).toHaveLength(4);
-    expect(table).toContain('href="/ABC123"');
+    expect(table.match(/<th\b/g)).toHaveLength(3);
+    expect(table.match(/<td\b/g)).toHaveLength(3);
+    expect(table).toMatch(/class="leaderboard-row-identity"[\s\S]*?Resident 3[\s\S]*?href="\/ABC123">ABC123[\s\S]*?href="\/DEF456">DEF456/);
     expect(table).not.toMatch(/UNQ Score|Тариф|ПРЕМИУМ/);
     expect(html).toContain('UNQ Score <strong>512</strong>');
     expect(html).toMatch(/class="leaderboard-views">\s*<span class="sr-only">Просмотры<\/span>\s*20/);

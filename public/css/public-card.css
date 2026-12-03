@@ -14669,10 +14669,6 @@ body[data-card-theme] main.private-card-screen {
   color: #111111;
 }
 
-[data-page="leaderboard"] .leaderboard-table-intro {
-  background: linear-gradient(180deg, rgba(250, 250, 250, 0.9), rgba(255, 255, 255, 0.94));
-}
-
 [data-page="leaderboard"] .leaderboard-rank-pill {
   display: inline-flex;
   align-items: center;

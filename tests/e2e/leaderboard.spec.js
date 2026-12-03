@@ -6,9 +6,11 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
-  const items = Array.from({ length: 4 }, (_, index) => ({
+  const items = Array.from({ length: 5 }, (_, index) => ({
     rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index + 1}`, views: 24 - index, score: 510,
   }));
+  Object.assign(items[3], { ownerName: "Искандаров Давлатбек", isVerified: true, slugs: ["ABC123", "XYZ789"] });
+  Object.assign(items[4], { ownerName: "Rozimuhammad", views: 1234567 });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.host !== "unqx.test") return route.abort();
@@ -36,7 +38,17 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   const cards = page.locator(".leaderboard-podium-card");
   await expect(cards.locator(".leaderboard-views svg")).toHaveCount(0);
   await expect(page.locator(".leaderboard-podium")).toHaveCSS("gap", "8px");
-  await expect(page.getByRole("columnheader")).toHaveText(["Место", "Владелец", "UNQ", "Просмотры"]);
+  await expect(page.getByRole("columnheader")).toHaveText(["Место", "Владелец", "Просмотры"]);
+  const owner = page.getByRole("link", { name: "Искандаров Давлатбек" });
+  const ownerRow = page.getByRole("row").filter({ has: owner });
+  const rank = ownerRow.getByRole("cell", { name: "#4", exact: true });
+  const views = ownerRow.getByRole("cell", { name: "21", exact: true });
+  const ownerCell = ownerRow.getByRole("cell").filter({ has: owner });
+  const slugs = ownerCell.getByRole("group", { name: "Номера UNQ" });
+  await expect(slugs.getByRole("link", { name: "XYZ789" })).toHaveAttribute("href", "/XYZ789");
+  await expect(ownerCell.getByRole("img", { name: "Верифицированный профиль" })).toBeVisible();
+  await expect(owner).toHaveCSS("font-weight", "680");
+  await expect(views).toHaveCSS("font-size", "12px");
 
   for (const width of [320, 375, 376, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
@@ -51,6 +63,14 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
     expect(lastBox.x + lastBox.width, `navigation and account at ${width}px`).toBeLessThanOrEqual(accountBox.x);
     expect(periodBox.y).toBe(typeBox.y);
     expect(periodBox.x + periodBox.width).toBeLessThan(typeBox.x);
+    const [rankBox, ownerBox, viewsBox, nameBox, slugsBox] = await Promise.all(
+      [rank, ownerCell, views, owner, slugs].map((control) => control.boundingBox()),
+    );
+    expect(ownerBox.width).toBeGreaterThan(Math.max(rankBox.width, viewsBox.width));
+    expect(nameBox.y + nameBox.height).toBeLessThan(slugsBox.y);
+    expect(nameBox.height).toBeLessThanOrEqual(40);
+    const overflows = await page.locator(".leaderboard-table-shell").evaluate((element) => element.scrollWidth > element.clientWidth);
+    expect(overflows).toBe(false);
   }
 
   await page.emulateMedia({ colorScheme: "light" });

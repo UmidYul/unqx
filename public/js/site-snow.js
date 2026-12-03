@@ -95,7 +95,7 @@
       }
     }
 
-    const count = Math.min(78, Math.round(22 + width * height / 23500));
+    const count = Math.round(Math.min(78, 22 + width * height / 23500) * 0.7);
     flakes.length = Math.min(count, flakes.length);
     while (flakes.length < count) flakes.push(createFlake({}, random(0, height)));
     needsResize = false;

@@ -101,73 +101,56 @@
             <% }) %>
           </section>
 
-          <section class="leaderboard-table-shell mt-4 overflow-x-auto rounded-2xl border border-neutral-200 bg-white">
-            <table class="min-w-full text-left text-sm">
-              <thead class="leaderboard-table-intro bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+          <section class="leaderboard-table-shell">
+            <table class="leaderboard-table">
+              <thead class="leaderboard-table-intro">
                 <tr>
-                  <th class="px-3 py-2">Место</th>
-                  <th class="px-3 py-2">Владелец</th>
-                  <th class="px-3 py-2">UNQ</th>
-                  <th class="px-3 py-2">Просмотры</th>
+                  <th scope="col" class="leaderboard-table-rank">Место</th>
+                  <th scope="col">Владелец</th>
+                  <th scope="col" class="leaderboard-table-views">Просмотры</th>
                 </tr>
               </thead>
               <tbody>
                 <% if (!rest.length) { %>
                   <tr>
-                    <td colspan="4" class="px-3 py-8 text-center text-neutral-500">Нет данных</td>
+                    <td colspan="3" class="leaderboard-table-empty">Нет данных</td>
                   </tr>
-                  <% } %>
-                    <% rest.forEach((item)=> { %>
-                      <tr class="border-t border-neutral-100">
-                        <td class="px-3 py-2">#<%= item.rank %>
-                        </td>
-                        <td class="px-3 py-2">
-                          <div class="flex items-center gap-2">
-                            <% if (isMissingAvatar(item.avatarUrl)) { %>
-                              <span
-                                class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-400"
-                                aria-hidden="true">
-                                <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none">
-                                  <circle cx="12" cy="8.5" r="3.75" stroke="currentColor" stroke-width="1.5"></circle>
-                                  <path d="M5.5 19c.8-3 3.5-4.8 6.5-4.8s5.7 1.8 6.5 4.8" stroke="currentColor"
-                                    stroke-width="1.5" stroke-linecap="round"></path>
-                                </svg>
-                              </span>
-                              <% } else { %>
-                                <img src="<%= item.avatarUrl %>" alt="avatar"
-                                  class="h-7 w-7 rounded-full border border-neutral-200 object-cover" />
-                                <% } %>
-                                  <span class="inline-flex items-center gap-1.5">
-                                    <a href="/<%= item.slug %>"
-                                      class="transition-colors hover:text-neutral-600 hover:underline">
-                                      <%= item.ownerName %>
-                                    </a>
-                                    <% if (item.isVerified) { %>
-                                      <svg class="h-4 w-4 shrink-0 text-neutral-500" viewBox="0 0 24 24"
-                                        aria-hidden="true" fill="currentColor">
-                                        <path
-                                          d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z">
-                                        </path>
-                                      </svg>
-                                      <% } %>
-                                  </span>
+                <% } %>
+                <% for (const item of rest) { %>
+                  <tr>
+                    <td class="leaderboard-table-rank">#<%= item.rank %></td>
+                    <td>
+                      <div class="leaderboard-row-owner">
+                        <% if (isMissingAvatar(item.avatarUrl)) { %>
+                          <span class="leaderboard-row-avatar leaderboard-podium-avatar--empty" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                              <circle cx="12" cy="8.5" r="3.75" />
+                              <path d="M5.5 19c.8-3 3.5-4.8 6.5-4.8s5.7 1.8 6.5 4.8" />
+                            </svg>
+                          </span>
+                        <% } else { %>
+                          <img src="<%= item.avatarUrl %>" alt="" width="36" height="36" loading="lazy" class="leaderboard-row-avatar" />
+                        <% } %>
+                        <div class="leaderboard-row-identity">
+                          <div class="leaderboard-row-label">
+                            <a href="/<%= item.slug %>" class="leaderboard-row-name"><%= item.ownerName %></a>
+                            <% if (item.isVerified) { %>
+                              <svg class="leaderboard-row-verified" role="img" aria-label="Верифицированный профиль" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z" />
+                              </svg>
+                            <% } %>
                           </div>
-                        </td>
-                        <td class="px-3 py-2">
-                          <% const rowSlugs=Array.isArray(item.slugs) ? item.slugs : [item.slug]; %>
-                            <div class="flex flex-wrap gap-1.5">
-                              <% rowSlugs.forEach((slugValue)=> { %>
-                                <a href="/<%= slugValue %>" class="hover:underline">
-                                  <%= slugValue %>
-                                </a>
-                                <% }) %>
-                            </div>
-                        </td>
-                        <td class="px-3 py-2">
-                          <%= Number(item.views || 0).toLocaleString('ru-RU') %>
-                        </td>
-                      </tr>
-                      <% }) %>
+                          <div class="leaderboard-row-slugs" role="group" aria-label="Номера UNQ">
+                            <% for (const slugValue of (Array.isArray(item.slugs) && item.slugs.length ? item.slugs : [item.slug])) { %>
+                              <a href="/<%= slugValue %>"><%= slugValue %></a>
+                            <% } %>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="leaderboard-table-views"><%= Number(item.views || 0).toLocaleString('ru-RU') %></td>
+                  </tr>
+                <% } %>
               </tbody>
             </table>
           </section>
