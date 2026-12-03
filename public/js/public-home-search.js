@@ -2619,6 +2619,7 @@ function initHomeHeadline(motion) {
 
   const pool = "0123456789АБВЖИКМНОПХAZ#*+%/×";
   const nextSymbol = () => pool[Math.floor(Math.random() * pool.length)];
+  const durationMs = 2500;
 
   function play() {
     const bounds = title.getBoundingClientRect();
@@ -2651,18 +2652,24 @@ function initHomeHeadline(motion) {
     }
 
     if (!glyphs.length) return;
+    const viewportWidth = window.innerWidth;
+    title.style.setProperty("--hero-title-duration", `${durationMs}ms`);
     title.appendChild(layer);
     title.classList.add("is-scrambling");
     const shuffle = window.setInterval(() => {
       for (const glyph of glyphs) glyph.textContent = nextSymbol();
-    }, 74);
-    const cleanup = window.setTimeout(finish, 640);
-    window.addEventListener("resize", finish, { once: true });
+    }, 135);
+    const cleanup = window.setTimeout(finish, durationMs);
+    window.addEventListener("resize", onResize);
+
+    function onResize() {
+      if (window.innerWidth !== viewportWidth) finish();
+    }
 
     function finish() {
       window.clearInterval(shuffle);
       window.clearTimeout(cleanup);
-      window.removeEventListener("resize", finish);
+      window.removeEventListener("resize", onResize);
       layer.remove();
       title.classList.remove("is-scrambling");
     }

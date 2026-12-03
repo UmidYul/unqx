@@ -216,7 +216,7 @@ async function setCombination(page, letters, digits) {
   await page.locator("#calc-digits").fill(digits);
 }
 
-test("animates the current admin headline without replacing its text or changing its height", async ({ page }) => {
+test("animates the current admin headline over 2.5 seconds without moving the text", async ({ page }) => {
   const tagline = "Новый год уже близок 🎄 & 2027";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
@@ -224,11 +224,16 @@ test("animates the current admin headline without replacing its text or changing
     window.headlineFrames = [];
     const observer = new MutationObserver(() => {
       const layer = document.querySelector(".home-hero-title-symbols");
-      if (!layer) return;
+      if (!layer) {
+        if (window.headlineFrames.length && window.headlineFinishedAt === undefined) {
+          window.headlineFinishedAt = performance.now();
+        }
+        return;
+      }
       const title = layer.parentElement;
       const symbols = layer.textContent;
       if (window.headlineFrames.at(-1)?.symbols !== symbols) {
-        window.headlineFrames.push({ symbols, height: title.getBoundingClientRect().height, hidden: layer.getAttribute("aria-hidden") });
+        window.headlineFrames.push({ symbols, height: title.getBoundingClientRect().height, hidden: layer.getAttribute("aria-hidden"), time: performance.now() });
       }
     });
     observer.observe(document, { childList: true, characterData: true, subtree: true });
@@ -236,11 +241,19 @@ test("animates the current admin headline without replacing its text or changing
   await openHome(page, { tagline });
   const title = page.locator("[data-hero-title]");
   await expect.poll(() => page.evaluate(() => window.headlineFrames.length)).toBeGreaterThan(1);
+  await expect(title.locator("[data-hero-title-text]")).toHaveCSS("animation-duration", "2.5s");
   await expect(title).toHaveAccessibleName(tagline);
+  await page.setViewportSize({ width: 390, height: 820 });
+  await expect(title).toHaveClass(/is-scrambling/);
   await expect(title.locator(".home-hero-title-symbols")).toHaveCount(0);
   await expect(title).toHaveText(tagline);
   const height = await title.evaluate((element) => element.getBoundingClientRect().height);
-  const frames = await page.evaluate(() => window.headlineFrames);
+  const { frames, elapsed } = await page.evaluate(() => ({
+    frames: window.headlineFrames,
+    elapsed: window.headlineFinishedAt - window.headlineFrames[0].time,
+  }));
+  expect(elapsed).toBeGreaterThanOrEqual(2400);
+  expect(elapsed).toBeLessThan(3300);
   expect(frames.every((frame) => frame.hidden === "true" && Math.abs(frame.height - height) < 1)).toBe(true);
 });
 

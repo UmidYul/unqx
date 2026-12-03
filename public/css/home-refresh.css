@@ -100,7 +100,7 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-hero-title] { position: relative; }
 
 [data-hero-title].is-scrambling [data-hero-title-text] {
-  animation: home-hero-title-resolve 620ms ease-out both;
+  animation: home-hero-title-resolve var(--hero-title-duration) linear both;
 }
 
 .home-hero-title-symbols {
@@ -114,18 +114,20 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   position: absolute;
   font-size: min(.88em, calc(var(--symbol-width) * 1.42));
   line-height: 1;
-  animation: home-hero-title-fall 410ms cubic-bezier(.18, .74, .32, 1) var(--symbol-delay) both;
+  animation: home-hero-title-fall calc(var(--hero-title-duration) - var(--symbol-delay)) ease-out var(--symbol-delay) both;
 }
 
 @keyframes home-hero-title-resolve {
-  0%, 42% { opacity: .05; }
+  0%, 30% { opacity: .05; }
+  72% { opacity: .85; }
   100% { opacity: 1; }
 }
 
 @keyframes home-hero-title-fall {
   0% { opacity: 0; transform: translate(-50%, -90%); }
-  24% { opacity: .82; }
-  56% { opacity: .55; }
+  20% { opacity: .82; }
+  52% { opacity: .55; }
+  78% { opacity: .16; }
   100% { opacity: 0; transform: translate(-50%, -36%); }
 }
 
