@@ -344,8 +344,8 @@
             <a data-profile-public-link class="profile-button profile-button-text profile-workspace-public hidden" target="_blank" rel="noopener noreferrer">
               <%- icon("external") %> Публичный просмотр
             </a>
-            <button id="profile-notifications-open" class="profile-button profile-button-icon" type="button" aria-label="Уведомления" aria-controls="profile-notice-feed">
-              <%- icon("bell") %><span id="profile-notifications-dot" class="hidden"></span>
+            <button id="profile-notifications-open" type="button" aria-label="Уведомления" aria-controls="profile-notice-feed">
+              <%- icon("bell") %><span id="profile-notifications-dot" class="hidden" aria-hidden="true"></span>
             </button>
             <a href="#settings" class="profile-workspace-top-user" aria-label="Настройки аккаунта">
               <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="30" height="30">
@@ -622,7 +622,7 @@
                             </div>
                             <div id="profile-card-theme-lock-note" class="profile-theme-access mt-3 hidden">
                               <div><strong>Премиум-темы закрыты</strong><p>Сейчас применяется базовая тема. Чтобы сменить оформление, активируйте премиум.</p></div>
-                              <button type="button" data-order-link data-order-plan="premium" data-order-kind="subscription_renewal" class="interactive-btn rounded-xl bg-neutral-900 px-4 text-sm font-semibold text-white">Активировать премиум</button>
+                              <button type="button" data-order-link data-order-plan="premium" data-order-kind="subscription_renewal" class="profile-premium-action">Активировать премиум</button>
                             </div>
                           </div>
 
@@ -671,8 +671,7 @@
                       <section class="profile-card-editor-panel hidden" data-card-editor-panel="music">
                         <div class="profile-card-editor-panel-head">
                           <h3 class="profile-card-editor-panel-title">Музыка</h3>
-                          <p class="profile-card-editor-panel-text">Выбери трек, который будет доступен в публичном
-                            профиле.</p>
+                          <p id="profile-card-music-note" class="profile-card-editor-panel-text">Выбери трек для публичной визитки.</p>
                         </div>
 
                         <div id="profile-card-music-wrap" class="profile-music-choice-card">
@@ -684,19 +683,14 @@
                                 <circle cx="16" cy="16" r="3"></circle>
                               </svg>
                             </span>
-                            <div class="min-w-0">
-                              <span class="block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Музыка
-                                профиля</span>
-                              <p id="profile-card-music-note" class="mt-1 text-xs text-neutral-500">Премиум: выбери
-                                трек, который будет доступен в публичном профиле.</p>
+                            <div class="profile-music-current" aria-live="polite">
+                              <span>Трек на визитке</span>
+                              <strong id="profile-card-music-current">Без музыки</strong>
                             </div>
+                            <button id="profile-card-music-upgrade" type="button" data-order-link data-order-plan="premium"
+                              data-order-kind="subscription_renewal" class="profile-premium-action hidden">Подключить Премиум</button>
                           </div>
-                          <div class="profile-music-current">
-                            <span>Сейчас</span>
-                            <strong id="profile-card-music-current">Без музыки</strong>
-                          </div>
-                          <div id="profile-card-track-options"
-                            class="profile-style-choice-grid profile-style-choice-grid--compact profile-music-choice-grid">
+                          <div id="profile-card-track-options" class="profile-music-choice-grid" role="group" aria-label="Выбор трека">
                           </div>
                         </div>
                       </section>

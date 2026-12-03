@@ -224,10 +224,11 @@
 .profile-workspace.profile-dashboard .profile-workspace-tabs button[aria-pressed="true"],
 .profile-workspace .profile-workspace-segment button[aria-pressed="true"],
 .profile-workspace .profile-workspace-design .profile-appearance-tabs button[aria-pressed="true"] {
-  color: #1856b9 !important;
-  background: white !important;
-  border-color: #e0e8f5 !important;
+  color: var(--site-accent) !important;
+  background: var(--site-accent-surface) !important;
+  border-color: var(--site-line) !important;
 }
+.profile-workspace [data-profile-editor-subnav="music pets"] button { border: 0; box-shadow: none; }
 .profile-workspace.profile-dashboard .profile-appearance-tile[aria-pressed="true"] {
   border-color: #729bd5 !important;
   background: #eff5fd !important;
@@ -279,9 +280,19 @@
   gap: 10px;
   padding: 12px;
   border-radius: 12px;
-  background: #edf4fe;
-  color: #334e71;
+  background: var(--site-accent-surface);
+  color: var(--site-ink);
 }
 .profile-theme-access.hidden { display: none; }
-.profile-theme-access p { margin-top: 3px; font-size: 12px; }
-.profile-theme-access button { min-height: 40px; }
+.profile-theme-access p { margin-top: 3px; font-size: 12px; color: var(--site-muted); }
+.profile-dashboard .profile-premium-action {
+  min-height: 40px;
+  padding-inline: 11px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--site-control);
+  color: var(--site-ink);
+  font-size: 12px;
+  font-weight: 670;
+}
+.profile-dashboard .profile-premium-action:hover { background: var(--site-accent-surface); color: var(--site-accent); }

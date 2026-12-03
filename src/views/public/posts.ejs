@@ -74,9 +74,9 @@
             <img src="<%= navAvatar %>" alt="" class="posts-avatar">
             <span>Что нового?</span>
             <% if (signedIn) { %>
-              <button type="button" class="posts-primary" data-post-open-composer><%- icon("edit") %>Написать пост</button>
+              <button type="button" class="posts-compose-plus" data-post-open-composer aria-label="Написать пост"><%- icon("plus") %></button>
             <% } else { %>
-              <a href="<%= loginHref(feedHref({ page: 1 })) %>" class="posts-primary"><%- icon("edit") %>Написать пост</a>
+              <a href="<%= loginHref(feedHref({ page: 1 })) %>" class="posts-compose-plus" aria-label="Написать пост"><%- icon("plus") %></a>
             <% } %>
           </div>
 
@@ -123,10 +123,9 @@
                     </div>
                   </details>
                 </header>
-                <p class="posts-item-text" data-story-content><%= post.content %></p>
+                <p class="posts-item-text" data-story-content><a class="posts-item-link" href="<%= href %>" <% if (selected) { %>aria-current="true"<% } %>><%= post.content %></a></p>
                 <div class="posts-item-actions">
                   <%- include('../partials/posts-actions', { ...helpers, post, commentsHref: href + '#post-comments', loginNext: href }) %>
-                  <a class="posts-open" href="<%= href %>" <% if (selected) { %>aria-current="true"<% } %>>Открыть<%- icon("chevron") %></a>
                 </div>
                 <% if (commenters.length) { %>
                   <a class="posts-comment-preview" href="<%= href %>#post-comments">
@@ -182,7 +181,6 @@
                     <% } %>
                   </span>
                 </a>
-                <% if (author.profileHref) { %><a class="posts-secondary" href="<%= author.profileHref %>"><%- icon("card") %>Визитка</a><% } %>
               </header>
               <p class="posts-reader-text" data-story-content><%= current.content %></p>
               <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>

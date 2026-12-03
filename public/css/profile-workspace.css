@@ -184,16 +184,6 @@
 .profile-button.profile-logout { color: #a43145; }
 .profile-button .profile-icon { width: 16px; height: 16px; }
 
-#profile-notifications-dot {
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  height: 7px;
-  width: 7px;
-  border-radius: 9px;
-  background: var(--profile-blue);
-}
-
 .profile-workspace-content {
   max-width: 1470px;
   margin: 0 auto;
@@ -682,9 +672,9 @@ body[data-page="profile-page"] :is(#profile-modal-confirm, #profile-wall-submit)
     width: var(--profile-nav-width);
     min-height: 54px;
     padding: 5px 6px 5px 10px;
-    border: 1px solid #e1e7f4;
+    border: 1px solid var(--site-line);
     border-radius: 12px;
-    background: #fafbfe;
+    background: var(--site-panel);
     box-shadow: 0 4px 16px #233c7510;
   }
 

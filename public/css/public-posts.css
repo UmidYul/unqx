@@ -56,6 +56,19 @@
 .posts-filters > span { color: var(--posts-muted); font-size: 11px; white-space: nowrap; }
 .posts-composer { padding-block: 11px; }
 .posts-composer > span { flex: 1; color: var(--posts-muted); font-size: 14px; }
+.posts-page .posts-compose-plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--posts-ink);
+}
+.posts-page .posts-compose-plus:hover { color: var(--site-accent); }
+.posts-compose-plus .posts-icon { width: 25px; height: 25px; }
 
 .posts-page .posts-primary, .posts-page .posts-secondary {
   display: inline-flex;
@@ -85,6 +98,7 @@
 
 .posts-item + .posts-item { border-top: 1px solid #e7ecf2; }
 .posts-item.is-selected { background: #f2f6fb; box-shadow: inset 2px 0 var(--posts-accent); }
+.posts-item[data-post-href] { cursor: pointer; }
 .posts-author-avatar { position: relative; align-self: stretch; }
 .posts-item.is-selected .posts-author-avatar::after {
   position: absolute;
@@ -145,6 +159,7 @@
 
 .posts-item-text, .posts-reader-text, .posts-reply p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .posts-item-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 2px; font-size: 15px; line-height: 1.44; }
+.posts-page .posts-item-link:focus-visible { outline-offset: -2px; }
 .posts-reactions { display: flex; align-items: center; gap: 6px; }
 
 .posts-page .posts-reaction {
@@ -171,7 +186,7 @@
 .posts-reaction.is-liked .posts-icon { fill: currentColor; }
 .posts-reaction:disabled, .posts-primary:disabled { opacity: .55; }
 
-.posts-page :is(.posts-open, .posts-comment-preview, .posts-pagination a) {
+.posts-page :is(.posts-comment-preview, .posts-pagination a) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -180,8 +195,7 @@
   font-weight: 640;
 }
 
-.posts-open { min-height: 40px; white-space: nowrap; }
-.posts-open .posts-icon, .posts-comment-preview .posts-icon, .posts-pagination .posts-icon { width: 15px; height: 15px; }
+.posts-comment-preview .posts-icon, .posts-pagination .posts-icon { width: 15px; height: 15px; }
 .posts-comment-preview { min-height: 30px; max-width: 100%; margin-bottom: 3px; }
 .posts-comment-preview > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .posts-avatar-stack { display: flex; flex: none; align-items: center; }
@@ -207,8 +221,9 @@
 .posts-reader { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain; }
 .posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); background: #fafbfd; }
 .posts-reader-bar h2 { font-size: 16px; font-weight: 710; letter-spacing: -.025em; }
-.posts-reader-bar .posts-close { width: 33px; height: 33px; border: 1px solid #e1e7ef; background: #fff; }
-.posts-reader-bar .posts-close .posts-icon { width: 17px; height: 17px; }
+.posts-reader-bar .posts-close { width: 44px; height: 44px; background: transparent; }
+.posts-reader-bar .posts-close:hover { color: var(--site-accent); }
+.posts-reader-bar .posts-close .posts-icon { width: 20px; height: 20px; }
 .posts-page .posts-back { display: none; }
 .posts-reader-post { padding: 16px 17px 10px; }
 .posts-reader-head, .posts-reader-who { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -286,7 +301,7 @@
   .posts-identity :is(time, .posts-handle) { font-size: 11px; }
   .posts-item-text { font-size: 14px; }
   .posts-reactions { gap: 3px; }
-  .posts-page :is(.posts-reaction, .posts-open) { min-height: 44px; }
+  .posts-page .posts-reaction { min-height: 44px; }
   .posts-menu summary { height: 44px; margin-block: -7px; }
   .posts-reader-bar { padding: 2px 11px; }
   .posts-reader-bar :is(h2, .posts-close) { display: none; }
@@ -295,8 +310,4 @@
   .posts-reader-post, .posts-discussion { padding-inline: 13px; }
   .posts-reader-text { font-size: 21px; }
   .posts-comment-form { padding: 9px 10px; }
-}
-
-@media (max-width: 359px) {
-  .posts-open .posts-icon { display: none; }
 }

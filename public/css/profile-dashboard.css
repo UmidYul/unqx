@@ -52,125 +52,105 @@
 }
 
 .profile-dashboard .profile-music-choice-card {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.85rem;
-  border: 2px solid #000000 !important;
-  border-radius: 16px !important;
-  background:
-    radial-gradient(circle at 88% 12%, rgba(0, 0, 0, 0.08), transparent 26%),
-    linear-gradient(145deg, #ffffff 0%, #f6f7f8 100%) !important;
-  padding: 0.9rem;
-  box-shadow: 3px 3px 0 #000000;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-}
-
-.profile-dashboard .profile-music-choice-card.is-active {
-  background:
-    radial-gradient(circle at 88% 12%, rgba(0, 0, 0, 0.15), transparent 26%),
-    linear-gradient(145deg, #b6ff00 0%, #ffffff 82%) !important;
-}
-
-.profile-dashboard .profile-music-choice-card.is-locked {
-  box-shadow: none;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--site-raised);
+  color: var(--site-ink);
 }
 
 .profile-dashboard .profile-music-choice-head {
   display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 10px;
+}
+
+.profile-dashboard :is(.profile-music-choice-icon, .profile-music-track-swatch) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--site-control);
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-music-choice-icon {
-  display: inline-flex;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #000000;
-  border-radius: 999px;
-  background: #111111;
-  color: #b6ff00;
+  width: 40px;
+  height: 40px;
+  background: var(--site-accent-surface);
+  color: var(--site-accent);
 }
 
-.profile-dashboard .profile-music-choice-icon svg {
-  width: 22px;
-  height: 22px;
-}
+.profile-dashboard .profile-music-choice-icon svg { width: 22px; height: 22px; }
 
 .profile-dashboard .profile-music-current {
   display: grid;
-  gap: 0.25rem;
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.78);
-  padding: 0.7rem 0.75rem;
+  flex: 1 1 130px;
+  min-width: 0;
+  gap: 2px;
 }
 
-.profile-dashboard .profile-music-current span {
-  color: #777777;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+.profile-dashboard .profile-music-current span { font-size: 11px; color: var(--site-muted); }
 
 .profile-dashboard .profile-music-current strong {
-  min-width: 0;
-  overflow: hidden;
-  color: #111111;
+  overflow-wrap: anywhere;
   font-size: 15px;
-  font-weight: 900;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 680;
+  line-height: 1.3;
 }
 
 .profile-dashboard .profile-music-choice-grid {
-  grid-template-columns: 1fr;
-  gap: 0.55rem;
+  display: grid;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--site-panel);
 }
 
 .profile-dashboard .profile-music-track-btn {
-  border: 2px solid #000000 !important;
-  border-radius: 14px !important;
-  background: rgba(255, 255, 255, 0.84) !important;
-  padding: 0.65rem 0.75rem !important;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 45px;
+  padding: 6px 9px;
+  border: 0;
+  border-bottom: 1px solid var(--site-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--site-ink);
+  text-align: left;
 }
+
+.profile-dashboard .profile-music-track-btn:last-of-type { border-bottom-color: transparent; }
+.profile-dashboard .profile-music-track-btn:not(:disabled, [aria-pressed="true"]):hover { background: var(--site-raised); }
+
+.profile-dashboard .profile-music-track-btn[aria-pressed="true"] {
+  border-bottom-color: transparent;
+  border-radius: 8px;
+  background: var(--site-accent-surface);
+  color: var(--site-accent);
+}
+
+.profile-dashboard .profile-music-track-btn:disabled { color: var(--site-muted); cursor: default; }
+.profile-dashboard .profile-music-track-title { overflow-wrap: anywhere; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.profile-dashboard .profile-music-track-swatch { width: 30px; height: 30px; }
+.profile-dashboard .profile-music-track-swatch svg { width: 16px; height: 16px; }
+.profile-dashboard .profile-music-track-btn > .profile-icon { width: 17px; height: 17px; }
 
 .profile-dashboard .profile-pet-library-btn {
   min-height: 70px;
 }
 
-.profile-dashboard .profile-music-track-btn[aria-pressed="true"],
-.profile-dashboard .profile-music-track-btn.selected,
 .profile-dashboard .profile-pet-library-btn[aria-pressed="true"],
 .profile-dashboard .profile-pet-library-btn.selected {
   background: #111111 !important;
   color: #ffffff !important;
   box-shadow: 2px 2px 0 #000000 !important;
-}
-
-.profile-dashboard .profile-music-track-swatch {
-  display: inline-flex;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid currentColor;
-  border-radius: 10px;
-  background: #b6ff00;
-  color: #111111;
-}
-
-.profile-dashboard .profile-music-track-swatch svg {
-  width: 19px;
-  height: 19px;
 }
 
 .profile-dashboard .profile-pet-library-swatch {
@@ -207,8 +187,6 @@
   color: #111111;
 }
 
-.profile-dashboard .profile-music-track-btn[aria-pressed="true"] .profile-music-track-swatch,
-.profile-dashboard .profile-music-track-btn.selected .profile-music-track-swatch,
 .profile-dashboard .profile-pet-library-btn[aria-pressed="true"] .profile-pet-library-swatch,
 .profile-dashboard .profile-pet-library-btn.selected .profile-pet-library-swatch {
   border-color: #b6ff00;
@@ -223,10 +201,8 @@
 
 .profile-dashboard .profile-music-empty-note {
   margin: 0;
-  border: 1px dashed #cfcfcf;
-  border-radius: 12px;
   padding: 0.65rem 0.75rem;
-  color: #777777;
+  color: var(--site-muted);
   font-size: 12px;
   line-height: 1.35;
 }
@@ -954,7 +930,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--site-line);
   padding-top: 1rem;
 }
 
@@ -1372,18 +1348,18 @@
   gap: 0.65rem;
   min-height: 42px;
   border-radius: 999px;
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
+  border: 1px solid var(--site-line);
+  background: var(--site-raised);
   padding: 0.55rem 1rem;
   font-size: 13px;
   font-weight: 600;
-  color: #4b5563;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-request-filter.is-active {
-  border-color: #111111;
-  background: #111111;
-  color: #ffffff;
+  border-color: var(--site-accent-surface);
+  background: var(--site-accent-surface);
+  color: var(--site-accent);
 }
 
 .profile-dashboard .profile-request-filter-count {
@@ -1393,22 +1369,22 @@
   min-width: 24px;
   min-height: 24px;
   border-radius: 999px;
-  background: #f3f4f6;
+  background: var(--site-control);
   padding: 0 0.45rem;
   font-size: 11px;
   font-weight: 700;
-  color: #111111;
+  color: var(--site-ink);
 }
 
 .profile-dashboard .profile-request-filter.is-active .profile-request-filter-count {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: var(--site-panel);
+  color: var(--site-accent);
 }
 
 .profile-dashboard .profile-request-summary-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--site-line);
   border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+  background: var(--site-raised);
   padding: 1rem;
 }
 
@@ -1421,7 +1397,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8b8b8b;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-request-summary-value {
@@ -1429,13 +1405,13 @@
   font-size: 28px;
   line-height: 1;
   font-weight: 700;
-  color: #111111;
+  color: var(--site-ink);
 }
 
 .profile-dashboard .profile-request-summary-note {
   margin-top: 0.4rem !important;
   font-size: 12px;
-  color: #6b7280;
+  color: var(--site-muted);
 }
 
 .profile-dashboard #profile-requests-desktop-list,
@@ -1444,19 +1420,19 @@
 }
 
 .profile-dashboard .profile-request-filter-empty {
-  border: 1px dashed #d1d5db;
+  border: 1px dashed var(--site-line);
   border-radius: 18px;
-  background: #fafafa;
+  background: var(--site-raised);
   padding: 1.1rem 1rem;
   text-align: center;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-request-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--site-line);
   border-radius: 18px;
-  background: linear-gradient(180deg, #ffffff 0%, #fcfcfc 100%);
+  background: var(--site-raised);
   padding: 1rem;
   box-shadow: 0 8px 22px rgba(17, 24, 39, 0.04);
 }
@@ -1473,7 +1449,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #8b8b8b;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-request-slug {
@@ -1481,7 +1457,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 17px;
   font-weight: 700;
-  color: #111111;
+  color: var(--site-ink);
   word-break: break-word;
 }
 
@@ -1489,7 +1465,7 @@
   font-size: 22px;
   line-height: 1.1;
   font-weight: 700;
-  color: #111111;
+  color: var(--site-ink);
 }
 
 .profile-dashboard .profile-request-meta {
@@ -1505,11 +1481,11 @@
   gap: 0.35rem;
   min-height: 32px;
   border-radius: 999px;
-  border: 1px solid #e5e7eb;
-  background: #f8f8f8;
+  border: 1px solid var(--site-line);
+  background: var(--site-control);
   padding: 0.4rem 0.75rem;
   font-size: 12px;
-  color: #374151;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-request-status {
@@ -1532,43 +1508,43 @@
 }
 
 .profile-dashboard .profile-request-status.is-approved {
-  background: #ecfdf3;
-  color: #047857;
+  background: var(--site-good-surface, #ecfdf3);
+  color: var(--site-good, #047857);
 }
 
 .profile-dashboard .profile-request-status.is-pending {
-  background: #fffbeb;
-  color: #b45309;
+  background: var(--site-warning-surface, #fffbeb);
+  color: var(--site-warning, #b45309);
 }
 
 .profile-dashboard .profile-request-status.is-paid {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--site-accent-surface);
+  color: var(--site-accent);
 }
 
 .profile-dashboard .profile-request-status.is-rejected {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--site-danger-surface, #fef2f2);
+  color: var(--site-danger, #b91c1c);
 }
 
 .profile-dashboard .profile-request-status.is-neutral {
-  background: #f3f4f6;
-  color: #4b5563;
+  background: var(--site-control);
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-request-note {
   margin-top: 0.9rem;
   border-radius: 14px;
-  border: 1px solid #f1d7d7;
-  background: #fff7f7;
+  border: 1px solid var(--site-danger-surface, #f1d7d7);
+  background: var(--site-danger-surface, #fff7f7);
   padding: 0.8rem 0.9rem;
   font-size: 13px;
   line-height: 1.5;
-  color: #8f2d2d;
+  color: var(--site-danger, #8f2d2d);
 }
 
 .profile-dashboard .profile-request-note strong {
-  color: #7f1d1d;
+  color: var(--site-danger, #7f1d1d);
 }
 
 .profile-dashboard .profile-request-actions {
@@ -1688,14 +1664,14 @@
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #111111;
+  color: var(--site-ink);
 }
 
 .profile-dashboard .profile-settings-section-text {
   margin-top: 0.25rem;
   font-size: 13px;
   line-height: 1.55;
-  color: #6b7280;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-settings-inline-actions {
@@ -1716,9 +1692,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--site-line);
   border-radius: 14px;
-  background: #fafafa;
+  background: var(--site-raised);
   padding: 0.9rem 1rem;
   width: 100%;
 }
@@ -1737,14 +1713,14 @@
 .profile-dashboard .profile-settings-card-title {
   font-size: 14px;
   font-weight: 700;
-  color: #111111;
+  color: var(--site-ink);
 }
 
 .profile-dashboard .profile-settings-card-text {
   margin-top: 0.2rem;
   font-size: 12px;
   line-height: 1.55;
-  color: #6b7280;
+  color: var(--site-muted);
 }
 
 .profile-dashboard .profile-settings-action-btn {
@@ -1768,9 +1744,9 @@
 }
 
 .profile-dashboard .profile-settings-toggle-row {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--site-line);
   border-radius: 14px;
-  background: #fafafa;
+  background: var(--site-raised);
   padding: 0.85rem 1rem;
 }
 
@@ -1876,12 +1852,12 @@
 }
 
 .profile-dashboard .profile-settings-section--danger {
-  border-color: #f1d7d7;
+  border-color: var(--site-danger-surface, #f1d7d7);
 }
 
 .profile-dashboard .profile-settings-section--danger .profile-settings-danger-card {
-  border-color: #f1d7d7;
-  background: #fffafa;
+  border-color: var(--site-danger-surface, #f1d7d7);
+  background: var(--site-danger-surface, #fffafa);
 }
 
 .profile-dashboard .profile-wall-summary-grid {

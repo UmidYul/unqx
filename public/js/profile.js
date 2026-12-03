@@ -742,9 +742,9 @@ Email: ${userEmail}
       cFrames: $$(".profile-avatar-frame-btn"),
       cFrameLock: $("#profile-card-frame-lock-note"),
       cTrackOptions: $("#profile-card-track-options"),
-      cMusicWrap: $("#profile-card-music-wrap"),
       cMusicNote: $("#profile-card-music-note"),
       cMusicCurrent: $("#profile-card-music-current"),
+      cMusicUpgrade: $("#profile-card-music-upgrade"),
       cPetLibraryWrap: $("#profile-card-pet-library-wrap"),
       cPetLibraryOptions: $("#profile-card-pet-library-options"),
       cPetLibraryCurrent: $("#profile-card-pet-library-current"),
@@ -2415,11 +2415,11 @@ Email: ${userEmail}
     const renderMusicTracks = () => {
       const premium = getCurrentPlan() === "premium";
       const tracks = normalizeTracks(s.tracks);
-      if (el.cMusicWrap) el.cMusicWrap.classList.toggle("opacity-60", !premium);
+      el.cMusicUpgrade?.classList.toggle("hidden", premium);
       if (el.cMusicNote) {
         el.cMusicNote.textContent = premium
-          ? (tracks.length ? "Трек будет доступен в публичном профиле." : "Администратор ещё не добавил треки.")
-          : "Музыка профиля доступна на Премиум.";
+          ? "Выбери трек для публичной визитки."
+          : "С Премиум можно добавить трек на публичную визитку.";
       }
       const current = premium ? normalizeTrackId(s.selectedTrackId) : null;
       const currentTrack = current ? tracks.find((track) => track.id === current) : null;
@@ -2430,59 +2430,25 @@ Email: ${userEmail}
             ? currentTrack.title
             : (tracks.length ? "Без музыки" : "Треки не добавлены");
       }
-      if (el.cMusicWrap) {
-        el.cMusicWrap.classList.toggle("is-active", Boolean(currentTrack));
-        el.cMusicWrap.classList.toggle("is-locked", !premium);
-      }
       if (!el.cTrackOptions) return;
-      const locked = !premium;
-      const emptySelected = !current;
-      const emptyLockedAttr = locked ? ' aria-disabled="true"' : "";
-      const emptyClasses = [
-        "profile-music-track-btn",
-        "profile-style-choice-btn",
-        emptySelected ? "selected bg-neutral-900 text-white" : "",
-      ].filter(Boolean).join(" ");
-      const trackButtons = tracks.map((track) => {
-        const selected = track.id === current;
-        const disabledAttr = locked ? ' aria-disabled="true"' : "";
-        const classes = [
-          "profile-music-track-btn",
-          "profile-style-choice-btn",
-          selected ? "selected bg-neutral-900 text-white" : "",
-        ].filter(Boolean).join(" ");
-        return `<button type="button" class="${classes}" data-profile-track-id="${esc(String(track.id))}" aria-pressed="${selected ? "true" : "false"}"${disabledAttr}>
+      const trackButtons = [{ id: null, title: "Без музыки" }, ...tracks].map((track) => {
+        const selected = premium && track.id === current;
+        return `<button type="button" class="profile-music-track-btn" data-profile-track-id="${esc(String(track.id ?? ""))}" aria-pressed="${selected}"${premium ? "" : " disabled"}>
           <span class="profile-music-track-swatch" aria-hidden="true">
             <svg class="icon-stroke" viewBox="0 0 24 24">
               <path d="M9 18V5l10-2v13"></path>
               <circle cx="6" cy="18" r="3"></circle>
               <circle cx="16" cy="16" r="3"></circle>
+              ${track.id === null ? '<path d="M4 4l16 16"></path>' : ""}
             </svg>
           </span>
-          <span class="min-w-0 flex-1 text-left">
-            <span class="block font-semibold leading-tight">${esc(track.title)}</span>
-            <span class="block truncate text-[10px] text-neutral-500">Трек профиля</span>
-          </span>
+          <span class="profile-music-track-title">${esc(track.title)}</span>
+          ${selected ? workspaceIcon("check") : ""}
         </button>`;
       });
       el.cTrackOptions.innerHTML = [
-        `<button type="button" class="${emptyClasses}" data-profile-track-id="" aria-pressed="${emptySelected ? "true" : "false"}"${emptyLockedAttr}>
-          <span class="profile-music-track-swatch" aria-hidden="true">
-            <svg class="icon-stroke" viewBox="0 0 24 24">
-              <path d="M4 4l16 16"></path>
-              <path d="M9 15V5l10-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-            </svg>
-          </span>
-          <span class="min-w-0 flex-1 text-left">
-            <span class="block font-semibold leading-tight">Без музыки</span>
-            <span class="block truncate text-[10px] text-neutral-500">Отключить плеер</span>
-          </span>
-        </button>`,
         ...trackButtons,
-        !tracks.length
-          ? `<p class="profile-music-empty-note">Администратор ещё не добавил треки.</p>`
-          : "",
+        !tracks.length ? '<p class="profile-music-empty-note">Пока нет доступных треков.</p>' : "",
       ].join("");
     };
 
@@ -6588,7 +6554,7 @@ Email: ${userEmail}
     );
 
     el.cTrackOptions?.addEventListener("click", (event) => {
-      const target = event.target instanceof HTMLElement ? event.target : null;
+      const target = event.target instanceof Element ? event.target : null;
       const button = target?.closest("[data-profile-track-id]");
       if (!(button instanceof HTMLButtonElement)) return;
       event.preventDefault();
@@ -6598,6 +6564,7 @@ Email: ${userEmail}
       }
       s.selectedTrackId = normalizeTrackId(button.getAttribute("data-profile-track-id"));
       renderMusicTracks();
+      el.cTrackOptions.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
       renderPreview();
       saveDraft();
     });

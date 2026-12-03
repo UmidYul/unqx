@@ -11,26 +11,26 @@
 }
 .notification-ui [hidden], .notification-ui.hidden { display: none !important; }
 .notification-ui .notice-glyph { width: 17px; height: 17px; flex: none; }
-#profile-notifications-dot {
-  display: grid;
-  place-items: center;
-  top: -5px;
-  right: -4px;
-  width: auto;
-  min-width: 19px;
-  height: 19px;
-  padding-inline: 3px;
-  border: 2px solid #fff;
-  background: #1856b9;
-  color: #fff;
-  font-size: 9px;
-  font-variant-numeric: tabular-nums;
+#profile-notifications-open {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--site-ink);
 }
-#profile-notifications-dot.hidden { display: none; }
-#profile-notifications-open:has(#profile-notifications-dot:not(.hidden)) {
-  background: #eaf1fc;
-  border-color: #d8e5f8;
-  color: #1856b9;
+#profile-notifications-open .profile-icon { width: 27px; height: 27px; }
+#profile-notifications-open:hover { color: var(--site-accent); }
+#profile-notifications-dot {
+  align-self: flex-start;
+  margin-top: 5px;
+  color: var(--site-accent);
+  font-size: 10px;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
 }
 .profile-workspace [data-profile-intro="notifications"] h1 { overflow-wrap: anywhere; }
 #profile-notice-read-all { color: #1856b9; }

@@ -58,7 +58,10 @@ describe("public posts page", () => {
     expect(html).toContain("Посты");
     expect(html).toContain('href="/posts"');
     expect(html).not.toContain("UNQX&nbsp;Leaders");
-    expect(html).toContain("Первый публичный пост");
+    expect(html).toMatch(/class="posts-item-link" href="\/posts\?page=2&amp;post=post_1"\s*>Первый публичный пост<\/a>/);
+    expect(html).toContain('class="posts-compose-plus" aria-label="Написать пост"');
+    expect(html).toContain('href="#profile-icon-plus"');
+    expect(html).not.toContain('class="posts-open"');
     expect(html).toContain('data-home-post-like');
     expect(html).toContain('data-home-post-comment');
     expect(html).toContain('data-home-post-share');

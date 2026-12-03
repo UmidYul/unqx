@@ -362,11 +362,11 @@ html[data-site-appearance="dark"] .posts-page :is(.posts-item.is-selected) { box
 html[data-site-appearance="dark"] .posts-item.is-selected .posts-author-avatar::after { background: var(--site-line); }
 html[data-site-appearance="dark"] .posts-page .posts-avatar { background: var(--site-control); border-color: var(--site-line); color: var(--site-accent); }
 html[data-site-appearance="dark"] .posts-page .posts-discussion h3 span { background: var(--site-accent-surface); color: var(--site-accent); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-verified,.posts-open,.posts-comment-preview,.posts-back,.posts-pagination a) { color: var(--site-accent); }
+html[data-site-appearance="dark"] .posts-page :is(.posts-verified,.posts-comment-preview,.posts-back,.posts-pagination a) { color: var(--site-accent); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-composer,.posts-item + .posts-item,.posts-reply + .posts-reply) { border-color: var(--site-line); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-secondary,.posts-reader-bar .posts-close) { color: var(--site-ink); background: var(--site-control); border-color: var(--site-field-line); }
+html[data-site-appearance="dark"] .posts-page .posts-secondary { color: var(--site-ink); background: var(--site-control); border-color: var(--site-field-line); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-icon-button,.posts-reaction) { color: var(--site-muted); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-reaction:hover,.posts-icon-button:hover,.posts-menu-links :is(a,button):hover) { background: var(--site-control); }
+html[data-site-appearance="dark"] .posts-page :is(.posts-reaction:hover,.posts-icon-button:not(.posts-close):hover,.posts-menu-links :is(a,button):hover) { background: var(--site-control); }
 html[data-site-appearance="dark"] .posts-page .posts-reaction.is-liked { color: var(--posts-liked); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-comment-form textarea,.posts-write-dialog textarea) { background: var(--site-panel); border-color: var(--site-field-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-comment-form textarea,.posts-write-dialog textarea)::placeholder { color: var(--site-muted); }
@@ -445,8 +445,7 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.prof
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-mobile { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); box-shadow: var(--site-quiet-shadow); }
 html[data-site-appearance="dark"] .profile-workspace .profile-workspace-row + .profile-workspace-row,
 html[data-site-appearance="dark"] .notification-ui .notice-row + .notice-row { border-color: var(--site-line); }
-html[data-site-appearance="dark"] .profile-workspace .site-appearance-trigger,
-html[data-site-appearance="dark"] .profile-workspace #profile-notifications-open { border-color: var(--site-line); background: var(--site-control); color: var(--site-accent); }
+html[data-site-appearance="dark"] .profile-workspace .site-appearance-trigger { border-color: var(--site-line); background: var(--site-control); color: var(--site-accent); }
 
 html[data-site-appearance="dark"] .profile-dashboard :is(.profile-header-card,.profile-tab-panel,.rounded-xl.border,.rounded-2xl.border,#profile-welcome-banner,#profile-upgrade-banner,#profile-analytics-content,#profile-score-panel,#profile-requests-table-wrap) {
   background: var(--site-panel) !important;
