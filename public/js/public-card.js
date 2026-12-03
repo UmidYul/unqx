@@ -124,6 +124,29 @@
 
   syncCustomThemePageBackground();
 
+  function applyNavigationTheme() {
+    const layout = host.closest("#public-card-layout");
+    const root = host.querySelector("[data-card-view]");
+    const theme = window.UNQBrowserTheme;
+    if (!layout || !root || !theme || editorPreview) return;
+
+    const bodyStyle = getComputedStyle(document.body);
+    const cardStyle = getComputedStyle(root);
+    const firstColor = (style, names, minimumOpacity) => names
+      .map(name => theme.opaqueColor(style.getPropertyValue(name), minimumOpacity))
+      .find(Boolean);
+    const savedSurface = state.customTheme ? null : firstColor(bodyStyle, [
+      "--unqx-nav-bg", "--card-theme-ui-bg", "--sport-theme-ui-bg",
+    ], 0.5);
+    const cardSurface = firstColor(cardStyle, ["--theme-surface-bg", "--theme-card-bg"], 0.5);
+    const palette = theme.resolveBrowserTheme(root.dataset.cardTheme, savedSurface || cardSurface);
+    const accent = firstColor(cardStyle, ["--theme-accent-color"], 0.5);
+
+    layout.dataset.navigationScheme = palette.scheme;
+    layout.style.setProperty("--public-card-nav-base", palette.color);
+    if (accent) layout.style.setProperty("--public-card-nav-accent", accent);
+  }
+
   function isPostsHash(hashValue) {
     const normalized = String(hashValue || "").trim().toLowerCase();
     return normalized === "#posts" || normalized.startsWith("#wall-post-");
@@ -1308,9 +1331,9 @@
     if (!Array.isArray(items) || items.length === 0) {
       const buyLink = `/?calcSlug=${encodeURIComponent(query)}#calculator`;
       slugSearchResults.innerHTML = `
-        <div class="px-2 py-2">
-          <p class="public-card-search-empty text-sm">Ничего не найдено</p>
-          <a href="${buyLink}" class="interactive-btn mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold transition">
+        <div class="public-card-search-empty">
+          <p>Ничего не найдено</p>
+          <a href="${buyLink}" class="public-card-nav-button">
             Купить ${query}
             <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
           </a>
@@ -1320,8 +1343,7 @@
       return;
     }
 
-    const list = document.createElement("div");
-    list.className = "flex flex-col";
+    const list = document.createDocumentFragment();
     for (const item of items.slice(0, 8)) {
       const slugValue = String(item?.slug || "").toUpperCase();
       if (!slugValue) continue;
@@ -1330,9 +1352,20 @@
       const priceLabel = Number.isFinite(priceValue) && priceValue > 0 ? `${priceValue.toLocaleString("ru-RU")} сум` : "";
       const row = document.createElement("a");
       row.href = `/${encodeURIComponent(slugValue)}`;
-      row.className =
-        "public-card-search-row interactive-btn flex items-center justify-between rounded-lg px-2 py-2 text-sm";
-      row.innerHTML = `<span class="public-card-search-slug font-semibold">${slugValue}</span><span class="ml-auto flex flex-col items-end pl-3 text-right"><span class="public-card-search-name text-xs">${nameValue}</span>${priceLabel ? `<span class="public-card-search-price text-[11px] font-semibold">${priceLabel}</span>` : ""}</span>`;
+      row.className = "public-card-search-row";
+      const slug = document.createElement("strong");
+      slug.textContent = slugValue;
+      const details = document.createElement("span");
+      details.className = "public-card-search-details";
+      const name = document.createElement("span");
+      name.textContent = nameValue;
+      details.append(name);
+      if (priceLabel) {
+        const price = document.createElement("strong");
+        price.textContent = priceLabel;
+        details.append(price);
+      }
+      row.append(slug, details);
       list.appendChild(row);
     }
     slugSearchResults.appendChild(list);
@@ -1735,6 +1768,8 @@
   }
 
   renderCard();
+  if (window.UNQBrowserTheme) applyNavigationTheme();
+  else document.addEventListener("DOMContentLoaded", applyNavigationTheme, { once: true });
 
   if (!state.slug) {
     return;

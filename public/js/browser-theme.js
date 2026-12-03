@@ -76,16 +76,18 @@
     color_pink: "#57163b",
   });
 
-  function opaqueColor(background) {
-    // Ignore image URLs and transparent highlights; use an actual opaque paint color.
+  function opaqueColor(background, minimumOpacity = 1) {
+    // Ignore image URLs and faint highlights. Return the solid RGB channels of the paint.
     const source = String(background || "").replace(/url\([^)]*\)/gi, "");
-    const colors = source.match(/#[a-f0-9]{6}\b|#[a-f0-9]{3}\b|rgba?\([^)]*\)/gi) || [];
+    const colors = source.match(/#(?:[a-f0-9]{8}|[a-f0-9]{6}|[a-f0-9]{4}|[a-f0-9]{3})\b|rgba?\([^)]*\)/gi) || [];
     for (const color of colors) {
       if (color.startsWith("#")) {
-        return (color.length === 4 ? "#" + color.slice(1).split("").map((c) => c + c).join("") : color).toLowerCase();
+        const hex = color.length <= 5 ? color.slice(1).replace(/./g, "$&$&") : color.slice(1);
+        if (hex.length === 8 && Number.parseInt(hex.slice(6), 16) / 255 < minimumOpacity) continue;
+        return `#${hex.slice(0, 6).toLowerCase()}`;
       }
       const parts = color.match(/[\d.]+/g)?.map(Number) || [];
-      if (parts.length < 3 || (parts.length > 3 && parts[3] < 1)) continue;
+      if (parts.length < 3 || (parts.length > 3 && parts[3] < minimumOpacity)) continue;
       return "#" + parts.slice(0, 3).map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("");
     }
     return "";

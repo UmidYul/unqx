@@ -29,6 +29,13 @@ describe("browser canvas colors", () => {
     expect(resolveBrowserTheme("__proto__")).toEqual({ color: "#111111", scheme: "dark" });
   });
 
+  test("navigation can reuse a tinted fill without changing the opaque canvas fallback", () => {
+    const tint = "linear-gradient(rgba(0, 30, 18, .18), #143e29d9)";
+    expect(opaqueColor(tint)).toBe("");
+    expect(opaqueColor(tint, 0.5)).toBe("#143e29");
+    expect(opaqueColor("rgba(78, 10, 21, .86)", 0.5)).toBe("#4e0a15");
+  });
+
   test("emits matching canvas and scheme before client scripts run", async () => {
     const html = await ejs.renderFile(path.join(process.cwd(), "src/views/partials/head.ejs"), {
       browserThemeKey: "golden_noir", resolveBrowserTheme, viewportFitCover: true,
