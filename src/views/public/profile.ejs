@@ -340,6 +340,7 @@
           </a>
           <div class="profile-workspace-crumb">Личный кабинет <span aria-hidden="true">/</span> <strong id="profile-workspace-crumb">Профиль</strong></div>
           <div class="profile-workspace-top-actions">
+            <span data-site-appearance-slot></span>
             <a data-profile-public-link class="profile-button profile-button-text profile-workspace-public hidden" target="_blank" rel="noopener noreferrer">
               <%- icon("external") %> Публичный просмотр
             </a>
@@ -1864,6 +1865,7 @@
       <script nonce="<%= cspNonce %>" src="/vendor/sortablejs/Sortable.min.js"></script>
       <script nonce="<%= cspNonce %>" src="/vendor/cropperjs/cropper.min.js"></script>
       <script nonce="<%= cspNonce %>" src="/vendor/chartjs/chart.umd.min.js"></script>
+      <script nonce="<%= cspNonce %>" src="/js/site-chart-colors.js?v=<%= encodeURIComponent(assetVersion || "") %>"></script>
       <script nonce="<%= cspNonce %>" src="/vendor/qrcode/qrcode.min.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>

@@ -61,6 +61,7 @@
           <a href="/posts" aria-current="page">Посты</a>
         </nav>
         <div class="posts-account">
+          <span data-site-appearance-slot></span>
           <a href="<%= loginHref(feedHref()) %>" class="posts-sign-in <%= signedIn ? 'hidden' : '' %>">Войти</a>
           <a href="/profile" aria-label="Мой профиль" class="<%= signedIn ? '' : 'hidden' %>"><img src="<%= navAvatar %>" alt="" class="posts-avatar"></a>
         </div>

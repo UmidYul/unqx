@@ -4422,12 +4422,12 @@ Email: ${userEmail}
             datasets: [
               {
                 data: values,
-                borderColor: "#111827",
+                borderColor: window.siteChartColor("series"),
                 borderWidth: 2,
                 tension: 0.25,
                 pointRadius: isSinglePoint ? 3 : 0,
                 pointHoverRadius: 4,
-                pointBackgroundColor: "#111827",
+                pointBackgroundColor: window.siteChartColor("series"),
               },
             ],
           },
@@ -4514,7 +4514,7 @@ Email: ${userEmail}
           type: "line",
           data: {
             labels: viewsByDay.map((item) => item.date),
-            datasets: [{ data: viewsByDay.map((item) => Number(item.value || 0)), borderColor: "#111827", borderWidth: 2, tension: 0.25 }],
+            datasets: [{ data: viewsByDay.map((item) => Number(item.value || 0)), borderColor: window.siteChartColor("series"), borderWidth: 2, tension: 0.25 }],
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
         },
@@ -4538,7 +4538,7 @@ Email: ${userEmail}
           type: "bar",
           data: {
             labels: deviceEntries.map((item) => item[0]),
-            datasets: [{ data: deviceEntries.map((item) => Number(item[1] || 0)), backgroundColor: "#1856b9" }],
+            datasets: [{ data: deviceEntries.map((item) => Number(item[1] || 0)), backgroundColor: window.siteChartColor("accent") }],
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
         },

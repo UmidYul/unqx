@@ -46,5 +46,20 @@ describe("browser canvas colors", () => {
     expect(html).toContain("--unqx-browser-canvas: #0b0e16");
     expect(html).toContain("viewport-fit=cover");
     expect(html).toContain('src="/js/browser-theme.js?v=test" defer');
+    expect(html).not.toContain("/js/site-appearance.js");
+    expect(html).not.toContain("/css/site-appearance.css");
+  });
+
+  test("initializes the global appearance before styles on regular site pages", async () => {
+    const html = await ejs.renderFile(path.join(process.cwd(), "src/views/partials/head.ejs"), {
+      cspNonce: "test-nonce", assetVersion: "test",
+    });
+
+    expect(html).toContain('<script nonce="test-nonce" src="/js/site-appearance.js?v=test"></script>');
+    expect(html.indexOf("/js/site-appearance.js")).toBeLessThan(html.indexOf("/css/base.css"));
+    expect(html).toContain('/css/site-appearance.css?v=test');
+    for (const mode of ["system", "light", "dark"]) {
+      expect(html).toContain(`name="site-appearance" value="${mode}"`);
+    }
   });
 });

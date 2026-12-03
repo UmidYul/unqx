@@ -16,7 +16,7 @@
         {
           label: "Все просмотры",
           data: data.map((item) => item.views),
-          borderColor: "#111827",
+          borderColor: window.siteChartColor("series"),
           backgroundColor: "rgba(17,24,39,0.08)",
           borderWidth: 2.5,
           tension: 0.25,
@@ -50,13 +50,13 @@
             precision: 0,
           },
           grid: {
-            color: "#dddddd",
+            color: window.siteChartColor("grid"),
             borderDash: [3, 3],
           },
         },
         x: {
           grid: {
-            color: "#dddddd",
+            color: window.siteChartColor("grid"),
             borderDash: [3, 3],
           },
         },

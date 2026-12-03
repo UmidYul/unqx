@@ -289,7 +289,7 @@
     const id = String(theme || "default_dark").trim();
     const meta = THEME_META[id] || THEME_META.default_dark;
     const bg = meta.bg || `linear-gradient(90deg, ${meta.fill} 0%, ${meta.fill} 14px, transparent 14px, transparent 100%)`;
-    return `<span class="inline-flex items-center rounded-full border px-2 py-1 text-[11px] font-semibold" style="border-color:${meta.border};color:${meta.text};background:${bg};">${X(meta.label)}</span>`;
+    return `<span class="admin-card-theme-chip inline-flex items-center rounded-full border px-2 py-1 text-[11px] font-semibold" style="border-color:${meta.border};color:${meta.text};background:${bg};">${X(meta.label)}</span>`;
   }
   const I = (name, size = 14) => `<svg class="admin-i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   const statusMeta = {
@@ -1780,7 +1780,7 @@
                   breakdown.basicPlan || 0,
                   breakdown.premiumPlan || 0,
                 ],
-                backgroundColor: ["#111827", "#374151", "#6b7280"],
+                backgroundColor: context => [window.siteChartColor("series")(), "#5c7eab", "#9baabe"][context.dataIndex],
               },
             ],
           },
@@ -1792,7 +1792,7 @@
           type: "bar",
           data: {
             labels: dScore.map((x) => x.range),
-            datasets: [{ data: dScore.map((x) => x.count), backgroundColor: "#111827" }],
+            datasets: [{ data: dScore.map((x) => x.count), backgroundColor: window.siteChartColor("series") }],
           },
           options: {
             responsive: true,
