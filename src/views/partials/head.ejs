@@ -65,9 +65,15 @@
       </button></form>
     </header>
     <fieldset aria-label="Выбор темы">
-      <label><input type="radio" name="site-appearance" value="system">Как на устройстве</label>
-      <label><input type="radio" name="site-appearance" value="light">Светлая</label>
-      <label><input type="radio" name="site-appearance" value="dark">Тёмная</label>
+      <% for (const [mode, label] of [["system", "Как на устройстве"], ["light", "Светлая"], ["dark", "Тёмная"]]) { %>
+        <label class="site-appearance-option">
+          <input class="sr-only" type="radio" name="site-appearance" value="<%= mode %>">
+          <span class="site-appearance-preview site-appearance-preview--<%= mode %>" aria-hidden="true">
+            <span class="site-appearance-check"></span>
+          </span>
+          <span><%= label %></span>
+        </label>
+      <% } %>
     </fieldset>
   </dialog>
 </template>

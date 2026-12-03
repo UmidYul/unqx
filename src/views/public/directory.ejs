@@ -22,30 +22,17 @@
     <main class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6">
       <h1 class="sr-only">Резиденты</h1>
 
-      <form class="mb-4 grid gap-2 rounded-xl border border-neutral-200 bg-white p-3 md:grid-cols-4" method="get"
-        action="/directory" data-snow-ledge>
-        <input name="q" value="<%= f.q %>" placeholder="Поиск по имени, роли, UNQ"
-          class="rounded-lg border border-neutral-200 px-3 py-2 text-sm" />
-        <select name="sector" class="rounded-lg border border-neutral-200 px-3 py-2 text-sm">
-          <option value="all" <%=f.sector==='all' ? 'selected' : '' %>>Все сферы</option>
-          <option value="design" <%=f.sector==='design' ? 'selected' : '' %>>Дизайн</option>
-          <option value="sales" <%=f.sector==='sales' ? 'selected' : '' %>>Продажи</option>
-          <option value="marketing" <%=f.sector==='marketing' ? 'selected' : '' %>>Маркетинг</option>
-          <option value="it" <%=f.sector==='it' ? 'selected' : '' %>>IT</option>
-          <option value="other" <%=f.sector==='other' ? 'selected' : '' %>>Другое</option>
-        </select>
-        <select name="sort" class="rounded-lg border border-neutral-200 px-3 py-2 text-sm">
-          <option value="score" <%=f.sort==='score' ? 'selected' : '' %>>Сортировка: Score</option>
-          <option value="date" <%=f.sort==='date' ? 'selected' : '' %>>Сортировка: Новые</option>
-          <option value="views" <%=f.sort==='views' ? 'selected' : '' %>>Сортировка: Просмотры</option>
-        </select>
-        <button type="submit"
-          class="rounded-lg bg-neutral-900 px-3 py-2 text-sm font-semibold text-white">Показать</button>
+      <form class="public-control directory-search" method="get" action="/directory" role="search" data-snow-ledge>
+        <input type="search" name="q" value="<%= f.q %>" maxlength="80"
+          aria-label="Поиск по имени, роли или UNQ" placeholder="Поиск по имени, роли или UNQ" />
+        <button type="submit" aria-label="Найти">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.1"/><path d="m15.2 15.2 4.3 4.3"/></svg>
+        </button>
       </form>
 
       <% if (!list.length) { %>
         <div class="rounded-xl border border-neutral-200 bg-white px-4 py-10 text-center text-sm text-neutral-500">
-          Ничего не найдено по текущим фильтрам.
+          По этому запросу ничего не найдено.
         </div>
         <% } else { %>
           <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">

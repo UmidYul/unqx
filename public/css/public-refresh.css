@@ -108,23 +108,121 @@ html[data-site-appearance="dark"] .public-site-header {
 }
 .public-refresh .home-latest-post-author-verified { color: var(--pub-accent); }
 .public-refresh .home-post-follow-btn { color: #1856b9; background: #eaf1fb; border-color: #dce7f8; }
-.public-refresh .leaderboard-control-panel { background: #fcfdff !important; border-radius: 21px; }
-.public-refresh[data-route="leaderboard"] .leaderboard-control-panel [role="tab"][aria-selected="true"],
-.public-refresh[data-route="directory"] form[action="/directory"] button[type="submit"] {
-  background: var(--unqx-graphite-gradient) !important;
-  border-color: var(--unqx-graphite-border) !important;
+.public-control {
+  border-radius: 14px;
+  background: var(--site-panel);
+  box-shadow: 0 1px 4px #0d1e3610;
 }
-.public-refresh .leaderboard-podium-card--first {
-  color: #fbfcff;
-  border-color: #474f60 !important;
-  background: linear-gradient(142deg,#363e4c,#1b202b) !important;
+.directory-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  width: min(100%, 580px);
+  margin-bottom: 16px;
+  padding: 4px;
 }
-.public-refresh .leaderboard-podium-card--first :is(.text-neutral-900,.text-neutral-800) { color: #fbfcff !important; }
-.public-refresh .leaderboard-podium-card--first :is(.text-neutral-600,.text-neutral-500) { color: #c7d2e5 !important; }
-.public-refresh .leaderboard-podium-card--first > .inline-flex { color: #f7ddb2; border-color: #e3c89458; background: #ffffff16; }
+.directory-search:focus-within { box-shadow: 0 0 0 2px var(--site-accent); }
+.public-refresh .directory-search input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px 0 13px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--site-ink);
+  font-size: 16px;
+}
+.directory-search input::placeholder { color: var(--site-muted); }
+.public-refresh .directory-search input:focus-visible { outline: none; }
+.directory-search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--site-ink);
+  background: var(--site-control);
+}
+.directory-search button:hover { background: var(--site-accent-surface); color: var(--site-accent); }
+.leaderboard-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.leaderboard-filter { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 4px; }
+.leaderboard-filter a {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  color: var(--site-muted);
+  font-size: 13px;
+  font-weight: 640;
+  white-space: nowrap;
+}
+.leaderboard-filter a:hover { background: var(--site-raised); color: var(--site-ink); }
+.leaderboard-filter a[aria-current] { background: var(--site-accent-surface); color: var(--site-accent); }
+@media (max-width: 560px) {
+  .leaderboard-filter { width: 100%; grid-auto-columns: minmax(0, 1fr); }
+  .leaderboard-filter a { padding-inline: 4px; }
+}
+.leaderboard-podium-card {
+  --podium-ink: var(--site-ink);
+  --podium-muted: var(--site-muted);
+  --podium-accent: var(--site-accent);
+  --podium-tint: var(--site-control);
+  min-width: 0;
+  padding: clamp(12px, 1.3vw, 16px);
+  border-radius: 17px;
+  background: var(--site-panel);
+  color: var(--podium-ink);
+}
+.leaderboard-podium-card--first {
+  --podium-ink: #fbfcff;
+  --podium-muted: #c7d2e5;
+  --podium-accent: #f7ddb2;
+  --podium-tint: #ffffff16;
+  background: linear-gradient(142deg,#363e4c,#1b202b);
+}
+.leaderboard-podium-identity {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  grid-template-rows: minmax(23px, auto) auto;
+  column-gap: 9px;
+  align-items: center;
+}
+.leaderboard-podium-avatar { grid-row: span 2; width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
+.leaderboard-podium-avatar--empty { display: grid; place-items: center; background: var(--podium-tint); color: var(--podium-muted); }
+.leaderboard-podium-name { display: flex; align-items: center; min-width: 0; gap: 5px; font-weight: 680; }
+.leaderboard-podium-name a, .leaderboard-podium-slug { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard-podium-name svg { flex: none; color: var(--podium-muted); }
+.leaderboard-podium-identity a:hover { text-decoration: underline; }
+.leaderboard-podium-slug { grid-column: 2 / -1; color: var(--podium-muted); font-size: 12px; }
+.leaderboard-podium-place {
+  justify-self: end;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--podium-tint);
+  color: var(--podium-accent);
+  font-size: 12px;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard-podium-stats, .leaderboard-podium-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: 12px;
+  color: var(--podium-muted);
+}
+.leaderboard-podium-stats { margin-top: 10px; }
+.leaderboard-podium-stats .leaderboard-views { display: inline-flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 740; color: var(--podium-ink); }
+.leaderboard-podium-footer { margin-top: 6px; }
+.leaderboard-podium-footer strong { color: var(--podium-ink); }
+.leaderboard-podium-share { min-height: 36px; padding-inline: 8px; border-radius: 8px; background: var(--podium-tint); color: var(--podium-accent); font-weight: 620; }
 .leaderboard-views { font-variant-numeric: tabular-nums; }
 .leaderboard-views-track { background: var(--site-control); }
 .leaderboard-views-fill { background: var(--site-accent); }
+.leaderboard-podium-track { height: 4px; margin-top: 5px; border-radius: 5px; overflow: hidden; }
+.leaderboard-podium-track .leaderboard-views-fill { height: 100%; border-radius: inherit; }
 .leaderboard-podium-card--first .leaderboard-views-track { background: #ffffff23; }
 .leaderboard-podium-card--first .leaderboard-views-fill { background: #b6c9e6; }
 .public-refresh[data-route="unqx-leaders"] header {
@@ -133,7 +231,6 @@ html[data-site-appearance="dark"] .public-site-header {
 }
 .public-refresh[data-route="unqx-leaders"] header h1 { color: #f9fbff; }
 .public-refresh[data-route="unqx-leaders"] header p { color: #d2dcea; }
-.public-refresh[data-route="directory"] button[type="submit"] { min-height: 40px; }
 .public-refresh[data-route="directory"] article { color: #253245; }
 .public-refresh[data-route="directory"] article a { color: #1856b9; }
 .public-refresh:is([data-route="login"],[data-route="register"]) main > :is(section, form) {

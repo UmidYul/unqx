@@ -2197,6 +2197,8 @@ router.get(
     }
 
     const q = String(req.query.q || "").trim().slice(0, 80);
+    const linkedSlug = q.match(/^(?:https?:\/\/)?(?:www\.)?unqx\.uz\/([a-z0-9.-]+)\/?(?:[?#].*)?$/i)?.[1];
+    const searchTerm = (linkedSlug || q).toLowerCase();
     const sector = String(req.query.sector || "all").trim().toLowerCase();
     const sort = ["score", "date", "views"].includes(String(req.query.sort || "")) ? String(req.query.sort) : "score";
     const page = Math.max(1, Number(req.query.page || 1) || 1);
@@ -2337,9 +2339,9 @@ router.get(
       }))
       .filter((item) => {
         if (sector !== "all" && item.sector !== sector) return false;
-        if (!q) return true;
+        if (!searchTerm) return true;
         const hay = [item.name, item.role, item.bio, item.slugs.join(" "), item.tags.join(" ")].join(" ").toLowerCase();
-        return hay.includes(q.toLowerCase());
+        return hay.includes(searchTerm);
       })
       .sort((a, b) => {
         if (sort === "views") return b.views - a.views;
