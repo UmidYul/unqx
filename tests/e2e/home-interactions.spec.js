@@ -5,9 +5,9 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3 } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
-    title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: {},
+    title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: null,
     testimonials: [], topWeeklyViews: Array.from({ length: count }, (_, i) => ({
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
@@ -24,7 +24,10 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
       return route.fulfill({ json: { price: 1170000, calculation: { basePrice: 100000, lettersMultiplier: 3, digitsMultiplier: 3, markupPercent: 30, markupAmount: 270000 } } });
     }
     if (url.pathname === "/api/random-free-slug" && random) return random(route);
-    if (url.pathname === "/api/cards/availability" && availability) return availability(route);
+    if (url.pathname === "/api/cards/availability") {
+      if (availability) return availability(route);
+      return route.fulfill({ json: { validFormat: true, available: true, suggestions: [] } });
+    }
     if (url.pathname.startsWith("/api/")) return route.fulfill({ json: { available: true, items: [], suggestions: [] } });
     const file = path.join(process.cwd(), "public", url.pathname);
     try { await fs.access(file); return await route.fulfill({ path: file }); } catch { return route.abort(); }
@@ -49,6 +52,62 @@ async function setCombination(page, letters, digits) {
   await page.locator("#calc-letters").fill(letters);
   await page.locator("#calc-digits").fill(digits);
 }
+
+test("animates the current admin headline without replacing its text or changing its height", async ({ page }) => {
+  const tagline = "Новый год уже близок 🎄 & 2027";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
+    window.headlineFrames = [];
+    const observer = new MutationObserver(() => {
+      const layer = document.querySelector(".home-hero-title-symbols");
+      if (!layer) return;
+      const title = layer.parentElement;
+      const symbols = layer.textContent;
+      if (window.headlineFrames.at(-1)?.symbols !== symbols) {
+        window.headlineFrames.push({ symbols, height: title.getBoundingClientRect().height, hidden: layer.getAttribute("aria-hidden") });
+      }
+    });
+    observer.observe(document, { childList: true, characterData: true, subtree: true });
+  });
+  await openHome(page, { tagline });
+  const title = page.locator("[data-hero-title]");
+  await expect.poll(() => page.evaluate(() => window.headlineFrames.length)).toBeGreaterThan(1);
+  await expect(title).toHaveAccessibleName(tagline);
+  await expect(title.locator(".home-hero-title-symbols")).toHaveCount(0);
+  await expect(title).toHaveText(tagline);
+  const height = await title.evaluate((element) => element.getBoundingClientRect().height);
+  const frames = await page.evaluate(() => window.headlineFrames);
+  expect(frames.every((frame) => frame.hidden === "true" && Math.abs(frame.height - height) < 1)).toBe(true);
+});
+
+test("moves the check gradient in both themes and respects reduced motion", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page);
+  const button = page.getByRole("button", { name: "Проверить", exact: true });
+  const surface = () => button.evaluate((element) => {
+    const style = getComputedStyle(element, "::before");
+    return { gradient: style.backgroundImage, animation: style.animationName, transform: style.transform };
+  });
+
+  const light = await surface();
+  expect(light.animation).toBe("home-check-gradient");
+  expect(light.gradient).toContain("linear-gradient");
+  await expect.poll(async () => (await surface()).transform).not.toBe(light.transform);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-site-appearance", "dark");
+  const dark = await surface();
+  expect(dark.gradient).not.toBe(light.gradient);
+  expect(dark.animation).toBe("home-check-gradient");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect.poll(async () => (await surface()).animation).toBe("none");
+  await expect(page.locator("[data-hero-title]")).not.toHaveClass(/is-scrambling/);
+  await page.locator("#home-slug-input").fill("JCH843");
+  await button.click();
+  await expect(page.locator("#home-slug-status-text")).toContainText("JCH843");
+});
 
 test("smoothly forms the server price and combination without waiting for recommendations", async ({ page }) => {
   const gate = priceGate();
