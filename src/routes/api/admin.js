@@ -8,7 +8,7 @@ const { fromZonedTime, toZonedTime } = require("date-fns-tz");
 const { Prisma } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
 
-const { prisma } = require("../../db/prisma");
+const { prisma, prismaPool } = require("../../db/prisma");
 const { env } = require("../../config/env");
 const { requireAdminApi, requireStaffApi } = require("../../middleware/auth");
 const { asyncHandler } = require("../../middleware/async");
@@ -180,6 +180,7 @@ const { getManySettings, setSettingsBatch } = require("../../services/platform-s
 const {
   MONTHS, listSubscriptions, lookupSubscriptionUsers, countInactiveSubscriptionThemes, changeSubscription, lockSubscriptionOwner,
 } = require("../../services/admin-subscriptions");
+const { ensureAdminSubscriptionStorage } = require("../../services/admin-subscription-storage");
 
 const { applySubscriptionAppearance } = require("../../services/subscription");
 
@@ -2545,7 +2546,21 @@ router.use((req, res, next) => {
   next();
 });
 
-router.get("/subscriptions", requireAdminApi, asyncHandler(async (req, res) => {
+const requireSubscriptionStorage = asyncHandler(async (_req, res, next) => {
+  try {
+    await ensureAdminSubscriptionStorage(prismaPool);
+  } catch (error) {
+    console.error("[admin] subscription storage initialization failed", error);
+    res.status(503).json({
+      error: "Хранилище подписок недоступно. Повторите попытку. Если ошибка сохраняется, проверьте миграцию 109 на сервере.",
+      code: "SUBSCRIPTION_STORAGE_UNAVAILABLE",
+    });
+    return;
+  }
+  next();
+});
+
+router.get("/subscriptions", requireAdminApi, requireSubscriptionStorage, asyncHandler(async (req, res) => {
   const status = ["active", "expiring", "ended"].includes(req.query.status) ? req.query.status : "all";
   const page = Math.min(4000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
   res.set("Cache-Control", "no-store");
@@ -2562,7 +2577,7 @@ router.get("/subscriptions/theme-reset", requireAdminApi, asyncHandler(async (_r
   res.json({ count: await countInactiveSubscriptionThemes(prisma) });
 }));
 
-router.post("/subscriptions/actions", requireAdminApi, asyncHandler(async (req, res) => {
+router.post("/subscriptions/actions", requireAdminApi, requireSubscriptionStorage, asyncHandler(async (req, res) => {
   const { id, action, userId, months, expectedEnd, expectedCount } = req.body || {};
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const reset = action === "reset_themes";

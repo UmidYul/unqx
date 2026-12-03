@@ -25,4 +25,4 @@ if (env.NODE_ENV !== "production") {
   globalForPrisma.prismaPoolGlobal = prismaPool;
 }
 
-module.exports = { prisma };
+module.exports = { prisma, prismaPool };

@@ -67,8 +67,11 @@
       headers: { "Content-Type": "application/json", "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content || "" },
       body: JSON.stringify(payload),
     } : {});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Не удалось выполнить действие.");
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data) {
+      const message = response.status === 500 ? null : data?.error;
+      throw new Error(message || (payload ? "Не удалось выполнить действие с подпиской." : "Не удалось загрузить подписки. Повторите попытку."));
+    }
     return data;
   }
 
