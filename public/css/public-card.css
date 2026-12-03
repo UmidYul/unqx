@@ -275,10 +275,8 @@ body[data-card-theme="looney_tunes"] .nav-search-button:hover {
   --theme-button-primary-bg: #fcd116;
   --theme-button-primary-text: #111111;
   --theme-button-secondary-bg: #fff7d6;
-  border: 3px solid #111111 !important;
   background: #ffffff !important;
   color: #111111 !important;
-  box-shadow: 5px 5px 0 #111111 !important;
 }
 
 @keyframes looney-bg-pulse {
@@ -2528,7 +2526,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   transform: scale(1.03);
 }
 
-[data-card-theme="venom_symbiote"] .unq-follow-dialog,
 [data-card-theme="venom_symbiote"] .unq-follow-row {
   border-color: rgba(0, 240, 255, 0.42) !important;
 }
@@ -2710,7 +2707,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   transform: translate(-1px, -1px) rotate(-1deg);
 }
 
-[data-card-theme="graffiti"] .unq-follow-dialog,
 [data-card-theme="graffiti"] .unq-follow-row {
   background: rgba(0, 0, 0, 0.84) !important;
   border-color: #EC4899 !important;
@@ -3309,7 +3305,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   box-shadow: 0 8px 20px rgba(230, 161, 65, 0.4) !important;
 }
 
-[data-card-theme="egypt_nile"] .unq-follow-dialog,
 [data-card-theme="egypt_nile"] .unq-follow-row {
   background: rgba(26, 54, 93, 0.92) !important;
   border-color: #E6A141 !important;
@@ -3409,7 +3404,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   box-shadow: 2px 2px 0 #1E1E1E !important;
 }
 
-[data-card-theme="kawaii_kitty"] .unq-follow-dialog,
 [data-card-theme="kawaii_kitty"] .unq-follow-row {
   background: #FFFFFF !important;
   border-color: #1E1E1E !important;
@@ -3839,74 +3833,47 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  padding:
-    max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  height: 100dvh;
+  display: grid;
+  background: var(--unqx-browser-initial-bg, #fff);
 }
 
 .unq-follow-dialog[hidden] {
   display: none;
 }
 
-.unq-follow-dialog-backdrop {
-  position: absolute;
-  inset: 0;
-  border: 0;
-  background: rgba(9, 9, 11, 0.8);
-  cursor: pointer;
-}
-
 .unq-follow-dialog-card {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 640px);
-  max-height: min(82vh, 760px);
-  max-height: min(760px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px));
-  margin: auto;
   min-height: 0;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   overflow: hidden;
-  border-radius: var(--theme-card-radius, 28px);
-  border: 2px solid var(--theme-border, var(--theme-accent-color, #000000)) !important;
   background: var(--theme-card-bg, var(--follow-dialog-bg, #ffffff));
-  -webkit-backdrop-filter: var(--follow-dialog-filter, blur(10px));
-  backdrop-filter: var(--follow-dialog-filter, blur(10px));
-  box-shadow: var(--follow-dialog-shadow, 0 36px 90px rgba(15, 23, 42, 0.24));
   color: var(--theme-text-primary, var(--theme-name-color, #111827));
   font-family: var(--theme-font-family, inherit);
 }
 
-.unq-follow-dialog-head,
-.unq-follow-dialog-foot {
+.unq-follow-dialog-card:focus { outline: none; }
+
+.unq-follow-dialog-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px 22px;
+  width: min(100%, 640px);
+  margin-inline: auto;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
 }
 
 .unq-follow-dialog-foot {
+  display: grid;
   justify-content: center;
-  padding-top: 0;
-}
-
-.unq-follow-dialog-kicker {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--theme-text-secondary, var(--theme-role-color, #6b7280));
+  margin-top: 12px;
 }
 
 .unq-follow-dialog-title {
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 22px;
   font-weight: 800;
   color: var(--theme-text-primary, var(--theme-name-color, #111827));
@@ -3916,17 +3883,19 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border: 2px solid var(--theme-border, var(--theme-button-secondary-border, #000000));
-  border-radius: 9999px;
-  background: var(--theme-button-secondary-bg, var(--follow-dialog-control-bg, #f9fafb));
-  color: var(--theme-button-secondary-text, var(--theme-text-primary, #111827));
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
 }
 
+.unq-follow-dialog-close:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
 .unq-follow-dialog-error {
-  padding: 14px 22px 0;
+  padding: 8px 0;
   font-size: 13px;
   font-weight: 600;
   color: #b91c1c;
@@ -3937,8 +3906,10 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 0 22px 18px;
+  padding: 2px 16px calc(16px + env(safe-area-inset-bottom));
 }
+
+.unq-follow-dialog-content { max-width: 608px; margin-inline: auto; }
 
 .unq-follow-list {
   display: grid;
@@ -4055,10 +4026,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 }
 
 .unq-follow-dialog-empty {
-  border: 1px dashed var(--follow-dialog-line, #d1d5db);
-  border-radius: 20px;
-  background: var(--follow-dialog-item-bg, #f8fafc);
-  padding: 28px 16px;
+  padding: 24px 0;
   text-align: center;
   font-size: 14px;
   color: var(--theme-text-secondary, var(--follow-dialog-muted, #6b7280));
@@ -4082,10 +4050,7 @@ body[data-card-theme="olympic_gold"],
 body[data-card-theme="serpent_scale"],
 body[data-card-theme^="color_"] {
   --follow-dialog-bg: rgba(26, 11, 54, 0.95);
-  --follow-dialog-filter: blur(14px);
-  --follow-dialog-shadow: 0 36px 90px rgba(4, 2, 16, 0.55);
   --follow-dialog-line: rgba(241, 234, 255, 0.12);
-  --follow-dialog-item-bg: rgba(255, 255, 255, 0.07);
   --follow-dialog-control-bg: rgba(255, 255, 255, 0.08);
   --follow-dialog-title: #ffffff;
   --follow-dialog-text: #f1eaff;
@@ -4109,10 +4074,7 @@ body[data-card-theme="alpine_ski"],
 body[data-card-theme="anime_blush"],
 body[data-card-theme="cheetah_spots"] {
   --follow-dialog-bg: #ffffff;
-  --follow-dialog-filter: none;
-  --follow-dialog-shadow: 0 36px 90px rgba(15, 23, 42, 0.2);
   --follow-dialog-line: rgba(17, 24, 39, 0.1);
-  --follow-dialog-item-bg: rgba(248, 250, 252, 0.92);
   --follow-dialog-control-bg: #f9fafb;
   --follow-dialog-title: #111827;
   --follow-dialog-text: #111827;
@@ -4124,7 +4086,6 @@ body[data-card-theme="cheetah_spots"] {
 [data-follow-dialog-portal][data-card-theme] {
   --follow-dialog-bg: var(--theme-card-bg, #ffffff);
   --follow-dialog-line: var(--theme-border, var(--theme-accent-color, #000000));
-  --follow-dialog-item-bg: var(--theme-surface-bg, color-mix(in srgb, var(--theme-card-bg, #ffffff) 84%, transparent));
   --follow-dialog-control-bg: var(--theme-button-secondary-bg, var(--theme-surface-bg, #ffffff));
   --follow-dialog-title: var(--theme-text-primary, var(--theme-name-color, #111827));
   --follow-dialog-text: var(--theme-text-primary, var(--theme-name-color, #111827));
@@ -12567,10 +12528,7 @@ body[data-card-theme="galaxy"] {
   --theme-badge-border: 1px solid rgba(0, 229, 255, 0.42);
   --theme-badge-text: #061123;
   --follow-dialog-bg: rgba(26, 11, 54, 0.95);
-  --follow-dialog-filter: blur(14px);
-  --follow-dialog-shadow: 0 0 10px rgba(0, 229, 255, 0.32), 0 36px 90px rgba(4, 2, 16, 0.62);
   --follow-dialog-line: rgba(0, 229, 255, 0.2);
-  --follow-dialog-item-bg: rgba(255, 255, 255, 0.07);
   --follow-dialog-control-bg: rgba(255, 255, 255, 0.08);
   --follow-dialog-title: #ffffff;
   --follow-dialog-text: #f1eaff;
@@ -13476,11 +13434,6 @@ body[data-card-theme="color_pink"] {
   box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
 }
 
-[data-card-theme="galaxy"] .unq-follow-dialog-kicker,
-[data-card-theme="galaxy"] .unq-follow-dialog-close {
-  color: #ffffff;
-}
-
 [data-card-theme="galaxy"] .unq-follow-dialog-more {
   border-color: rgba(0, 229, 255, 0.26);
   background: rgba(26, 11, 54, 0.62);
@@ -13489,8 +13442,7 @@ body[data-card-theme="color_pink"] {
   backdrop-filter: blur(10px);
 }
 
-[data-card-theme="galaxy"] .unq-follow-dialog-more:hover,
-[data-card-theme="galaxy"] .unq-follow-dialog-close:hover {
+[data-card-theme="galaxy"] .unq-follow-dialog-more:hover {
   border-color: rgba(0, 229, 255, 0.5);
   box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
 }
@@ -14770,27 +14722,6 @@ body[data-card-theme] main.private-card-screen {
     padding: 4px 12px;
     font-size: 12px;
     line-height: 1.2;
-  }
-
-  .unq-follow-dialog-card {
-    width: 100%;
-    max-height: calc(100vh - 16px);
-    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
-    border-radius: 24px;
-  }
-
-  .unq-follow-dialog {
-    align-items: center;
-    padding: 8px 8px 12px;
-    padding:
-      max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  }
-
-  .unq-follow-dialog-head,
-  .unq-follow-dialog-foot,
-  .unq-follow-dialog-body {
-    padding-left: 16px;
-    padding-right: 16px;
   }
 }
 
@@ -17479,7 +17410,6 @@ body[data-card-theme="codex_da_vinci"] .nav-search-button:hover {
 }
 
 [data-card-theme="codex_da_vinci"] .unq-follow-dialog-card {
-  border: 1px solid rgba(197, 168, 128, 0.42) !important;
   background: #1e1e24 !important;
   color: #dfd0b8 !important;
 }

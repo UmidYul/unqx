@@ -13,6 +13,7 @@
   }
 
   const editorPreview = payload.editorPreview === "draft" || payload.editorPreview === "published";
+  const cardLayout = host.closest("#public-card-layout");
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');
   const slugSearchForm = document.getElementById("card-slug-search-form");
   const slugSearchInput = document.getElementById("card-slug-search-input");
@@ -186,9 +187,7 @@
   followDialogPortal.setAttribute("data-follow-dialog-portal", "");
   document.body.appendChild(followDialogPortal);
 
-  let followDialogScrollTop = 0;
-  let followDialogLastFocused = null;
-  let followDialogWasOpen = false;
+  let followDialogRequest = null;
 
   function getCsrfToken() {
     return csrfMeta instanceof HTMLMetaElement ? String(csrfMeta.getAttribute("content") || "") : "";
@@ -320,14 +319,15 @@
   }
 
   function syncFollowDialogBodyLock() {
-    document.body.classList.toggle("modal-open", Boolean(state.followDialog?.open));
+    const open = state.followDialog.open;
+    document.body.classList.toggle("modal-open", open);
+    cardLayout?.toggleAttribute("inert", open);
   }
 
   function syncFollowDialogPortal(root) {
-    const currentDialogBody = followDialogPortal.querySelector(".unq-follow-dialog-body");
-    if (currentDialogBody instanceof HTMLElement) {
-      followDialogScrollTop = currentDialogBody.scrollTop;
-    }
+    const previousDialog = followDialogPortal.querySelector("[data-follows-dialog]:not([hidden])");
+    const scrollTop = previousDialog?.querySelector(".unq-follow-dialog-body")?.scrollTop || 0;
+    const shouldFocusDialog = state.followDialog.open && (!previousDialog || previousDialog.contains(document.activeElement));
 
     if (root instanceof HTMLElement) {
       const themeKey = String(root.getAttribute("data-card-theme") || "").trim();
@@ -346,29 +346,18 @@
     const nextDialog = root instanceof HTMLElement ? root.querySelector("[data-follows-dialog]") : null;
     if (!(nextDialog instanceof HTMLElement)) {
       followDialogPortal.replaceChildren();
-      followDialogWasOpen = false;
       return;
     }
 
-    const shouldFocusDialog = Boolean(state.followDialog?.open) && !followDialogWasOpen;
     followDialogPortal.replaceChildren(nextDialog);
 
     const nextDialogBody = followDialogPortal.querySelector(".unq-follow-dialog-body");
     if (nextDialogBody instanceof HTMLElement) {
-      nextDialogBody.scrollTop = followDialogScrollTop;
+      nextDialogBody.scrollTop = scrollTop;
     }
 
-    followDialogWasOpen = Boolean(state.followDialog?.open);
-
-    if (!shouldFocusDialog) {
-      return;
-    }
-
-    const nextDialogCard = followDialogPortal.querySelector(".unq-follow-dialog-card");
-    if (nextDialogCard instanceof HTMLElement) {
-      window.requestAnimationFrame(() => {
-        nextDialogCard.focus({ preventScroll: true });
-      });
+    if (shouldFocusDialog) {
+      nextDialog.querySelector(".unq-follow-dialog-card")?.focus({ preventScroll: true });
     }
   }
 
@@ -536,7 +525,7 @@
     syncFollowDialogBodyLock();
     syncAvatarFallback(root);
     initProfileMusic(root);
-    scrollToWallHashTarget();
+    if (!state.followDialog.open) scrollToWallHashTarget();
     return root;
   }
 
@@ -894,6 +883,9 @@
   }
 
   async function loadFollowDialog(options = {}) {
+    followDialogRequest?.abort();
+    const request = new AbortController();
+    followDialogRequest = request;
     const append = Boolean(options.append);
     const type = state.followDialog?.type === "followers" ? "followers" : "following";
     const currentPage = Math.max(1, Number(state.followDialog?.pagination?.page || 1));
@@ -912,7 +904,9 @@
     try {
       const { response, data } = await requestJson(
         `/api/cards/${encodeURIComponent(state.slug)}/follows?type=${encodeURIComponent(type)}&page=${encodeURIComponent(String(nextPage))}`,
+        { signal: request.signal },
       );
+      if (request.signal.aborted) return;
       if (!response.ok) {
         state.followDialog = {
           ...state.followDialog,
@@ -945,18 +939,19 @@
       }
       renderCard();
     } catch {
+      if (request.signal.aborted) return;
       state.followDialog = {
         ...state.followDialog,
         loading: false,
         error: "Не удалось загрузить список",
       };
       renderCard();
+    } finally {
+      if (followDialogRequest === request) followDialogRequest = null;
     }
   }
 
   function openFollowDialog(type) {
-    followDialogLastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    followDialogScrollTop = 0;
     state.followDialog = {
       ...state.followDialog,
       open: true,
@@ -967,21 +962,16 @@
   }
 
   function closeFollowDialog() {
-    const focusTarget = followDialogLastFocused;
+    followDialogRequest?.abort();
+    const type = state.followDialog.type;
     state.followDialog = {
       ...state.followDialog,
       open: false,
       loading: false,
       error: "",
     };
-    followDialogLastFocused = null;
-    followDialogScrollTop = 0;
     renderCard();
-    if (focusTarget instanceof HTMLElement) {
-      window.requestAnimationFrame(() => {
-        focusTarget.focus();
-      });
-    }
+    host.querySelector(`[data-follow-open="${type}"]`)?.focus({ preventScroll: true });
   }
 
   async function requestJson(url, options = {}, allowRetry = true) {

@@ -5824,23 +5824,20 @@
           <div>© ${esc(viewsLabel)}</div>
           <div>${footBrandingLabel}</div>
         </div>
-        <div class="unq-follow-dialog${followDialog.open ? " is-open" : ""}" data-follows-dialog ${followDialog.open ? "" : "hidden"}>
-          <button type="button" class="unq-follow-dialog-backdrop" data-follow-close aria-label="Закрыть список"></button>
+        <div class="unq-follow-dialog" data-follows-dialog ${followDialog.open ? "" : "hidden"}>
           <div class="unq-follow-dialog-card" role="dialog" aria-modal="true" aria-label="${esc(followDialog.title)}" tabindex="-1">
             <div class="unq-follow-dialog-head">
-              <div>
-                <p class="unq-follow-dialog-kicker">UNQX</p>
-                <h3 class="unq-follow-dialog-title">${esc(followDialog.title)}</h3>
-              </div>
+              <h3 class="unq-follow-dialog-title">${esc(followDialog.title)}</h3>
               <button type="button" class="unq-follow-dialog-close" data-follow-close aria-label="Закрыть">
-                <span aria-hidden="true">&times;</span>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                  <path d="m4 4 16 16M20 4 4 20" />
+                </svg>
               </button>
             </div>
-            ${followDialog.error ? `<div class="unq-follow-dialog-error">${esc(followDialog.error)}</div>` : ""}
-            <div class="unq-follow-dialog-body">
-              ${followDialog.loading
-                ? '<div class="unq-follow-dialog-empty">Загрузка списка...</div>'
-                : followDialog.items.length
+            <div class="unq-follow-dialog-body" aria-busy="${followDialog.loading}">
+              <div class="unq-follow-dialog-content">
+                ${followDialog.error ? `<p class="unq-follow-dialog-error" role="alert">${esc(followDialog.error)}</p>` : ""}
+                ${followDialog.items.length
                   ? `<div class="unq-follow-list">
                       ${followDialog.items.map((item) => {
                         const busy = busyFollowSlugs.has(item.primarySlug);
@@ -5883,11 +5880,12 @@
                         `;
                       }).join("")}
                     </div>`
-                  : '<div class="unq-follow-dialog-empty">Список пока пуст.</div>'}
+                  : followDialog.loading || followDialog.error ? "" : '<p class="unq-follow-dialog-empty">Список пока пуст.</p>'}
+                ${followDialog.pagination.hasMore
+                  ? `<div class="unq-follow-dialog-foot"><button type="button" class="unq-follow-dialog-more" data-follow-load-more${followDialog.loading ? " disabled" : ""}>Показать ещё</button></div>`
+                  : ""}
+              </div>
             </div>
-            ${followDialog.pagination.hasMore
-              ? '<div class="unq-follow-dialog-foot"><button type="button" class="unq-follow-dialog-more" data-follow-load-more>Показать ещё</button></div>'
-              : ""}
           </div>
         </div>
       </div>

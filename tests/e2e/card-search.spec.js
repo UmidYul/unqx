@@ -60,6 +60,12 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes
       const dialog = page.getByRole("dialog", { name: title });
       const rows = dialog.getByRole("article");
       await expect(rows).toHaveCount(2);
+      expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 720 });
+      await expect(dialog.getByText("UNQX", { exact: true })).toHaveCount(0);
+      const close = dialog.getByRole("button", { name: "Закрыть", exact: true });
+      await expect(close).toHaveCSS("border-top-width", "0px");
+      await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(close.locator("svg")).toHaveCSS("width", "28px");
       const row = rows.first();
       const name = row.getByRole("link", { name: "Резидент с очень длинным именем" });
       const badge = row.getByRole("img", { name: "Подтверждённый профиль" });
@@ -81,10 +87,60 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes
       expect(addressBox.y - (nameBox.y + nameBox.height)).toBeCloseTo(2, 0);
       expect(addressBox.x).toBe(nameBox.x);
       expect(badgeBox.x + badgeBox.width).toBeLessThan(actionBox.x);
-      await dialog.getByRole("button", { name: "Закрыть", exact: true }).click();
+      await close.click();
+      await expect(page.locator(`[data-follow-open="${type}"]`)).toBeFocused();
     }
   });
 }
+
+test("keeps the full-screen list stable while loading, closing and adding results", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openCard(page, (route) => route.fulfill({ json: { items: [] } }));
+  const pending = new Map();
+  await page.route("**/api/cards/ABC123/follows?*", (route) => new Promise((done) => {
+    const { searchParams } = new URL(route.request().url());
+    const key = `${searchParams.get("type")}:${searchParams.get("page")}`;
+    pending.set(key, (items, hasMore = false) => route.fulfill({
+      json: { items, pagination: { page: Number(searchParams.get("page")), hasMore } },
+    }).catch(() => {}).finally(done));
+  }));
+
+  await page.locator('[data-follow-open="followers"]').click();
+  const followers = page.getByRole("dialog", { name: "Подписчики" });
+  await expect.poll(() => pending.has("followers:1")).toBe(true);
+  await expect(followers.locator(".unq-follow-dialog-body")).toHaveAttribute("aria-busy", "true");
+  await expect(followers.locator(".unq-follow-dialog-empty")).toHaveCount(0);
+  await expect(page.locator("#public-card-layout")).toHaveAttribute("inert", "");
+  await page.keyboard.press("Escape");
+  await expect(followers).toBeHidden();
+  await expect(page.locator("#public-card-layout")).not.toHaveAttribute("inert", "");
+
+  await page.locator('[data-follow-open="following"]').click();
+  const following = page.getByRole("dialog", { name: "Подписки" });
+  const body = following.locator(".unq-follow-dialog-body");
+  await expect.poll(() => pending.has("following:1")).toBe(true);
+  await pending.get("followers:1")([{ name: "Устаревший ответ", primarySlug: "OLD123" }]);
+  const items = Array.from({ length: 20 }, (_, index) => ({
+    name: `Резидент ${index}`, primarySlug: `ABC${String(index).padStart(3, "0")}`,
+  }));
+  await pending.get("following:1")(items, true);
+  await expect(following.getByRole("article")).toHaveCount(20);
+  await expect(followers).toBeHidden();
+  expect(await body.evaluate((element) => element.scrollTop)).toBe(0);
+
+  await following.getByRole("button", { name: "Показать ещё" }).click();
+  await expect.poll(() => pending.has("following:2")).toBe(true);
+  await expect(following.getByRole("article")).toHaveCount(20);
+  await expect(following.getByRole("button", { name: "Показать ещё" })).toBeDisabled();
+  const scrollTop = await body.evaluate((element) => element.scrollTop);
+  expect(scrollTop).toBeGreaterThan(0);
+  await pending.get("following:2")([{ name: "Новый резидент", primarySlug: "NEW001" }]);
+  await expect(following.getByRole("article")).toHaveCount(21);
+  expect(await body.evaluate((element) => element.scrollTop)).toBe(scrollTop);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  expect(await following.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 900 });
+});
 
 test("starts lookup immediately on the sixth character and does not duplicate it on submit", async ({ page }) => {
   await openCard(page, (route) => route.fulfill({
