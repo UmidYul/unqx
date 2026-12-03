@@ -2,6 +2,7 @@ const { randomUUID } = require("node:crypto");
 const request = require("supertest");
 
 const runIntegration = process.env.INTEGRATION_RUN === "1";
+const SESSION_COOKIE_NAME = runIntegration ? require("../../src/utils/cookies").SESSION_COOKIE_NAME : null;
 const createApp = runIntegration ? require("../../src/app").createApp : null;
 const prisma = runIntegration ? require("../../src/db/prisma").prisma : null;
 const describeIntegration = runIntegration ? describe : describe.skip;
@@ -56,11 +57,11 @@ async function findAvailableSlug(app, excludeSlug = "") {
 
 function extractSessionSid(setCookieHeader) {
   const cookies = Array.isArray(setCookieHeader) ? setCookieHeader : [];
-  const sessionCookie = cookies.find((item) => typeof item === "string" && item.startsWith("unqx.sid="));
+  const sessionCookie = cookies.find((item) => typeof item === "string" && item.startsWith(`${SESSION_COOKIE_NAME}=`));
   if (!sessionCookie) return "";
 
   const firstChunk = sessionCookie.split(";")[0] || "";
-  const encoded = firstChunk.slice("unqx.sid=".length);
+  const encoded = firstChunk.slice(SESSION_COOKIE_NAME.length + 1);
   const decoded = decodeURIComponent(encoded);
   if (decoded.startsWith("s:")) {
     const dotIndex = decoded.lastIndexOf(".");

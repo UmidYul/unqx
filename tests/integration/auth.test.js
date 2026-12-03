@@ -1,17 +1,18 @@
 const request = require("supertest");
 
 const runIntegration = process.env.INTEGRATION_RUN === "1";
+const SESSION_COOKIE_NAME = runIntegration ? require("../../src/utils/cookies").SESSION_COOKIE_NAME : null;
 const createApp = runIntegration ? require("../../src/app").createApp : null;
 const prisma = runIntegration ? require("../../src/db/prisma").prisma : null;
 const describeIntegration = runIntegration ? describe : describe.skip;
 
 function extractSessionSid(setCookieHeader) {
   const cookies = Array.isArray(setCookieHeader) ? setCookieHeader : [];
-  const sessionCookie = cookies.find((item) => typeof item === "string" && item.startsWith("unqx.sid="));
+  const sessionCookie = cookies.find((item) => typeof item === "string" && item.startsWith(`${SESSION_COOKIE_NAME}=`));
   if (!sessionCookie) return "";
 
   const firstChunk = sessionCookie.split(";")[0] || "";
-  const encoded = firstChunk.slice("unqx.sid=".length);
+  const encoded = firstChunk.slice(SESSION_COOKIE_NAME.length + 1);
   const decoded = decodeURIComponent(encoded);
   if (decoded.startsWith("s:")) {
     const dotIndex = decoded.lastIndexOf(".");
@@ -43,6 +44,21 @@ describeIntegration("integration auth smoke", () => {
 
     expect(response.status).toBe(302);
     expect(response.headers.location).toContain("/login?next=%2Fprofile");
+  });
+
+  test("serves global stats without initializing a guest session", async () => {
+    const app = createApp();
+    const routes = ["/api/cards/slug-counter", "/api/cards/slug-pricing-config", "/api/public/live-stats"];
+    for (const route of routes) {
+      const response = await request(app).get(route);
+      expect(response.status).toBe(200);
+      expect(response.headers["set-cookie"]).toBeUndefined();
+      expect(response.headers["cache-control"]).toContain("no-store");
+    }
+
+    const loginPage = await request(app).get("/login");
+    expect(extractSessionSid(loginPage.headers["set-cookie"])).toBeTruthy();
+    expect(loginPage.text).toMatch(/name="csrf-token"\s+content="[a-f0-9]{64}"/);
   });
 
   test("clears stale user session on /profile and breaks redirect loop", async () => {

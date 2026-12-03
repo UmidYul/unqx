@@ -1258,11 +1258,13 @@ router.post(
 router.get(
   "/slug-counter",
   asyncHandler(async (_req, res) => {
-    const taken = await getTakenSlugsSet();
-    const configuredTotal = await getSetting("platform_total_slugs", env.SLUG_TOTAL_LIMIT);
+    const [taken, configuredTotal] = await Promise.all([
+      withMissingTableFallback("Slug", 0, () => prisma.slug.count({ where: { status: { not: "free" } } })),
+      getSetting("platform_total_slugs", env.SLUG_TOTAL_LIMIT),
+    ]);
     const total = resolveSlugTotalLimit(configuredTotal, env.SLUG_TOTAL_LIMIT);
     res.json({
-      taken: taken.size,
+      taken,
       total,
     });
   }),

@@ -36,6 +36,14 @@ const { getManySettings } = require("./services/platform-settings");
 const { randomFreeSlugApiRouter } = require("./routes/api/random-free-slug-router");
 const { prisma } = require("./db/prisma");
 
+// These reads never consult the current user or expose a CSRF token.
+const SESSION_FREE_READS = new Set([
+  "/api/cards/slug-counter",
+  "/api/cards/slug-pricing-config",
+  "/api/cards/official-unq-public-config",
+  "/api/public/live-stats",
+]);
+
 const USER_ACTIVITY_TOUCH_INTERVAL_MS = 60 * 1000;
 
 function getFirstHeaderValue(value) {
@@ -65,7 +73,7 @@ async function touchUserActivity(req, userSession) {
     await prisma.$executeRaw`
       UPDATE users
       SET
-        last_seen_at = ${new Date(now)},
+        last_seen_at = GREATEST(last_seen_at, ${new Date(now)}),
         last_login_at = COALESCE(last_login_at, ${new Date(now)})
       WHERE id = ${userId}
     `;
@@ -438,7 +446,8 @@ function createApp() {
       path.startsWith("/uploads/") ||
       path === "/favicon.ico";
     const isHtmlPageRequest = acceptsHtml && !isStaticAssetRequest && !path.startsWith("/api/");
-    const csrfToken = ensureCsrfToken(req);
+    const publicRead = (req.method === "GET" || req.method === "HEAD") && SESSION_FREE_READS.has(path);
+    const csrfToken = publicRead ? req.session?.csrfToken || "" : ensureCsrfToken(req);
 
     res.locals.adminSession = getAdminSession(req);
     res.locals.userSession = getUserSession(req);
@@ -470,9 +479,8 @@ function createApp() {
       res.vary("Cookie");
     }
 
-    touchUserActivity(req, res.locals.userSession).finally(() => {
-      next();
-    });
+    void touchUserActivity(req, res.locals.userSession);
+    next();
   });
 
   app.use("/api", (req, res, next) => {
