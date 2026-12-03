@@ -143,9 +143,9 @@
 }
 
 .posts-menu { position: relative; flex: none; }
-.posts-menu summary { width: 46px; height: 29px; list-style: none; }
+.posts-menu summary { width: 64px; height: 32px; list-style: none; }
 .posts-menu summary::-webkit-details-marker { display: none; }
-.posts-menu-logo { display: block; width: 38px; height: 15px; object-fit: contain; }
+.posts-menu-logo { display: block; width: 57px; height: 23px; object-fit: contain; }
 
 .posts-menu-links {
   position: absolute;
@@ -192,7 +192,7 @@
 .posts-reaction.is-liked .posts-icon { fill: currentColor; }
 .posts-reaction:disabled, .posts-primary:disabled { opacity: .55; }
 
-.posts-page :is(.posts-open, .posts-comment-preview, .posts-reply-link, .posts-pagination a) {
+.posts-page :is(.posts-open, .posts-comment-preview, .posts-pagination a) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -246,10 +246,8 @@
 .posts-reply { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 9px; padding: 13px 0 8px; }
 .posts-reply + .posts-reply { border-top: 1px solid #edf0f4; }
 .posts-reply > .posts-avatar { width: 32px; height: 32px; font-size: 12px; }
-.posts-reply header { display: flex; justify-content: space-between; align-items: baseline; gap: 9px; }
-.posts-reply header time { flex: none; }
 .posts-reply p { margin-top: 4px; font-size: 14px; line-height: 1.42; }
-.posts-reply-link { min-height: 34px; }
+.posts-comment-time { display: block; margin-top: 5px; }
 
 .posts-comment-form {
   display: grid;
@@ -315,8 +313,8 @@
   .posts-identity :is(time, .posts-handle) { font-size: 11px; }
   .posts-item-text { font-size: 14px; }
   .posts-reactions { gap: 3px; }
-  .posts-page :is(.posts-reaction, .posts-open, .posts-reply-link) { min-height: 44px; }
-  .posts-menu summary { width: 44px; height: 44px; margin-block: -7px; }
+  .posts-page :is(.posts-reaction, .posts-open) { min-height: 44px; }
+  .posts-menu summary { height: 44px; margin-block: -7px; }
   .posts-reader-bar { padding: 2px 11px; }
   .posts-reader-bar :is(h2, .posts-close) { display: none; }
   .posts-page .posts-back { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #3e597a; font-size: 13px; font-weight: 670; }

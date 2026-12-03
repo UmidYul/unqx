@@ -127,7 +127,7 @@
                   </div>
                   <details class="posts-menu">
                     <summary class="posts-icon-button" aria-label="Действия с постом">
-                      <img src="/brand/logojjs.svg" class="posts-menu-logo" width="38" height="15" alt="">
+                      <img src="/brand/logojjs.svg" class="posts-menu-logo" width="57" height="23" alt="">
                     </summary>
                     <div class="posts-menu-links">
                       <a href="<%= author.profileHref || href %>">Открыть визитку</a>
@@ -215,10 +215,9 @@
                   <div>
                     <header>
                       <% if (commenter.profileHref) { %><a class="posts-author" href="<%= commenter.profileHref %>"><%= name %></a><% } else { %><strong class="posts-author"><%= name %></strong><% } %>
-                      <% if (timestamp) { %><time datetime="<%= timestamp.iso %>"><%= timestamp.label %></time><% } %>
                     </header>
                     <p><%= comment.content %></p>
-                    <% if (current.commentsEnabled && signedIn) { %><button class="posts-reply-link" type="button" data-post-reply="<%= name %>">Ответить</button><% } %>
+                    <% if (timestamp) { %><time class="posts-comment-time" datetime="<%= timestamp.iso %>"><%= timestamp.label %></time><% } %>
                   </div>
                 </article>
               <% } %>

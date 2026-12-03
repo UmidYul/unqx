@@ -12,15 +12,6 @@
     });
   }
 
-  const replyInput = page.querySelector('.posts-comment-form textarea');
-  for (const button of page.querySelectorAll("[data-post-reply]")) {
-    button.addEventListener("click", () => {
-      if (!replyInput) return;
-      if (!replyInput.value) replyInput.value = button.dataset.postReply + ", ";
-      replyInput.focus();
-    });
-  }
-
   const request = createHomeJsonRequester();
   for (const form of page.querySelectorAll("[data-posts-submit]")) {
     form.addEventListener("submit", async event => {

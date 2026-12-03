@@ -66,7 +66,7 @@ describe("public posts page", () => {
     expect(html).toContain('data-home-follow-button');
     expect(html).toContain("/ABC123#wall-post-post_1");
     expect(html).toContain('src="/brand/logojjs.svg"');
-    expect(html).toMatch(/aria-label="Действия с постом">\s*<img src="\/brand\/logojjs.svg" class="posts-menu-logo"/);
+    expect(html).toMatch(/aria-label="Действия с постом">\s*<img src="\/brand\/logojjs.svg" class="posts-menu-logo" width="57" height="23"/);
     expect(html).toContain('class="posts-handle">@ali</span><span class="posts-verified"');
     expect(html).not.toContain("home-latest-post-meta-row");
     expect(html).not.toContain("comments&nbsp;");
@@ -131,13 +131,14 @@ describe("public posts page", () => {
         createdAt: new Date("2026-11-19T13:00:00.000Z"),
         commentsEnabled: true,
         author: { name: "Ali", handle: "ali", primarySlug: "ABC123", profileHref: "/ABC123", verified: true },
-        comments: [{ id: "comment_1", content: "Первый ответ", author: { name: "Amina" } }],
+        comments: [{ id: "comment_1", content: "Первый ответ", author: { name: "Amina" }, createdAt: new Date("2026-11-19T13:42:00.000Z") }],
       },
     });
     expect(html).toContain('class="posts-shell is-reading"');
     expect(html).toContain('href="/posts?feed=following&amp;page=2&amp;post=none#feed-post-post_1"');
     expect(html).toContain('href="/posts?feed=following&amp;page=3"');
-    expect(html).toContain("Первый ответ");
+    expect(html).toMatch(/<p>Первый ответ<\/p>\s*<time class="posts-comment-time" datetime="2026-11-19T13:42:00.000Z">[^<]+18:42<\/time>/);
+    expect(html).not.toContain("data-post-reply");
     expect(html).toContain('data-endpoint="/api/cards/ABC123/wall-posts/post_1/comments"');
     expect(html).toContain('class="posts-handle">@ali</small><span class="posts-verified"');
   });
