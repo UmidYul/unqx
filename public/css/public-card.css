@@ -2157,7 +2157,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 }
 
 [data-page="public-home"] #hero-check > div,
-[data-page="public-home"] #home-slug-check,
 [data-page="public-home"] #home-slug-primary-action,
 [data-page="public-home"] #home-slug-calculator-action,
 [data-page="public-home"] #calc-letters,
@@ -2171,7 +2170,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 }
 
 [data-page="public-home"] #hero-check > div,
-[data-page="public-home"] #home-slug-check,
 [data-page="public-home"] #home-slug-primary-action,
 [data-page="public-home"] #home-slug-calculator-action,
 [data-page="public-home"] #calc-letters,

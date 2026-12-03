@@ -315,8 +315,6 @@ html[data-site-appearance="dark"] .unqx-home .home-site-footer {
 html[data-site-appearance="dark"] .unqx-home .home-partner-mark--ego img { filter: brightness(0) invert(1); }
 html[data-site-appearance="dark"] .unqx-home .home-footer-nav a:not(:hover) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .home-rating {
-  --surface: var(--site-canvas);
-  --ink: var(--site-ink);
   --muted: var(--site-muted);
   --focus: var(--site-accent);
 }

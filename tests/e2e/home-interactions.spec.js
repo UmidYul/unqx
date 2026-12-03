@@ -160,12 +160,23 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   const cards = rating.locator(".home-podium-card");
   const footer = page.locator(".home-site-footer");
   await expect(rating).toHaveCSS("border-top-width", "0px");
+  await expect(rating).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(rating).toHaveCSS("box-shadow", "none");
   await expect(rating.locator(".home-place-label, .home-eye, .home-profile-arrow")).toHaveCount(0);
   await expect(cards).toHaveCount(3);
   await expect(cards.first()).toHaveAttribute("href", "/AAA000");
   await expect(cards.first()).toHaveCSS("border-top-width", "1px");
   await expect(cards.first().locator(".home-view-count")).toBeVisible();
   const desktopHeight = (await cards.first().boundingBox()).height;
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [podium, heading, siblingHeading] = await Promise.all(
+      [rating.locator(".home-podium"), rating.locator("h2"), page.locator("#latest-slack h2")].map((element) => element.boundingBox()),
+    );
+    expect(podium.x).toBe(siblingHeading.x);
+    expect(podium.width).toBe(siblingHeading.width);
+    expect(heading.x).toBe(siblingHeading.x);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(rating).toHaveCSS("border-top-width", "0px");
   const positions = await Promise.all((await cards.all()).map(card => card.boundingBox()));
@@ -280,12 +291,14 @@ test("moves the check gradient in both themes and respects reduced motion", asyn
   const light = await surface();
   expect(light.animation).toBe("home-check-gradient");
   expect(light.gradient).toContain("linear-gradient");
+  await expect(button).toHaveCSS("border-top-width", "0px");
   await expect.poll(async () => (await surface()).transform).not.toBe(light.transform);
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-site-appearance", "dark");
   const dark = await surface();
   expect(dark.gradient).not.toBe(light.gradient);
   expect(dark.animation).toBe("home-check-gradient");
+  await expect(button).toHaveCSS("border-top-width", "0px");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();

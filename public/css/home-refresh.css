@@ -57,6 +57,9 @@ body.unqx-home { background: var(--unq-paper); }
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check),
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check):hover {
   background: var(--unqx-graphite-gradient) !important;
+}
+[data-page="public-home"] .site-header-cta,
+[data-page="public-home"] .site-header-cta:hover {
   border-color: var(--unqx-graphite-border) !important;
 }
 [data-page="public-home"] .btn-shimmer::after { opacity: 0; }
@@ -65,6 +68,7 @@ body.unqx-home { background: var(--unq-paper); }
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  border: 0;
   transition: filter 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -226,14 +230,11 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   outline: 2px solid #407ce0;
   outline-offset: 4px;
 }
-.home-rating { --surface: #f1f3f6; --ink: #1c1e22; --muted: #566171; --focus: #1856b9; }
 .home-rating {
   --radius: 27px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: 0 13px 28px #1f355416;
+  --muted: #566171;
+  --focus: #1856b9;
 }
-.home-rating { padding: 32px 42px 33px; }
 .home-range {
   color: var(--muted);
   font-size: 12px;
@@ -241,14 +242,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   line-height: 16px;
   letter-spacing: .135em;
   text-transform: uppercase;
-}
-.home-rating-head h2 {
-  margin-top: 9px;
-  color: var(--ink);
-  font-size: 40px;
-  line-height: 1.05;
-  font-weight: 690;
-  letter-spacing: -.047em;
 }
 .home-podium {
   display: grid;
@@ -371,10 +364,8 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 @media (max-width: 767px) {
   .home-rating {
     --radius: 20px;
-    padding: 22px 19px 21px;
   }
   .home-rating .home-range { font-size: 10px; line-height: 14px; }
-  .home-rating .home-rating-head h2 { margin-top: 7px; font-size: 28px; line-height: 1.09; }
   .home-rating .home-podium { grid-template-columns: minmax(0,1fr); gap: 9px; margin-top: 19px; }
   .home-rating .home-podium-item { grid-column: auto; grid-row: auto; }
   .home-rating .home-podium-card {

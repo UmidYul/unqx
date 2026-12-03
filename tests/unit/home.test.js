@@ -327,7 +327,7 @@ describe("home page", () => {
     expect(html).toContain("home-view-count");
     expect(html).not.toMatch(/home-(?:place-label|eye|profile-arrow)/);
     expect(html).toContain('class="mt-3 text-3xl font-bold tracking-tight text-neutral-900 md:text-4xl">Последние созданные UNQ</h2>');
-    expect(html).toContain("<h2>Рейтинг по просмотрам</h2>");
+    expect(html).toMatch(/<h2\b[^>]*>Рейтинг по просмотрам<\/h2>/);
     expect(html).toContain("unqx.uz/AKL444");
     expect(html).toContain("unqx.uz/ZZZ777");
     expect(html).toContain("unqx.uz/MUK111");
