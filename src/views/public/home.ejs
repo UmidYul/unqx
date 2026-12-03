@@ -372,13 +372,6 @@
 
             <% if (homeBlockVisible("homepage_hero_visible")) { %>
             <section class="home-hero-section relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-20">
-              <div
-                class="pointer-events-none absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-neutral-200/40 blur-3xl">
-              </div>
-              <div
-                class="pointer-events-none absolute -bottom-40 -right-40 h-[500px] w-[500px] rounded-full bg-neutral-200/40 blur-3xl">
-              </div>
-
               <div class="relative z-10 mx-auto max-w-3xl text-center">
                 <h1
                   class="text-balance text-5xl font-bold leading-[1.1] tracking-tight text-neutral-900 md:text-7xl motion-fade-up"
@@ -476,7 +469,7 @@
             <% } %>
 
             <% if (homeBlockVisible("homepage_promo_banner_visible") && promoBanners.length) { %>
-              <section class="home-promo-section px-4 py-8 sm:px-6 sm:py-10" aria-label="Промо-баннеры" data-observe-reveal>
+              <section class="home-promo-section px-4 sm:px-6" aria-label="Промо-баннеры" data-observe-reveal>
                 <div class="mx-auto max-w-6xl" <% if (promoBanners.length > 1) { %>data-promo-carousel<% } %>>
                   <div class="home-promo-viewport">
                     <div class="home-promo-track">
@@ -491,11 +484,11 @@
                     </div>
                   </div>
                   <% if (promoBanners.length > 1) { %>
-                    <div class="home-promo-controls" hidden>
-                      <button type="button" data-promo-prev aria-label="Предыдущий баннер">‹</button>
-                      <span data-promo-position><span class="sr-only">Баннер </span><span data-promo-index>1</span> / <%= promoBanners.length %></span>
-                      <button type="button" data-promo-next aria-label="Следующий баннер">›</button>
-                      <button type="button" data-promo-pause aria-label="Пауза автосмены баннеров" aria-pressed="false">Ⅱ</button>
+                    <div class="home-promo-dots" role="group" aria-label="Выбор баннера" hidden>
+                      <% promoBanners.forEach((banner, index) => { %>
+                        <button type="button" class="home-promo-dot" aria-label="<%= `Баннер ${index + 1}: ${banner.alt}` %>"
+                          <% if (index === 0) { %>aria-current="true"<% } %>></button>
+                      <% }) %>
                     </div>
                   <% } %>
                 </div>

@@ -225,6 +225,11 @@ html[data-site-appearance="dark"] body.unqx-home {
   --unq-blue-hover: #bfd7ff;
   --unq-soft-blue: var(--site-accent-surface);
   --unq-shadow: var(--site-quiet-shadow);
+  --home-hero-top: var(--site-panel);
+  --home-hero-glow: #517cbb22;
+  --home-section-light: var(--unq-paper);
+  --home-dot-active: #fff;
+  --home-dot-inactive: #778391;
 }
 html[data-site-appearance="dark"] .unqx-home [data-page="public-home"] {
   --site-header-bg: #1a202aed;
@@ -238,13 +243,10 @@ html[data-site-appearance="dark"] .unqx-home .site-header {
 }
 html[data-site-appearance="dark"] .unqx-home :is(.site-header-login,.site-header-profile,.site-mobile-menu) { background: var(--site-panel); color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home .site-header-mobile-toggle { color: var(--site-ink); }
-html[data-site-appearance="dark"] .unqx-home .home-hero-section { background: linear-gradient(155deg, #11151c, #18202b); }
-html[data-site-appearance="dark"] .unqx-home .home-hero-section > .pointer-events-none { background: #517cbb22; }
 html[data-site-appearance="dark"] .unqx-home #home-live-stats { background: var(--site-panel) !important; border-color: var(--site-line) !important; color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home :is(#hero-check > div,#calc-letters,#calc-digits):focus-within { box-shadow: 0 0 0 3px #7dafff45 !important; }
 html[data-site-appearance="dark"] .unqx-home :is(#home-slug-input,#calc-letters,#calc-digits)::placeholder { color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home #home-slug-primary-action { background: var(--site-primary) !important; border-color: var(--site-field-line) !important; }
-html[data-site-appearance="dark"] .unqx-home :is(#home-profile-feed,#latest-slack,#faq) { background: var(--site-canvas); }
 html[data-site-appearance="dark"] .unqx-home .home-latest-post-card {
   --home-post-ink: var(--site-ink);
   --home-post-muted: var(--site-muted);

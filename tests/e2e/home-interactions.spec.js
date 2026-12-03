@@ -65,21 +65,65 @@ test("rotates homepage banners back and forth on dark mobile and respects reduce
   const section = page.getByRole("region", { name: "Промо-баннеры" });
   const viewport = section.locator(".home-promo-viewport");
   const activeSlide = section.locator(".home-promo-slide:not([inert])");
+  const dots = section.getByRole("group", { name: "Выбор баннера" }).getByRole("button");
   await viewport.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("button")).toHaveCount(2);
+  await expect(dots.first()).toHaveAttribute("aria-current", "true");
   await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl);
   await expect(activeSlide).toHaveAttribute("target", "_blank");
   await expect(activeSlide).toHaveAttribute("href", promoBanners[1].targetUrl, { timeout: 6500 });
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
   await expect(activeSlide.locator("img")).toHaveJSProperty("complete", true);
   await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl, { timeout: 6500 });
   await expect(viewport).toHaveCSS("aspect-ratio", "7 / 3");
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(section.getByRole("button", { name: "Пауза автосмены баннеров" })).toBeHidden();
-  await section.getByRole("button", { name: "Следующий баннер" }).click();
+  await dots.last().click();
   await expect(activeSlide).toHaveAttribute("href", promoBanners[1].targetUrl);
-  await section.getByRole("button", { name: "Предыдущий баннер" }).click();
+  await dots.first().click();
   await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl);
+});
+
+test("uses compact theme-aware dots and blends homepage section backgrounds", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  const third = { imageUrl: "/images/card.png", targetUrl: "https://example.com/news", alt: "Новости UNQX" };
+  await openHome(page, { banners: [...promoBanners, third] });
+  const section = page.getByRole("region", { name: "Промо-баннеры" });
+  const dots = section.getByRole("button");
+  await expect(dots).toHaveCount(3);
+  await dots.last().click();
+  await expect(section.getByRole("link")).toHaveAttribute("href", third.targetUrl);
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
+  const dotColor = (dot) => dot.evaluate((button) => getComputedStyle(button, "::before").backgroundColor);
+  await expect.poll(() => dotColor(dots.last())).toBe("rgb(255, 255, 255)");
+  await expect.poll(() => dotColor(dots.first())).toBe("rgb(119, 131, 145)");
+
+  const assertLayout = async (canvasColor) => {
+    const layout = await page.evaluate(() => {
+      const canvas = getComputedStyle(document.querySelector('[data-page="public-home"]')).backgroundColor;
+      const dotsBottom = document.querySelector(".home-promo-dots").getBoundingClientRect().bottom;
+      const calculatorTop = document.querySelector("#calculator > div").getBoundingClientRect().top;
+      return {
+        canvas, gap: calculatorTop - dotsBottom,
+        backgrounds: [".home-hero-section", "#latest-posts", "#latest-slack"]
+          .map((selector) => getComputedStyle(document.querySelector(selector)).backgroundImage),
+      };
+    });
+    expect(layout.canvas).toBe(canvasColor);
+    expect(layout.gap).toBeGreaterThanOrEqual(20);
+    expect(layout.gap).toBeLessThanOrEqual(44);
+    for (const background of layout.backgrounds) {
+      expect(background).toContain("linear-gradient");
+      expect(background).toContain(canvasColor);
+    }
+  };
+  await assertLayout("rgb(17, 21, 28)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(() => dotColor(dots.last())).toBe("rgb(28, 30, 34)");
+  await assertLayout("rgb(246, 247, 249)");
 });
 
 function priceGate() {

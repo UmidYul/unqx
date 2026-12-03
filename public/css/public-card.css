@@ -4150,7 +4150,6 @@ body[data-card-theme="cheetah_spots"] {
 
 [data-page="public-home"] #latest-posts {
   position: relative;
-  background: #FAFAFA;
 }
 
 .public-posts-page {
@@ -5535,11 +5534,6 @@ body[data-page="profile-page"] {
   [data-page="public-home"] .home-hero-section {
     min-height: 0;
     padding-top: calc(var(--site-header-height) + 40px);
-    padding-bottom: 12px;
-  }
-
-  [data-page="public-home"] .home-promo-section {
-    padding-top: 12px;
     padding-bottom: 12px;
   }
 

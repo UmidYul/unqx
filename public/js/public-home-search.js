@@ -78,18 +78,14 @@ function initHomePromoCarousel(page) {
   const track = carousel.querySelector(".home-promo-track");
   const viewport = carousel.querySelector(".home-promo-viewport");
   const slides = [...track.querySelectorAll(".home-promo-slide")];
-  const previous = carousel.querySelector("[data-promo-prev]");
-  const next = carousel.querySelector("[data-promo-next]");
-  const pause = carousel.querySelector("[data-promo-pause]");
-  const position = carousel.querySelector("[data-promo-index]");
+  const navigation = carousel.querySelector(".home-promo-dots");
+  const dots = [...navigation.querySelectorAll(".home-promo-dot")];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
   const intervalMs = 4000;
   let index = 0;
   let direction = 1;
   let inView = false;
-  let hovering = false;
-  let paused = false;
   let timer;
   let requestId = 0;
   let touchStart;
@@ -104,8 +100,8 @@ function initHomePromoCarousel(page) {
   }
 
   function canRotate() {
-    return inView && !paused && !hovering && !motion.matches && !document.hidden &&
-      !root.classList.contains("unqx-site-loading") && !carousel.matches(":focus-within");
+    return inView && !motion.matches && !document.hidden &&
+      !root.classList.contains("unqx-site-loading") && !viewport.matches(":focus-within");
   }
 
   function schedule() {
@@ -122,39 +118,35 @@ function initHomePromoCarousel(page) {
     slides.forEach((slide, slideIndex) => {
       const inactive = slideIndex !== index;
       slide.toggleAttribute("inert", inactive);
-      if (inactive) slide.setAttribute("aria-hidden", "true");
-      else slide.removeAttribute("aria-hidden");
+      if (inactive) {
+        slide.setAttribute("aria-hidden", "true");
+        dots[slideIndex].removeAttribute("aria-current");
+      } else {
+        slide.removeAttribute("aria-hidden");
+        dots[slideIndex].setAttribute("aria-current", "true");
+      }
     });
-    position.textContent = String(index + 1);
-    previous.setAttribute("aria-disabled", String(index === 0));
-    next.setAttribute("aria-disabled", String(index === slides.length - 1));
   }
 
   async function show(target, automatic = false) {
     if (target < 0 || target >= slides.length || (automatic && !canRotate())) return;
-    window.clearTimeout(timer);
     const request = ++requestId;
+    if (target === index) {
+      schedule();
+      return;
+    }
+    window.clearTimeout(timer);
     const image = prepareImage(target);
     if (image && !image.complete && typeof image.decode === "function") await image.decode().catch(() => {});
     if (request !== requestId || (automatic && !canRotate())) return;
+    track.classList.toggle("is-jumping", Math.abs(target - index) > 1);
     direction = target > index ? 1 : -1;
     index = target;
     render();
     schedule();
   }
 
-  previous.addEventListener("click", () => void show(index - 1));
-  next.addEventListener("click", () => void show(index + 1));
-  pause.addEventListener("click", () => {
-    paused = !paused;
-    pause.setAttribute("aria-pressed", String(paused));
-    pause.textContent = paused ? "▶" : "Ⅱ";
-    schedule();
-  });
-  function onMotionChange() {
-    pause.hidden = motion.matches;
-    schedule();
-  }
+  dots.forEach((dot, slideIndex) => dot.addEventListener("click", () => void show(slideIndex)));
 
   viewport.addEventListener("touchstart", (event) => {
     touchStart = event.touches.length === 1 ? event.touches[0] : null;
@@ -170,16 +162,10 @@ function initHomePromoCarousel(page) {
     void show(index + (dx < 0 ? 1 : -1));
   });
   viewport.addEventListener("touchcancel", () => { touchStart = null; });
-  carousel.addEventListener("pointerenter", (event) => {
-    if (event.pointerType !== "mouse") return;
-    hovering = true;
-    schedule();
-  });
-  carousel.addEventListener("pointerleave", () => { hovering = false; schedule(); });
-  carousel.addEventListener("focusin", schedule);
-  carousel.addEventListener("focusout", () => requestAnimationFrame(schedule));
+  viewport.addEventListener("focusin", schedule);
+  viewport.addEventListener("focusout", () => requestAnimationFrame(schedule));
   document.addEventListener("visibilitychange", schedule);
-  motion.addEventListener("change", onMotionChange);
+  motion.addEventListener("change", schedule);
 
   if (root.classList.contains("unqx-site-loading")) {
     const loader = new MutationObserver(() => {
@@ -195,9 +181,7 @@ function initHomePromoCarousel(page) {
   }, { threshold: .2 });
   observer.observe(viewport);
 
-  carousel.querySelector(".home-promo-controls").hidden = false;
-  render();
-  onMotionChange();
+  navigation.hidden = false;
 }
 
 function createHomeJsonRequester() {
