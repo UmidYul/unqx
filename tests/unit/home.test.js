@@ -262,7 +262,7 @@ describe("home page", () => {
     expect(html).toContain('id="order-modal-root"');
     expect(html).toContain('id="order-modal-close-top"');
     expect(html).toContain('<body class="unqx-home antialiased"');
-    expect(html).toContain('data-page="public-home" style="background-color: #FAFAFA;"');
+    expect(html).toMatch(/<main[^>]+data-page="public-home">/);
     expect(html).not.toContain("UNQX&nbsp;Leaders");
     expect(html).not.toContain("pointer-events-none fixed inset-0");
     expect(html).not.toContain("background-size: 40px 40px");
@@ -393,8 +393,8 @@ describe("home page", () => {
     expect(styles).toContain(".home-latest-post-action-value");
     expect(styles).toContain("justify-content: space-between;");
     expect(styles).toContain("[data-page=\"public-home\"] #latest-posts");
-    expect(styles).toContain("background: #FAFAFA;");
-    expect(styles).toContain("[data-page=\"public-home\"] #home-live-stats,");
+    expect(styles).not.toMatch(/#latest-posts\s*\{[^}]*background:/);
+    expect(styles).not.toMatch(/#home-live-stats[,{]/);
     expect(styles).toContain("[data-page=\"public-home\"] #hero-check > div,");
     expect(styles).toContain("[data-page=\"public-home\"] #calc-result,");
     expect(styles).toContain("[data-page=\"public-home\"] .calc-result-logo");

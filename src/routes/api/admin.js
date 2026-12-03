@@ -177,6 +177,7 @@ const {
 } = require("../../services/visual-style-labels");
 const { getManySettings, setSettingsBatch } = require("../../services/platform-settings");
 const { HOMEPAGE_BANNER_KEYS, MAX_HOMEPAGE_BANNERS, normalizeHomepageBanner, readHomepageBanners } = require("../../utils/homepage-banners");
+const { optimizeHomepageBanner } = require("../../services/homepage-banner-image");
 
 const {
   MONTHS, listSubscriptions, lookupSubscriptionUsers, countInactiveSubscriptionThemes, changeSubscription, revokeSubscriptions, lockSubscriptionOwner,
@@ -206,11 +207,6 @@ const profilePetUpload = multer({
 });
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 const HOMEPAGE_BANNER_DIR = path.join(env.PUBLIC_DIR, "uploads", "homepage-banners");
-const HOMEPAGE_BANNER_MIME_TO_EXT = new Map([
-  ["image/png", "png"],
-  ["image/jpeg", "jpg"],
-  ["image/webp", "webp"],
-]);
 
 function resolveActiveFlag(body) {
   if (Object.prototype.hasOwnProperty.call(body || {}, "isActive")) return Boolean(body.isActive);
@@ -221,15 +217,15 @@ function resolveActiveFlag(body) {
 
 async function saveHomepageBannerImage(file) {
   const mime = String(file?.mimetype || "").toLowerCase();
-  const ext = HOMEPAGE_BANNER_MIME_TO_EXT.get(mime);
-  if (!file || !ext) {
+  if (!ALLOWED_MIME.has(mime)) {
     const error = new Error("Загрузите PNG, JPG или WEBP баннер.");
     error.status = 400;
     throw error;
   }
+  const image = await optimizeHomepageBanner(file.buffer);
   await fs.mkdir(HOMEPAGE_BANNER_DIR, { recursive: true });
-  const fileName = `promo-${Date.now()}-${randomUUID()}.${ext}`;
-  await fs.writeFile(path.join(HOMEPAGE_BANNER_DIR, fileName), file.buffer);
+  const fileName = `promo-${Date.now()}-${randomUUID()}.${image.extension}`;
+  await fs.writeFile(path.join(HOMEPAGE_BANNER_DIR, fileName), image.buffer);
   return `/uploads/homepage-banners/${fileName}`;
 }
 

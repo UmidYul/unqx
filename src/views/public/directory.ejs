@@ -18,21 +18,9 @@
   </head>
 
   <body data-route="directory" class="public-refresh bg-neutral-50 antialiased">
+    <%- include('../partials/public-site-header', { activeRoute: "directory" }) %>
     <main class="mx-auto min-h-screen w-full max-w-6xl px-4 py-6">
-      <div class="mb-4 flex items-center justify-between">
-        <a href="/"
-          class="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold text-neutral-700">
-          <svg class="icon-stroke h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 18 9 12l6-6"></path>
-          </svg>
-          На главную
-        </a>
-        <h1 class="inline-flex items-center gap-2 text-xl font-black text-neutral-900">
-          <img src="/brand/logojjs.svg" alt="UNQX" width="447" height="180" style="width:auto;height:34px;object-fit:contain" />
-          <span class="sr-only">Directory</span>
-        </h1>
-        <span data-site-appearance-slot></span>
-      </div>
+      <h1 class="sr-only">Резиденты</h1>
 
       <form class="mb-4 grid gap-2 rounded-xl border border-neutral-200 bg-white p-3 md:grid-cols-4" method="get"
         action="/directory" data-snow-ledge>

@@ -70,13 +70,13 @@ describe("leaderboard page", () => {
     expect(html).toContain('/leaderboard?period=week&type=person');
   });
 
-  test("renders compact filter bar", async () => {
+  test("renders the shared navigation above the compact filter bar", async () => {
     const html = await renderLeaderboardTemplate({ period: "day", type: "all" });
-    expect(html).toContain("lg:flex-row");
+    expect(html).toContain('class="public-site-header"');
+    expect(html).toContain('href="/leaderboard" aria-current="page">UNQ ELITE');
+    expect(html).toContain('href="/login?next=%2Fleaderboard"');
+    expect(html.indexOf("public-site-header")).toBeLessThan(html.indexOf("leaderboard-control-panel"));
     expect(html).toContain("min-h-8");
-    expect(html).toContain('aria-label="На главную UNQX"');
-    expect(html).toContain('class="leaderboard-brand-logo"');
-    expect(html).not.toContain('class="leaderboard-brand-title"');
     expect(html).not.toContain(">Период</p>");
     expect(html).not.toContain(">Сегмент</p>");
     expect(html).not.toContain("min-h-11 items-center justify-center whitespace-nowrap rounded-lg");

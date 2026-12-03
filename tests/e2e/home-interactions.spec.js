@@ -85,7 +85,7 @@ test("rotates homepage banners back and forth on dark mobile and respects reduce
   await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl);
 });
 
-test("uses compact theme-aware dots and blends homepage section backgrounds", async ({ page }) => {
+test("uses compact theme-aware dots on one continuous homepage background", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
@@ -103,27 +103,50 @@ test("uses compact theme-aware dots and blends homepage section backgrounds", as
 
   const assertLayout = async (canvasColor) => {
     const layout = await page.evaluate(() => {
-      const canvas = getComputedStyle(document.querySelector('[data-page="public-home"]')).backgroundColor;
+      const canvas = getComputedStyle(document.querySelector('[data-page="public-home"]'));
       const dotsBottom = document.querySelector(".home-promo-dots").getBoundingClientRect().bottom;
       const calculatorTop = document.querySelector("#calculator > div").getBoundingClientRect().top;
       return {
-        canvas, gap: calculatorTop - dotsBottom,
-        backgrounds: [".home-hero-section", "#latest-posts", "#latest-slack"]
-          .map((selector) => getComputedStyle(document.querySelector(selector)).backgroundImage),
+        canvasColor: canvas.backgroundColor,
+        canvasImage: canvas.backgroundImage,
+        gap: calculatorTop - dotsBottom,
+        sections: [".home-hero-section", ".home-promo-section", "#calculator", "#latest-posts", "#latest-slack"]
+          .map((selector) => {
+            const style = getComputedStyle(document.querySelector(selector));
+            return [style.backgroundColor, style.backgroundImage];
+          }),
       };
     });
-    expect(layout.canvas).toBe(canvasColor);
+    expect(layout.canvasColor).toBe(canvasColor);
+    expect(layout.canvasImage).toContain("linear-gradient");
+    expect(layout.canvasImage).toContain(canvasColor);
     expect(layout.gap).toBeGreaterThanOrEqual(20);
     expect(layout.gap).toBeLessThanOrEqual(44);
-    for (const background of layout.backgrounds) {
-      expect(background).toContain("linear-gradient");
-      expect(background).toContain(canvasColor);
+    for (const section of layout.sections) {
+      expect(section).toEqual(["rgba(0, 0, 0, 0)", "none"]);
     }
   };
   await assertLayout("rgb(17, 21, 28)");
   await page.emulateMedia({ colorScheme: "light" });
   await expect.poll(() => dotColor(dots.last())).toBe("rgb(28, 30, 34)");
   await assertLayout("rgb(246, 247, 249)");
+});
+
+test("keeps the mobile menu and highlighted homepage elements free of decorative borders", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page);
+  await page.locator("[data-menu-toggle]").click();
+  const menu = page.locator("[data-mobile-menu]");
+  await expect(menu).toBeVisible();
+  const links = menu.locator(".site-mobile-link");
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) await expect(link).toHaveCSS("border-bottom-width", "0px");
+  await expect(page.locator(".site-header .site-appearance-trigger:visible")).toHaveCSS("border-top-width", "0px");
+  await expect(page.locator("#home-live-stats")).toHaveCSS("border-top-width", "0px");
+  await expect(page.locator(".home-profile-marquee")).toHaveCSS("border-top-width", "0px");
+  await expect(page.locator(".home-footer-meta")).toHaveCSS("border-top-width", "0px");
 });
 
 function priceGate() {

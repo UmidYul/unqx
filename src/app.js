@@ -291,6 +291,15 @@ function createApp() {
   );
 
   app.use(
+    "/uploads/homepage-banners",
+    express.static(path.join(rootPublicDir, "uploads", "homepage-banners"), {
+      maxAge: "30d",
+      immutable: true,
+      index: false,
+    }),
+  );
+
+  app.use(
     express.static(expressPublicDir, {
       etag: true,
       maxAge: staticAssetMaxAge,

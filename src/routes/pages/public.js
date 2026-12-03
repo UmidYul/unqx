@@ -1909,6 +1909,7 @@ router.get(
       viewerTelegramId: getUserSession(req)?.userId || "",
       userSummary,
       leaderboardSettings: board.settings,
+      navReturnTo: req.originalUrl,
       adminSession: getAdminSession(req),
     });
   }),
@@ -2185,8 +2186,8 @@ router.get(
 router.get(
   "/directory",
   asyncHandler(async (req, res) => {
-    const directorySettings = await getFeatureSetting("directory");
-    if (!directorySettings.enabled) {
+    const directorySettings = await getManySettings(["feature_directory", "feature_leaderboard"]);
+    if (!directorySettings.feature_directory) {
       res.status(404).render("public/not-found", {
         title: "Страница не найдена",
         slug: "directory",
@@ -2358,6 +2359,8 @@ router.get(
       items,
       pagination: { page: safePage, totalPages, total },
       filters: { q, sector, sort },
+      leaderboardEnabled: Boolean(directorySettings.feature_leaderboard),
+      navReturnTo: req.originalUrl,
       noindex: false,
       adminSession: getAdminSession(req),
     });

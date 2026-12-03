@@ -19,20 +19,13 @@
 </head>
 
 <body data-route="leaderboard" class="public-refresh antialiased bg-neutral-50" data-page="leaderboard" data-period="<%= period %>" data-type="<%= type %>">
+  <%- include('../partials/public-site-header', { activeRoute: "leaderboard" }) %>
   <% const activePeriod=period==="week" || period==="month" || period==="all" ? period : "day" ; %>
     <% const activeType=type==="company" || type==="person" ? type : "all" ; %>
       <main class="leaderboard-page-shell mx-auto w-full max-w-6xl px-4 py-5 sm:py-6">
         <h1 class="sr-only">Рейтинг визиток UNQX</h1>
         <section class="leaderboard-control-panel mb-3 rounded-2xl border border-neutral-200 bg-white/90 p-3 shadow-sm backdrop-blur" data-snow-ledge>
-          <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-            <div class="leaderboard-brand">
-              <a href="/" class="leaderboard-brand-link" aria-label="На главную UNQX">
-                <img src="/brand/logojjs.svg" alt="UNQX" class="leaderboard-brand-logo" />
-              </a>
-            </div>
-
-            <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-              <span data-site-appearance-slot></span>
+          <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
               <div class="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-neutral-200 bg-neutral-50 p-1 text-xs"
                 role="tablist" aria-label="Период рейтинга">
                 <a href="/leaderboard?period=day&type=<%= activeType %>"
@@ -61,7 +54,6 @@
                   class="interactive-btn inline-flex min-h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md px-3 py-1 font-semibold leading-none <%= activeType === 'person' ? 'bg-neutral-900 text-white shadow-sm' : 'text-neutral-600 hover:text-neutral-900' %>"
                   role="tab" aria-selected="<%= activeType === 'person' ? 'true' : 'false' %>">Личности</a>
               </div>
-            </div>
           </div>
         </section>
 

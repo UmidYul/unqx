@@ -184,8 +184,8 @@
       image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd, seasonalSnow: true }) %>
   </head>
 
-  <body class="unqx-home antialiased" style="background-color: #FAFAFA;">
-    <main class="relative min-h-screen overflow-hidden" data-page="public-home" style="background-color: #FAFAFA;">
+  <body class="unqx-home antialiased">
+    <main class="relative min-h-screen overflow-hidden" data-page="public-home">
       <div class="relative z-10">
         <nav
           class="site-header fixed left-0 right-0 top-0 z-50 border-b border-neutral-200 bg-white/80 backdrop-blur-md">
@@ -260,7 +260,7 @@
           </div>
 
           <div id="mobile-menu"
-            class="site-mobile-menu hidden border-t border-neutral-200 bg-white px-6 pb-6 pt-4 md:hidden"
+            class="site-mobile-menu hidden bg-white px-6 pb-6 pt-4 md:hidden"
             data-mobile-menu>
             <div class="flex flex-col gap-4">
               <a href="/directory" class="site-mobile-link text-sm text-neutral-500">Резиденты</a>
@@ -383,7 +383,7 @@
                   <%= platformHeroSubtitle %>
                 </p>
                 <div id="home-live-stats"
-                  class="mx-auto mt-4 hidden w-full max-w-2xl rounded-xl border border-neutral-200 bg-white/90 px-4 py-2 text-sm text-neutral-700">
+                  class="mx-auto mt-4 hidden w-full max-w-2xl px-4 py-2 text-sm">
                   <span id="home-live-total">0</span> визиток создано ·
                   <span id="home-live-today">0</span> сегодня ·
                   <span id="home-live-visitors">0</span> посетителей сегодня

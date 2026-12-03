@@ -1380,7 +1380,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 }
 
 [data-page="public-home"] .site-mobile-menu {
-  border-top-color: var(--site-header-border);
   background: #f7f7f7;
 }
 
@@ -2039,10 +2038,8 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   scroll-behavior: auto;
-  border-radius: 20px;
-  border: 1px solid #e5e5e5;
   background: transparent;
-  padding: 14px;
+  padding-block: 5px;
 }
 
 .home-profile-marquee::-webkit-scrollbar {
@@ -2162,7 +2159,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   letter-spacing: 0;
 }
 
-[data-page="public-home"] #home-live-stats,
 [data-page="public-home"] #hero-check > div,
 [data-page="public-home"] #home-slug-check,
 [data-page="public-home"] #home-slug-primary-action,
@@ -2175,12 +2171,6 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 [data-page="public-home"] #calc-reserve-link,
 [data-page="public-home"] .faq-item {
   border: 2px solid #000000 !important;
-}
-
-[data-page="public-home"] #home-live-stats {
-  border-radius: 18px !important;
-  background: #ffffff !important;
-  box-shadow: none !important;
 }
 
 [data-page="public-home"] #hero-check > div,
@@ -5615,8 +5605,6 @@ body[data-page="profile-page"] {
   }
 
   [data-page="public-home"] .site-mobile-menu {
-    border-top-width: 1px;
-    border-bottom: 1px solid #e3e3e3;
     border-bottom-left-radius: 18px;
     border-bottom-right-radius: 18px;
     box-shadow: 0 18px 30px -28px rgba(15, 23, 42, 0.45);
@@ -5629,12 +5617,7 @@ body[data-page="profile-page"] {
   [data-page="public-home"] .site-mobile-link {
     display: block;
     font-size: 15px;
-    border-bottom: 1px solid #e9e9e9;
-    padding-bottom: 10px;
-  }
-
-  [data-page="public-home"] .site-mobile-menu .site-mobile-link:last-of-type {
-    border-bottom: 0;
+    padding-block: 4px;
   }
 
   [data-page="public-home"] .home-pricing-section {
@@ -5844,10 +5827,6 @@ body[data-page="profile-page"] {
 
   .home-slug-counter-value {
     font-size: 30px;
-  }
-
-  .home-profile-marquee {
-    padding: 10px;
   }
 
   .home-profile-marquee-group {
@@ -14643,21 +14622,6 @@ body[data-card-theme] main.private-card-screen {
 
 [data-page="leaderboard"] .leaderboard-page-shell {
   max-width: 1280px;
-}
-
-[data-page="leaderboard"] .leaderboard-brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  color: #111111;
-  text-decoration: none;
-}
-
-[data-page="leaderboard"] .leaderboard-brand-logo {
-  display: block;
-  width: 72px;
-  height: 32px;
-  object-fit: contain;
 }
 
 [data-page="leaderboard"] .leaderboard-control-panel,

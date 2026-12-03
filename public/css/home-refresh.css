@@ -13,20 +13,19 @@ body.unqx-home {
   --unq-soft-blue: #eaf1fc;
   --unq-shadow-sm: 0 2px 8px rgba(19, 30, 52, .045);
   --unq-shadow: 0 12px 36px rgba(26, 42, 70, .075), 0 1px 4px rgba(30, 41, 59, .04);
-  --home-hero-top: #fff;
-  --home-hero-glow: #e2eafa9c;
-  --home-section-light: #fcfcfd;
+  --home-canvas-start: #e9edf3;
   --home-dot-active: var(--unq-ink);
   --home-dot-inactive: #7f8895;
 }
-body.unqx-home { background: var(--unq-paper) !important; }
-[data-page="public-home"] {
+body.unqx-home { background: var(--unq-paper); }
+.unqx-home [data-page="public-home"] {
   --site-header-bg: rgba(249, 250, 252, .86);
   --site-header-border: #dde2e9;
   --site-nav-muted: #404956;
   --site-nav-text: var(--unq-ink);
   color: var(--unq-ink);
-  background: var(--unq-paper) !important;
+  background: var(--unq-paper) linear-gradient(180deg,
+    var(--home-canvas-start), var(--unq-paper) clamp(440px, 90vh, 850px));
 }
 [data-page="public-home"] .site-header {
   box-shadow: inset 0 1px #fff;
@@ -40,6 +39,7 @@ body.unqx-home { background: var(--unq-paper) !important; }
 }
 [data-page="public-home"] .site-mobile-menu { background: #fbfcfe; }
 [data-page="public-home"] .site-mobile-link { color: var(--unq-secondary); }
+[data-page="public-home"] .site-header .site-appearance-trigger { border: 0; }
 [data-page="public-home"] .site-header-mobile-toggle { color: #384252; }
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check,#home-slug-primary-action,#calc-reserve-link) {
   color: white !important;
@@ -91,12 +91,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   to { transform: translateX(25%); }
 }
 
-[data-page="public-home"] .home-hero-section {
-  background:
-    radial-gradient(ellipse 66% 70% at 0% 0%, var(--home-hero-glow), transparent),
-    radial-gradient(ellipse 58% 43% at 100% 51%, var(--home-hero-glow), transparent),
-    linear-gradient(180deg, var(--home-hero-top), var(--unq-paper));
-}
 [data-page="public-home"] :is(h1,h2) {
   color: var(--unq-ink);
   font-weight: 690;
@@ -142,11 +136,9 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-page="public-home"] :is(.text-neutral-400,.text-neutral-500) { color: var(--unq-tertiary); }
 [data-page="public-home"] :is(.home-hero-section h1 + p,#calculator h2 + p) { color: var(--unq-secondary); }
 [data-page="public-home"] #home-live-stats {
-  background: #ffffffb8 !important;
-  border-color: #e2e7ef !important;
-  color: #424c59;
-  border-radius: 999px !important;
-  box-shadow: var(--unq-shadow-sm) !important;
+  background: var(--unq-white);
+  color: var(--unq-secondary);
+  border-radius: 999px;
 }
 [data-page="public-home"] #home-live-stats > span {
   color: var(--unq-ink);
@@ -233,16 +225,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-page="public-home"] #calc-result #calc-reserve-link:hover { background: #e0eaff !important; }
 [data-page="public-home"] #calc-result #calc-retry { color: #dbe6ff; }
 
-[data-page="public-home"] :is(#home-profile-feed,#latest-slack,#faq) { --home-section-fill: var(--home-section-light); }
-[data-page="public-home"] :is(#latest-posts,#weekly-top-views) { --home-section-fill: var(--unq-mist); }
-[data-page="public-home"] :is(#home-profile-feed,#latest-posts,#latest-slack,#weekly-top-views,#faq) {
-  --home-section-fade: clamp(24px, 4vw, 64px);
-  background: linear-gradient(180deg,
-    var(--unq-paper),
-    var(--home-section-fill) var(--home-section-fade),
-    var(--home-section-fill) calc(100% - var(--home-section-fade)),
-    var(--unq-paper));
-}
 [data-page="public-home"] :is(
   .home-profile-marquee-item,
   .home-latest-post-card,
@@ -273,8 +255,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-page="public-home"] :is(.home-latest-post-author-verified,.home-latest-unq-verified,.home-showcase-verified) { color: var(--unq-blue); }
 [data-page="public-home"] .faq-item summary { color: var(--unq-ink); }
 [data-page="public-home"] .faq-item summary > span:last-child { color: var(--unq-blue); }
-[data-page="public-home"] footer { border-color: var(--unq-rule); background: var(--unq-paper); }
-[data-page="public-home"] footer .border-t { border-color: #d8dee7; }
 [data-page="public-home"] footer .text-neutral-200 { color: #bdc6d3; }
 
 [data-page="public-home"] :is(a,button,summary):focus-visible {
@@ -538,7 +518,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 .home-footer-partners { display: flex; flex-wrap: wrap; gap: 6px; }
 .home-site-footer {
   overflow: hidden;
-  border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--paper);
   box-shadow: 0 12px 24px #1f355412;
@@ -619,7 +598,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   gap: 14px;
   margin-top: 11px;
   padding-top: 10px;
-  border-top: 1px solid var(--line);
 }
 .home-contact {
   display: grid;
@@ -630,7 +608,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   width: max-content;
   max-width: 100%;
   padding: 6px 9px;
-  border: 1px solid #dbe6f4;
   border-radius: 10px;
   background: var(--soft-blue);
   color: var(--accent);
