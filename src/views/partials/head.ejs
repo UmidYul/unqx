@@ -85,6 +85,10 @@
 <% if (!pageBrowserTheme) { %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/site-appearance.css') %>" />
 <% } %>
+<% if (typeof seasonalSnow !== "undefined" && seasonalSnow) { %>
+<link rel="stylesheet" href="<%= withAssetVersion('/css/site-snow.css') %>" />
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-snow.js') %>" defer></script>
+<% } %>
 <script nonce="<%= pageCspNonce %>">document.documentElement.classList.add('unqx-site-loading');</script>
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=3') %>" defer></script>
 <% if (pageBrowserTheme) { %>

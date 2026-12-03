@@ -47,7 +47,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/public-refresh.css', '/css/public-posts.css'], image: typeof image === 'string' ? image : undefined, ogType: 'website' }) %>
+  <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/public-refresh.css', '/css/public-posts.css'], image: typeof image === 'string' ? image : undefined, ogType: 'website', seasonalSnow: true }) %>
 </head>
 <body data-route="posts" class="posts-page antialiased">
   <%- include('../partials/profile-icons') %>
@@ -75,7 +75,7 @@
       </header>
 
       <div class="posts-layout <%= current ? 'has-reader' : '' %>">
-        <section class="posts-surface posts-feed" aria-label="Лента постов">
+        <section class="posts-surface posts-feed" aria-label="Лента постов" data-snow-ledge>
           <div class="posts-filters">
             <nav aria-label="Фильтр публикаций">
               <a href="/posts" <% if (!follows) { %>aria-current="page"<% } %>>Все посты</a>
@@ -172,7 +172,7 @@
           const backHref = listHref + (reading ? "#feed-post-" + encodeURIComponent(current.id) : "");
           const commentsApi = "/api/cards/" + encodeURIComponent(author.primarySlug || "") + "/wall-posts/" + encodeURIComponent(current.id) + "/comments";
         %>
-          <section id="post-discussion" class="posts-surface posts-reader" aria-label="Открытый пост">
+          <section id="post-discussion" class="posts-surface posts-reader" aria-label="Открытый пост" data-snow-ledge>
             <header class="posts-reader-bar">
               <a href="<%= backHref %>" class="posts-back"><%- icon("chevron") %>К постам</a>
               <h2>Публикация</h2>

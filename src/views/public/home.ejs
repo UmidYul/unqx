@@ -185,7 +185,7 @@
 
   <head>
     <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/home-refresh.css'],
-      image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd }) %>
+      image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd, seasonalSnow: true }) %>
   </head>
 
   <body class="unqx-home antialiased" style="background-color: #FAFAFA;">
@@ -402,7 +402,7 @@
 
                 <div id="hero-check" class="mx-auto mt-10 flex max-w-md flex-col gap-3 sm:flex-row motion-fade-up"
                   data-page="public-home-search" data-reveal-index="2">
-                  <div
+                  <div data-snow-ledge
                     class="flex flex-1 items-center rounded-xl border border-neutral-200 bg-white px-4 py-3 focus-within:border-neutral-400">
                     <span class="mr-2 text-sm text-neutral-400">unqx.uz/</span>
                     <input id="home-slug-input" type="text" placeholder="AAA001"
@@ -410,7 +410,7 @@
                       autocomplete="off" spellcheck="false" maxlength="6" pattern="[A-Za-z]{3}[0-9]{3}"
                       title="Формат: 3 латинские буквы и 3 цифры (например AAA001)" />
                   </div>
-                  <button id="home-slug-check" type="button"
+                  <button id="home-slug-check" type="button" data-snow-ledge
                     class="interactive-btn btn-shimmer min-h-11 flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
                     Проверить
                     <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true">
@@ -877,7 +877,7 @@
 
                 <% if (homeBlockVisible("homepage_views_ranking_visible")) { %>
                 <section id="weekly-top-views" class="home-content-section px-6 py-16" data-observe-reveal>
-                  <div class="home-rating mx-auto max-w-6xl">
+                  <div class="home-rating mx-auto max-w-6xl" data-snow-ledge>
                     <header class="home-rating-head">
                       <p class="home-range">Топ 3 дня</p>
                       <h2>Рейтинг по просмотрам</h2>

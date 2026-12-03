@@ -15,7 +15,7 @@
     %>
     <%- include('../partials/head', { title: title || 'Топ визиток недели · UNQX' , description: description
       || 'Топ визиток UNQX' , image: typeof image==='string' ? image : undefined, styles: ['/css/public-card.css', '/css/public-refresh.css'],
-      jsonLd: leaderboardJsonLd }) %>
+      jsonLd: leaderboardJsonLd, seasonalSnow: true }) %>
 </head>
 
 <body data-route="leaderboard" class="public-refresh antialiased bg-neutral-50" data-page="leaderboard" data-period="<%= period %>" data-type="<%= type %>">
@@ -23,7 +23,7 @@
     <% const activeType=type==="company" || type==="person" ? type : "all" ; %>
       <main class="leaderboard-page-shell mx-auto w-full max-w-6xl px-4 py-5 sm:py-6">
         <h1 class="sr-only">Рейтинг визиток UNQX</h1>
-        <section class="leaderboard-control-panel mb-3 rounded-2xl border border-neutral-200 bg-white/90 p-3 shadow-sm backdrop-blur">
+        <section class="leaderboard-control-panel mb-3 rounded-2xl border border-neutral-200 bg-white/90 p-3 shadow-sm backdrop-blur" data-snow-ledge>
           <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
             <div class="leaderboard-brand">
               <a href="/" class="leaderboard-brand-link" aria-label="На главную UNQX">
@@ -86,7 +86,7 @@
               </article>
               <% } %>
                 <% topThree.forEach((item, idx)=> { %>
-                  <article class="leaderboard-podium-card <%= item.rank === 1 ? 'leaderboard-podium-card--first' : '' %> interactive-card rounded-2xl border border-neutral-200 bg-white p-5">
+                  <article class="leaderboard-podium-card <%= item.rank === 1 ? 'leaderboard-podium-card--first' : '' %> interactive-card rounded-2xl border border-neutral-200 bg-white p-5" data-snow-ledge>
                     <p
                       class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold <%= rankBadgeByPlace[item.rank] || 'border-neutral-300 bg-neutral-100 text-neutral-800' %>">
                       <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true" fill="none"
