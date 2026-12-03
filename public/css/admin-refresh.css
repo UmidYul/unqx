@@ -344,9 +344,28 @@ body[data-page="admin-dashboard"] section[id="tab-subscriptions"] > .admin-subsc
 .admin-subscription-table > header,
 .admin-subscription-table > footer { padding: 11px 14px; }
 .admin-subscription-table > footer { border-top: 1px solid #e7edf4; color: var(--admin-muted); font-size: 12px; }
+.admin-subscription-table-heading,
+.admin-subscription-selection,
+.admin-subscription-selection > div {
+  display: flex;
+  align-items: center;
+  gap: 7px 12px;
+  flex-wrap: wrap;
+}
+.admin-subscription-table-heading,
+.admin-subscription-selection { justify-content: space-between; }
+.admin-subscription-select-page,
+.admin-subscription-pick { display: inline-flex; align-items: center; gap: 7px; }
+.admin-subscription-select-page { font-size: 12px; font-weight: 630; color: var(--admin-muted); }
+.admin-subscription-pick input,
+.admin-subscription-select-page input { appearance: auto; width: 19px; height: 19px; accent-color: #334962; cursor: pointer; }
+.admin-subscription-selection { padding: 8px 14px; background: #f3f6fb; font-size: 13px; }
+.admin-subscription-selection[hidden] { display: none; }
+.admin-subscription-selection .is-danger { color: #982f3c; }
+.admin-subscription-columns.is-selected { background: #f1f5fb; }
 .admin-subscription-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, .74fr) minmax(0, 1fr) minmax(0, .98fr) minmax(0, .98fr) minmax(0, 1fr) 36px;
+  grid-template-columns: 23px minmax(0, 1.6fr) minmax(0, .74fr) minmax(0, 1fr) minmax(0, .98fr) minmax(0, .98fr) minmax(0, 1fr) 36px;
   align-items: center;
   gap: 8px;
   min-height: 55px;
@@ -382,6 +401,9 @@ body[data-page="admin-dashboard"] section[id="tab-subscriptions"] > .admin-subsc
 .admin-subscription-lookup input { background: #f7faff; padding-inline: 9px; }
 .admin-subscription-results { display: grid; gap: 6px; }
 .admin-subscription-results button { justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }
+.admin-subscription-batch-list { max-height: 42dvh; overflow: auto; }
+.admin-subscription-batch-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; }
+.admin-subscription-batch-list li + li { border-top: 1px solid #e7edf4; }
 .admin-subscription-dialog .admin-workspace-button.is-danger { background: #a52f3a; color: #fff; border-color: #a52f3a; }
 .admin-subscription-dialog .admin-workspace-button.is-danger-text { color: #982f3c; }
 .admin-subscription-dialog .admin-segments button { flex: 1 1 auto; }
@@ -397,10 +419,11 @@ body[data-page="admin-dashboard"] section[id="tab-subscriptions"] > .admin-subsc
   .admin-subscription-toolbar .admin-segments { order: 1; }
   .admin-subscription-toolbar .admin-segments button { flex: 1 1 auto; padding-inline: 5px; font-size: 11px; }
   .admin-subscription-labels { display: none; }
-  .admin-subscription-columns { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 5px; padding: 9px; }
-  .admin-subscription-columns .admin-record-person { grid-column: 1 / 3; }
-  .admin-subscription-columns .admin-record-open { grid-row: 1; grid-column: 3; justify-self: end; }
+  .admin-subscription-columns { grid-template-columns: 24px auto minmax(0, 1fr) auto; row-gap: 5px; padding: 9px; }
+  .admin-subscription-columns .admin-record-person { grid-column: 2 / 4; }
+  .admin-subscription-columns .admin-record-open { grid-row: 1; grid-column: 4; justify-self: end; }
   .admin-subscription-start { display: none; }
+  .admin-subscription-slug { grid-column: 2; }
   .admin-subscription-end::before { content: "До "; color: var(--admin-muted); font-weight: 500; }
-  .admin-subscription-term { grid-row: 3; grid-column: 1 / -1; color: var(--admin-muted); font-size: 11px; }
+  .admin-subscription-term { grid-row: 3; grid-column: 2 / -1; color: var(--admin-muted); font-size: 11px; }
 }

@@ -19,7 +19,7 @@ async function renderPostsTemplate(locals = {}) {
       {
         id: "post_1",
         content: "Первый публичный пост",
-        createdAt: new Date(Date.now() - 5 * 60 * 1000),
+        createdAt: new Date("2026-11-19T13:00:00.000Z"),
         likesCount: 5,
         commentsCount: 2,
         viewerHasLiked: true,
@@ -70,12 +70,13 @@ describe("public posts page", () => {
     expect(html).not.toContain("comments&nbsp;");
     expect(html).toContain('data-home-post-like-count>5</span>');
     expect(html).toContain('<span class="home-latest-post-action-value">2</span>');
-    expect(html).toMatch(/5 минут[ау]? назад/);
-    expect(html).toContain("/posts?page=1");
+    expect(html).toContain('<time datetime="2026-11-19T13:00:00.000Z" data-story-date>19 нояб.</time>');
+    expect(html).toContain('href="/posts">Назад</a>');
     expect(html).toContain("/posts?page=3");
-    expect(html).toContain("public-posts-pagination");
-    expect(html).toContain("Найдено: 25");
-    expect(html).toContain("2/3");
+    expect(html).toContain('href="/posts?page=2&amp;post=post_1#post-comments"');
+    expect(html).toContain("posts-pagination");
+    expect(html).toContain("25 публикаций");
+    expect(html).toContain("2 / 3");
   });
 
   test("hides zero post action counters", async () => {
@@ -116,18 +117,32 @@ describe("public posts page", () => {
     expect(html).not.toContain('<span class="home-latest-post-action-value">0</span>');
   });
 
-  test("posts page styles use responsive grid and wide pagination", () => {
-    const fs = require("node:fs");
-    const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "public-card.css"), "utf-8");
+  test("shows the selected discussion and keeps the feed filter when returning", async () => {
+    const html = await renderPostsTemplate({
+      following: true,
+      isDiscussionOpen: true,
+      userSession: { userId: "user_2" },
+      discussion: {
+        id: "post_1",
+        content: "Полный текст",
+        createdAt: new Date("2026-11-19T13:00:00.000Z"),
+        commentsEnabled: true,
+        author: { name: "Ali", primarySlug: "ABC123", profileHref: "/ABC123" },
+        comments: [{ id: "comment_1", content: "Первый ответ", author: { name: "Amina" } }],
+      },
+    });
+    expect(html).toContain('class="posts-shell is-reading"');
+    expect(html).toContain('href="/posts?feed=following&amp;page=2&amp;post=none#feed-post-post_1"');
+    expect(html).toContain('href="/posts?feed=following&amp;page=3"');
+    expect(html).toContain("Первый ответ");
+    expect(html).toContain('data-endpoint="/api/cards/ABC123/wall-posts/post_1/comments"');
+  });
 
-    expect(styles).toContain(".public-posts-page .public-posts-grid");
-    expect(styles).toContain("margin-top: 44px;");
-    expect(styles).toContain("grid-template-columns: repeat(3, minmax(0, 1fr));");
-    expect(styles).toContain("grid-template-columns: repeat(2, minmax(0, 1fr));");
-    expect(styles).toContain("grid-template-columns: 1fr;");
-    expect(styles).toContain(".public-posts-pagination");
-    expect(styles).not.toContain(".public-posts-summary-panel");
-    expect(styles).toContain(".home-latest-post-action-value");
-    expect(styles).toContain("justify-content: space-between;");
+  test("posts page styles switch from a split view to a mobile reader", () => {
+    const fs = require("node:fs");
+    const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "public-posts.css"), "utf-8");
+    expect(styles).toContain("grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr)");
+    expect(styles).toContain(".posts-shell.is-reading :is(.posts-intro, .posts-feed) { display: none; }");
+    expect(styles).toContain(".posts-reaction .posts-icon { width: 24px; height: 24px; }");
   });
 });

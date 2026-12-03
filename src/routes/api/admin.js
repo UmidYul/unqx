@@ -178,7 +178,7 @@ const {
 const { getManySettings, setSettingsBatch } = require("../../services/platform-settings");
 
 const {
-  MONTHS, listSubscriptions, lookupSubscriptionUsers, countInactiveSubscriptionThemes, changeSubscription, lockSubscriptionOwner,
+  MONTHS, listSubscriptions, lookupSubscriptionUsers, countInactiveSubscriptionThemes, changeSubscription, revokeSubscriptions, lockSubscriptionOwner,
 } = require("../../services/admin-subscriptions");
 const { ensureAdminSubscriptionStorage } = require("../../services/admin-subscription-storage");
 
@@ -2577,14 +2577,15 @@ router.get("/subscriptions/theme-reset", requireAdminApi, asyncHandler(async (_r
   res.json({ count: await countInactiveSubscriptionThemes(prisma) });
 }));
 
+const subscriptionUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 router.post("/subscriptions/actions", requireAdminApi, requireSubscriptionStorage, asyncHandler(async (req, res) => {
   const { id, action, userId, months, expectedEnd, expectedCount } = req.body || {};
-  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const reset = action === "reset_themes";
-  if (typeof id !== "string" || !uuid.test(id)
+  if (typeof id !== "string" || !subscriptionUuid.test(id)
     || !["grant", "revoke", "reset_themes"].includes(action)
     || (reset && (!Number.isInteger(expectedCount) || expectedCount < 1))
-    || (!reset && (typeof userId !== "string" || !uuid.test(userId)
+    || (!reset && (typeof userId !== "string" || !subscriptionUuid.test(userId)
       || (expectedEnd !== null && (typeof expectedEnd !== "string" || !Number.isFinite(Date.parse(expectedEnd))))))
     || (action === "grant" && !MONTHS.has(months))) {
     res.status(400).json({ error: "Проверьте пользователя, действие и срок подписки." });
@@ -2600,6 +2601,37 @@ router.post("/subscriptions/actions", requireAdminApi, requireSubscriptionStorag
   } catch (error) {
     if (!error.statusCode) throw error;
     res.status(error.statusCode).json({ error: error.message });
+  }
+}));
+
+router.post("/subscriptions/revoke-batch", requireAdminApi, requireSubscriptionStorage, asyncHandler(async (req, res) => {
+  const { items } = req.body || {};
+  if (!Array.isArray(items) || !items.length || items.length > 100 || items.some(item =>
+    !item || typeof item.id !== "string" || !subscriptionUuid.test(item.id)
+    || typeof item.userId !== "string" || !subscriptionUuid.test(item.userId)
+    || !(item.expectedEnd === null || (typeof item.expectedEnd === "string"
+      && Number.isFinite(Date.parse(item.expectedEnd)))))) {
+    return res.status(400).json({ error: "Выберите от 1 до 100 активных подписок." });
+  }
+  const normalized = items.map(({ id, userId, expectedEnd }) => ({
+    id: id.toLowerCase(),
+    userId: userId.toLowerCase(),
+    expectedEnd: expectedEnd === null ? null : new Date(expectedEnd).toISOString(),
+  }));
+  if (new Set(normalized.map(item => item.userId)).size !== items.length
+    || new Set(normalized.map(item => item.id)).size !== items.length) {
+    return res.status(400).json({ error: "В списке есть повторяющиеся подписки или действия." });
+  }
+
+  try {
+    const actor = String(req.session.admin.login || req.session.admin.staffId || "admin");
+    const result = await revokeSubscriptions(prisma, { items: normalized, actor });
+    return res.json({ ok: true, ...result });
+  } catch (error) {
+    if (![404, 409].includes(error.statusCode)) throw error;
+    return res.status(409).json({
+      error: "Список подписок изменился. Ни одна подписка не аннулирована. Обновите список и проверьте выбор.",
+    });
   }
 }));
 

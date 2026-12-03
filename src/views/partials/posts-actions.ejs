@@ -1,0 +1,18 @@
+<%
+  const author = post.author || {};
+  const liked = Boolean(post.viewerHasLiked);
+  const likes = Math.max(0, Number(post.likesCount) || 0);
+  const comments = Math.max(0, Number(post.commentsCount) || 0);
+  const shareHref = post.postHref || loginNext;
+%>
+<div class="posts-reactions" aria-label="Действия с публикацией">
+  <button type="button" class="posts-reaction <%= liked ? 'is-liked' : '' %>" data-home-post-like data-post-id="<%= post.id %>" data-post-slug="<%= author.primarySlug || '' %>" data-likes-count="<%= likes %>" data-liked="<%= liked %>" data-login-next="<%= loginNext %>" aria-label="<%= liked ? 'Убрать лайк' : 'Поставить лайк' %>" aria-pressed="<%= liked %>" <%= post.id && author.primarySlug ? '' : 'disabled' %>>
+    <%- icon("heart") %><span class="home-latest-post-action-value" data-home-post-like-count><%= likes ? formatMetric(likes) : '' %></span>
+  </button>
+  <a class="posts-reaction" href="<%= commentsHref %>" data-home-post-comment aria-label="Открыть комментарии<%= comments ? ', ' + comments : '' %>">
+    <%- icon("comment") %><span class="home-latest-post-action-value"><%= comments ? formatMetric(comments) : '' %></span>
+  </a>
+  <button type="button" class="posts-reaction" data-home-post-share data-post-href="<%= shareHref %>" aria-label="Поделиться постом">
+    <%- icon("share") %>
+  </button>
+</div>

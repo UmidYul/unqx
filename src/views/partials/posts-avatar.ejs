@@ -1,0 +1,5 @@
+<% if (author.avatarUrl) { %>
+  <img src="<%= author.avatarUrl %>" alt="" class="posts-avatar" loading="lazy">
+<% } else { %>
+  <span class="posts-avatar posts-initials" aria-hidden="true"><%= author.initials || initials(visibleName(author)) %></span>
+<% } %>

@@ -155,68 +155,82 @@ function subscriptionError(statusCode, message) {
   return Object.assign(new Error(message), { statusCode });
 }
 
-async function changeSubscription(db, { action, id, userId = null, actor, months = null, expectedEnd, expectedCount }) {
+async function applySubscriptionChange(tx, { action, id, userId = null, actor, months = null, expectedEnd, expectedCount }, now) {
+  const inserted = await tx.$executeRaw`
+    INSERT INTO admin_subscription_events (id, action, months, actor)
+    VALUES (${id}::uuid, ${action}, ${months}, ${actor})
+    ON CONFLICT (id) DO NOTHING
+  `;
+  if (!inserted) {
+    const [previous] = await tx.$queryRaw`
+      SELECT action, user_id AS "userId", actor, months, new_expires_at AS "expiresAt", themes_reset AS "themesReset"
+      FROM admin_subscription_events WHERE id = ${id}::uuid
+    `;
+    if (previous?.action !== action || previous.userId !== userId || previous.actor !== actor || previous.months !== months) {
+      throw subscriptionError(409, "Повтор запроса не совпадает с исходным действием.");
+    }
+    return { expiresAt: previous.expiresAt, themesReset: previous.themesReset };
+  }
+
+  let previousEnd = null;
+  let nextEnd = null;
+  let themesReset = 0;
+  if (action === "reset_themes") {
+    themesReset = await resetInactiveSubscriptionThemes(tx);
+    if (themesReset !== expectedCount) {
+      throw subscriptionError(409, "Список визиток изменился. Откройте сброс ещё раз, чтобы проверить количество.");
+    }
+  } else {
+    const user = await lockSubscriptionOwner(tx, userId);
+    if (!user || user.status === "deleted") throw subscriptionError(404, "Пользователь не найден.");
+    const snapshot = getSubscriptionSnapshot(user, { now });
+    previousEnd = snapshot.expiresAt;
+    if ((previousEnd?.toISOString() || null) !== expectedEnd) {
+      throw subscriptionError(409, "Срок подписки изменился. Откройте действие ещё раз.");
+    }
+
+    if (action === "grant") {
+      if (snapshot.isActive && !previousEnd) throw subscriptionError(409, "Премиум уже активен без срока.");
+      if (!snapshot.isActive) await resetInactiveSubscriptionThemes(tx, { userId });
+      const window = getSubscriptionRenewalWindow(user, { now, months });
+      nextEnd = window.endAt;
+      await tx.user.update({ where: { id: userId }, data: {
+        plan: "premium",
+        subscriptionStartedAt: snapshot.isActive ? (snapshot.startedAt || now) : now,
+        subscriptionRenewedAt: now,
+        subscriptionExpiresAt: nextEnd,
+      } });
+    } else {
+      if (!snapshot.isActive) throw subscriptionError(409, "Активная подписка не найдена.");
+      nextEnd = now;
+      await tx.user.update({ where: { id: userId }, data: { plan: "none", subscriptionExpiresAt: now } });
+      themesReset = await resetInactiveSubscriptionThemes(tx, { userId });
+    }
+  }
+  await tx.$executeRaw`
+    UPDATE admin_subscription_events SET user_id = ${userId}::uuid, previous_expires_at = ${previousEnd},
+      new_expires_at = ${nextEnd}, themes_reset = ${themesReset}
+    WHERE id = ${id}::uuid
+  `;
+  return { expiresAt: nextEnd, themesReset };
+}
+
+async function changeSubscription(db, change) {
+  return db.$transaction(tx => applySubscriptionChange(tx, change, new Date()), { timeout: 30000 });
+}
+
+async function revokeSubscriptions(db, { items, actor }) {
+  const ordered = [...items].sort((a, b) => a.userId.localeCompare(b.userId));
   return db.$transaction(async tx => {
     const now = new Date();
-    const inserted = await tx.$executeRaw`
-      INSERT INTO admin_subscription_events (id, action, months, actor)
-      VALUES (${id}::uuid, ${action}, ${months}, ${actor})
-      ON CONFLICT (id) DO NOTHING
-    `;
-    if (!inserted) {
-      const [previous] = await tx.$queryRaw`
-        SELECT action, user_id AS "userId", actor, months, new_expires_at AS "expiresAt", themes_reset AS "themesReset"
-        FROM admin_subscription_events WHERE id = ${id}::uuid
-      `;
-      if (previous?.action !== action || previous.userId !== userId || previous.actor !== actor || previous.months !== months) {
-        throw subscriptionError(409, "Повтор запроса не совпадает с исходным действием.");
-      }
-      return { expiresAt: previous.expiresAt, themesReset: previous.themesReset };
-    }
-
-    let previousEnd = null;
-    let nextEnd = null;
     let themesReset = 0;
-    if (action === "reset_themes") {
-      themesReset = await resetInactiveSubscriptionThemes(tx);
-      if (themesReset !== expectedCount) {
-        throw subscriptionError(409, "Список визиток изменился. Откройте сброс ещё раз, чтобы проверить количество.");
-      }
-    } else {
-      const user = await lockSubscriptionOwner(tx, userId);
-      if (!user || user.status === "deleted") throw subscriptionError(404, "Пользователь не найден.");
-      const snapshot = getSubscriptionSnapshot(user, { now });
-      previousEnd = snapshot.expiresAt;
-      if ((previousEnd?.toISOString() || null) !== expectedEnd) {
-        throw subscriptionError(409, "Срок подписки изменился. Откройте действие ещё раз.");
-      }
-
-      if (action === "grant") {
-        if (snapshot.isActive && !previousEnd) throw subscriptionError(409, "Премиум уже активен без срока.");
-        if (!snapshot.isActive) await resetInactiveSubscriptionThemes(tx, { userId });
-        const window = getSubscriptionRenewalWindow(user, { now, months });
-        nextEnd = window.endAt;
-        await tx.user.update({ where: { id: userId }, data: {
-          plan: "premium",
-          subscriptionStartedAt: snapshot.isActive ? (snapshot.startedAt || now) : now,
-          subscriptionRenewedAt: now,
-          subscriptionExpiresAt: nextEnd,
-        } });
-      } else {
-        if (!snapshot.isActive) throw subscriptionError(409, "Активная подписка не найдена.");
-        nextEnd = now;
-        await tx.user.update({ where: { id: userId }, data: { plan: "none", subscriptionExpiresAt: now } });
-        themesReset = await resetInactiveSubscriptionThemes(tx, { userId });
-      }
+    for (const item of ordered) {
+      const result = await applySubscriptionChange(tx, { ...item, action: "revoke", actor }, now);
+      themesReset += result.themesReset;
     }
-    await tx.$executeRaw`
-      UPDATE admin_subscription_events SET user_id = ${userId}::uuid, previous_expires_at = ${previousEnd},
-        new_expires_at = ${nextEnd}, themes_reset = ${themesReset}
-      WHERE id = ${id}::uuid
-    `;
-    return { expiresAt: nextEnd, themesReset };
+    return { revoked: ordered.length, themesReset };
   }, { timeout: 30000 });
 }
 
 module.exports = { MONTHS, listSubscriptions, lookupSubscriptionUsers, countInactiveSubscriptionThemes,
-  changeSubscription, resetInactiveSubscriptionThemes, lockSubscriptionOwner };
+  changeSubscription, revokeSubscriptions, resetInactiveSubscriptionThemes, lockSubscriptionOwner };

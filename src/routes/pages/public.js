@@ -49,6 +49,7 @@ const {
   listPublicWallPosts,
   listLatestHomeWallPosts,
   listPublicSiteWallPosts,
+  getPublicWallPostItem,
 } = require("../../services/profile-wall");
 const {
   getViewerFollowLookup,
@@ -1598,17 +1599,19 @@ router.get(
   asyncHandler(async (req, res) => {
     const userSession = getUserSession(req);
     const userId = String(userSession?.userId || "").trim();
-    const page = Math.max(1, Math.round(Number(req.query.page || 1) || 1));
+    const following = req.query.feed === "following";
+    if (following && !userId) {
+      return res.redirect("/login?next=" + encodeURIComponent("/posts?feed=following"));
+    }
+    const page = Math.min(100000, Math.max(1, Math.round(Number(req.query.page || 1) || 1)));
     const pageSize = 12;
+    const emptyFeed = { items: [], pagination: { page, pageSize, total: 0, totalPages: 1, hasMore: false } };
+    const loadFeed = () => listPublicSiteWallPosts({ page, pageSize, followedBy: following ? userId : "" });
+    const feedPromise = following ? withMissingTableFallback("UserFollow", emptyFeed, loadFeed) : loadFeed();
     const [leaderboardSettings, postsPayload, authPhotoUrl] = await Promise.all([
       getFeatureSetting("leaderboard"),
-      listPublicSiteWallPosts({ page, pageSize }).catch((error) => {
-        if (isWallStorageMissing(error)) {
-          return {
-            items: [],
-            pagination: { page, pageSize, total: 0, totalPages: 1, hasMore: false },
-          };
-        }
+      feedPromise.catch(error => {
+        if (isWallStorageMissing(error)) return emptyFeed;
         throw error;
       }),
       userId
@@ -1653,6 +1656,19 @@ router.get(
       }))
       : [];
 
+    const selection = typeof req.query.post === "string" ? req.query.post : "";
+    const selected = selection ? posts.find(post => post.id === selection) : posts[0];
+    let discussion = null;
+    if (selected) {
+      const detail = await getPublicWallPostItem({
+        ownerId: selected.ownerId, postId: selected.id, viewerUserId: userId,
+      }).catch(error => {
+        if (error?.code === "WALL_POST_NOT_FOUND" || isWallStorageMissing(error)) return null;
+        throw error;
+      });
+      if (detail) discussion = { ...selected, ...detail };
+    }
+
     res.render("public/posts", {
       title: "Посты | UNQX",
       description: "Все опубликованные посты пользователей UNQX.",
@@ -1661,6 +1677,9 @@ router.get(
       canonicalUrl: absoluteUrl("/posts"),
       leaderboardEnabled: Boolean(leaderboardSettings.enabled),
       posts,
+      discussion,
+      isDiscussionOpen: Boolean(selection && discussion),
+      following,
       pagination: postsPayload.pagination,
       authPhotoUrl,
       userSession,

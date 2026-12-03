@@ -680,13 +680,14 @@ async function listLatestHomeWallPosts({ limit = 3 } = {}) {
   return items;
 }
 
-async function listPublicSiteWallPosts({ page = 1, pageSize = 12 } = {}) {
+async function listPublicSiteWallPosts({ page = 1, pageSize = 12, followedBy = "" } = {}) {
   const normalizedPage = resolveWallPage(page);
   const normalizedPageSize = resolveWallPageSize(pageSize, 12, 50);
   const where = {
     status: WALL_PUBLIC_STATUS,
     owner: {
       status: "active",
+      ...(followedBy ? { followers: { some: { followerId: followedBy } } } : {}),
     },
   };
   const [rows, total] = await Promise.all([
@@ -696,7 +697,22 @@ async function listPublicSiteWallPosts({ page = 1, pageSize = 12 } = {}) {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: (normalizedPage - 1) * normalizedPageSize,
         take: normalizedPageSize,
-        select: getHomeWallPostSelect(),
+        select: {
+          ...getHomeWallPostSelect(),
+          comments: {
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            take: 4,
+            select: {
+              userId: true,
+              user: {
+                select: {
+                  displayName: true, firstName: true, lastName: true, login: true, username: true,
+                  profileCard: { select: { avatarUrl: true } },
+                },
+              },
+            },
+          },
+        },
       }),
     ),
     withMissingTableFallback("ProfileWallPost", 0, () => prisma.profileWallPost.count({ where })),
@@ -719,6 +735,14 @@ async function listPublicSiteWallPosts({ page = 1, pageSize = 12 } = {}) {
 
     const authorName =
       String(owner?.profileCard?.name || owner?.displayName || owner?.firstName || "UNQX User").trim() || "UNQX User";
+    const previewAuthors = new Map();
+    for (const comment of row.comments || []) {
+      if (!previewAuthors.has(comment.userId)) {
+        const name = getWallCommentAuthorName(comment.user);
+        previewAuthors.set(comment.userId, { name, avatarUrl: comment.user?.profileCard?.avatarUrl || null });
+      }
+      if (previewAuthors.size === 2) break;
+    }
     items.push({
       id: String(row.id || "").trim(),
       ownerId: String(row.ownerId || "").trim(),
@@ -727,6 +751,7 @@ async function listPublicSiteWallPosts({ page = 1, pageSize = 12 } = {}) {
       updatedAt: row.updatedAt || null,
       likesCount: Math.max(0, Number(row?._count?.likes || 0)),
       commentsCount: Math.max(0, Number(row?._count?.comments || 0)),
+      recentCommenters: [...previewAuthors.values()],
       postHref: `${publicHandle.href}#wall-post-${encodeURIComponent(String(row.id || "").trim())}`,
       author: {
         userId: String(owner.id || "").trim(),

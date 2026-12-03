@@ -24,9 +24,22 @@
   </div>
 
   <article class="admin-workspace-panel admin-subscription-table">
-    <header><h2>Все подписки</h2></header>
+    <header class="admin-subscription-table-heading">
+      <h2>Все подписки</h2>
+      <label class="admin-subscription-select-page">
+        <input id="subscriptions-select-page" type="checkbox" disabled>
+        <span>Активные на странице</span>
+      </label>
+    </header>
+    <div id="subscriptions-selection" class="admin-subscription-selection" hidden>
+      <strong id="subscriptions-selected-count" aria-live="polite"></strong>
+      <div>
+        <button type="button" class="admin-workspace-button" id="subscriptions-clear-selection">Снять выбор</button>
+        <button type="button" class="admin-workspace-button is-danger" id="subscriptions-revoke-selected">Аннулировать выбранные</button>
+      </div>
+    </div>
     <div class="admin-subscription-columns admin-subscription-labels" aria-hidden="true">
-      <span>Пользователь</span><span>Номер UNQ</span><span>Купленный срок</span><span>Начало подписки</span><span>Действует до</span><span>Статус</span>
+      <span></span><span>Пользователь</span><span>Номер UNQ</span><span>Купленный срок</span><span>Начало подписки</span><span>Действует до</span><span>Статус</span>
     </div>
     <ul id="subscriptions-rows" aria-label="Список подписок"></ul>
     <p id="subscriptions-status" role="status"></p>

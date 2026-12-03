@@ -19,6 +19,11 @@
   let revision = 0;
   let busy = false;
   let dialogRevision = 0;
+  let visible = [];
+  let loading = false;
+  const selected = new Map();
+  const selectionLimit = 100;
+  const selectPage = byId("select-page");
 
   const node = (type, value = "", className = "") => {
     const element = document.createElement(type);
@@ -70,9 +75,24 @@
     const data = await response.json().catch(() => null);
     if (!response.ok || !data) {
       const message = response.status === 500 ? null : data?.error;
-      throw new Error(message || (payload ? "Не удалось выполнить действие с подпиской." : "Не удалось загрузить подписки. Повторите попытку."));
+      throw Object.assign(new Error(message || (payload ? "Не удалось выполнить действие с подпиской." : "Не удалось загрузить подписки. Повторите попытку.")), { status: response.status });
     }
     return data;
+  }
+
+  function syncSelection() {
+    const eligible = visible.filter(active);
+    const checked = eligible.filter(item => selected.has(item.id)).length;
+    selectPage.checked = Boolean(eligible.length) && checked === eligible.length;
+    selectPage.indeterminate = checked > 0 && checked < eligible.length;
+    selectPage.disabled = loading || !eligible.length || (selected.size >= selectionLimit && !checked);
+    byId("selection").hidden = !selected.size;
+    byId("selected-count").textContent = "Выбрано: " + numbers.format(selected.size);
+    for (const checkbox of byId("rows").querySelectorAll("[data-subscription-pick]")) {
+      checkbox.checked = selected.has(checkbox.dataset.subscriptionPick);
+      checkbox.disabled = loading || (!checkbox.checked && selected.size >= selectionLimit);
+      checkbox.closest("li").classList.toggle("is-selected", checkbox.checked);
+    }
   }
 
   function buildRow(item) {
@@ -80,7 +100,21 @@
     const state = node("span", labels[item.state], "admin-subscription-chip is-" + item.state);
     const detail = button("›", () => showDetails(item), "admin-record-open");
     detail.setAttribute("aria-label", "Открыть подписку " + item.name);
+    const pick = node("span", "", "admin-subscription-pick");
+    if (active(item)) {
+      const checkbox = node("input");
+      checkbox.type = "checkbox";
+      checkbox.dataset.subscriptionPick = item.id;
+      checkbox.setAttribute("aria-label", "Выбрать подписку " + item.name + (item.slug ? ", " + item.slug : ""));
+      checkbox.addEventListener("change", () => {
+        if (!checkbox.checked) selected.delete(item.id);
+        else if (selected.size < selectionLimit) selected.set(item.id, item);
+        syncSelection();
+      });
+      pick.append(checkbox);
+    }
     row.append(
+      pick,
       person(item),
       node("span", item.slug || "—", "admin-subscription-slug"),
       node("span", term(item), "admin-subscription-term"),
@@ -95,6 +129,8 @@
   async function load() {
     const current = ++revision;
     const status = byId("status");
+    loading = true;
+    syncSelection();
     status.textContent = "Загрузка подписок…";
     try {
       const query = new URLSearchParams({ page, q: form.elements.q.value.trim(), status: filter });
@@ -104,7 +140,11 @@
         page = 1;
         return load();
       }
-      byId("rows").replaceChildren(...data.items.map(buildRow));
+      visible = data.items;
+      for (const item of visible) {
+        if (!active(item)) selected.delete(item.id);
+      }
+      byId("rows").replaceChildren(...visible.map(buildRow));
       for (const key of ["active", "expiring", "ended"]) {
         root.querySelector('[data-subscription-count="' + key + '"]').textContent = numbers.format(data.summary[key]);
       }
@@ -117,6 +157,11 @@
       status.textContent = data.items.length ? "" : "Подписки не найдены.";
     } catch (error) {
       if (current === revision) status.textContent = error.message;
+    } finally {
+      if (current === revision) {
+        loading = false;
+        syncSelection();
+      }
     }
   }
 
@@ -131,7 +176,7 @@
   }
   const cancel = () => button("Отмена", () => { if (!busy) dialog.close(); });
 
-  function confirmAction(label, payload, style = "is-primary", resultLabel) {
+  function confirmAction(label, payload, style = "is-primary", resultLabel, path = "/actions") {
     const id = crypto.randomUUID();
     const submit = button(label, async () => {
       if (busy) return;
@@ -139,12 +184,19 @@
       submit.disabled = true;
       dialogStatus.textContent = "Сохраняем…";
       try {
-        const data = await request("/actions", { ...payload(), id });
+        const data = await request(path, { ...payload(), id });
         dialog.close();
         await load();
         byId("status").textContent = resultLabel(data);
       } catch (error) {
         dialogStatus.textContent = error.message;
+        if (path === "/revoke-batch" && error.status === 409) {
+          footer.replaceChildren(cancel(), button("Обновить список", () => {
+            selected.clear();
+            dialog.close();
+            void load();
+          }, "is-primary"));
+        }
       } finally {
         busy = false;
         submit.disabled = false;
@@ -253,6 +305,28 @@
     }), "is-danger", () => "Подписка аннулирована.")]);
   }
 
+  function showBatchRevoke() {
+    const users = [...selected.values()];
+    if (!users.length) return;
+    const list = node("ul", "", "admin-subscription-batch-list");
+    for (const user of users) {
+      const row = node("li");
+      row.append(person(user), node("span", user.slug || "—", "admin-subscription-slug"));
+      list.append(row);
+    }
+    const items = users.map(user => ({
+      id: crypto.randomUUID(), userId: user.id, expectedEnd: user.expiresAt || null,
+    }));
+    show("Аннулировать выбранные подписки", [
+      info("Подписки завершатся сразу", "Визитки переключатся на базовую тему.", true),
+      list,
+    ], [cancel(), confirmAction("Аннулировать (" + numbers.format(items.length) + ")", () => ({ items }), "is-danger", data => {
+      selected.clear();
+      syncSelection();
+      return "Аннулировано подписок: " + numbers.format(data.revoked) + ".";
+    }, "/revoke-batch")]);
+  }
+
   async function showReset() {
     const view = show("Сбросить темы", [node("p", "Проверяем визитки…")], [cancel()]);
     try {
@@ -285,6 +359,16 @@
   });
   byId("prev").addEventListener("click", () => { page -= 1; void load(); });
   byId("next").addEventListener("click", () => { page += 1; void load(); });
+  selectPage.addEventListener("change", () => {
+    const checked = selectPage.checked;
+    for (const item of visible.filter(active)) {
+      if (!checked) selected.delete(item.id);
+      else if (!selected.has(item.id) && selected.size < selectionLimit) selected.set(item.id, item);
+    }
+    syncSelection();
+  });
+  byId("clear-selection").addEventListener("click", () => { selected.clear(); syncSelection(); });
+  byId("revoke-selected").addEventListener("click", showBatchRevoke);
   byId("grant").addEventListener("click", showLookup);
   byId("reset").addEventListener("click", showReset);
   dialog.querySelector("[data-subscription-dismiss]").addEventListener("click", () => { if (!busy) dialog.close(); });

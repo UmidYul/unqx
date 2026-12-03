@@ -310,6 +310,11 @@ function initHomeFollowButtons(pageNode, authApi, requestJson) {
       const label = following ? "Отписаться" : "Подписаться";
       node.setAttribute("aria-label", label);
       node.setAttribute("title", label);
+      const visibleLabel = node.querySelector("[data-posts-follow-label]");
+      if (visibleLabel) {
+        visibleLabel.textContent = label;
+        node.setAttribute("aria-pressed", String(following));
+      }
     });
   }
 
@@ -452,10 +457,10 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
   }
 
   function getPostStoryData(postCard) {
-    const authorNode = postCard.querySelector(".home-latest-post-author-name");
-    const contentNode = postCard.querySelector(".home-latest-post-content");
-    const dateNode = postCard.querySelector(".home-latest-post-date");
-    const avatarNode = postCard.querySelector(".home-latest-post-author img");
+    const authorNode = postCard.querySelector("[data-story-author], .home-latest-post-author-name");
+    const contentNode = postCard.querySelector("[data-story-content], .home-latest-post-content");
+    const dateNode = postCard.querySelector("[data-story-date], .home-latest-post-date");
+    const avatarNode = postCard.querySelector("[data-story-author-avatar] img, .home-latest-post-author img");
     const likeNode = postCard.querySelector("[data-home-post-like-count]");
     const commentNode = postCard.querySelector("[data-home-post-comment] .home-latest-post-action-value");
     return {
@@ -465,7 +470,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
       avatarUrl: avatarNode instanceof HTMLImageElement ? String(avatarNode.currentSrc || avatarNode.src || "").trim() : "",
       likes: String(likeNode?.textContent || "").trim(),
       comments: String(commentNode?.textContent || "").trim(),
-      verified: Boolean(postCard.querySelector(".home-latest-post-author-verified")),
+      verified: Boolean(postCard.querySelector("[data-story-verified], .home-latest-post-author-verified")),
     };
   }
 
@@ -768,7 +773,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
   async function generateAndDownloadStory(postCard) {
     let canvas = null;
 
-    if (typeof window.html2canvas === "function") {
+    if (!postCard.closest("[data-posts-page]") && typeof window.html2canvas === "function") {
       const root = createStoryRenderRoot(postCard);
       document.body.appendChild(root);
 
@@ -952,8 +957,8 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     }
 
     const postCard = target.closest("[data-home-post-card]");
-    const interactiveTarget = target.closest("a, button, input, textarea, select, label");
-    if (postCard instanceof HTMLElement && !interactiveTarget) {
+    const interactiveTarget = target.closest("a, button, input, textarea, select, label, summary");
+    if (postCard instanceof HTMLElement && postCard.dataset.postHref && !interactiveTarget) {
       event.preventDefault();
       navigateToPost(postCard.getAttribute("data-post-href"));
       return;
@@ -989,7 +994,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     if (!(target instanceof HTMLElement)) {
       return;
     }
-    const interactiveTarget = origin ? origin.closest("a, button, input, textarea, select, label") : null;
+    const interactiveTarget = origin ? origin.closest("a, button, input, textarea, select, label, summary") : null;
     if (interactiveTarget && interactiveTarget !== target) {
       return;
     }
