@@ -4337,7 +4337,6 @@
           .filter(Boolean)
         : [],
       slugSaleListings,
-      slugPrice: Number.isFinite(Number(card.slugPrice)) ? Number(card.slugPrice) : null,
       tariff: plan,
       theme: (() => {
         const rawTheme = typeof card.theme === "string" ? card.theme : "";
@@ -4810,10 +4809,6 @@
       initials: String(viewerCommentComposerRaw?.initials || "").trim() || "UN",
       placeholder: String(viewerCommentComposerRaw?.placeholder || "").trim() || "Добавьте ответ...",
     };
-    const slugPriceLabel =
-      Number.isFinite(Number(card.slugPrice)) && Number(card.slugPrice) > 0
-        ? `${Number(card.slugPrice).toLocaleString("ru-RU")} сум`
-        : "";
     const slugItems = card.slugs.length > 0 ? card.slugs : [card.slug];
     const slugSaleListings = card.slugSaleListings && typeof card.slugSaleListings === "object"
       ? card.slugSaleListings
@@ -5776,7 +5771,6 @@
         })
         .join("")}
             </div>
-            ${slugPriceLabel ? `<span class="unq-ref-slug-price">${esc(slugPriceLabel)}</span>` : ""}
             ${slugSaleBubbleHtml}
           </div>
           <div class="unq-ref-top-actions">

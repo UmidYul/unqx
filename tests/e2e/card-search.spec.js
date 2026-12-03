@@ -2,12 +2,12 @@ const { test, expect } = require("@playwright/test");
 const ejs = require("ejs");
 const path = require("node:path");
 
-async function openCard(page, search) {
+async function openCard(page, search, card = {}) {
   const origin = "http://unqx.test";
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/card.ejs"), {
     title: "Визитка UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test",
     baseUrl: origin, canonicalUrl: origin + "/ABC123", publicSettings: {},
-    card: { slug: "ABC123", name: "UNQX", buttons: [] },
+    card: { slug: "ABC123", name: "UNQX", buttons: [], ...card },
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
@@ -20,6 +20,28 @@ async function openCard(page, search) {
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await page.goto(origin + "/ABC123");
 }
+
+test("omits the original purchase amount while keeping the owner's current sale listing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openCard(page, (route) => route.fulfill({ json: { items: [] } }), {
+    tariff: "premium",
+    theme: "crimson_crown_2d",
+    slugs: ["ABC123", "DEF456"],
+    slugPrice: 320540000,
+    slugSaleListings: { DEF456: { salePrice: 500000 } },
+  });
+
+  const card = page.locator("#card-view-root");
+  const sale = card.locator("[data-slug-sale-bubble]");
+  await expect(card.getByRole("link", { name: "# ABC123" })).toBeVisible();
+  await expect(card.locator(".unq-ref-slug-price")).toHaveCount(0);
+  await expect(page.locator("#card-view-data")).not.toContainText("320540000");
+  await expect(sale).toBeHidden();
+  await card.getByRole("link", { name: "# DEF456" }).click();
+  await expect(sale).toHaveText(/Владелец выставил на продажу за 500\s000 сум/);
+  await expect(sale).toBeVisible();
+});
 
 test("starts lookup immediately on the sixth character and does not duplicate it on submit", async ({ page }) => {
   await openCard(page, (route) => route.fulfill({

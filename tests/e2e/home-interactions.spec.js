@@ -5,7 +5,7 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, banners, supportPhone } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, banners, supportPhone, advertisements } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
     title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline, contact_phone: supportPhone },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
@@ -13,7 +13,7 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
       avatarUrl: "/brand/default-avatar.svg",
     })), latestCreatedCards: [], latestPublishedPosts: [], slugTotalLimit: 17576000,
-    activeFlashSale: null, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners,
+    activeFlashSale: null, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners, advertisements,
   });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -152,7 +152,10 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
 test("keeps the compact ranking clickable and the homepage footer transparent", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
-  await openHome(page, { supportPhone: "+998 33 000 00 00" });
+  await openHome(page, {
+    supportPhone: "+998 33 000 00 00",
+    advertisements: [{ imageUrl: "/brand/unq-logo.svg", targetUrl: "https://ego.uz" }],
+  });
   const rating = page.locator(".home-rating");
   const cards = rating.locator(".home-podium-card");
   const footer = page.locator(".home-site-footer");
@@ -173,6 +176,15 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   const phone = footer.getByRole("link", { name: /Телефон/ });
   await expect(phone).toHaveAttribute("href", "tel:+998330000000");
   await expect(phone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.setViewportSize({ width: 320, height: 720 });
+  const links = footer.getByRole("navigation").getByRole("link");
+  await expect(links).toHaveCount(6);
+  await expect(links.first()).toHaveCSS("min-height", "36px");
+  await expect(footer.getByRole("link", { name: "Открыть сайт Ego" })).toBeVisible();
+  const lastLink = await links.last().boundingBox();
+  const footerBox = await footer.boundingBox();
+  expect(lastLink.x + lastLink.width).toBeLessThanOrEqual(footerBox.x + footerBox.width);
+  expect(footerBox.height).toBeLessThan(210);
 });
 
 test("selects and remembers a theme using the visual theme previews", async ({ page }) => {

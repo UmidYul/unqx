@@ -97,7 +97,6 @@
     .map((item) => String(item || "").trim().toUpperCase())
     .filter((item) => item.length > 0)
     : [],
-    slugPrice: Number.isFinite(Number(pageCardRaw.slugPrice)) ? Number(pageCardRaw.slugPrice) : null,
     slugSaleListings: (() => {
     const listings = pageCardRaw.slugSaleListings && typeof pageCardRaw.slugSaleListings === "object"
     ? pageCardRaw.slugSaleListings

@@ -153,7 +153,6 @@ body[data-card-theme="looney_tunes"] #public-card-layout > div:first-child {
 }
 
 [data-card-theme="looney_tunes"] .unq-ref-slug-chip,
-[data-card-theme="looney_tunes"] .unq-ref-slug-price,
 [data-card-theme="looney_tunes"] .unq-ref-share,
 [data-card-theme="looney_tunes"] .unq-ref-top-badge,
 body[data-card-theme="looney_tunes"] .interactive-btn,
@@ -8327,17 +8326,6 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   border-color: var(--theme-email-color, #5f6368);
 }
 
-.unq-ref-slug-price {
-  border: var(--theme-surface-border, 1px solid #e1e1e1);
-  border-radius: 9999px;
-  background: var(--theme-surface-bg, #f7f7f7);
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--theme-email-color, #5f6368);
-  letter-spacing: normal;
-}
-
 .unq-ref-sale-bubble {
   flex: 1 0 100%;
   width: fit-content;
@@ -9208,8 +9196,7 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 
 [data-card-theme="galaxy"] .unq-ref-top-badge,
 [data-card-theme="galaxy"] .unq-ref-tag,
-[data-card-theme="galaxy"] .unq-ref-slug-chip,
-[data-card-theme="galaxy"] .unq-ref-slug-price {
+[data-card-theme="galaxy"] .unq-ref-slug-chip {
   border: 1px solid rgba(0, 229, 255, 0.28) !important;
   background: rgba(26, 11, 54, 0.75) !important;
   color: #f1eaff !important;
@@ -12107,13 +12094,6 @@ body[data-card-theme] #card-view-root>[data-card-view] {
     padding: 2px 7px;
   }
 
-  .unq-ref-slug-price {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    font-size: 10px;
-    padding: 2px 7px;
-  }
-
   .unq-ref-share {
     margin-top: 2px;
   }
@@ -13829,7 +13809,6 @@ body[data-card-theme="egypt_nile"] .nav-input-wrapper,
 body[data-card-theme="egypt_nile"] .nav-search-button,
 body[data-card-theme="egypt_nile"] .info-badge,
 body[data-card-theme="egypt_nile"] .unq-ref-slug-chip,
-body[data-card-theme="egypt_nile"] .unq-ref-slug-price,
 body[data-card-theme="egypt_nile"] .unq-ref-share,
 body[data-card-theme="egypt_nile"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -13897,7 +13876,6 @@ body[data-card-theme="kawaii_kitty"] .nav-input-wrapper,
 body[data-card-theme="kawaii_kitty"] .nav-search-button,
 body[data-card-theme="kawaii_kitty"] .info-badge,
 body[data-card-theme="kawaii_kitty"] .unq-ref-slug-chip,
-body[data-card-theme="kawaii_kitty"] .unq-ref-slug-price,
 body[data-card-theme="kawaii_kitty"] .unq-ref-share,
 body[data-card-theme="kawaii_kitty"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -13969,7 +13947,6 @@ body[data-card-theme="starry_night"] .nav-input-wrapper,
 body[data-card-theme="starry_night"] .nav-search-button,
 body[data-card-theme="starry_night"] .info-badge,
 body[data-card-theme="starry_night"] .unq-ref-slug-chip,
-body[data-card-theme="starry_night"] .unq-ref-slug-price,
 body[data-card-theme="starry_night"] .unq-ref-share,
 body[data-card-theme="starry_night"] .unq-ref-top-badge,
 body[data-card-theme="sakura_blossom"] .interactive-btn,
@@ -13980,7 +13957,6 @@ body[data-card-theme="sakura_blossom"] .nav-input-wrapper,
 body[data-card-theme="sakura_blossom"] .nav-search-button,
 body[data-card-theme="sakura_blossom"] .info-badge,
 body[data-card-theme="sakura_blossom"] .unq-ref-slug-chip,
-body[data-card-theme="sakura_blossom"] .unq-ref-slug-price,
 body[data-card-theme="sakura_blossom"] .unq-ref-share,
 body[data-card-theme="sakura_blossom"] .unq-ref-top-badge,
 body[data-card-theme="rick_morty_portal"] .interactive-btn,
@@ -13991,7 +13967,6 @@ body[data-card-theme="rick_morty_portal"] .nav-input-wrapper,
 body[data-card-theme="rick_morty_portal"] .nav-search-button,
 body[data-card-theme="rick_morty_portal"] .info-badge,
 body[data-card-theme="rick_morty_portal"] .unq-ref-slug-chip,
-body[data-card-theme="rick_morty_portal"] .unq-ref-slug-price,
 body[data-card-theme="rick_morty_portal"] .unq-ref-share,
 body[data-card-theme="rick_morty_portal"] .unq-ref-top-badge,
 body[data-card-theme="venom_symbiote"] .interactive-btn,
@@ -14002,7 +13977,6 @@ body[data-card-theme="venom_symbiote"] .nav-input-wrapper,
 body[data-card-theme="venom_symbiote"] .nav-search-button,
 body[data-card-theme="venom_symbiote"] .info-badge,
 body[data-card-theme="venom_symbiote"] .unq-ref-slug-chip,
-body[data-card-theme="venom_symbiote"] .unq-ref-slug-price,
 body[data-card-theme="venom_symbiote"] .unq-ref-share,
 body[data-card-theme="venom_symbiote"] .unq-ref-top-badge,
 body[data-card-theme="shinobi_path"] .interactive-btn,
@@ -14013,7 +13987,6 @@ body[data-card-theme="shinobi_path"] .nav-input-wrapper,
 body[data-card-theme="shinobi_path"] .nav-search-button,
 body[data-card-theme="shinobi_path"] .info-badge,
 body[data-card-theme="shinobi_path"] .unq-ref-slug-chip,
-body[data-card-theme="shinobi_path"] .unq-ref-slug-price,
 body[data-card-theme="shinobi_path"] .unq-ref-share,
 body[data-card-theme="shinobi_path"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -14032,7 +14005,6 @@ body[data-card-theme="graffiti"] .nav-input-wrapper,
 body[data-card-theme="graffiti"] .nav-search-button,
 body[data-card-theme="graffiti"] .info-badge,
 body[data-card-theme="graffiti"] .unq-ref-slug-chip,
-body[data-card-theme="graffiti"] .unq-ref-slug-price,
 body[data-card-theme="graffiti"] .unq-ref-share,
 body[data-card-theme="graffiti"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -14051,7 +14023,6 @@ body[data-card-theme="shinobi_way"] .nav-input-wrapper,
 body[data-card-theme="shinobi_way"] .nav-search-button,
 body[data-card-theme="shinobi_way"] .info-badge,
 body[data-card-theme="shinobi_way"] .unq-ref-slug-chip,
-body[data-card-theme="shinobi_way"] .unq-ref-slug-price,
 body[data-card-theme="shinobi_way"] .unq-ref-share,
 body[data-card-theme="shinobi_way"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -14070,7 +14041,6 @@ body[data-card-theme="samarkand_heritage"] .nav-input-wrapper,
 body[data-card-theme="samarkand_heritage"] .nav-search-button,
 body[data-card-theme="samarkand_heritage"] .info-badge,
 body[data-card-theme="samarkand_heritage"] .unq-ref-slug-chip,
-body[data-card-theme="samarkand_heritage"] .unq-ref-slug-price,
 body[data-card-theme="samarkand_heritage"] .unq-ref-share,
 body[data-card-theme="samarkand_heritage"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -14089,7 +14059,6 @@ body[data-card-theme="turtle_power"] .nav-input-wrapper,
 body[data-card-theme="turtle_power"] .nav-search-button,
 body[data-card-theme="turtle_power"] .info-badge,
 body[data-card-theme="turtle_power"] .unq-ref-slug-chip,
-body[data-card-theme="turtle_power"] .unq-ref-slug-price,
 body[data-card-theme="turtle_power"] .unq-ref-share,
 body[data-card-theme="turtle_power"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -14310,7 +14279,6 @@ body[data-card-theme="snow_leopard"] .nav-input-wrapper,
 body[data-card-theme="snow_leopard"] .nav-search-button,
 body[data-card-theme="snow_leopard"] .info-badge,
 body[data-card-theme="snow_leopard"] .unq-ref-slug-chip,
-body[data-card-theme="snow_leopard"] .unq-ref-slug-price,
 body[data-card-theme="snow_leopard"] .unq-ref-share,
 body[data-card-theme="snow_leopard"] .unq-ref-top-badge {
   background: var(--unqx-nav-bg) !important;
@@ -17416,7 +17384,6 @@ body[data-card-theme="codex_da_vinci"] .info-badge,
 body[data-card-theme="codex_da_vinci"] #card-slug-search-form > div,
 body[data-card-theme="codex_da_vinci"] #card-slug-search-results,
 [data-card-theme="codex_da_vinci"] .unq-ref-slug-chip,
-[data-card-theme="codex_da_vinci"] .unq-ref-slug-price,
 [data-card-theme="codex_da_vinci"] .unq-ref-share,
 [data-card-theme="codex_da_vinci"] .unq-ref-top-badge {
   border: 1px solid rgba(197, 168, 128, 0.4) !important;

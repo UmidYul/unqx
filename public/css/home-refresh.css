@@ -530,25 +530,30 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 .home-site-footer a:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 
 @media (max-width: 767px) {
-  .home-site-footer { padding: 13px 16px 12px; }
-  .home-site-footer .home-footer-core { grid-template-columns: minmax(0,1fr); gap: 9px; }
-  .home-site-footer .home-brand { justify-content: space-between; gap: 13px; padding-inline: 1px; }
+  .home-footer-section { padding: 12px 16px 18px; }
+  .home-site-footer { padding: 8px 12px; }
+  .home-site-footer .home-footer-core { grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .home-site-footer .home-brand { padding-inline: 1px; }
   .home-site-footer .home-tagline { order: -1; max-width: 195px; }
   .home-site-footer .home-partner-mark { width: 60px; }
   .home-site-footer .home-partner-mark img { width: 57px; height: 57px; }
-  .home-site-footer .home-footer-nav { gap: 0 4px; }
+  .home-site-footer .home-footer-nav {
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    gap: 0 clamp(8px, 3vw, 16px);
+  }
   .home-site-footer .home-footer-nav a {
-    min-height: 44px;
-    padding-inline: 5px;
+    min-height: 36px;
+    padding-inline: 3px;
     font-size: 12px;
   }
   .home-site-footer .home-domain { display: none; }
   .home-site-footer .home-footer-meta {
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
+    gap: 4px;
     margin-top: 0;
-    padding-top: 9px;
+    padding-top: 4px;
   }
+  .home-site-footer .home-contact { min-height: 38px; }
   .home-site-footer .home-legal-copy { padding-inline: 1px; }
 }

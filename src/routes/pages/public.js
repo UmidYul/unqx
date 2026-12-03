@@ -1087,7 +1087,6 @@ function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity,
     slug,
     slugs: normalizedSlugs.length ? normalizedSlugs : [slug],
     slugSaleListings,
-    slugPrice: Number.isFinite(Number(effectiveProfileCard.slugPrice)) ? Number(effectiveProfileCard.slugPrice) : null,
     avatarUrl: effectiveProfileCard.avatarUrl || null,
     name: effectiveProfileCard.name,
     wallAuthorLabel: getPublicWallAuthorLabel(user, effectiveProfileCard.name),
@@ -2589,7 +2588,6 @@ router.get(
     const card = {
       slug: `PAYMENT/${num}`,
       slugs: [`PAYMENT/${num}`],
-      slugPrice: null,
       avatarUrl: paymentCard.avatarUrl || profileCard?.avatarUrl || owner.photoUrl || null,
       name: paymentCard.name,
       role: paymentCard.role || verifiedRole,
@@ -2990,7 +2988,6 @@ async function renderSlugPage(req, res, editorPreview = null) {
           user: owner,
           profileCard: {
             ...effectiveProfileCard,
-            slugPrice: typeof slugRow.price === "number" ? slugRow.price : null,
             selectedTrack: selectedTrack
               ? { title: selectedTrack.title, audioUrl: selectedTrack.audioUrl }
               : null,
