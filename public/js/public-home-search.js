@@ -68,7 +68,137 @@ let slugPricingConfig = { ...DEFAULT_HOME_SLUG_PRICING };
   initHomeFollowButtons(pageNode, authApi, requestJson);
   initHomeLatestPostButtons(pageNode, requestJson);
   initHomeMotion();
+  initHomePromoCarousel(pageNode);
 })();
+
+function initHomePromoCarousel(page) {
+  const carousel = page.querySelector("[data-promo-carousel]");
+  if (!carousel) return;
+
+  const track = carousel.querySelector(".home-promo-track");
+  const viewport = carousel.querySelector(".home-promo-viewport");
+  const slides = [...track.querySelectorAll(".home-promo-slide")];
+  const previous = carousel.querySelector("[data-promo-prev]");
+  const next = carousel.querySelector("[data-promo-next]");
+  const pause = carousel.querySelector("[data-promo-pause]");
+  const position = carousel.querySelector("[data-promo-index]");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const root = document.documentElement;
+  const intervalMs = 4000;
+  let index = 0;
+  let direction = 1;
+  let inView = false;
+  let hovering = false;
+  let paused = false;
+  let timer;
+  let requestId = 0;
+  let touchStart;
+
+  function prepareImage(slideIndex) {
+    const image = slides[slideIndex]?.querySelector("img");
+    if (image?.dataset.promoSrc) {
+      image.src = image.dataset.promoSrc;
+      delete image.dataset.promoSrc;
+    }
+    return image;
+  }
+
+  function canRotate() {
+    return inView && !paused && !hovering && !motion.matches && !document.hidden &&
+      !root.classList.contains("unqx-site-loading") && !carousel.matches(":focus-within");
+  }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!canRotate()) return;
+    if (index + direction < 0 || index + direction >= slides.length) direction *= -1;
+    const following = index + direction;
+    prepareImage(following);
+    timer = window.setTimeout(() => void show(following, true), intervalMs);
+  }
+
+  function render() {
+    track.style.setProperty("--promo-index", String(index));
+    slides.forEach((slide, slideIndex) => {
+      const inactive = slideIndex !== index;
+      slide.toggleAttribute("inert", inactive);
+      if (inactive) slide.setAttribute("aria-hidden", "true");
+      else slide.removeAttribute("aria-hidden");
+    });
+    position.textContent = String(index + 1);
+    previous.setAttribute("aria-disabled", String(index === 0));
+    next.setAttribute("aria-disabled", String(index === slides.length - 1));
+  }
+
+  async function show(target, automatic = false) {
+    if (target < 0 || target >= slides.length || (automatic && !canRotate())) return;
+    window.clearTimeout(timer);
+    const request = ++requestId;
+    const image = prepareImage(target);
+    if (image && !image.complete && typeof image.decode === "function") await image.decode().catch(() => {});
+    if (request !== requestId || (automatic && !canRotate())) return;
+    direction = target > index ? 1 : -1;
+    index = target;
+    render();
+    schedule();
+  }
+
+  previous.addEventListener("click", () => void show(index - 1));
+  next.addEventListener("click", () => void show(index + 1));
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.textContent = paused ? "▶" : "Ⅱ";
+    schedule();
+  });
+  function onMotionChange() {
+    pause.hidden = motion.matches;
+    schedule();
+  }
+
+  viewport.addEventListener("touchstart", (event) => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  viewport.addEventListener("touchend", (event) => {
+    if (!touchStart) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStart.clientX;
+    const dy = touch.clientY - touchStart.clientY;
+    touchStart = null;
+    if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy)) return;
+    if (event.cancelable) event.preventDefault();
+    void show(index + (dx < 0 ? 1 : -1));
+  });
+  viewport.addEventListener("touchcancel", () => { touchStart = null; });
+  carousel.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hovering = true;
+    schedule();
+  });
+  carousel.addEventListener("pointerleave", () => { hovering = false; schedule(); });
+  carousel.addEventListener("focusin", schedule);
+  carousel.addEventListener("focusout", () => requestAnimationFrame(schedule));
+  document.addEventListener("visibilitychange", schedule);
+  motion.addEventListener("change", onMotionChange);
+
+  if (root.classList.contains("unqx-site-loading")) {
+    const loader = new MutationObserver(() => {
+      if (root.classList.contains("unqx-site-loading")) return;
+      loader.disconnect();
+      schedule();
+    });
+    loader.observe(root, { attributeFilter: ["class"] });
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .2;
+    schedule();
+  }, { threshold: .2 });
+  observer.observe(viewport);
+
+  carousel.querySelector(".home-promo-controls").hidden = false;
+  render();
+  onMotionChange();
+}
 
 function createHomeJsonRequester() {
   const csrfMeta = document.querySelector('meta[name="csrf-token"]');

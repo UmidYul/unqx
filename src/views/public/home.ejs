@@ -87,13 +87,9 @@
   : [];
   const headerCollaborationList = advertisementList.filter((item) => item.placement === "header_collab").slice(0, 1);
   const footerPartnerList = advertisementList.filter((item) => item.placement !== "header_collab");
-  const homePromoBanner = (() => {
-  const imageUrl = String(pagePublicSettings.homepage_promo_banner_image_url || "/images/card.png").trim();
-  const targetUrlRaw = String(pagePublicSettings.homepage_promo_banner_target_url || "#calculator").trim();
-  const targetUrl = /^(https?:\/\/|\/|#)/i.test(targetUrlRaw) ? targetUrlRaw : "#calculator";
-  const alt = String(pagePublicSettings.homepage_promo_banner_alt || "UNQX Promo Banner").trim();
-  return { imageUrl, targetUrl, alt };
-  })();
+  const promoBanners = typeof homePromoBanners !== "undefined" ? homePromoBanners : [
+    { imageUrl: "/images/card.png", targetUrl: "#calculator", alt: "Промо-баннер UNQX" },
+  ];
   const trimMetricDecimal = (value) => String(value).replace(/\.0$/, "");
   const formatHomePostMetric = (value) => {
   const amount = Math.max(0, Number(value || 0));
@@ -479,16 +475,29 @@
             </section>
             <% } %>
 
-            <% if (homeBlockVisible("homepage_promo_banner_visible") && homePromoBanner.imageUrl) { %>
-              <section class="home-promo-section px-4 py-8 sm:px-6 sm:py-10" data-observe-reveal>
-                <div class="mx-auto max-w-6xl">
-                  <a href="<%= homePromoBanner.targetUrl %>"
-                    class="block overflow-hidden rounded-3xl transition-all duration-300 hover:scale-[1.01] hover:shadow-lg"
-                    <%= /^https?:\/\//i.test(homePromoBanner.targetUrl) ? 'target="_blank" rel="noopener noreferrer"' : '' %>>
-                    <img src="<%= homePromoBanner.imageUrl %>" alt="<%= homePromoBanner.alt %>"
-                      class="h-auto w-full aspect-[7/3] object-cover"
-                      style="aspect-ratio: 7 / 3;" loading="lazy" />
-                  </a>
+            <% if (homeBlockVisible("homepage_promo_banner_visible") && promoBanners.length) { %>
+              <section class="home-promo-section px-4 py-8 sm:px-6 sm:py-10" aria-label="Промо-баннеры" data-observe-reveal>
+                <div class="mx-auto max-w-6xl" <% if (promoBanners.length > 1) { %>data-promo-carousel<% } %>>
+                  <div class="home-promo-viewport">
+                    <div class="home-promo-track">
+                      <% promoBanners.forEach((banner, index) => { %>
+                        <a class="home-promo-slide" href="<%= banner.targetUrl %>"
+                          <% if (/^https?:\/\//i.test(banner.targetUrl)) { %>target="_blank" rel="noopener noreferrer"<% } %>
+                          <% if (index) { %>inert aria-hidden="true"<% } %>>
+                          <img <% if (index === 0) { %>src="<%= banner.imageUrl %>" loading="lazy"<% } else { %>data-promo-src="<%= banner.imageUrl %>"<% } %>
+                            alt="<%= banner.alt %>" decoding="async" draggable="false" />
+                        </a>
+                      <% }) %>
+                    </div>
+                  </div>
+                  <% if (promoBanners.length > 1) { %>
+                    <div class="home-promo-controls" hidden>
+                      <button type="button" data-promo-prev aria-label="Предыдущий баннер">‹</button>
+                      <span data-promo-position><span class="sr-only">Баннер </span><span data-promo-index>1</span> / <%= promoBanners.length %></span>
+                      <button type="button" data-promo-next aria-label="Следующий баннер">›</button>
+                      <button type="button" data-promo-pause aria-label="Пауза автосмены баннеров" aria-pressed="false">Ⅱ</button>
+                    </div>
+                  <% } %>
                 </div>
               </section>
               <% } %>

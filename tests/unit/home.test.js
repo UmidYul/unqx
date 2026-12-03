@@ -8,6 +8,31 @@ const { BASE_PRICE, calculateSlugPrice } = require("../../src/services/slug-pric
 const { applyFlashSaleToPrice } = require("../../src/services/flash-sales");
 const { getEffectivePlan, getSlugLimit } = require("../../src/services/profile");
 const { resolveSlugTotalLimit } = require("../../src/services/slug-capacity");
+const { normalizeHomepageBanner, readHomepageBanners } = require("../../src/utils/homepage-banners");
+
+describe("homepage promo banners", () => {
+  it("keeps the legacy banner first and displays at most five valid banners", () => {
+    const first = { imageUrl: "/uploads/contest.webp", targetUrl: "https://t.me/unqx_uz", alt: "Конкурс" };
+    const extra = { imageUrl: "/uploads/announcement.webp", targetUrl: "https://www.instagram.com/unqx", alt: "Анонс" };
+    const original = {
+      homepage_promo_banner_image_url: first.imageUrl,
+      homepage_promo_banner_target_url: first.targetUrl,
+      homepage_promo_banner_alt: first.alt,
+    };
+    expect(readHomepageBanners(original)).toEqual([first]);
+    expect(readHomepageBanners({ ...original, homepage_promo_banner_image_url: "uploads/contest.webp" })).toEqual([first]);
+    expect(readHomepageBanners({ ...original, homepage_promo_banner_slides: Array(6).fill(extra) }))
+      .toEqual([first, extra, extra, extra, extra]);
+    expect(readHomepageBanners({ ...original, homepage_promo_banner_slides: [null, extra] })).toEqual([first, extra]);
+  });
+
+  it("allows social links and internal anchors while rejecting unsafe URLs", () => {
+    expect(normalizeHomepageBanner({ imageUrl: "/images/card.png", targetUrl: "#calculator" }).targetUrl).toBe("#calculator");
+    for (const url of ["javascript:alert(1)", "//example.com", "https://user:password@example.com"]) {
+      expect(normalizeHomepageBanner({ imageUrl: url, targetUrl: url })).toMatchObject({ imageUrl: "", targetUrl: "" });
+    }
+  });
+});
 
 async function renderHomeTemplate() {
   const file = path.join(process.cwd(), "src", "views", "public", "home.ejs");

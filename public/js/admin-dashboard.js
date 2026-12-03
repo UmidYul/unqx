@@ -4040,38 +4040,80 @@
       : '<div class="admin-ads-card p-3 text-sm font-semibold text-neutral-600">Баннеров пока нет.</div>';
   }
 
-  function renderHomepageBannerPreview(settings = {}) {
-    const form = document.getElementById("homepage-banner-form");
-    const image = document.getElementById("homepage-banner-preview-image");
-    const link = document.getElementById("homepage-banner-preview-link");
-    const imageUrl = String(settings.imageUrl || getFormValue(form, "imageUrl", "/images/card.png") || "/images/card.png").trim();
-    const targetUrl = String(settings.targetUrl || getFormValue(form, "targetUrl", "#calculator") || "#calculator").trim();
-    const alt = String(settings.alt || getFormValue(form, "alt", "UNQX Promo Banner") || "UNQX Promo Banner").trim();
-    if (image instanceof HTMLImageElement) {
-      image.src = imageUrl;
-      image.alt = alt;
+  const homepageBannerForm = document.getElementById("homepage-banner-form");
+  const homepageBannerList = homepageBannerForm?.querySelector("[data-banner-list]");
+  const homepageBannerFields = homepageBannerForm?.querySelector("[data-banner-fields]");
+  const homepageBannerStatus = homepageBannerForm?.querySelector("[data-banner-status]");
+  const homepageBannerAdd = homepageBannerForm?.querySelector("[data-banner-add]");
+  const homepageBannerTemplate = document.getElementById("homepage-banner-row-template");
+  const homepageBannerLimit = 5;
+  let savingHomepageBanners = false;
+
+  function setHomepageBannerStatus(message, error = false) {
+    homepageBannerStatus.textContent = message;
+    homepageBannerStatus.classList.toggle("text-red-700", error);
+    homepageBannerStatus.classList.toggle("text-neutral-600", !error);
+  }
+
+  function updateHomepageBannerRows() {
+    const rows = [...homepageBannerList.children];
+    rows.forEach((row, index) => {
+      row.querySelector("[data-banner-title]").textContent = `Баннер ${index + 1}`;
+      row.querySelector("[data-banner-remove]").disabled = rows.length === 1;
+    });
+    homepageBannerAdd.disabled = rows.length >= homepageBannerLimit;
+  }
+
+  function appendHomepageBanner(banner = {}) {
+    const row = homepageBannerTemplate.content.firstElementChild.cloneNode(true);
+    const imageUrl = row.querySelector('[name="imageUrl"]');
+    const targetUrl = row.querySelector('[name="targetUrl"]');
+    const alt = row.querySelector('[name="alt"]');
+    const file = row.querySelector('[name="file"]');
+    const preview = row.querySelector("[data-banner-preview]");
+    imageUrl.value = banner.imageUrl || "";
+    targetUrl.value = banner.targetUrl || "";
+    alt.value = banner.alt || "";
+    let previewObjectUrl;
+
+    function updatePreview() {
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = file.files[0] ? URL.createObjectURL(file.files[0]) : null;
+      const source = imageUrl.value.trim();
+      const url = previewObjectUrl || (/^(?:https?:\/\/|\/(?!\/))/i.test(source) ? source : "");
+      preview.hidden = !url;
+      if (url) preview.src = url;
+      else preview.removeAttribute("src");
     }
-    if (link instanceof HTMLAnchorElement) {
-      link.href = targetUrl || "#calculator";
-    }
+
+    file.addEventListener("change", updatePreview);
+    imageUrl.addEventListener("change", updatePreview);
+    row.querySelector("[data-banner-remove]").addEventListener("click", () => {
+      if (homepageBannerList.children.length === 1) return;
+      if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+      row.remove();
+      updateHomepageBannerRows();
+    });
+    updatePreview();
+    homepageBannerList.append(row);
+    return row;
   }
 
   async function loadHomepageBanner() {
-    const form = document.getElementById("homepage-banner-form");
-    if (!(form instanceof HTMLFormElement)) return;
-    const response = await fetch("/api/admin/homepage-banner", { headers: H() });
-    if (!response.ok) {
-      await showAlert(await E(response));
-      return;
+    if (!homepageBannerForm) return;
+    try {
+      const response = await fetch("/api/admin/homepage-banner", { headers: H() });
+      if (!response.ok) throw new Error(await E(response));
+      const { settings } = await response.json();
+      const banners = settings.banners?.length ? settings.banners : [settings];
+      homepageBannerForm.elements.namedItem("visible").checked = settings.visible !== false;
+      banners.slice(0, homepageBannerLimit).forEach(appendHomepageBanner);
+      updateHomepageBannerRows();
+      homepageBannerFields.disabled = false;
+      setHomepageBannerStatus("");
+    } catch (error) {
+      setHomepageBannerStatus(error.message || "Не удалось загрузить баннеры.", true);
     }
-    const payload = await response.json().catch(() => ({}));
-    const settings = payload.settings || {};
-    setFormValue(form, "imageUrl", String(settings.imageUrl || "/images/card.png"));
-    setFormValue(form, "targetUrl", String(settings.targetUrl || "#calculator"));
-    setFormValue(form, "alt", String(settings.alt || "UNQX Promo Banner"));
-    const visible = form.elements.namedItem("visible");
-    if (visible instanceof HTMLInputElement) visible.checked = settings.visible !== false;
-    renderHomepageBannerPreview(settings);
   }
 
   function renderEventCardRelease(item) {
@@ -6081,54 +6123,60 @@
     await loadAdvertisements();
     await showAlert("Баннер добавлен.");
   });
-  document.getElementById("homepage-banner-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    if (!(form instanceof HTMLFormElement)) return;
-    const fileInput = form.elements.namedItem("file");
-    const file = fileInput instanceof HTMLInputElement && fileInput.files ? fileInput.files[0] : null;
-    let imageUrl = getFormValue(form, "imageUrl", "");
-    if (file) {
-      const data = new FormData();
-      data.set("file", file);
-      const uploadResponse = await fetch("/api/admin/homepage-banner/upload", {
-        method: "POST",
-        headers: H(),
-        body: data,
-      });
-      if (!uploadResponse.ok) {
-        await showAlert(await E(uploadResponse));
-        return;
-      }
-      const uploadPayload = await uploadResponse.json().catch(() => ({}));
-      imageUrl = String(uploadPayload.imageUrl || imageUrl || "").trim();
-      setFormValue(form, "imageUrl", imageUrl);
-      if (fileInput instanceof HTMLInputElement) fileInput.value = "";
-    }
-    const visible = form.elements.namedItem("visible");
-    const payload = {
-      visible: visible instanceof HTMLInputElement ? visible.checked : true,
-      imageUrl,
-      targetUrl: getFormValue(form, "targetUrl", "#calculator"),
-      alt: getFormValue(form, "alt", "UNQX Promo Banner"),
-    };
-    const response = await fetch("/api/admin/homepage-banner", {
-      method: "PATCH",
-      headers: H({ "Content-Type": "application/json" }),
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      await showAlert(await E(response));
+  homepageBannerAdd?.addEventListener("click", () => {
+    if (homepageBannerList.children.length >= homepageBannerLimit) return;
+    appendHomepageBanner().querySelector('[name="file"]').focus();
+    updateHomepageBannerRows();
+  });
+
+  homepageBannerForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (savingHomepageBanners || homepageBannerFields.disabled) return;
+    const inputs = [...homepageBannerList.children].map((row) => ({
+      file: row.querySelector('[name="file"]'),
+      imageUrl: row.querySelector('[name="imageUrl"]'),
+      targetUrl: row.querySelector('[name="targetUrl"]').value.trim(),
+      alt: row.querySelector('[name="alt"]').value.trim(),
+    }));
+    const missingImage = inputs.findIndex(({ file, imageUrl }) => !file.files[0] && !imageUrl.value.trim());
+    if (missingImage !== -1) {
+      setHomepageBannerStatus(`Загрузите изображение для баннера ${missingImage + 1} или укажите его адрес.`, true);
+      inputs[missingImage].file.focus();
       return;
     }
-    renderHomepageBannerPreview(payload);
-    await showAlert("Баннер сохранён.");
-  });
-  document.getElementById("homepage-banner-form")?.addEventListener("input", () => {
-    renderHomepageBannerPreview();
-  });
-  document.getElementById("homepage-banner-form")?.addEventListener("change", () => {
-    renderHomepageBannerPreview();
+
+    savingHomepageBanners = true;
+    homepageBannerFields.disabled = true;
+    setHomepageBannerStatus("Сохраняем баннеры…");
+    try {
+      const banners = [];
+      for (const { file, imageUrl, targetUrl, alt } of inputs) {
+        if (file.files[0]) {
+          const data = new FormData();
+          data.set("file", file.files[0]);
+          const upload = await fetch("/api/admin/homepage-banner/upload", { method: "POST", headers: H(), body: data });
+          if (!upload.ok) throw new Error(await E(upload));
+          const image = await upload.json();
+          if (!image.imageUrl) throw new Error("Сервер не вернул адрес изображения.");
+          imageUrl.value = image.imageUrl;
+          file.value = "";
+          file.dispatchEvent(new Event("change"));
+        }
+        banners.push({ imageUrl: imageUrl.value.trim(), targetUrl, alt });
+      }
+      const response = await fetch("/api/admin/homepage-banner", {
+        method: "PATCH",
+        headers: H({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ visible: homepageBannerForm.elements.namedItem("visible").checked, banners }),
+      });
+      if (!response.ok) throw new Error(await E(response));
+      setHomepageBannerStatus("Баннеры сохранены.");
+    } catch (error) {
+      setHomepageBannerStatus(error.message || "Не удалось сохранить баннеры.", true);
+    } finally {
+      savingHomepageBanners = false;
+      homepageBannerFields.disabled = false;
+    }
   });
   document.getElementById("event-card-create-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();

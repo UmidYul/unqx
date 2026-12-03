@@ -27,6 +27,7 @@ const { normalizeRefCode } = require("../../services/referrals");
 const { getActiveAuction } = require("../../services/auctions");
 const { getPricingSettings } = require("../../services/pricing-settings");
 const { getManySettings } = require("../../services/platform-settings");
+const { HOMEPAGE_BANNER_KEYS, readHomepageBanners } = require("../../utils/homepage-banners");
 const { resolveSlugTotalLimit } = require("../../services/slug-capacity");
 const { listAdvertisements } = require("../../services/advertisements");
 const { listWishlistItems } = require("../../services/profile-wishlist");
@@ -1268,10 +1269,7 @@ router.get(
         "pricing_section_visible",
         "homepage_flash_sale_visible",
         "homepage_hero_visible",
-        "homepage_promo_banner_visible",
-        "homepage_promo_banner_image_url",
-        "homepage_promo_banner_target_url",
-        "homepage_promo_banner_alt",
+        ...HOMEPAGE_BANNER_KEYS,
         "homepage_next_drop_visible",
         "homepage_calculator_visible",
         "homepage_live_profiles_visible",
@@ -1589,6 +1587,7 @@ router.get(
       pricing,
       authPhotoUrl,
       publicSettings: publicSettingsRaw,
+      homePromoBanners: readHomepageBanners(publicSettingsRaw),
       adminSession: getAdminSession(req),
     });
   }),

@@ -261,6 +261,7 @@ const DEFAULT_SETTINGS = [
   { key: "homepage_promo_banner_image_url", group: "homepage", type: "text", label: "Картинка промо-баннера", value: "/images/card.png" },
   { key: "homepage_promo_banner_target_url", group: "homepage", type: "text", label: "Ссылка промо-баннера", value: "#calculator" },
   { key: "homepage_promo_banner_alt", group: "homepage", type: "text", label: "Alt промо-баннера", value: "UNQX Promo Banner" },
+  { key: "homepage_promo_banner_slides", group: "homepage", type: "json", label: "Дополнительные баннеры", value: [] },
   { key: "homepage_next_drop_visible", group: "homepage", type: "boolean", label: "Следующий дроп", value: true },
   { key: "homepage_calculator_visible", group: "homepage", type: "boolean", label: "Калькулятор стоимости UNQ", value: true },
   { key: "homepage_live_profiles_visible", group: "homepage", type: "boolean", label: "Live Profiles", value: true },

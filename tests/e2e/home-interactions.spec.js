@@ -5,7 +5,7 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, banners } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
     title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
@@ -13,7 +13,7 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
       avatarUrl: "/brand/default-avatar.svg",
     })), latestCreatedCards: [], latestPublishedPosts: [], slugTotalLimit: 17576000,
-    activeFlashSale: null, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true,
+    activeFlashSale: null, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners,
   });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -44,6 +44,43 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
   });
   await page.goto(`http://unqx.test/${query}`);
 }
+
+const promoBanners = [
+  { imageUrl: "/images/card.png", targetUrl: "https://t.me/unqx_uz", alt: "Конкурс в Telegram" },
+  { imageUrl: "/brand/default-avatar.svg", targetUrl: "https://www.instagram.com/unqx", alt: "Новости в Instagram" },
+];
+
+test("keeps a single uploaded banner clickable without carousel controls", async ({ page }) => {
+  await openHome(page, { banners: [promoBanners[0]] });
+  const section = page.getByRole("region", { name: "Промо-баннеры" });
+  await expect(section.getByRole("link", { name: promoBanners[0].alt })).toHaveAttribute("href", promoBanners[0].targetUrl);
+  await expect(section.getByRole("button")).toHaveCount(0);
+});
+
+test("rotates homepage banners back and forth on dark mobile and respects reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page, { banners: promoBanners });
+  const section = page.getByRole("region", { name: "Промо-баннеры" });
+  const viewport = section.locator(".home-promo-viewport");
+  const activeSlide = section.locator(".home-promo-slide:not([inert])");
+  await viewport.scrollIntoViewIfNeeded();
+  await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl);
+  await expect(activeSlide).toHaveAttribute("target", "_blank");
+  await expect(activeSlide).toHaveAttribute("href", promoBanners[1].targetUrl, { timeout: 6500 });
+  await expect(activeSlide.locator("img")).toHaveJSProperty("complete", true);
+  await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl, { timeout: 6500 });
+  await expect(viewport).toHaveCSS("aspect-ratio", "7 / 3");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(section.getByRole("button", { name: "Пауза автосмены баннеров" })).toBeHidden();
+  await section.getByRole("button", { name: "Следующий баннер" }).click();
+  await expect(activeSlide).toHaveAttribute("href", promoBanners[1].targetUrl);
+  await section.getByRole("button", { name: "Предыдущий баннер" }).click();
+  await expect(activeSlide).toHaveAttribute("href", promoBanners[0].targetUrl);
+});
 
 function priceGate() {
   const pending = new Map();
