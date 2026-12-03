@@ -8,6 +8,11 @@ const output = path.join(directory, "public-shell.generated.css");
 const themeScope = /^(?:body|html)?\[data-(?:card-theme|page-theme)(?:[=\]])/;
 
 const css = postcss.parse(fs.readFileSync(source, "utf8"), { from: source });
+// The full stylesheet still loads the theme fonts inside each public card and preview iframe.
+css.walkAtRules("import", (rule) => {
+  if (rule.params.includes("https://fonts.googleapis.com/")) rule.remove();
+});
+
 css.walkRules((rule) => {
   // Shell pages never set these theme attributes. Keep other selectors in a shared rule.
   const selectors = rule.selectors.filter((selector) => !themeScope.test(selector));

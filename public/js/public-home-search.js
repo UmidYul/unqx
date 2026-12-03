@@ -20,8 +20,7 @@ let slugPricingConfig = { ...DEFAULT_HOME_SLUG_PRICING };
     return;
   }
 
-  // --- RANDOM SLUG ON HOMEPAGE CALCULATOR ---
-  if (!pageNode.matches("[data-posts-page]") && document.body.classList.contains("unqx-home")) {
+  if (document.body.classList.contains("unqx-home")) {
     prefetchPublicNavigation(document.currentScript);
   }
 
