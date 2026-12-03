@@ -1943,12 +1943,12 @@ Email: ${userEmail}
       const raw = String(s.user?.effectivePlan || s.user?.plan || "none")
         .trim()
         .toLowerCase();
-      return raw === "premium" ? "premium" : "none";
+      const expiresAt = Date.parse(s.user?.subscriptionExpiresAt || "");
+      return raw === "premium" && !(expiresAt <= Date.now()) ? "premium" : "none";
     };
 
     const getActualPlan = () => {
-      const raw = String(s.user?.effectivePlan || s.user?.plan || "none").trim().toLowerCase();
-      return raw === "premium" || raw === "basic" ? "premium" : "none";
+      return getCurrentPlan();
     };
 
     const normalizeCardVisibilityStatus = (status) => {

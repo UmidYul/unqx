@@ -35,7 +35,7 @@ const { listLibraryPets, listVisibleUserLibraryPets, normalizeLibraryPetId } = r
 const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
 const { getProfileEditorPresetsWithDisplayNames } = require("../../services/profile-editor-presets");
 const { recordView } = require("../../services/tap-tracker");
-const { isPublicProfileVisible } = require("../../services/subscription");
+const { isPublicProfileVisible, applySubscriptionAppearance } = require("../../services/subscription");
 const {
   verifyPrivateAccessToken,
   extractPrivateAccessToken,
@@ -1010,7 +1010,7 @@ function getPublicWallAuthorLabel(user, fallbackLabel = "") {
 }
 
 function buildImmediatePublicProfileCard(user, profileCard) {
-  const safeProfileCard = profileCard && typeof profileCard === "object" ? profileCard : {};
+  const safeProfileCard = applySubscriptionAppearance(user, profileCard) || {};
   const cardName =
     String(
       safeProfileCard.name ||
@@ -1813,7 +1813,7 @@ router.get(
       return;
     }
 
-    const profileCard = await findProfileCardByOwnerId(user.id);
+    const profileCard = applySubscriptionAppearance(user, await findProfileCardByOwnerId(user.id));
 
     res.render("public/profile", {
       title: "Profile | UNQX",

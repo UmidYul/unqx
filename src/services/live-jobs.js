@@ -7,11 +7,7 @@ const { detectSuspiciousActivity } = require("./leaderboard");
 const { markReferralPaidByReferredUserId } = require("./referrals");
 const { ensureDailyRecalculation } = require("./unq-score");
 const { reconcileAnalyticsViewCounters } = require("./analytics-reconciliation");
-const {
-  buildSubscriptionAutoRenewPatch,
-  hasSubscriptionHistoryEvidence,
-  isSubscriptionAutoRenewEnabled,
-} = require("./subscription");
+const { resetInactiveSubscriptionThemes } = require("./admin-subscriptions");
 const {
   sendAccountDeletedEmail,
   sendAccountReactivationReminderEmail,
@@ -68,114 +64,7 @@ async function processReferralPaidSync() {
 }
 
 async function processExpiredSubscriptions() {
-  const now = new Date();
-  try {
-    if (isSubscriptionAutoRenewEnabled()) {
-      const renewableUsers = await prisma.user.findMany({
-        where: {
-          OR: [
-            {
-              plan: { in: ["basic", "premium"] },
-              OR: [
-                { subscriptionExpiresAt: null },
-                { subscriptionExpiresAt: { lte: now } },
-              ],
-            },
-            {
-              plan: "none",
-              OR: [
-                { subscriptionExpiresAt: { lte: now } },
-                { subscriptionExpiresAt: null, subscriptionStartedAt: { not: null } },
-                { subscriptionExpiresAt: null, planPurchasedAt: { not: null } },
-                { subscriptionExpiresAt: null, planUpgradedAt: { not: null } },
-              ],
-            },
-          ],
-        },
-        select: {
-          id: true,
-          plan: true,
-          planPurchasedAt: true,
-          planUpgradedAt: true,
-          subscriptionStartedAt: true,
-          subscriptionExpiresAt: true,
-          subscriptionRenewedAt: true,
-        },
-        take: 2000,
-      });
-
-      const updates = renewableUsers
-        .map((user) => {
-          if (user.plan === "none" && !hasSubscriptionHistoryEvidence(user)) {
-            return null;
-          }
-          const patch = buildSubscriptionAutoRenewPatch(user, {
-            now,
-            autoRenew: true,
-            recoverPlan: user.plan === "none",
-          });
-          if (!patch) {
-            return null;
-          }
-          return prisma.user.update({
-            where: { id: user.id },
-            data: patch,
-          });
-        })
-        .filter(Boolean);
-
-      if (!updates.length) {
-        return;
-      }
-
-      await prisma.$transaction(updates);
-      return;
-    }
-
-    const expiredUsers = await prisma.user.findMany({
-      where: {
-        plan: { in: ["basic", "premium"] },
-        subscriptionExpiresAt: { lte: now },
-      },
-      select: { id: true },
-      take: 2000,
-    });
-
-    const expiredUserIds = expiredUsers
-      .map((item) => String(item.id || "").trim())
-      .filter(Boolean);
-    if (!expiredUserIds.length) {
-      return;
-    }
-
-    await prisma.$transaction([
-      prisma.user.updateMany({
-        where: {
-          id: { in: expiredUserIds },
-          plan: { in: ["basic", "premium"] },
-          subscriptionExpiresAt: { lte: now },
-        },
-        data: {
-          plan: "none",
-        },
-      }),
-      prisma.slug.updateMany({
-        where: {
-          ownerId: { in: expiredUserIds },
-          status: { in: ["approved", "active", "private"] },
-        },
-        data: {
-          status: "paused",
-        },
-      }),
-    ]);
-  } catch (error) {
-    const code = String(error?.code || "");
-    if (code === "P2022" || code === "42703") {
-      return;
-    }
-    throw error;
-  }
+  await resetInactiveSubscriptionThemes(prisma, { expiredOnly: true, limit: 500 });
 }
 
 async function cleanupStaleUnverifiedAccounts() {

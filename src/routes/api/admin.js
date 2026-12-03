@@ -177,6 +177,12 @@ const {
 } = require("../../services/visual-style-labels");
 const { getManySettings, setSettingsBatch } = require("../../services/platform-settings");
 
+const {
+  MONTHS, listSubscriptions, lookupSubscriptionUsers, countInactiveSubscriptionThemes, changeSubscription, lockSubscriptionOwner,
+} = require("../../services/admin-subscriptions");
+
+const { applySubscriptionAppearance } = require("../../services/subscription");
+
 const router = express.Router();
 const ONLINE_WINDOW_SECONDS = 90;
 const SYNTHETIC_FINGERPRINT_PREFIX = "synthetic:";
@@ -1635,6 +1641,8 @@ async function saveAdminCardCompatForOwner(ownerId, rawBody) {
       });
     }
 
+    const owner = await lockSubscriptionOwner(tx, user.id);
+    const appearance = applySubscriptionAppearance(owner, { theme: themeForDatabase, customColor, avatarFrame, emojiBackgroundPack });
     const saved = await upsertProfileCardCompat(tx, {
       ownerId: user.id,
       name,
@@ -1647,10 +1655,7 @@ async function saveAdminCardCompatForOwner(ownerId, rawBody) {
       extraPhone,
       tags,
       buttons,
-      theme: themeForDatabase,
-      customColor,
-      avatarFrame,
-      emojiBackgroundPack,
+      ...appearance,
       showBranding,
       avatarUrl: currentCard?.avatarUrl || null,
     });
@@ -2539,6 +2544,49 @@ router.use((req, res, next) => {
   }
   next();
 });
+
+router.get("/subscriptions", requireAdminApi, asyncHandler(async (req, res) => {
+  const status = ["active", "expiring", "ended"].includes(req.query.status) ? req.query.status : "all";
+  const page = Math.min(4000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
+  res.set("Cache-Control", "no-store");
+  res.json(await listSubscriptions(prisma, { status, page, query: req.query.q }));
+}));
+
+router.get("/subscriptions/lookup", requireAdminApi, asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ users: await lookupSubscriptionUsers(prisma, req.query.q) });
+}));
+
+router.get("/subscriptions/theme-reset", requireAdminApi, asyncHandler(async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ count: await countInactiveSubscriptionThemes(prisma) });
+}));
+
+router.post("/subscriptions/actions", requireAdminApi, asyncHandler(async (req, res) => {
+  const { id, action, userId, months, expectedEnd, expectedCount } = req.body || {};
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const reset = action === "reset_themes";
+  if (typeof id !== "string" || !uuid.test(id)
+    || !["grant", "revoke", "reset_themes"].includes(action)
+    || (reset && (!Number.isInteger(expectedCount) || expectedCount < 1))
+    || (!reset && (typeof userId !== "string" || !uuid.test(userId)
+      || (expectedEnd !== null && (typeof expectedEnd !== "string" || !Number.isFinite(Date.parse(expectedEnd))))))
+    || (action === "grant" && !MONTHS.has(months))) {
+    res.status(400).json({ error: "Проверьте пользователя, действие и срок подписки." });
+    return;
+  }
+  try {
+    const result = await changeSubscription(prisma, {
+      action, id, userId: reset ? null : userId,
+      actor: String(req.session.admin.login || req.session.admin.staffId || "admin"),
+      months: action === "grant" ? months : null, expectedEnd, expectedCount,
+    });
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    if (!error.statusCode) throw error;
+    res.status(error.statusCode).json({ error: error.message });
+  }
+}));
 
 router.get("/notification-broadcasts", requireAdminApi, asyncHandler(async (req, res) => {
   const page = Math.min(4000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));

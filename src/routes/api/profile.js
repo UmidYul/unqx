@@ -119,6 +119,9 @@ const {
 const { mapCreditForClient } = require("../../services/credits");
 const { MAX_WISHLIST_ITEMS, normalizeWishlistItem, listWishlistItems } = require("../../services/profile-wishlist");
 
+const { applySubscriptionAppearance, isSubscriptionActive } = require("../../services/subscription");
+const { lockSubscriptionOwner } = require("../../services/admin-subscriptions");
+
 const router = express.Router();
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -1110,12 +1113,7 @@ router.get(
         email: user.email || "",
       },
     });
-    const cardPayload = !card
-      ? null
-      : parseProfileCardRow({
-        ...card,
-        pets,
-      });
+    const cardPayload = card ? applySubscriptionAppearance(user, parseProfileCardRow({ ...card, pets })) : null;
     const [tracks, petLibrary] = await Promise.all([
       listTracks({
         limit: 200,
@@ -2149,7 +2147,7 @@ router.get(
       findProfileCardByOwnerId(user.id),
       listOwnedPetsByUserId(user.id),
     ]);
-    const cardPayload = row ? parseProfileCardRow({ ...row, pets }) : null;
+    const cardPayload = row ? applySubscriptionAppearance(user, parseProfileCardRow({ ...row, pets })) : null;
     const petLibrary = await listLibraryPets({
       limit: 200,
       activeOnly: true,
@@ -2328,6 +2326,8 @@ router.put(
     }
 
     const saved = await prisma.$transaction(async (tx) => {
+      const owner = await lockSubscriptionOwner(tx, user.id);
+      if (!owner || owner.status !== "active" || (!isSubscriptionActive(owner) && effective.plan === "premium")) return null;
       const savedCard = await upsertProfileCardCompat(tx, {
         ownerId: user.id,
         name,
@@ -2405,6 +2405,10 @@ router.put(
         pets: sortProfileCardPets(freshPets),
       };
     });
+    if (!saved) {
+      res.status(403).json({ error: "Доступ к премиум-темам изменился. Обновите страницу.", code: "UPGRADE_REQUIRED" });
+      return;
+    }
     await safeRecalculateScore(user.id);
 
     void logUserActivity({ userId: user.id, userLogin: user.login, action: "card_update", detail: name, req });

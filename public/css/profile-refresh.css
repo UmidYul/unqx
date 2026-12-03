@@ -163,3 +163,18 @@
   outline: 2px solid var(--profile-blue);
   outline-offset: 2px;
 }
+
+.profile-theme-access {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf4fe;
+  color: #334e71;
+}
+.profile-theme-access.hidden { display: none; }
+.profile-theme-access p { margin-top: 3px; font-size: 12px; }
+.profile-theme-access button { min-height: 40px; }

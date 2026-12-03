@@ -1,4 +1,5 @@
 const {
+  applySubscriptionAppearance,
   buildSubscriptionAutoRenewPatch,
   buildSubscriptionRenewalPatch,
   getSubscriptionSnapshot,
@@ -25,29 +26,22 @@ describe("subscription visibility", () => {
     expect(visible).toBe(true);
   });
 
-  test("expired premium user is auto-renewed by default", () => {
-    const snapshot = getSubscriptionSnapshot({
-      status: "active",
-      plan: "premium",
-      subscriptionExpiresAt: new Date(Date.now() - 2 * DAY_MS),
-    });
-    expect(snapshot.isActive).toBe(true);
-    expect(snapshot.isExpired).toBe(false);
-    expect(snapshot.autoRenewed).toBe(true);
-    expect(snapshot.expiresAt instanceof Date).toBe(true);
-    expect(snapshot.expiresAt.getTime()).toBeGreaterThan(Date.now());
+  test("paid access ends immediately without hiding the public profile", () => {
+    const now = new Date("2026-12-03T00:00:00Z");
+    const user = { status: "active", plan: "premium", subscriptionExpiresAt: now };
+    expect(getSubscriptionSnapshot(user, { now })).toMatchObject({ isActive: false, isExpired: true, autoRenewed: false });
+    expect(isPublicProfileVisible(user)).toBe(true);
   });
 
-  test("expired premium user is hidden when auto-renew is disabled", () => {
-    const visible = isPublicProfileVisible(
-      {
-        status: "active",
-        plan: "premium",
-        subscriptionExpiresAt: new Date(Date.now() - 2 * DAY_MS),
-      },
-      { autoRenew: false },
-    );
-    expect(visible).toBe(false);
+  test("expired or cancelled profiles show the base appearance and keep their content", () => {
+    const card = { theme: "marble", customColor: "#fff000", avatarFrame: "gold", emojiBackgroundPack: "stars", name: "UNQ" };
+    const expired = { plan: "premium", subscriptionExpiresAt: "2000-01-01T00:00:00Z" };
+    const cancelled = { plan: "none", subscriptionExpiresAt: "2099-01-01T00:00:00Z" };
+    const active = { plan: "premium", subscriptionExpiresAt: "2099-01-01T00:00:00Z" };
+    const base = { theme: "default_dark", customColor: null, avatarFrame: "none", emojiBackgroundPack: "none", name: "UNQ" };
+    expect(applySubscriptionAppearance(expired, card)).toEqual(base);
+    expect(applySubscriptionAppearance(cancelled, card)).toEqual(base);
+    expect(applySubscriptionAppearance(active, card)).toBe(card);
   });
 
   test("auto-renew patch can recover previously downgraded premium users", () => {

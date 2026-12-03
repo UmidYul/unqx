@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-describe("subscription auto-renew wiring", () => {
+describe("subscription wiring", () => {
   test("auth and token payloads keep subscription dates", () => {
     const authSource = fs.readFileSync(
       path.join(process.cwd(), "src", "routes", "api", "auth.js"),
@@ -24,15 +24,9 @@ describe("subscription auto-renew wiring", () => {
     expect(tokenSource).toContain("subscriptionRenewedAt: userPayload.subscriptionRenewedAt || null");
   });
 
-  test("public live stats switch between auto-renew and raw expiry filters", () => {
-    const source = fs.readFileSync(
-      path.join(process.cwd(), "src", "routes", "api", "features.js"),
-      "utf-8",
-    );
-
-    expect(source).toContain("env.SUBSCRIPTION_AUTO_RENEW_ENABLED");
-    expect(source).toContain("const activeOwnerWhere = env.SUBSCRIPTION_AUTO_RENEW_ENABLED");
+  test("public live stats count cards whose owners remain visible after expiry", () => {
+    const source = fs.readFileSync(path.join(process.cwd(), "src", "routes", "api", "features.js"), "utf-8");
+    expect(source).toContain('const activeOwnerWhere = { status: "active" };');
     expect(source).toContain("owner: activeOwnerWhere");
-    expect(source).toContain('OR: [{ subscriptionExpiresAt: null }, { subscriptionExpiresAt: { gt: now } }]');
   });
 });

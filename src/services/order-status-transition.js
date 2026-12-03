@@ -1,8 +1,10 @@
+const { lockSubscriptionOwner, resetInactiveSubscriptionThemes } = require("./admin-subscriptions");
 const { prisma } = require("../db/prisma");
 const { getBraceletPrice, normalizePlan, resolveRequestedPlanForOrder, getPlanPurchaseType } = require("./pricing-settings");
 const {
     getSubscriptionRenewalWindow,
     buildSubscriptionRenewalPatch,
+    isSubscriptionActive,
 } = require("./subscription");
 const { buildOrderPaymentDraft } = require("./payment-flow");
 const { logPaymentEvent } = require("./payment-events");
@@ -121,17 +123,7 @@ async function applyOrderStatusTransition({
                 });
             }
 
-            const existingUser = await tx.user.findUnique({
-                where: { id: row.userId },
-                select: {
-                    plan: true,
-                    planPurchasedAt: true,
-                    planUpgradedAt: true,
-                    subscriptionStartedAt: true,
-                    subscriptionExpiresAt: true,
-                    subscriptionRenewedAt: true,
-                },
-            });
+            const existingUser = await lockSubscriptionOwner(tx, row.userId);
             const currentPlan = normalizePlan(existingUser?.plan);
             const nextPlan = resolveRequestedPlanForOrder({
                 currentPlan,
@@ -139,6 +131,9 @@ async function applyOrderStatusTransition({
             });
             const planPrice = Number(order.planPrice || 0);
             const shouldRenewSubscription = isSubscriptionRenewal || planPrice > 0;
+            if (shouldRenewSubscription && !isSubscriptionActive(existingUser, { now })) {
+                await resetInactiveSubscriptionThemes(tx, { userId: row.userId });
+            }
             const userPatch = shouldRenewSubscription
                 ? buildSubscriptionRenewalPatch(existingUser, {
                     now,

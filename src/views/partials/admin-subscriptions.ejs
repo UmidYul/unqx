@@ -1,0 +1,52 @@
+<section id="tab-subscriptions" class="admin-subscriptions" aria-label="Подписки">
+  <div class="admin-subscription-metrics">
+    <% [['active','Активные','Премиум действует','verified'],['expiring','Истекают за 7 дней','Входят в число активных','clock'],['ended','Завершённые','Истекли или аннулированы','list']].forEach(([key,label,note,icon]) => { %>
+      <article class="admin-workspace-panel admin-subscription-metric <%= key === 'active' ? 'is-primary' : '' %>">
+        <span><%= label %><%- include('./admin-nav-icon', {name:icon}) %></span>
+        <strong data-subscription-count="<%= key %>">—</strong>
+        <small><%= note %></small>
+      </article>
+    <% }) %>
+  </div>
+
+  <div class="admin-subscription-toolbar">
+    <div class="admin-segments" role="group" aria-label="Статус подписки">
+      <% [['all','Все'],['active','Активные'],['expiring','Истекают'],['ended','Завершённые']].forEach(([value,label]) => { %>
+        <button type="button" data-subscription-filter="<%= value %>" aria-pressed="<%= value === 'all' %>"><%= label %></button>
+      <% }) %>
+    </div>
+    <form id="subscriptions-search" class="admin-filter-bar" role="search">
+      <label class="admin-nav-query">
+        <%- include('./admin-nav-icon', {name:'search'}) %>
+        <input type="search" name="q" aria-label="Поиск подписок" placeholder="Имя, логин или номер UNQ" maxlength="120">
+      </label>
+    </form>
+  </div>
+
+  <article class="admin-workspace-panel admin-subscription-table">
+    <header><h2>Все подписки</h2></header>
+    <div class="admin-subscription-columns admin-subscription-labels" aria-hidden="true">
+      <span>Пользователь</span><span>Номер UNQ</span><span>Купленный срок</span><span>Начало подписки</span><span>Действует до</span><span>Статус</span>
+    </div>
+    <ul id="subscriptions-rows" aria-label="Список подписок"></ul>
+    <p id="subscriptions-status" role="status"></p>
+    <footer>
+      <span id="subscriptions-count"></span>
+      <div>
+        <button type="button" class="admin-workspace-button admin-record-open" id="subscriptions-prev" aria-label="Предыдущая страница" disabled>‹</button>
+        <span id="subscriptions-page">1</span>
+        <button type="button" class="admin-workspace-button admin-record-open" id="subscriptions-next" aria-label="Следующая страница" disabled>›</button>
+      </div>
+    </footer>
+  </article>
+
+  <dialog id="subscriptions-dialog" class="admin-record-dialog admin-subscription-dialog" aria-labelledby="subscriptions-dialog-title">
+    <header>
+      <h2 id="subscriptions-dialog-title"></h2>
+      <button type="button" class="admin-workspace-button admin-record-open" data-subscription-dismiss aria-label="Закрыть">×</button>
+    </header>
+    <div id="subscriptions-dialog-content"></div>
+    <p id="subscriptions-dialog-status" role="status"></p>
+    <footer id="subscriptions-dialog-actions"></footer>
+  </dialog>
+</section>

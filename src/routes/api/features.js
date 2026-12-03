@@ -1,7 +1,6 @@
 const express = require("express");
 
 const { prisma } = require("../../db/prisma");
-const { env } = require("../../config/env");
 const { asyncHandler } = require("../../middleware/async");
 const { requireSameOrigin } = require("../../middleware/same-origin");
 const { requireCsrfToken } = require("../../middleware/csrf");
@@ -46,16 +45,7 @@ router.get(
   asyncHandler(async (_req, res) => {
     const now = new Date();
     const todayStart = getUtcDayStart(now);
-    const activeOwnerWhere = env.SUBSCRIPTION_AUTO_RENEW_ENABLED
-      ? {
-          status: "active",
-          plan: { in: ["basic", "premium"] },
-        }
-      : {
-          status: "active",
-          plan: { in: ["basic", "premium"] },
-          OR: [{ subscriptionExpiresAt: null }, { subscriptionExpiresAt: { gt: now } }],
-        };
+    const activeOwnerWhere = { status: "active" };
 
     const [activeCardsTotal, todayCreated, todayActivated, todayTotal, todayVisitorsStats] = await Promise.all([
       prisma.slug.count({

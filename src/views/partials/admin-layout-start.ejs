@@ -12,7 +12,7 @@
     .map(id => all.get(id)).filter(Boolean);
   const context = groups.find(group => group.items.some(item => item.id === active));
   const related = active === "analytics"
-    ? ["credits","cards","payment-cards","settings"].map(id => all.get(id)).filter(Boolean)
+    ? ["credits","subscriptions","cards","payment-cards","settings"].map(id => all.get(id)).filter(Boolean)
     : (context?.items || []).filter(item => !pinned.includes(item));
   const sidebarGroups = [{ label:"Закреплённые", items:pinned }, { label:active === "analytics" ? "Разделы" : context?.label, items:related }];
   const dock = (role === "manager" ? ["users","orders","credits","posts"] : ["analytics","orders","users","reports"])

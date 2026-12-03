@@ -66,13 +66,14 @@ describe("restore auto-paused cards", () => {
     expect(result.reason).toBe("no_purchase_or_subscription_history");
   });
 
-  test("live jobs no longer depend on premium purchase history for recovery", () => {
+  test("live jobs reset expired appearance without recovering premium", () => {
     const source = fs.readFileSync(
       path.join(process.cwd(), "src", "services", "live-jobs.js"),
       "utf-8",
     );
 
-    expect(source).toContain("hasSubscriptionHistoryEvidence");
+    expect(source).toContain("resetInactiveSubscriptionThemes(prisma, { expiredOnly: true");
+    expect(source).not.toContain("buildSubscriptionAutoRenewPatch");
     expect(source).not.toContain('type: "premium_subscription_monthly"');
   });
 });

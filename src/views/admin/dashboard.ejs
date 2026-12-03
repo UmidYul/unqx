@@ -8,6 +8,7 @@
     analytics:       { title: "Аналитика",             desc: "Ключевые метрики, динамика продаж и показатели активности платформы.",      action: { label: "Управлять slug", href: pageDashboardBase + "?tab=slugs" } },
     orders:          { title: "Заявки",                desc: "Входящие заявки на slug, статусы платежей и история обработки.",             action: null },
     credits:         { title: "Кредиты",               desc: "Кредитные UNQ, графики платежей, просрочки и напоминания клиентам.",          action: null },
+    subscriptions:   { title: "Подписки", desc: "Управляйте сроками премиума и доступом к темам визиток.", action: null },
     purchases:       { title: "Услуги",                desc: "Цены услуг, глобальная наценка на номера и история успешных покупок.",        action: null },
     donations:       { title: "Донаты",                desc: "Заявки UNQX Leaders, подтверждение оплат и ручное управление балансами.",     action: null },
     "payment-cards": { title: "Платёжные карты",       desc: "Привязанные карты пользователей и история транзакций.",                      action: null },
@@ -74,6 +75,12 @@
             <h1 class="text-2xl font-black"><%= pageHeroTitle %></h1>
             <p class="mt-1 text-sm text-neutral-600"><%= pageHeroDesc %></p>
           </div>
+          <% if (pageActiveTab === "subscriptions") { %>
+            <div class="admin-subscription-actions">
+              <button type="button" class="admin-workspace-button" id="subscriptions-reset"><%- include('../partials/admin-nav-icon', {name:'settings'}) %> Сбросить темы</button>
+              <button type="button" class="admin-workspace-button is-primary" id="subscriptions-grant"><%- include('../partials/admin-nav-icon', {name:'plus'}) %> Выдать премиум</button>
+            </div>
+          <% } %>
           <% if (pageHeroAction) { %>
             <a href="<%= pageHeroAction.href %>"
               class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-neutral-700 sm:w-auto">
@@ -85,6 +92,7 @@
           <% } %>
         </header>
 
+        <% if (pageActiveTab === "subscriptions") { %><%- include('../partials/admin-subscriptions') %><% } %>
         <section id="tab-analytics" class="<%= pageActiveTab === 'analytics' ? '' : 'hidden' %> space-y-4">
           <div class="admin-segments" aria-label="Период аналитики">
             <% [["1","Сегодня"],["7","7 дней"],["30","30 дней"],["custom","Период"]].forEach(([days,label]) => { %>
@@ -3080,6 +3088,7 @@
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/vendor/chartjs/chart.umd.min.js') %>"></script>
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/card-view.js') %>"></script>
         <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-dashboard.js') %>"></script>
+        <% if (pageActiveTab === "subscriptions") { %><script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-subscriptions.js') %>"></script><% } %>
         <% if (pageActiveTab === "directory") { %><script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-directory.js') %>"></script><% } %>
         <% if (pageActiveTab === "broadcasts" && adminSession?.role === "admin") { %>
           <script nonce="<%= cspNonce %>" src="<%= withPageAssetVersion('/js/admin-notification-broadcasts.js') %>"></script>

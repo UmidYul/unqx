@@ -113,7 +113,7 @@ function getSubscriptionSnapshot(user, options = {}) {
   const now = toDate(options.now) || new Date();
   const plan = normalizeSubscriptionPlan(user?.plan);
   const { startedAt, expiresAt, renewedAt, autoRenewed, autoRenewedPeriods } =
-    resolveEffectiveSubscriptionDates(user, { now, autoRenew: options.autoRenew });
+    resolveEffectiveSubscriptionDates(user, { now, autoRenew: options.autoRenew === true });
   const hasPremium = plan === "premium";
   const isActive = hasPremium && (!expiresAt || expiresAt.getTime() > now.getTime());
   const isExpired = hasPremium && Boolean(expiresAt) && expiresAt.getTime() <= now.getTime();
@@ -140,23 +140,19 @@ function isSubscriptionActive(user, options = {}) {
   return getSubscriptionSnapshot(user, options).isActive;
 }
 
-function isPublicProfileVisible(user, options = {}) {
-  const status = String(user?.status || "")
-    .trim()
-    .toLowerCase();
-  if (status !== "active") {
-    return false;
-  }
+function isPublicProfileVisible(user) {
+  return String(user?.status || "").trim().toLowerCase() === "active";
+}
 
-  const rawPlan = String(user?.plan || "")
-    .trim()
-    .toLowerCase();
-  if (rawPlan !== "premium") {
-    // Keep public pages and directory visible for non-premium users.
-    return true;
-  }
-
-  return isSubscriptionActive(user, options);
+function applySubscriptionAppearance(user, card) {
+  if (!card || isSubscriptionActive(user)) return card;
+  return {
+    ...card,
+    theme: "default_dark",
+    customColor: null,
+    avatarFrame: "none",
+    emojiBackgroundPack: "none",
+  };
 }
 
 function getSubscriptionRenewalWindow(user, options = {}) {
@@ -164,7 +160,7 @@ function getSubscriptionRenewalWindow(user, options = {}) {
   const now = toDate(options.now) || new Date();
   const snapshot = getSubscriptionSnapshot(user, { now });
   const startAt =
-    snapshot.expiresAt && snapshot.expiresAt.getTime() > now.getTime()
+    snapshot.isActive && snapshot.expiresAt && snapshot.expiresAt.getTime() > now.getTime()
       ? snapshot.expiresAt
       : now;
   const endAt = addDays(startAt, months === 12 ? 365 : months * SUBSCRIPTION_TERM_DAYS);
@@ -239,6 +235,7 @@ module.exports = {
   getSubscriptionSnapshot,
   isSubscriptionActive,
   isPublicProfileVisible,
+  applySubscriptionAppearance,
   getSubscriptionRenewalWindow,
   buildSubscriptionRenewalPatch,
   buildSubscriptionAutoRenewPatch,

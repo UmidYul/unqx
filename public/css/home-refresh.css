@@ -48,6 +48,11 @@ body.unqx-home { background: var(--unq-paper) !important; }
   background: var(--unq-blue-hover) !important;
   border-color: var(--unq-blue-hover) !important;
 }
+[data-page="public-home"] :is(.site-header-cta,#home-slug-check),
+[data-page="public-home"] :is(.site-header-cta,#home-slug-check):hover {
+  background: linear-gradient(180deg, #29303c 0%, #191f27 100%) !important;
+  border-color: #29303c !important;
+}
 [data-page="public-home"] .btn-shimmer::after { opacity: 0; }
 [data-page="public-home"] .home-hero-section {
   background: linear-gradient(160deg, #fff 0%, #f9fafc 45%, #edf2f8 100%);

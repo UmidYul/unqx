@@ -3,6 +3,7 @@ const sections = [
     ["analytics", "Обзор", "chart", null, "аналитика метрики выручка"],
     ["orders", "Заявки", "list", "orders", "заказы статусы оплата"],
     ["credits", "Кредиты", "wallet", null, "просрочки график платежей"],
+    ["subscriptions", "Подписки", "verified", null, "премиум срок продление аннулирование сброс тем"],
     ["purchases", "Покупки", "wallet", null, "услуги операции"],
     ["donations", "Взносы и Leaders", "star", null, "донаты"],
     ["payment-cards", "Страницы оплаты", "card", null, "payment реквизиты"],

@@ -23,7 +23,8 @@ const {
   verifyPrivatePasswordForOwner,
 } = require("../../services/private-access-store");
 const { sortProfileCardPets } = require("../../services/pets");
-const { isPublicProfileVisible } = require("../../services/subscription");
+const { isPublicProfileVisible, isSubscriptionActive, applySubscriptionAppearance, getSubscriptionSnapshot } = require("../../services/subscription");
+const { lockSubscriptionOwner } = require("../../services/admin-subscriptions");
 const {
   getActivePublicHandle,
   getAllPublicHandles,
@@ -601,7 +602,7 @@ router.get(
       return;
     }
 
-    const [user, slugs, card, pets] = await Promise.all([
+    const [user, slugs, savedCard, pets] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -612,6 +613,9 @@ router.get(
           username: true,
           email: true,
           plan: true,
+          planPurchasedAt: true,
+          subscriptionStartedAt: true,
+          subscriptionExpiresAt: true,
           status: true,
           ...getFreeProfileUserSelect(),
         },
@@ -654,6 +658,7 @@ router.get(
       return;
     }
 
+    const card = applySubscriptionAppearance(user, savedCard);
     const selectedSlug = getActivePublicHandle({
       ...user,
       slugs,
@@ -665,6 +670,7 @@ router.get(
     res.json({
       user: {
         ...user,
+        plan: getSubscriptionSnapshot(user).effectivePlan,
         name: card?.name || user.displayName || user.firstName || "UNQX User",
         slug: selectedSlug || "",
         card: card
@@ -1470,7 +1476,7 @@ router.get(
       return;
     }
 
-    const [profileCard, pets, savedRows, tapsRows] = await Promise.all([
+    const [storedCard, pets, savedRows, tapsRows] = await Promise.all([
       prisma.profileCard.findUnique({
         where: { ownerId: publicHandle.ownerId },
         select: {
@@ -1521,7 +1527,8 @@ router.get(
         ownerId: publicHandle.ownerId,
       });
       if (!privateAccessPayload) {
-        res.json({
+        const profileCard = applySubscriptionAppearance(publicHandle.owner, storedCard);
+    res.json({
           profile: mapLockedResidentProfile({
             slug: publicHandle.value,
             name:
@@ -1557,7 +1564,7 @@ router.get(
         avatarUrl: profileCard?.avatarUrl || null,
         city: String(publicHandle.owner.city || ""),
         verifiedCompany: String(publicHandle.owner.verifiedCompany || ""),
-        tag: String(publicHandle.owner.plan || "none"),
+        tag: getSubscriptionSnapshot(publicHandle.owner).effectivePlan,
         taps,
         role: String(profileCard?.role || ""),
         bio: String(profileCard?.bio || ""),
@@ -2400,9 +2407,8 @@ router.patch(
       }))
       .filter((item) => item.label && item.value);
 
-    const requestedTheme = String(req.body?.theme || "light").toLowerCase();
-    const theme =
-      requestedTheme === "dark" ? "default_dark" : requestedTheme === "gradient" ? "marble" : "linen";
+    const requestedTheme = String(req.body?.theme || "dark").toLowerCase();
+    const theme = requestedTheme === "gradient" ? "marble" : requestedTheme === "light" ? "linen" : "default_dark";
     const role = String(req.body?.job || "").trim().slice(0, 120) || null;
     const bio = role || null;
     const email = String(req.body?.email || "").trim().slice(0, 100) || null;
@@ -2410,59 +2416,16 @@ router.patch(
     const telegram = String(req.body?.telegram || "").trim();
     const tags = telegram ? [telegram.replace(/^@+/, "@")] : [];
 
-    const rows = await prisma.$queryRaw`
-      SELECT id
-      FROM profile_cards
-      WHERE owner_id = ${userId}
-      LIMIT 1
-    `;
-
-    if (Array.isArray(rows) && rows[0]?.id) {
-      await prisma.$executeRaw`
-        UPDATE profile_cards
-        SET
-          name = ${name},
-          role = ${role},
-          bio = ${bio},
-          email = ${email},
-          extra_phone = ${extraPhone},
-          tags = ${JSON.stringify(tags)}::jsonb,
-          buttons = ${JSON.stringify(normalizedButtons)}::jsonb,
-          theme = ${theme},
-          updated_at = now()
-        WHERE owner_id = ${userId}
-      `;
-    } else {
-      await prisma.$executeRaw`
-        INSERT INTO profile_cards (
-          owner_id,
-          name,
-          role,
-          bio,
-          email,
-          extra_phone,
-          tags,
-          buttons,
-          theme,
-          show_branding,
-          created_at,
-          updated_at
-        )
-        VALUES (
-          ${userId},
-          ${name},
-          ${role},
-          ${bio},
-          ${email},
-          ${extraPhone},
-          ${JSON.stringify(tags)}::jsonb,
-          ${JSON.stringify(normalizedButtons)}::jsonb,
-          ${theme},
-          true,
-          now(),
-          now()
-        )
-      `;
+    const saved = await prisma.$transaction(async tx => {
+      const owner = await lockSubscriptionOwner(tx, userId);
+      if (!owner || owner.status !== "active" || (theme !== "default_dark" && !isSubscriptionActive(owner))) return false;
+      const data = { name, role, bio, email, extraPhone, tags, buttons: normalizedButtons, theme };
+      await tx.profileCard.upsert({ where: { ownerId: userId }, update: data, create: { ownerId: userId, ...data } });
+      return true;
+    });
+    if (!saved) {
+      res.status(403).json({ error: "Тема доступна с активным премиумом.", code: "UPGRADE_REQUIRED" });
+      return;
     }
 
     const updated = await prisma.$queryRaw`
