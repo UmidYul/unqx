@@ -11,7 +11,7 @@
     "db:patch-columns": "node scripts/patch-missing-columns.js",
     "prisma:generate": "node scripts/prisma-generate.cjs",
     "build:vendor": "node scripts/copy-vendor-assets.cjs",
-    "build:css": "tailwindcss -i ./src/styles/tailwind.input.css -o ./public/css/tailwind.generated.css --minify",
+    "build:css": "tailwindcss -i ./src/styles/tailwind.input.css -o ./public/css/tailwind.generated.css --minify && npm run build:public-css",
     "check:mojibake": "node scripts/check-mojibake.js",
     "sessions:clear": "node scripts/clear-user-sessions.js",
     "subscriptions:inspect": "node scripts/inspect-subscription-slugs.js",
@@ -23,7 +23,8 @@
     "cron:alerts": "node scripts/check-payment-alerts.js",
     "postinstall": "npm run prisma:generate && npm run build:vendor && npm run build:css",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:public-css": "node scripts/build-public-shell-css.cjs"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.17.2",
@@ -60,6 +61,7 @@
     "pixelmatch": "^7.1.0",
     "playwright": "^1.58.2",
     "pngjs": "^7.0.0",
+    "postcss": "^8.5.8",
     "prisma": "^6.19.3",
     "supertest": "^7.1.4",
     "tailwindcss": "^3.4.17",

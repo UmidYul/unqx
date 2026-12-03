@@ -161,8 +161,7 @@ html[data-site-appearance="dark"] :is(.modal-panel,.modal-header-safe,.admin-rec
 html[data-site-appearance="dark"] :is(.modal-panel,.admin-record-dialog,.profile-workspace-dialog) :is(.border-t,.border-b) { border-color: var(--site-line); }
 html[data-site-appearance="dark"] :is(img[src^="/brand/logojjs.svg"],img[src^="/brand/unq-mark.svg"]):not(.calc-result-logo) { filter: brightness(0) invert(.94); }
 html[data-site-appearance="dark"] :is(.site-appearance-dialog,.posts-write-dialog)::backdrop { background-color: #05080dba; }
-html[data-site-appearance="dark"] .unqx-site-loader { background: var(--site-canvas); }
-html[data-site-appearance="dark"] .unqx-site-loader__video { filter: invert(1); mix-blend-mode: screen; }
+html[data-site-appearance="dark"] .unqx-brand-intro { filter: invert(1); mix-blend-mode: screen; }
 
 /* Public site. Author-selected card palettes are applied by browser-theme.js. */
 html[data-site-appearance="dark"] .public-refresh {
