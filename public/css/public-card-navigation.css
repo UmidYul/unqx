@@ -101,7 +101,7 @@
   background: transparent !important;
   border: 0;
   color: var(--public-card-nav-text) !important;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
 }
 
@@ -110,7 +110,11 @@
   opacity: 1;
 }
 
-.public-card-nav-field:focus-within,
+.public-card-nav-field:focus-within {
+  outline: 1px solid var(--public-card-nav-text);
+  outline-offset: -1px;
+}
+
 #public-card-layout :is(.public-card-nav-button, .public-card-search-row, .unq-ref-top a, .unq-ref-top button):focus-visible {
   outline: 2px solid var(--public-card-nav-text);
   outline-offset: -3px;
