@@ -77,17 +77,24 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes
       await expect(row).toHaveCSS("box-shadow", "none");
       await expect(action).toHaveText("Подписаться");
       expect(await action.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
-      await expect(rows.last().getByRole("button", { name: "Отписаться" })).toHaveText("Отписаться");
+      const unfollow = rows.last().getByRole("button", { name: "Отписаться" });
+      await expect(unfollow).toHaveText("Отписаться");
+      for (const button of [action, unfollow]) {
+        await expect(button).toHaveCSS("height", "44px");
+        await expect(button.locator("span")).toHaveCSS("height", "32px");
+      }
       await expect(badge).toBeVisible();
       expect(await address.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
       await expect(rows.last().getByRole("img", { name: "Подтверждённый профиль" })).toHaveCount(0);
       const [nameBox, badgeBox, addressBox, actionBox, rowBox, nextRowBox] = await Promise.all(
-        [name, badge, address, action, row, rows.last()].map((part) => part.boundingBox()),
+        [name, badge, address, action.locator("span"), row, rows.last()].map((part) => part.boundingBox()),
       );
       expect(nextRowBox.y - rowBox.y - rowBox.height).toBeCloseTo(8, 0);
       expect(addressBox.y - (nameBox.y + nameBox.height)).toBeCloseTo(2, 0);
       expect(addressBox.x).toBe(nameBox.x);
       expect(badgeBox.x + badgeBox.width).toBeLessThan(actionBox.x);
+      const identityCenter = (nameBox.y + addressBox.y + addressBox.height) / 2;
+      expect(Math.abs(actionBox.y + actionBox.height / 2 - identityCenter)).toBeLessThanOrEqual(1);
       await close.click();
       await expect(page.locator(`[data-follow-open="${type}"]`)).toBeFocused();
     }

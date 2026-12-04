@@ -5904,7 +5904,7 @@
                                   aria-pressed="${following ? "true" : "false"}"
                                   ${busy ? "disabled" : ""}
                                 >
-                                  ${following ? "Отписаться" : "Подписаться"}
+                                  <span>${following ? "Отписаться" : "Подписаться"}</span>
                                 </button>`
                               : ""}
                           </article>
