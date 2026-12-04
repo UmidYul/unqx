@@ -22,7 +22,7 @@ const { mobileApiRouter } = require("./routes/api/mobile");
 const { adminPagesRouter } = require("./routes/pages/admin");
 const { publicPagesRouter } = require("./routes/pages/public");
 const { p2pPagesRouter } = require("./routes/pages/p2p-market");
-const { isMarketConfigured } = require("./services/p2p-market");
+const { isMarketReady, prepareMarket } = require("./services/p2p-market");
 const { featuresApiRouter } = require("./routes/api/features");
 const { adminFeaturesApiRouter } = require("./routes/api/admin-features");
 const { telegramApiRouter } = require("./routes/api/telegram");
@@ -184,7 +184,6 @@ function createApp() {
   app.set("view engine", "ejs");
   app.locals.resolveBrowserTheme = resolveBrowserTheme;
   app.locals.getStaffNavigation = getStaffNavigation;
-  app.locals.p2pMarketEnabled = isMarketConfigured();
   app.set("views", path.join(__dirname, "views"));
   app.set("etag", false);
 
@@ -460,6 +459,7 @@ function createApp() {
     res.locals.canonicalUrl = canonicalUrl;
     res.locals.noindex = req.path.startsWith("/admin") || req.path.startsWith("/manager");
     res.locals.csrfToken = csrfToken;
+    res.locals.p2pMarketEnabled = isMarketReady();
 
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -556,6 +556,7 @@ function createApp() {
   app.use(errorHandler);
 
   void runBootstrapTasks();
+  void prepareMarket();
   startPendingExpiryJob();
   startLiveJobs();
 

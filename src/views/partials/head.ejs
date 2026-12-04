@@ -18,6 +18,7 @@
   const pageCspNonce = typeof cspNonce === "string" ? cspNonce : "";
   const pageAssetVersion = typeof assetVersion === "string" && assetVersion ? assetVersion : "";
   const pageViewportFitCover = typeof viewportFitCover === "boolean" ? viewportFitCover : false;
+  const pageLoaderEnabled = typeof siteLoader === "undefined" || siteLoader;
   const fallbackBrowserColor = typeof browserThemeColor === "string" && /^#[0-9a-f]{6}$/i.test(browserThemeColor) ? browserThemeColor : "#111111";
   const pageBrowserTheme = typeof browserThemeKey === "string"
     ? (typeof resolveBrowserTheme === "function"
@@ -47,7 +48,9 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="<%= withAssetVersion('/brand/favicon.svg?icon=transparent') %>" />
 <link rel="mask-icon" href="<%= withAssetVersion('/brand/safari-pinned-tab.svg') %>" color="#647da0" />
 <link rel="apple-touch-icon" sizes="180x180" href="<%= withAssetVersion('/brand/touch-icon.png?icon=transparent') %>" />
+<% if (pageLoaderEnabled) { %>
 <link rel="preload" as="video" href="/brand/unqx-logo-loader.mp4" type="video/mp4" />
+<% } %>
 <meta name="theme-color" content="<%= pageBrowserThemeColor %>" />
 <% if (!pageBrowserTheme) { %>
 <meta name="color-scheme" content="light" />
@@ -99,8 +102,10 @@
 <link rel="stylesheet" href="<%= withAssetVersion('/css/site-snow.css') %>" />
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-snow.js') %>" defer></script>
 <% } %>
+<% if (pageLoaderEnabled) { %>
 <script nonce="<%= pageCspNonce %>">document.documentElement.classList.add('unqx-site-loading');</script>
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=3') %>" defer></script>
+<% } %>
 <% if (pageBrowserTheme) { %>
 <meta name="color-scheme" content="<%= pageBrowserTheme.scheme %>" />
 <style nonce="<%= pageCspNonce %>">

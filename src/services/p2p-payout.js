@@ -1,5 +1,10 @@
-const { createCipheriv, createDecipheriv, randomBytes } = require("node:crypto");
+const { createCipheriv, createDecipheriv, hkdfSync, randomBytes } = require("node:crypto");
 const { quoteError } = require("./p2p-quote");
+
+function derivePayoutKey(secret) {
+  if (typeof secret !== "string" || Buffer.byteLength(secret) < 32) return null;
+  return Buffer.from(hkdfSync("sha256", secret, "UNQX", "P2P payout card encryption v1", 32)).toString("hex");
+}
 
 function normalizePayoutCard(value) {
   const card = String(value ?? "").trim().replace(/[ -]/g, "");
@@ -23,4 +28,4 @@ function decryptPayoutCard(value, listingId, secret) {
   return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
 }
 
-module.exports = { normalizePayoutCard, encryptPayoutCard, decryptPayoutCard };
+module.exports = { derivePayoutKey, normalizePayoutCard, encryptPayoutCard, decryptPayoutCard };

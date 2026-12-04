@@ -88,6 +88,11 @@ async function renderHomeTemplateAuthenticated() {
   });
 }
 
+test("desktop homepage shows P2P immediately after Posts while the market starts", async () => {
+  const html = await renderHomeTemplate();
+  expect(html).toMatch(/href="\/posts"[^>]*>Посты<\/a>\s*<a href="\/market"[^>]*>P2P<\/a>/);
+});
+
 async function renderHomeTemplateWithPosts() {
   const file = path.join(process.cwd(), "src", "views", "public", "home.ejs");
   return ejs.renderFile(file, {

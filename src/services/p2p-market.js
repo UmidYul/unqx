@@ -7,7 +7,8 @@ const {
 } = require("./public-handle");
 const { normalizeAssignableSlug, isReservedSlugPath } = require("./slug");
 const { getUsdRate, makeQuote, parsePrice, quoteError } = require("./p2p-quote");
-const { normalizePayoutCard, encryptPayoutCard, decryptPayoutCard } = require("./p2p-payout");
+const { derivePayoutKey, normalizePayoutCard, encryptPayoutCard, decryptPayoutCard } = require("./p2p-payout");
+const { prepareP2pStorage } = require("./p2p-storage");
 
 const PENDING = ["requested", "review"];
 const BOOKING_MS = 30 * 60 * 1000;
@@ -22,9 +23,36 @@ const LISTING = {
   previousStatus: true, wasPrimary: true, closedReason: true, createdAt: true,
 };
 const OPTIONS = { isolationLevel: "Serializable", timeout: 10000 };
+const sitePayoutKey = derivePayoutKey(env.SESSION_SECRET);
+const payoutKey = env.P2P_PAYOUT_KEY || sitePayoutKey;
+let storageReady = false;
+let preparingStorage;
+let retryStorageAt = 0;
 
 function isMarketConfigured() {
-  return Boolean(env.P2P_PAYOUT_KEY && env.P2P_TELEGRAM_USERNAME);
+  return Boolean(payoutKey && env.P2P_TELEGRAM_USERNAME);
+}
+
+function isMarketReady() {
+  return storageReady;
+}
+
+async function prepareMarket() {
+  if (storageReady) return true;
+  if (!isMarketConfigured() || Date.now() < retryStorageAt) return false;
+  if (!preparingStorage) {
+    preparingStorage = prepareP2pStorage().then(() => {
+      storageReady = true;
+      return true;
+    }).catch((error) => {
+      console.error("[p2p] market storage unavailable", { code: error.code || error.message });
+      retryStorageAt = Date.now() + 15_000;
+      return false;
+    }).finally(() => {
+      preparingStorage = null;
+    });
+  }
+  return preparingStorage;
 }
 
 function hasSellerPremium(user, now) {
@@ -108,12 +136,12 @@ async function sellerForm(userId) {
 }
 
 async function publishListing({ userId, rawCode, rawPrice, rawCard }) {
-  if (!isMarketConfigured()) throw quoteError("Публикация пока недоступна.", 503);
+  if (!(await prepareMarket())) throw quoteError("Публикация пока недоступна.", 503);
   const code = normalizeCode(rawCode);
   const price = parsePrice(rawPrice);
   const card = normalizePayoutCard(rawCard);
   const id = randomUUID();
-  const payoutCipher = encryptPayoutCard(card, id, env.P2P_PAYOUT_KEY);
+  const payoutCipher = encryptPayoutCard(card, id, payoutKey);
 
   return runTransaction(async (tx) => {
     await lockAccounts(tx, [userId]);
@@ -185,7 +213,7 @@ async function reconcileListing(id) {
 }
 
 async function reconcileMarket() {
-  if (!isMarketConfigured()) return;
+  if (!(await prepareMarket())) return;
   const rows = await prisma.$queryRaw`
     SELECT candidate.id
     FROM p2p_listings candidate
@@ -258,7 +286,7 @@ async function updateListing(userId, id, action, values = {}) {
     await tx.p2pListing.update({
       where: { id }, data: {
         price,
-        ...(payout ? { payoutCipher: encryptPayoutCard(payout, id, env.P2P_PAYOUT_KEY), payoutLast4: payout.slice(-4) } : {}),
+        ...(payout ? { payoutCipher: encryptPayoutCard(payout, id, payoutKey), payoutLast4: payout.slice(-4) } : {}),
       },
     });
   });
@@ -417,14 +445,20 @@ async function revealPayout(id, actor) {
       state: true, listing: { select: { id: true, payoutCipher: true } },
     } });
     if (current.state !== "transferred" || !current.listing.payoutCipher) throw quoteError("Реквизиты недоступны.", 409);
-    const card = decryptPayoutCard(current.listing.payoutCipher, current.listing.id, env.P2P_PAYOUT_KEY);
+    let card;
+    try {
+      card = decryptPayoutCard(current.listing.payoutCipher, current.listing.id, payoutKey);
+    } catch (error) {
+      if (!sitePayoutKey || sitePayoutKey === payoutKey) throw error;
+      card = decryptPayoutCard(current.listing.payoutCipher, current.listing.id, sitePayoutKey);
+    }
     await tx.p2pDeal.update({ where: { id }, data: { payoutAccessedBy: actor, payoutAccessedAt: new Date() } });
     return card;
   });
 }
 
 module.exports = {
-  isMarketConfigured, marketTelegram, normalizeCode, hasSellerPremium, sellerForm, publishListing,
+  isMarketReady, prepareMarket, marketTelegram, normalizeCode, hasSellerPremium, sellerForm, publishListing,
   reconcileMarket, reconcileListing, getListing, listMarket, updateListing, createDeal, getMyTrades,
   getDeal, adminQueue, settleDeal, revealPayout,
 };

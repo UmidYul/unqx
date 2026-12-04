@@ -18,8 +18,9 @@ describeP2p("P2P market lifecycle", () => {
   const date = "04.12.2026";
 
   beforeAll(async () => {
-    process.env.P2P_PAYOUT_KEY = "a".repeat(64);
-    process.env.P2P_TELEGRAM_USERNAME = "unqx_test_support";
+    process.env.P2P_PAYOUT_KEY = "";
+    process.env.SESSION_SECRET = "isolated-p2p-integration-session-secret";
+    process.env.P2P_TELEGRAM_USERNAME = "";
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true, json: async () => [{ Ccy: "USD", Rate: "12345.61", Nominal: "1", Date: date }],
     })));
@@ -86,7 +87,9 @@ describeP2p("P2P market lifecycle", () => {
     expect(await prisma.slug.findUnique({ where: { id: number.id } })).toMatchObject({ status: "resale", isPrimary: false });
     const listingPage = await request(app).get("/market/" + code).expect(200);
     expect(listingPage.text).not.toContain(testCard);
-    expect((await request(app).get("/market").expect(200)).text).toContain(code);
+    const marketPage = await request(app).get("/market").expect(200);
+    expect(marketPage.text).toContain(code);
+    expect(marketPage.text).not.toContain("/js/site-loader.js");
     await request(app).get("/market/sell").set("x-test-user", "1").expect(200, /Для продажи нужен Premium/);
 
     const checkoutUrl = "/market/" + code + "/checkout";
@@ -107,7 +110,7 @@ describeP2p("P2P market lifecycle", () => {
     const adminDealUrl = "/admin/p2p/" + deal.id;
     await request(app).get(publicDealUrl).set("x-test-user", loser).expect(404);
     const buyerDeal = await request(app).get(publicDealUrl).set("x-test-user", winner).expect(200);
-    expect(buyerDeal.text).toContain("https://t.me/unqx_test_support?text=");
+    expect(buyerDeal.text).toContain("https://t.me/unqx_uz?text=");
     expect(buyerDeal.text).not.toContain(testCard);
     expect((await request(app).get("/market/deals").set("x-test-user", "0").expect(200)).text).toContain(before.freeProfileCode);
 

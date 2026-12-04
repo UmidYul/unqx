@@ -1885,7 +1885,7 @@ router.patch(
 
     const onSaleRaw = req.body?.onSale;
     const onSale = onSaleRaw === true || onSaleRaw === 1 || String(onSaleRaw || "").trim().toLowerCase() === "true";
-    if (onSale && req.app.locals.p2pMarketEnabled) {
+    if (onSale && res.locals.p2pMarketEnabled) {
       res.status(409).json({ error: "Выставите номер через P2P.", href: "/market/sell?slug=" + encodeURIComponent(fullSlug) });
       return;
     }

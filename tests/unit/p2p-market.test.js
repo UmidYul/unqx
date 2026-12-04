@@ -2,7 +2,7 @@ const path = require("node:path");
 const { randomBytes } = require("node:crypto");
 const ejs = require("ejs");
 const { makeQuote, parsePrice, parseUsdRate } = require("../../src/services/p2p-quote");
-const { normalizePayoutCard, encryptPayoutCard, decryptPayoutCard } = require("../../src/services/p2p-payout");
+const { derivePayoutKey, normalizePayoutCard, encryptPayoutCard, decryptPayoutCard } = require("../../src/services/p2p-payout");
 
 test("the checkout total includes the rounded commission and service fee in UZS", () => {
   const rate = parseUsdRate([{ Ccy: "USD", Nominal: "1", Rate: "12345.61", Date: "04.12.2026" }]);
@@ -13,7 +13,11 @@ test("the checkout total includes the rounded commission and service fee in UZS"
 });
 
 test("payout card ciphertext is authenticated and belongs to one listing", () => {
-  const key = randomBytes(32).toString("hex");
+  const secret = randomBytes(32).toString("hex");
+  const key = derivePayoutKey(secret);
+  expect(derivePayoutKey("dev-secret")).toBeNull();
+  expect(derivePayoutKey(secret)).toBe(key);
+  expect(key).not.toBe(secret);
   const card = normalizePayoutCard("4242 4242 4242 4242");
   const encrypted = encryptPayoutCard(card, "listing-a", key);
   expect(encrypted).not.toContain(card);

@@ -31,11 +31,15 @@ Default URL: `http://127.0.0.1:3100`
 
 ## P2P number market
 
-Apply migration 110 with `npm run migrate` before enabling transactions. Checkout opens `@unqx_uz`
-by default. Set `P2P_TELEGRAM_USERNAME` to change the official account that handles buyer messages.
-Generate a separate encryption key with `openssl rand -hex 32` and store it in the server's secret
-configuration as `P2P_PAYOUT_KEY`. Retain it while there are unpaid listings or payouts. The market
-shows its opening page until the key is set.
+Checkout opens `@unqx_uz` by default. Set `P2P_TELEGRAM_USERNAME` to change the official buyer support
+account. On an up-to-date site the app applies migration 110 at startup using the shared migration lock.
+On a fresh database or with a runtime role that cannot run migrations, use `npm run migrate` as usual.
+The market opens once the tables are ready.
+
+The payout key is derived for P2P from a configured server session secret of at least 32 bytes. A
+dedicated 64-character hex `P2P_PAYOUT_KEY` takes precedence and can be generated with
+`openssl rand -hex 32`. Keep the original encryption secret available until pending payouts and
+listings encrypted with it are settled or closed.
 
 Operators process deals at `/admin/p2p`. Mark a deal as under review before sending payment instructions
 in Telegram. Verify the received UZS total and record the payment reference to transfer the number.

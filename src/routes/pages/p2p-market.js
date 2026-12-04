@@ -31,7 +31,7 @@ function route(handler) {
   return asyncHandler(async (req, res) => {
     res.set("Cache-Control", "private, no-store");
     try {
-      if (!market.isMarketConfigured()) throw quoteError("Рынок номеров пока недоступен.", 503);
+      if (!(await market.prepareMarket())) throw quoteError("Рынок номеров временно недоступен.", 503);
       await handler(req, res);
     } catch (error) {
       if (!error.p2p && req.path === "/market/sell" && req.method === "POST") {
@@ -52,8 +52,8 @@ const userWrite = [requireUserPage, requireSameOrigin, requireCsrfToken];
 const adminWrite = [requireAdminPage, requireSameOrigin, requireCsrfToken];
 
 router.get("/market", asyncHandler(async (req, res) => {
-  if (!market.isMarketConfigured()) {
-    return render(res, "preview", "Рынок номеров UNQX");
+  if (!(await market.prepareMarket())) {
+    return render(res.status(503), "unavailable", "Рынок номеров UNQX");
   }
   const q = String(req.query.q || "").trim().toUpperCase().replace(/[^A-Z0-9.-]/g, "").slice(0, 20);
   const sort = req.query.sort === "price" ? "price" : "new";
