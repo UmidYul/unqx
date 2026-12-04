@@ -26,7 +26,8 @@ const {
 const { normalizeRefCode } = require("../../services/referrals");
 const { getActiveAuction } = require("../../services/auctions");
 const { getPricingSettings } = require("../../services/pricing-settings");
-const { getManySettings } = require("../../services/platform-settings");
+const { getManySettings, getSetting } = require("../../services/platform-settings");
+const { normalizeTelegramUsername } = require("../../services/payment-flow");
 const { HOMEPAGE_BANNER_KEYS, readHomepageBanners } = require("../../utils/homepage-banners");
 const { resolveSlugTotalLimit } = require("../../services/slug-capacity");
 const { listAdvertisements } = require("../../services/advertisements");
@@ -284,6 +285,7 @@ const { getOfficialUnqClientConfig, isOfficialUnqSlugWithPrefixes } = require(".
 const { getEventCardRelease, listEventCardReleases } = require("../../services/event-card-releases");
 
 const PUBLIC_CARDS_PAGE_SIZE = 12;
+const NFC_CARD_PRICE = 200_000;
 
 router.use(
   asyncHandler(async (_req, res, next) => {
@@ -1596,6 +1598,13 @@ router.get(
   }),
 );
 
+async function getNfcCardPurchase(card) {
+  const telegram = normalizeTelegramUsername(await getSetting("contact_support_telegram", "@unqx_uz"));
+  const price = NFC_CARD_PRICE.toLocaleString("ru-RU") + " сум";
+  const message = `Здравствуйте! Хочу купить NFC-карту «${card.title}».\nСтоимость карты: ${price}.`;
+  return { price, href: `https://t.me/${telegram}?text=${encodeURIComponent(message)}` };
+}
+
 router.get("/cards", asyncHandler(async (req, res) => {
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
   const rows = await listEventCardReleases({
@@ -1605,11 +1614,13 @@ router.get("/cards", asyncHandler(async (req, res) => {
   if (page > 1 && !rows.length) return res.redirect("/cards");
   const cards = rows.slice(0, PUBLIC_CARDS_PAGE_SIZE);
   const selected = cards.length ? null : {
+    title: "VVV051",
     imageFrontUrl: "/images/nfc-cards/vvv051-front.webp",
     imageBackUrl: "/images/nfc-cards/vvv051-back.webp",
   };
   res.render("public/cards-showcase", {
     title: "Карты | UNQX", noindex: true, cards, selected, page, hasMore: rows.length > cards.length,
+    purchase: selected ? await getNfcCardPurchase(selected) : null,
   });
 }));
 
@@ -1617,7 +1628,8 @@ router.get("/cards/:id", asyncHandler(async (req, res) => {
   const selected = await getEventCardRelease(req.params.id);
   if (!selected) return res.status(404).render("public/not-found", { title: "Карта не найдена" });
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
-  res.render("public/cards-showcase", { title: selected.title + " | UNQX", noindex: true, selected, page });
+  const purchase = await getNfcCardPurchase(selected);
+  res.render("public/cards-showcase", { title: selected.title + " | UNQX", noindex: true, selected, purchase, page });
 }));
 
 router.get(

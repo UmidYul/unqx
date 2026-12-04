@@ -28,6 +28,13 @@
         </button>
         <figcaption id="cards-rotation-hint">Проведите по карте, чтобы повернуть её на 360°</figcaption>
       </figure>
+      <section class="cards-purchase" aria-label="Покупка NFC-карты">
+        <div class="cards-purchase-price">
+          <span>Стоимость</span>
+          <strong><%= purchase.price %></strong>
+        </div>
+        <a class="cards-buy-link" href="<%= purchase.href %>" aria-label="Купить в Telegram">Купить</a>
+      </section>
     <% } else if (typeof cards !== "undefined") { %>
       <ul class="cards-catalogue">
         <% for (const item of cards) { %>
