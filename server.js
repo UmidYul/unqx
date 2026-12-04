@@ -7,6 +7,8 @@ const rootEnvPath = path.resolve(__dirname, "..", ".env");
 dotenv.config({ path: localEnvPath, override: false, quiet: true });
 dotenv.config({ path: rootEnvPath, override: false, quiet: true });
 
+require("./scripts/ensure-prisma-client.cjs").ensurePrismaClient(__dirname);
+
 const { createApp } = require("./src/app");
 const { env } = require("./src/config/env");
 const { prisma } = require("./src/db/prisma");

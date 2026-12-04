@@ -53,7 +53,12 @@ const adminWrite = [requireAdminPage, requireSameOrigin, requireCsrfToken];
 
 router.get("/market", asyncHandler(async (req, res) => {
   if (!(await market.prepareMarket())) {
-    return render(res.status(503), "unavailable", "Рынок номеров UNQX");
+    return res.status(503).render("public/error-500", {
+      code: 503,
+      title: "Рынок номеров временно недоступен",
+      message: "Попробуйте открыть P2P ещё раз через несколько секунд.",
+      retryHref: "/market",
+    });
   }
   const q = String(req.query.q || "").trim().toUpperCase().replace(/[^A-Z0-9.-]/g, "").slice(0, 20);
   const sort = req.query.sort === "price" ? "price" : "new";

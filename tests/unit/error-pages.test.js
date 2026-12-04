@@ -23,10 +23,12 @@ describe("error pages", () => {
 
   test("500 page is localized and has retry + home actions", async () => {
     const html = await renderPublicView("error-500.ejs");
-    expect(html).toContain("500 · Временная ошибка сервера");
+    expect(html).toContain("Ошибка 500");
+    expect(html).toContain("Временная ошибка сервера");
     expect(html).toContain(">Повторить<");
     expect(html).toContain("На главную");
     expect(html).not.toContain("Internal Server Error.");
+    expect(html).not.toContain("/js/site-loader.js");
   });
 
   test("error pages are emoji-free", async () => {

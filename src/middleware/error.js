@@ -63,7 +63,7 @@ async function errorHandler(error, req, res, next) {
     schedulePanicShutdown();
   }
 
-  await logServerError(req, error);
+  void logServerError(req, error);
 
   if (res.headersSent) {
     return next(error);
@@ -74,7 +74,9 @@ async function errorHandler(error, req, res, next) {
   }
 
   return res.status(500).render("public/error-500", {
-    title: "Ошибка сервера",
+    code: 500,
+    title: "Временная ошибка сервера",
+    retryHref: req.method === "GET" ? "" : req.originalUrl.startsWith("/market") ? "/market" : "/",
   });
 }
 

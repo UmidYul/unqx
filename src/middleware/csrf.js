@@ -48,8 +48,9 @@ function requireCsrfToken(req, res, next) {
     }
 
     return res.status(403).render("public/error-500", {
-      title: "Forbidden",
-      noindex: true,
+      code: 403,
+      title: "Обновите страницу",
+      message: "Срок действия формы истёк. Откройте страницу заново и повторите действие.",
     });
   }
 

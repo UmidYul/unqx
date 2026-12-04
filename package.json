@@ -47,6 +47,7 @@
     "multer": "^2.1.1",
     "nodemailer": "^8.0.5",
     "pg": "^8.19.0",
+    "prisma": "^6.19.3",
     "qrcode": "^1.5.4",
     "rclone": "^1.4.0",
     "react-native-qrcode-svg": "^6.3.21",
@@ -60,7 +61,6 @@
     "pixelmatch": "^7.1.0",
     "playwright": "^1.58.2",
     "pngjs": "^7.0.0",
-    "prisma": "^6.19.3",
     "supertest": "^7.1.4",
     "tailwindcss": "^3.4.17",
     "vitest": "^4.0.18"

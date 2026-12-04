@@ -1,4 +1,5 @@
 const { randomBytes, randomUUID } = require("node:crypto");
+const { SlugStatus } = require("@prisma/client");
 const { env } = require("../config/env");
 const { prisma } = require("../db/prisma");
 const { getSubscriptionSnapshot } = require("./subscription");
@@ -30,7 +31,7 @@ let preparingStorage;
 let retryStorageAt = 0;
 
 function isMarketConfigured() {
-  return Boolean(payoutKey && env.P2P_TELEGRAM_USERNAME);
+  return Boolean(payoutKey && env.P2P_TELEGRAM_USERNAME && prisma.p2pListing && prisma.p2pDeal && SlugStatus?.resale);
 }
 
 function isMarketReady() {

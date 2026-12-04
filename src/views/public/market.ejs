@@ -14,7 +14,7 @@
   <%- include('../partials/profile-icons') %>
   <main class="p2p-shell p2p-stack<%= view === 'market' || view === 'trades' || adminView ? ' p2p-wide' : '' %>">
     <header class="p2p-header">
-      <% if (view === "market" || view === "unavailable" || adminView) { %>
+      <% if (view === "market" || adminView) { %>
         <a href="<%= adminView ? backLink : '/' %>" class="p2p-brand" aria-label="<%= adminView ? 'Покупки в админке' : 'Главная UNQX' %>">
           <img src="/brand/logojjs.svg" width="76" height="30" alt="UNQX">
         </a>
@@ -25,7 +25,7 @@
       <% } %>
       <div class="p2p-header-actions">
         <span data-site-appearance-slot></span>
-        <% if (!adminView && view !== "trades" && view !== "unavailable") { %>
+        <% if (!adminView && view !== "trades") { %>
           <a class="p2p-button p2p-secondary p2p-compact" href="/market/deals"><%- icon("wallet") %> Мои сделки</a>
         <% } %>
         <% if (view === "admin-deal") { %>
@@ -34,12 +34,7 @@
       </div>
     </header>
 
-    <% if (view === "unavailable") { %>
-      <div class="p2p-intro">
-        <h1>Рынок номеров</h1>
-        <p>Рынок номеров временно недоступен. Попробуйте обновить страницу позже.</p>
-      </div>
-    <% } else if (view === "market") { %>
+    <% if (view === "market") { %>
       <div class="p2p-intro">
         <h1>Рынок номеров</h1>
         <p>Номера от владельцев. Покупка через официальный Telegram UNQX.</p>
