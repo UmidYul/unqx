@@ -1,0 +1,90 @@
+<header class="p2p-intro"><h1>Сделки P2P</h1></header>
+<div class="p2p-columns p2p-columns--admin">
+  <section class="p2p-stack p2p-admin-queue" aria-labelledby="p2p-queue-title">
+    <div class="p2p-intro">
+      <h2 id="p2p-queue-title">Очередь сделок</h2>
+      <p>Оплата, передача номера и выплата продавцу.</p>
+    </div>
+    <% if (!queue.length) { %>
+      <p class="p2p-panel">Открытых сделок нет.</p>
+    <% } else { %>
+      <div class="p2p-list">
+        <% queue.forEach(entry => { const tone = entry.cancelRequestedBy ? "warning" : dealTone(entry.state); %>
+          <a class="p2p-list-row p2p-queue-entry" href="<%= dealLink(entry.id) %>"<% if (selectedDeal?.id === entry.id) { %> aria-current="page"<% } %>>
+            <span class="p2p-list-main"><strong class="p2p-code"><%= entry.listing.code %></strong><small>Заявка · <%= entry.id.slice(0, 8).toUpperCase() %></small></span>
+            <span class="p2p-chip p2p-<%= tone %>"><%= entry.cancelRequestedBy ? "Запрос на отмену" : entry.state === "transferred" ? "К выплате" : status[entry.state] %></span>
+            <strong class="p2p-price"><%= money(entry.total) %></strong>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+  </section>
+  <% if (selectedDeal) { const deal = selectedDeal; const actionUrl = dealLink(deal.id) + "/action"; %>
+    <section class="p2p-stack p2p-admin-detail" aria-label="Выбранная сделка">
+      <div class="p2p-panel p2p-stack p2p-deal-summary">
+        <div class="p2p-row">
+          <strong class="p2p-code"><%= deal.listing.code %></strong>
+          <span class="p2p-chip p2p-<%= deal.cancelRequestedBy ? 'warning' : dealTone(deal.state) %>"><%= deal.cancelRequestedBy ? "Запрос на отмену" : status[deal.state] %></span>
+        </div>
+        <small>Покупатель <%= account(deal.buyer) %> · продавец <%= account(deal.listing.seller) %></small>
+        <% if (deal.listing.seller.telegramUsername || sellerContact?.email || deal.paymentRef || deal.payoutRef) { %>
+          <details class="p2p-contact-details">
+            <summary>Контакты и реквизиты сделки</summary>
+            <div class="p2p-stack">
+              <% if (deal.listing.seller.telegramUsername) { %><small>Telegram продавца: <%= deal.listing.seller.telegramUsername.replace(/^@?/, '@') %></small><% } %>
+              <% if (sellerContact?.email) { %><small>Почта продавца: <%= sellerContact.email %></small><% } %>
+              <% if (deal.paymentRef) { %><small>Платёж покупателя: <%= deal.paymentRef %></small><% } %>
+              <% if (deal.payoutRef) { %><small>Выплата продавцу: <%= deal.payoutRef %></small><% } %>
+            </div>
+          </details>
+        <% } %>
+      </div>
+      <% if (deal.state === "review" && deal.cancelRequestedBy) { %>
+        <aside class="p2p-note p2p-warning">
+          <span class="p2p-icon"><%- icon("list") %></span>
+          <div><strong>Сверьте поступление перед отменой</strong><p><%= deal.cancelRequestedBy === "buyer" ? "Покупатель" : "Продавец" %> запросил отмену. Если оплата подтверждена, передайте номер.</p></div>
+        </aside>
+      <% } %>
+      <% if (deal.state === "requested" || deal.state === "review") { %>
+        <form class="p2p-panel p2p-stack" method="post" action="<%= actionUrl %>">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="p2p-row p2p-emphasis"><strong>Принять от покупателя</strong><strong class="p2p-price"><%= money(deal.total) %></strong></div>
+          <div class="p2p-row"><span>Выплатить продавцу</span><strong class="p2p-price"><%= money(deal.price) %></strong></div>
+          <% if (deal.state === "requested") { %>
+            <button class="p2p-button p2p-full" name="action" value="review">Начать проверку до отправки реквизитов</button>
+          <% } else { %>
+            <div class="p2p-fields">
+              <label>Полученная сумма<input name="amount" required inputmode="numeric" maxlength="18" placeholder="Введите сумму"></label>
+              <label>Номер операции<input name="reference" required maxlength="80" placeholder="Введите идентификатор"></label>
+            </div>
+            <button class="p2p-button p2p-full" name="action" value="transfer">Подтвердить оплату и передать UNQ</button>
+          <% } %>
+        </form>
+      <% } else if (deal.state === "transferred") { %>
+        <div class="p2p-panel p2p-stack">
+          <div class="p2p-row p2p-emphasis"><strong>К перечислению</strong><strong class="p2p-price"><%= money(deal.price) %></strong></div>
+          <div class="p2p-row"><span>Карта продавца</span><strong>•••• <%= deal.listing.payoutLast4 %></strong></div>
+          <form method="post" action="<%= dealLink(deal.id) %>/payout">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="p2p-button p2p-secondary p2p-full" type="submit">Показать номер карты</button>
+          </form>
+          <form class="p2p-stack p2p-ruled" method="post" action="<%= actionUrl %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label>Номер операции выплаты<input name="reference" required maxlength="80" placeholder="Введите идентификатор"></label>
+            <button class="p2p-button p2p-full" name="action" value="complete">Отметить выплату</button>
+          </form>
+        </div>
+      <% } %>
+      <% if (["requested","review"].includes(deal.state) && !deal.paymentRef) { %>
+        <details class="p2p-panel"<% if (deal.cancelRequestedBy) { %> open<% } %>>
+          <summary>Отмена сделки</summary>
+          <form class="p2p-stack p2p-edit" method="post" action="<%= actionUrl %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="p2p-check"><input type="checkbox" name="safeToCancel" value="yes" required> Оплата не получена или уже возвращена покупателю.</label>
+            <button class="p2p-button p2p-danger p2p-full" name="action" value="cancel">Подтвердить отмену</button>
+          </form>
+        </details>
+      <% } %>
+    </section>
+  <% } %>
+</div>

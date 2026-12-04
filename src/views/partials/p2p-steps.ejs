@@ -1,0 +1,8 @@
+<ol class="p2p-steps">
+  <% steps.forEach(([title, hint, complete]) => { %>
+    <li>
+      <span class="p2p-icon<%= complete ? ' p2p-success' : '' %>"><%- icon(complete ? "check" : "list") %></span>
+      <span><strong><%= title %></strong><small><%= hint %></small></span>
+    </li>
+  <% }) %>
+</ol>

@@ -350,6 +350,20 @@ const DEAL_LISTING = {
   ...LISTING, seller: { select: ACCOUNT },
 };
 const DEAL_PROFILE = { listing: { select: DEAL_LISTING }, buyer: { select: ACCOUNT } };
+const SELLER_LISTING = {
+  ...LISTING,
+  deals: { orderBy: { createdAt: "desc" }, take: 1, select: { id: true, state: true, cancelRequestedBy: true } },
+};
+
+async function getSellerListing(userId, id) {
+  await requireActiveAccount(prisma, userId);
+  const where = { id: safeId(id), sellerId: userId };
+  const listing = await prisma.p2pListing.findFirst({ where, select: SELLER_LISTING });
+  if (!listing) throw quoteError("Объявление не найдено.", 404);
+  if (listing.state !== "open") return listing;
+  await reconcileListing(listing.id);
+  return prisma.p2pListing.findFirstOrThrow({ where, select: SELLER_LISTING });
+}
 
 async function getMyTrades(userId) {
   await requireActiveAccount(prisma, userId);
@@ -360,7 +374,7 @@ async function getMyTrades(userId) {
   const [listings, purchases, user, slugs] = await Promise.all([
     prisma.p2pListing.findMany({
       where: { sellerId: userId }, orderBy: { createdAt: "desc" }, take: 100,
-      select: { ...LISTING, deals: { orderBy: { createdAt: "desc" }, take: 1, select: { id: true, state: true } } },
+      select: SELLER_LISTING,
     }),
     prisma.p2pDeal.findMany({ where: { buyerId: userId }, include: DEAL_PROFILE, orderBy: { createdAt: "desc" }, take: 100 }),
     readAccount(userId),
@@ -514,6 +528,6 @@ async function revealPayout(id, actor) {
 
 module.exports = {
   isMarketReady, prepareMarket, marketTelegram, normalizeCode, hasSellerPremium, sellerForm, publishListing,
-  reconcileMarket, reconcileListing, getListing, listMarket, listSales, updateListing, createDeal, getMyTrades,
+  reconcileMarket, reconcileListing, getListing, listMarket, listSales, updateListing, createDeal, getMyTrades, getSellerListing,
   getDeal, cancelDealByParticipant, adminQueue, settleDeal, revealPayout,
 };

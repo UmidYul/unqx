@@ -1,9 +1,11 @@
-<dl class="p2p-panel p2p-quote">
-  <div class="p2p-row"><dt>Цена номера</dt><dd><%= money(quote.price) %></dd></div>
-  <div class="p2p-row"><dt>Комиссия 10%</dt><dd><%= money(quote.commission) %></dd></div>
-  <div class="p2p-row"><dt>Услуга ($10)</dt><dd><%= money(quote.serviceFee) %></dd></div>
-  <div class="p2p-row p2p-total"><dt>Итого к оплате</dt><dd><%= money(quote.total) %></dd></div>
+<div class="p2p-panel p2p-stack">
+  <dl class="p2p-quote">
+    <div class="p2p-row"><dt>Цена номера</dt><dd><%= money(quote.price) %></dd></div>
+    <div class="p2p-row"><dt>Комиссия 10%</dt><dd><%= money(quote.commission) %></dd></div>
+    <div class="p2p-row"><dt>Услуга · $10 по курсу ЦБ</dt><dd><%= money(quote.serviceFee) %></dd></div>
+    <div class="p2p-row p2p-total"><dt>Итого к оплате</dt><dd><%= money(quote.total) %></dd></div>
+  </dl>
   <div class="p2p-rate">
     Сбор пересчитан по <a href="https://cbu.uz/ru/arkhiv-kursov-valyut/">курсу ЦБ Узбекистана</a> на <%= quote.rateDate %>.
   </div>
-</dl>
+</div>

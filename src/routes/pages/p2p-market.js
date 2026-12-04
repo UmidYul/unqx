@@ -9,23 +9,27 @@ const { getUsdRate, makeQuote, quoteError } = require("../../services/p2p-quote"
 
 const router = express.Router();
 const uzs = new Intl.NumberFormat("ru-RU");
-const saleDate = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeZone: "Asia/Tashkent" });
+const saleDate = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "Asia/Tashkent" });
 const money = (value) => uzs.format(value ?? 0) + " сум";
 const account = (user) => user?.login ? "@" + user.login : user?.displayName || user?.firstName || "Участник UNQX";
 const status = {
   open: "На продаже",
   sold: "Продан",
   closed: "Снят с продажи",
-  requested: "Оформляется в Telegram",
+  requested: "Ждём оператора",
   review: "Проверяем оплату",
   transferred: "Номер передан",
   completed: "Выплата продавцу завершена",
   cancelled: "Отменена",
 };
 const viewer = (req) => getUserSession(req)?.userId || null;
+const dealTone = (state) => ({
+  review: "warning", transferred: "success", completed: "success", sold: "success",
+  cancelled: "neutral", closed: "neutral",
+})[state] || "accent";
 
 function render(res, view, title, data = {}) {
-  res.render("public/market", { view, title, money, account, status, noindex: view !== "market", ...data });
+  res.render("public/market", { view, title, money, account, status, dealTone, noindex: view !== "market", ...data });
 }
 
 function route(handler) {
@@ -41,9 +45,11 @@ function route(handler) {
         return render(res.status(500), "error", "Объявление не опубликовано", { message: "Попробуйте ещё раз позже.", back: "/market/sell" });
       }
       if (!error.p2p) throw error;
-      const back = req.path.endsWith("/checkout") ? req.path
-        : req.path.endsWith("/cancel") ? req.path.slice(0, -"/cancel".length)
-          : req.path.startsWith("/admin/") ? "/admin/p2p" : req.path === "/market/sell" ? "/market/sell" : "/market";
+      let back = "/market";
+      if (req.path.startsWith("/admin/")) back = "/admin/p2p";
+      else if (req.path.endsWith("/cancel")) back = req.path.slice(0, -"/cancel".length);
+      else if (req.path.endsWith("/checkout") || req.path === "/market/sell") back = req.path;
+      else if (req.method === "POST" && req.path.startsWith("/market/listings/")) back = req.path;
       render(res.status(error.status), "error", "Рынок номеров", { message: error.message, back });
     }
   });
@@ -88,7 +94,11 @@ router.post("/market/sell", ...userWrite, route(async (req, res) => {
 }));
 
 router.get("/market/deals", requireUserPage, route(async (req, res) => {
-  render(res, "trades", "Мои сделки", await market.getMyTrades(viewer(req)));
+  const trades = await market.getMyTrades(viewer(req));
+  const tab = ["sales", "purchases"].includes(req.query.tab)
+    ? req.query.tab
+    : trades.listings.length || !trades.purchases.length ? "sales" : "purchases";
+  render(res, "trades", "Мои сделки", { ...trades, tab });
 }));
 
 router.get("/market/deals/:id", requireUserPage, route(async (req, res) => {
@@ -103,6 +113,11 @@ router.get("/market/deals/:id", requireUserPage, route(async (req, res) => {
 router.post("/market/deals/:id/cancel", ...userWrite, route(async (req, res) => {
   await market.cancelDealByParticipant(req.params.id, viewer(req));
   res.redirect(303, "/market/deals/" + encodeURIComponent(req.params.id));
+}));
+
+router.get("/market/listings/:id", requireUserPage, route(async (req, res) => {
+  const listing = await market.getSellerListing(viewer(req), req.params.id);
+  render(res, "manage", "Ваше объявление", { listing });
 }));
 
 router.post("/market/listings/:id", ...userWrite, route(async (req, res) => {
@@ -160,10 +175,11 @@ router.get("/admin/p2p", requireAdminPage, route(async (_req, res) => {
 
 router.get("/admin/p2p/:id", requireAdminPage, route(async (req, res) => {
   const deal = await market.getDeal(req.params.id);
-  const sellerContact = await prisma.user.findUnique({
-    where: { id: deal.listing.sellerId }, select: { email: true },
-  });
-  render(res, "admin-deal", "Сделка P2P", { deal, sellerContact });
+  const [sellerContact, queue] = await Promise.all([
+    prisma.user.findUnique({ where: { id: deal.listing.sellerId }, select: { email: true } }),
+    market.adminQueue(),
+  ]);
+  render(res, "admin-deal", "Сделки P2P", { deal, sellerContact, queue });
 }));
 
 router.post("/admin/p2p/:id/action", ...adminWrite, route(async (req, res) => {

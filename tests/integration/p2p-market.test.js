@@ -84,6 +84,13 @@ describeP2p("P2P market lifecycle", () => {
     expect(before.freeProfileCode).toMatch(/^\d{12}$/);
     const listing = await market.getListing(code);
     expect(listing).toMatchObject({ price: 1250000n, available: true });
+    const manageUrl = "/market/listings/" + listing.id;
+    const sellerListing = await request(app).get(manageUrl).set("x-test-user", "0").expect(200);
+    expect(sellerListing.text).toContain("•••• 4242");
+    expect(sellerListing.text).not.toContain(testCard);
+    await request(app).get(manageUrl).set("x-test-user", "1").expect(404);
+    await request(app).post(manageUrl).set("x-test-user", "0").type("form")
+      .send({ _csrf: csrfToken, action: "update", price }).expect(303).expect("Location", "/market/deals");
     expect(await prisma.slug.findUnique({ where: { id: number.id } })).toMatchObject({ status: "resale", isPrimary: false });
     const listingPage = await request(app).get("/market/" + code).expect(200);
     expect(listingPage.text).not.toContain(testCard);
@@ -140,6 +147,9 @@ describeP2p("P2P market lifecycle", () => {
     expect(buyerDeal.text).toContain("Отменить сделку");
     expect(buyerDeal.text).not.toContain(testCard);
     expect((await request(app).get("/market/deals").set("x-test-user", "0").expect(200)).text).toContain(before.freeProfileCode);
+    const purchases = await request(app).get("/market/deals?tab=purchases").set("x-test-user", winner).expect(200);
+    expect(purchases.text).toContain('href="/market/deals?tab=purchases" aria-current="page"');
+    expect(purchases.text).toContain('href="' + publicDealUrl + '"');
 
     const payout = (role) => request(app).post(adminDealUrl + "/payout").set("x-test-admin", role).type("form").send({ _csrf: csrfToken });
     const operate = (action, values = {}) => request(app).post(adminDealUrl + "/action")

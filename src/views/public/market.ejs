@@ -1,286 +1,332 @@
 <%
   const adminView = view === "admin" || view === "admin-deal";
   const marketView = view === "market" || view === "history";
+  const brandedHeader = marketView || adminView || view === "trades";
+  const wide = marketView || adminView || view === "checkout" || view === "sell";
   const link = (code) => "/market/" + encodeURIComponent(code);
   const dealLink = (id) => (adminView ? "/admin/p2p/" : "/market/deals/") + encodeURIComponent(id);
+  const manageLink = (id) => "/market/listings/" + encodeURIComponent(id);
   const icon = (name) => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-' + name + '"></use></svg>';
-  const backLink = adminView ? "/admin/dashboard?tab=purchases" : "/market";
+  const headerBack = view === "checkout" ? link(listing.code) : ["deal", "manage"].includes(view) ? "/market/deals" : "/market";
+  const showLeaderboard = typeof leaderboardEnabled === "undefined" || leaderboardEnabled;
 %>
 <!doctype html>
 <html lang="ru">
 <head>
   <%- include('../partials/head', { title: title + " · UNQX", noindex, siteLoader: false, styles: ['/css/p2p-market.css'] }) %>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&amp;display=swap">
+  <% if (view === "market" || view === "sell") { %>
+    <script defer src="/js/p2p-market.js<%= typeof assetVersion === 'string' ? '?v=' + encodeURIComponent(assetVersion) : '' %>"></script>
+  <% } %>
 </head>
 <body class="p2p-page">
   <%- include('../partials/profile-icons') %>
-  <main class="p2p-shell p2p-stack<%= marketView || view === 'trades' || adminView ? ' p2p-wide' : '' %>">
+  <div class="p2p-shell<%= wide ? ' p2p-wide' : '' %>">
     <header class="p2p-header">
-      <% if (marketView || adminView) { %>
-        <a href="<%= adminView ? backLink : '/' %>" class="p2p-brand" aria-label="<%= adminView ? 'Покупки в админке' : 'Главная UNQX' %>">
-          <img src="/brand/logojjs.svg" width="76" height="30" alt="UNQX">
-        </a>
-      <% } else { %>
-        <a class="p2p-back" href="<%= view === 'checkout' ? link(listing.code) : view === 'sell' ? '/profile#slugs' : view === 'deal' ? '/market/deals' : '/market' %>">
-          <span class="p2p-back-icon"><%- icon("chevron") %></span><%= view === 'sell' ? 'Мои UNQ' : view === 'deal' ? 'Мои сделки' : 'Рынок номеров' %>
-        </a>
+      <div class="p2p-header-brand">
+        <% if (brandedHeader || wide) { %>
+          <a href="<%= adminView ? '/admin/dashboard?tab=purchases' : '/' %>" class="p2p-brand<%= brandedHeader ? '' : ' p2p-desktop' %>" aria-label="<%= adminView ? 'Покупки в админке' : 'Главная UNQX' %>">
+            <img src="/brand/logojjs.svg" width="77" height="31" alt="UNQX">
+          </a>
+        <% } %>
+        <% if (adminView) { %><span class="p2p-admin-name">Управление P2P</span><% } %>
+        <% if (!brandedHeader) { %>
+          <a href="<%= headerBack %>" class="p2p-back<%= wide ? ' p2p-mobile' : '' %>"><%- icon("chevron") %><%= ["deal", "manage"].includes(view) ? "Мои сделки" : "Рынок" %></a>
+        <% } %>
+      </div>
+      <% if (adminView) { %>
+        <span class="p2p-site-nav">Оператор</span>
+      <% } else if (wide) { %>
+        <nav class="p2p-site-nav" aria-label="Навигация UNQX">
+          <a href="/directory">Резиденты</a>
+          <% if (showLeaderboard) { %><a href="/leaderboard">UNQ ELITE</a><% } %>
+          <a href="/posts">Посты</a>
+          <a class="p2p-chip p2p-accent" href="/market" aria-current="<%= view === 'market' ? 'page' : 'true' %>">P2P</a>
+        </nav>
       <% } %>
       <div class="p2p-header-actions">
         <span data-site-appearance-slot></span>
-        <% if (!adminView && view !== "trades") { %>
-          <a class="p2p-button p2p-secondary p2p-compact" href="/market/deals"><%- icon("wallet") %> Мои сделки</a>
-        <% } %>
-        <% if (view === "admin-deal") { %>
-          <a class="p2p-button p2p-secondary p2p-compact" href="/admin/p2p">К сделкам</a>
+        <% if (adminView) { %>
+          <a class="p2p-icon-button" href="/admin/p2p" aria-label="Очередь сделок"><%- icon("wallet") %></a>
+        <% } else if (brandedHeader) { %>
+          <% if (view !== "trades") { %><a class="p2p-button p2p-secondary p2p-desktop" href="/market/deals">Мои сделки</a><% } %>
+          <a class="p2p-button p2p-secondary<%= view === 'trades' ? '' : ' p2p-mobile' %>" href="/market/sell">Продать</a>
+        <% } else { %>
+          <% if (wide) { %><a class="p2p-button p2p-secondary p2p-desktop" href="/market/deals">Мои сделки</a><% } %>
+          <a class="p2p-icon-button<%= wide ? ' p2p-mobile' : '' %>" href="/market/deals" aria-label="Мои сделки" title="Мои сделки"><%- icon("wallet") %></a>
         <% } %>
       </div>
     </header>
 
-    <% if (marketView) { %>
-      <div class="p2p-intro">
-        <h1>Рынок номеров</h1>
-        <% if (view === "market") { %><p>Номера от владельцев. Покупка через официальный Telegram UNQX.</p><% } %>
-      </div>
-      <nav class="p2p-market-nav" aria-label="Разделы рынка">
-        <a class="p2p-button p2p-secondary" href="/market"<% if (view === "market") { %> aria-current="page"<% } %>>В продаже</a>
-        <a class="p2p-button p2p-secondary" href="/market/history"<% if (view === "history") { %> aria-current="page"<% } %>>История продаж</a>
-      </nav>
-    <% } %>
-
-    <% if (view === "market") { %>
-      <form class="p2p-search" action="/market" method="get" aria-label="Поиск номеров">
-        <div class="p2p-search-input">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          <input aria-label="Номер или серия" name="q" type="search" maxlength="20" placeholder="Номер или серия" value="<%= q %>">
+    <main class="p2p-content">
+      <% if (marketView) { %>
+        <div class="p2p-row p2p-title-row">
+          <div class="p2p-intro">
+            <h1><%= view === "market" ? "Рынок номеров" : "История продаж" %></h1>
+            <p><%= view === "market" ? "Покупайте и продавайте UNQ через площадку UNQX." : "Завершённые продажи и цена номера." %></p>
+          </div>
+          <% if (view === "market") { %><a class="p2p-button p2p-desktop" href="/market/sell">Продать номер</a><% } %>
         </div>
-        <select name="sort" aria-label="Сортировка">
-          <option value="new" <%= sort === "new" ? "selected" : "" %>>Сначала новые</option>
-          <option value="price" <%= sort === "price" ? "selected" : "" %>>Сначала дешевле</option>
-        </select>
-        <button class="p2p-button p2p-secondary" type="submit">Найти</button>
-      </form>
-      <section class="p2p-list" aria-label="Номера в продаже">
-        <% if (!items.length) { %><p class="p2p-panel">Номера в продаже не найдены.</p><% } %>
-        <% items.forEach((item, index) => { %>
-          <a class="p2p-offer <%= index === 0 && page === 1 ? 'p2p-feature' : '' %>" href="<%= link(item.code) %>">
-            <% if (index === 0 && page === 1) { %>
-              <span class="p2p-row"><small>Номер от владельца</small><%- icon("card") %></span>
-              <strong class="p2p-code"><%= item.code %></strong>
-              <span class="p2p-row"><strong><%= money(item.price) %></strong><span class="p2p-button">Открыть <%- icon("arrow") %></span></span>
-            <% } else { %>
-              <span class="p2p-icon"><%- icon("card") %></span>
-              <span class="p2p-offer-code"><strong class="p2p-code"><%= item.code %></strong><small><%= account(item.seller) %></small></span>
-              <strong class="p2p-price"><%= money(item.price) %></strong><%- icon("chevron") %>
-            <% } %>
-          </a>
-        <% }) %>
-      </section>
-      <% if (page > 1 || more) { %>
-        <nav class="p2p-row" aria-label="Страницы рынка">
-          <% if (page > 1) { %><a class="p2p-button p2p-secondary" href="<%= pageHref(page - 1) %>">Назад</a><% } %>
-          <% if (more) { %><a class="p2p-button p2p-secondary" href="<%= pageHref(page + 1) %>">Дальше</a><% } %>
-        </nav>
       <% } %>
-      <div class="p2p-row p2p-market-footer">
-        <p>Выставлять номера можно с Premium.</p>
-        <a class="p2p-button p2p-secondary" href="/market/sell">Продать номер <%- icon("arrow") %></a>
-      </div>
 
-    <% } else if (view === "history") { %>
-      <section class="p2p-list" aria-label="Проданные номера">
-        <% if (!items.length) { %><p class="p2p-panel"><%= page === 1 ? 'Здесь появятся проданные номера.' : 'На этой странице нет продаж.' %></p><% } %>
-        <% items.forEach((item) => { %>
-          <article class="p2p-panel p2p-row">
-            <div>
-              <strong class="p2p-code"><%= item.listing.code %></strong>
-              <% if (item.soldAt) { %><small><time datetime="<%= item.soldAt.toISOString() %>"><%= formatSaleDate(item.soldAt) %></time></small><% } %>
+      <% if (view === "market") { const featured = page === 1 && sort === "new" && !q ? items[0] : null; const rows = featured ? items.slice(1) : items; %>
+        <div class="p2p-market-layout<%= featured ? ' p2p-has-feature' : '' %>">
+          <nav class="p2p-market-nav p2p-market-tabs" aria-label="Разделы рынка">
+            <a href="/market" aria-current="page">В продаже</a>
+            <a href="/market/history">История продаж</a>
+          </nav>
+          <form class="p2p-search" action="/market" method="get" aria-label="Поиск номеров" data-p2p-search>
+            <div class="p2p-search-input">
+              <button class="p2p-search-submit" type="submit" aria-label="Найти">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              </button>
+              <input aria-label="Номер или серия" name="q" type="search" maxlength="20" placeholder="Номер или серия" value="<%= q %>">
             </div>
-            <div class="p2p-sale-price"><small>Цена номера</small><strong class="p2p-price"><%= money(item.price) %></strong></div>
-          </article>
-        <% }) %>
-      </section>
-      <% if (page > 1 || more) { %>
-        <nav class="p2p-row" aria-label="Страницы истории продаж">
-          <% if (page > 1) { %><a class="p2p-button p2p-secondary" href="<%= pageHref(page - 1) %>">Назад</a><% } %>
-          <% if (more) { %><a class="p2p-button p2p-secondary" href="<%= pageHref(page + 1) %>">Дальше</a><% } %>
+            <div class="p2p-select">
+              <select name="sort" aria-label="Сортировка">
+                <option value="new" <%= sort === "new" ? "selected" : "" %>>Новые</option>
+                <option value="price" <%= sort === "price" ? "selected" : "" %>>Дешевле</option>
+              </select>
+              <span aria-hidden="true"><%- icon("chevron") %></span>
+            </div>
+          </form>
+          <% if (featured) { %>
+            <aside class="p2p-market-feature p2p-stack" aria-label="Выбранный номер">
+              <a class="p2p-feature" href="<%= link(featured.code) %>">
+                <span class="p2p-row"><span class="p2p-kicker">UNQ / P2P</span><span class="p2p-feature-icon"><%- icon("card") %></span></span>
+                <strong class="p2p-code"><%= featured.code %></strong>
+                <span class="p2p-row"><strong class="p2p-price"><%= money(featured.price) %></strong><span class="p2p-feature-open">Открыть <%- icon("arrow") %></span></span>
+              </a>
+              <aside class="p2p-note p2p-desktop"><span class="p2p-icon"><%- icon("lock") %></span><div><strong>Покупка через UNQX</strong><p>Оформляйте сделку в официальном Telegram. Оператор проверит оплату и передаст номер.</p></div></aside>
+              <div class="p2p-panel p2p-desktop"><strong>Продажа с Premium</strong><p>Выберите принадлежащий вам UNQ, цену и карту для выплаты.</p></div>
+            </aside>
+          <% } %>
+          <% if (rows.length) { %>
+            <section class="p2p-list p2p-market-results" aria-label="Номера в продаже">
+              <% rows.forEach(item => { %>
+                <a class="p2p-list-row" href="<%= link(item.code) %>">
+                  <span class="p2p-list-main"><strong class="p2p-code"><%= item.code %></strong><small><%= account(item.seller) %></small></span>
+                  <strong class="p2p-price"><%= money(item.price) %></strong><%- icon("chevron") %>
+                </a>
+              <% }) %>
+            </section>
+          <% } else if (!featured) { %>
+            <section class="p2p-panel p2p-stack p2p-market-results">
+              <h2><%= q ? "Номера не найдены" : "Пока нет номеров в продаже" %></h2>
+              <% if (q) { %><p>Попробуйте другой номер или серию.</p><a class="p2p-button p2p-secondary p2p-full" href="/market">Сбросить поиск</a><% } %>
+            </section>
+          <% } %>
+        </div>
+        <%- include('../partials/p2p-pagination', { page, more, pageHref, label: "Страницы рынка" }) %>
+        <a class="p2p-button p2p-secondary p2p-mobile p2p-full" href="/market/deals">Мои сделки</a>
+
+      <% } else if (view === "history") { %>
+        <nav class="p2p-market-nav" aria-label="Разделы рынка">
+          <a href="/market">В продаже</a>
+          <a href="/market/history" aria-current="page">История продаж</a>
         </nav>
-      <% } %>
-
-    <% } else if (view === "listing") { %>
-      <div class="p2p-intro"><h1>Номер <%= listing.code %></h1><p>По этому адресу сейчас открывается объявление.</p></div>
-      <div class="p2p-panel p2p-plate p2p-row"><div><small>Адрес объявления</small><strong class="p2p-code"><%= listing.code %></strong></div><span class="p2p-icon"><%- icon("card") %></span></div>
-      <div class="p2p-panel p2p-row"><div><small>Продавец</small><strong><%= account(listing.seller) %></strong></div><span class="p2p-chip">Владелец</span></div>
-      <div class="p2p-panel p2p-stack"><div class="p2p-row"><span>Цена номера</span><strong><%= money(listing.price) %></strong></div><p>К цене добавляются комиссия 10% и сбор за услугу, эквивалентный $10.</p></div>
-      <aside class="p2p-note"><span class="p2p-icon"><%- icon("lock") %></span><div><strong>Что перейдёт покупателю</strong><p>Только номер. Визитка, посты и подписчики остаются у продавца.</p></div></aside>
-      <%- include('../partials/p2p-warning', { icon }) %>
-      <% if (own) { %><a class="p2p-button p2p-secondary" href="/market/deals">Управлять объявлением</a>
-      <% } else if (ownDeal) { %><a class="p2p-button" href="<%= dealLink(ownDeal.id) %>">Открыть свою сделку</a>
-      <% } else if (listing.available) { %><a class="p2p-button" href="<%= link(listing.code) %>/checkout">Купить номер <%- icon("arrow") %></a>
-      <% } else { %><p class="p2p-panel">Объявление временно недоступно для покупки.</p><% } %>
-
-    <% } else if (view === "checkout") { %>
-      <div class="p2p-intro"><h1>Покупка <%= listing.code %></h1><p>После подтверждения оплаты UNQ подключат к этому аккаунту.</p></div>
-      <div class="p2p-panel p2p-row"><strong><%= account(buyer) %></strong><span class="p2p-chip">Ваш аккаунт</span></div>
-      <aside class="p2p-note p2p-highlight"><span class="p2p-icon"><%- icon("lock") %></span><div><strong>Оплата через UNQX</strong><p>Оператор в официальном Telegram подтвердит заявку и отправит реквизиты для оплаты.</p></div></aside>
-      <%- include('../partials/p2p-quote', { quote, money }) %>
-      <%- include('../partials/p2p-warning', { icon }) %>
-      <form method="post" action="<%= link(listing.code) %>/checkout">
-        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-        <input type="hidden" name="total" value="<%= quote.total %>">
-        <button class="p2p-button p2p-full" type="submit">Оформить заявку в Telegram <%- icon("arrow") %></button>
-      </form>
-
-    <% } else if (view === "sell") { %>
-      <div class="p2p-intro"><h1><%= premium ? 'Продать номер' : 'Для продажи нужен Premium' %></h1><p><%= premium ? 'Выберите UNQ и укажите цену.' : 'Подключите Premium, чтобы выставить свой номер на рынок UNQX.' %></p></div>
-      <% if (!premium) { %>
-        <a class="p2p-button" href="/profile#settings">Перейти к настройкам тарифа</a>
-      <% } else if (!slugs.length) { %>
-        <p class="p2p-panel">У вас нет платных номеров, доступных для продажи.</p><a class="p2p-button p2p-secondary" href="/profile#slugs">Открыть мои UNQ</a>
-      <% } else { %>
-        <form class="p2p-stack" method="post" action="/market/sell" autocomplete="off">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <label>Номер для продажи
-            <select name="code" required><% slugs.forEach(slug => { %><option value="<%= slug.fullSlug %>" <%= slug.fullSlug === selected ? 'selected' : '' %>><%= slug.fullSlug %></option><% }) %></select>
-          </label>
-          <label>Цена продажи в сумах
-            <input name="price" required inputmode="numeric" maxlength="18" placeholder="1 250 000">
-          </label>
-          <label>Номер карты для выплаты
-            <input name="card" required type="text" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="0000 0000 0000 0000" aria-describedby="p2p-payout-help">
-          </label>
-          <small id="p2p-payout-help">На эту карту оператор переведёт деньги после продажи номера.</small>
-          <div class="p2p-panel"><strong>Выплата продавцу</strong><p>Вы получите указанную цену. Покупатель оплачивает комиссию 10% и сбор за услугу.</p></div>
-          <aside class="p2p-note"><span class="p2p-icon"><%- icon("lock") %></span><div><strong>Что случится со ссылкой</strong><p>После публикации она откроет объявление. Для вашей визитки включится другой UNQ или бесплатный 12-значный номер.</p></div></aside>
-          <button class="p2p-button p2p-full" type="submit">Опубликовать объявление <%- icon("arrow") %></button>
-        </form>
-      <% } %>
-
-    <% } else if (view === "trades") { %>
-      <div class="p2p-intro"><h1>Мои сделки</h1><p>Объявления, покупки и выплаты.</p></div>
-      <% if (handle) { %><div class="p2p-panel p2p-row"><span>Текущий адрес визитки</span><a href="<%= handle.href %>"><%= 'unqx.uz/' + handle.value %></a></div><% } %>
-      <div class="p2p-workspace">
-        <section class="p2p-stack"><h2>Продажи</h2>
-          <% if (!listings.length) { %><p class="p2p-panel">У вас пока нет объявлений.</p><% } %>
-          <% listings.forEach(item => { const pending = item.deals[0]; %>
-            <article class="p2p-panel p2p-stack">
-              <div class="p2p-row"><strong class="p2p-code"><%= item.code %></strong><span class="p2p-chip"><%= pending && pending.state !== 'cancelled' ? status[pending.state] : status[item.state] %></span></div>
-              <div class="p2p-row"><span>Вы получите</span><strong><%= money(item.price) %></strong></div>
-              <small>Карта выплаты •••• <%= item.payoutLast4 %></small>
-              <% if (item.closedReason === "premium") { %><p>Premium закончился. Номер снова подключён к вашему аккаунту.</p><% } %>
-              <% if (pending) { %><a href="<%= dealLink(pending.id) %>">Открыть сделку</a><% } %>
-              <% if (item.state === "open" && (!pending || pending.state === "cancelled")) { %>
-                <a href="<%= link(item.code) %>">Открыть объявление</a>
-                <details><summary>Изменить цену или карту</summary>
-                  <form class="p2p-stack p2p-edit" method="post" action="/market/listings/<%= item.id %>" autocomplete="off">
-                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-                    <label>Цена в сумах <input name="price" value="<%= item.price %>" required inputmode="numeric" maxlength="18"></label>
-                    <label>Новая карта, если её нужно заменить <input name="card" type="text" autocomplete="off" inputmode="numeric" maxlength="25"></label>
-                    <button class="p2p-button p2p-secondary" type="submit" name="action" value="update">Сохранить</button>
-                  </form>
-                </details>
-                <form method="post" action="/market/listings/<%= item.id %>">
-                  <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="p2p-button p2p-secondary" name="action" value="withdraw">Снять с продажи</button>
-                </form>
-              <% } %>
+        <section aria-label="Проданные номера" class="<%= items.length ? 'p2p-list p2p-history' : 'p2p-panel' %>">
+          <% if (!items.length) { %><p><%= page === 1 ? "Здесь появятся проданные номера." : "На этой странице нет продаж." %></p><% } %>
+          <% items.forEach(item => { %>
+            <article class="p2p-list-row">
+              <div class="p2p-list-main">
+                <strong class="p2p-code"><%= item.listing.code %></strong>
+                <% if (item.soldAt) { %><small><time datetime="<%= item.soldAt.toISOString() %>"><%= formatSaleDate(item.soldAt) %></time></small><% } %>
+              </div>
+              <div class="p2p-list-value"><strong class="p2p-price"><%= money(item.price) %></strong><small class="p2p-sold">Продан</small></div>
             </article>
           <% }) %>
         </section>
-        <section class="p2p-stack"><h2>Покупки</h2>
-          <% if (!purchases.length) { %><p class="p2p-panel">У вас пока нет покупок.</p><% } %>
-          <% purchases.forEach(deal => { %>
-            <a href="<%= dealLink(deal.id) %>" class="p2p-panel p2p-row"><span><strong class="p2p-code"><%= deal.listing.code %></strong><small><%= status[deal.state] %></small></span><strong><%= money(deal.total) %></strong></a>
-          <% }) %>
-        </section>
-      </div>
-      <a class="p2p-button p2p-secondary" href="/market/sell">Продать номер</a>
+        <%- include('../partials/p2p-pagination', { page, more, pageHref, label: "Страницы истории продаж" }) %>
 
-    <% } else if (view === "deal") { %>
-      <div class="p2p-intro"><h1><%= ownPurchase && ['transferred','completed'].includes(deal.state) ? 'Номер теперь ваш' : status[deal.state] %></h1><p>UNQ <%= deal.listing.code %></p></div>
-      <div class="p2p-panel p2p-stack">
-        <div class="p2p-row"><strong class="p2p-code"><%= deal.listing.code %></strong><span class="p2p-chip"><%= status[deal.state] %></span></div>
-        <small>Заявка <span class="p2p-ref"><%= deal.id %></span></small>
-        <% if (ownPurchase) { %><small>Аккаунт покупателя: <%= account(deal.buyer) %></small>
-        <% } else if (deal.state !== "cancelled") { %><span>Выплата <strong><%= money(deal.price) %></strong> на карту •••• <%= deal.listing.payoutLast4 %></span><% } %>
-      </div>
-      <% if (ownPurchase && deal.state !== "cancelled") { %><%- include('../partials/p2p-quote', { quote: deal, money }) %><% } %>
-      <% if (deal.state === "review" && deal.cancelRequestedBy) { %><p class="p2p-panel" role="status">Запрос на отмену отправлен. Если оплата ещё не прошла, оператор отменит сделку.</p>
-      <% } else if (deal.state === "requested") { %><p>Оператор подтвердит заявку в Telegram перед оплатой.</p>
-      <% } else if (deal.state === "review") { %><p>Оператор сверяет оплату. Затем UNQ будет перенесён и продавцу отправят выплату.</p>
-      <% } else if (deal.state === "cancelled") { %><p>Заявка закрыта.</p>
-      <% } %>
-      <% if (telegram) { %>
+      <% } else if (view === "listing") { %>
+        <div class="p2p-intro"><h1>Объявление</h1></div>
+        <div class="p2p-panel p2p-stack p2p-listing-card">
+          <div class="p2p-row"><strong class="p2p-code"><%= listing.code %></strong><span class="p2p-chip p2p-<%= listing.available ? 'success' : 'warning' %>"><%= listing.available ? "В продаже" : listing.deals.length ? "Зарезервирован" : "Временно недоступен" %></span></div>
+          <div class="p2p-row"><span>Продавец</span><strong><%= account(listing.seller) %></strong></div>
+          <div class="p2p-row p2p-ruled p2p-emphasis"><strong>Цена номера</strong><strong class="p2p-price"><%= money(listing.price) %></strong></div>
+          <small>К цене добавляются комиссия 10% и услуга $10 по курсу ЦБ.</small>
+        </div>
+        <aside class="p2p-note"><span class="p2p-icon"><%- icon("card") %></span><div><strong>Покупателю перейдёт номер</strong><p>Визитка, посты и подписчики останутся у продавца.</p></div></aside>
         <%- include('../partials/p2p-warning', { icon }) %>
-        <a class="p2p-button" href="<%= telegram %>" rel="noopener noreferrer">Открыть Telegram UNQX <%- icon("arrow") %></a>
-      <% } else if (ownPurchase && ["transferred","completed"].includes(deal.state)) { %>
-        <a class="p2p-button" href="/profile#slugs">Открыть мои UNQ</a>
-      <% } %>
-      <% if (["requested", "review"].includes(deal.state) && !deal.cancelRequestedBy && !deal.paymentRef) { %>
-        <form method="post" action="<%= dealLink(deal.id) %>/cancel">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button class="p2p-button p2p-secondary" type="submit"><%= deal.state === "review" ? "Запросить отмену" : "Отменить сделку" %></button>
-        </form>
-      <% } %>
+        <% if (own) { %><a class="p2p-button p2p-secondary p2p-full" href="<%= manageLink(listing.id) %>">Управлять объявлением</a>
+        <% } else if (ownDeal) { %><a class="p2p-button p2p-full" href="<%= dealLink(ownDeal.id) %>">Открыть свою сделку</a>
+        <% } else if (listing.available) { %><a class="p2p-button p2p-full" href="<%= link(listing.code) %>/checkout">Купить номер</a>
+        <% } else { %><p class="p2p-panel">Объявление временно недоступно для покупки.</p><% } %>
 
-    <% } else if (view === "admin") { %>
-      <div class="p2p-intro"><h1>Сделки P2P</h1><p>Заявки на проверку оплаты, перенос номера и выплату.</p></div>
-      <div class="p2p-stack">
-        <% if (!queue.length) { %><p class="p2p-panel">Открытых сделок нет.</p><% } %>
-        <% queue.forEach(deal => { %><a class="p2p-panel p2p-row" href="<%= dealLink(deal.id) %>">
-          <span><strong class="p2p-code"><%= deal.listing.code %></strong><small><%= deal.cancelRequestedBy ? "Запрос на отмену" : status[deal.state] %></small></span><strong><%= money(deal.total) %></strong>
-        </a><% }) %>
-      </div>
-    <% } else if (view === "admin-deal") { %>
-      <div class="p2p-intro"><h1>Сделка <%= deal.listing.code %></h1><p class="p2p-ref"><%= deal.id %></p></div>
-      <div class="p2p-panel p2p-stack">
-        <span class="p2p-chip"><%= status[deal.state] %></span>
-        <div class="p2p-row"><span>Покупатель</span><strong><%= account(deal.buyer) %></strong></div>
-        <div class="p2p-row"><span>Продавец</span><strong><%= account(deal.listing.seller) %></strong></div>
-        <% if (deal.listing.seller.telegramUsername) { %><div class="p2p-row"><span>Telegram продавца</span><strong><%= deal.listing.seller.telegramUsername.replace(/^@?/, '@') %></strong></div><% } %>
-        <% if (sellerContact?.email) { %><div class="p2p-row"><span>Почта продавца</span><strong><%= sellerContact.email %></strong></div><% } %>
-        <div class="p2p-row"><span>Принять от покупателя</span><strong><%= money(deal.total) %></strong></div>
-        <div class="p2p-row"><span>Выплатить продавцу</span><strong><%= money(deal.price) %></strong></div>
-        <small>Карта продавца •••• <%= deal.listing.payoutLast4 %></small>
-        <% if (deal.paymentRef) { %><small>Платёж покупателя: <%= deal.paymentRef %></small><% } %>
-        <% if (deal.payoutRef) { %><small>Выплата продавцу: <%= deal.payoutRef %></small><% } %>
-      </div>
-      <% if (deal.state === "review" && deal.cancelRequestedBy) { %>
-        <p class="p2p-panel"><%= deal.cancelRequestedBy === "buyer" ? "Покупатель" : "Продавец" %> запросил отмену. Сверьте поступление перед отменой или подтверждением оплаты.</p>
-      <% } %>
-      <% if (deal.state === "requested") { %>
-        <form method="post" action="<%= dealLink(deal.id) %>/action">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button class="p2p-button" name="action" value="review">Начать проверку до отправки реквизитов</button>
-        </form>
-      <% } else if (deal.state === "review") { %>
-        <form class="p2p-panel p2p-stack" method="post" action="<%= dealLink(deal.id) %>/action">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <label>Полученная сумма в сумах <input name="amount" required inputmode="numeric" maxlength="18"></label>
-          <label>Номер платёжной операции <input name="reference" required maxlength="80"></label>
-          <button class="p2p-button" name="action" value="transfer">Подтвердить оплату и передать номер</button>
-        </form>
-      <% } else if (deal.state === "transferred") { %>
-        <form method="post" action="<%= dealLink(deal.id) %>/payout">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button class="p2p-button p2p-secondary">Показать номер карты для выплаты</button>
-        </form>
-        <form class="p2p-panel p2p-stack" method="post" action="<%= dealLink(deal.id) %>/action">
-          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <label>Номер операции выплаты <input name="reference" required maxlength="80"></label>
-          <button class="p2p-button" name="action" value="complete">Отметить выплату продавцу</button>
-        </form>
-      <% } %>
-      <% if (["requested","review"].includes(deal.state) && !deal.paymentRef) { %>
-        <details class="p2p-panel"<% if (deal.cancelRequestedBy) { %> open<% } %>><summary>Отменить сделку</summary>
-          <form class="p2p-stack p2p-edit" method="post" action="<%= dealLink(deal.id) %>/action">
+      <% } else if (view === "checkout") { %>
+        <div class="p2p-intro"><h1>Покупка <%= listing.code %></h1><p>Номер подключится к вашему аккаунту после подтверждения оплаты.</p></div>
+        <div class="p2p-checkout">
+          <div class="p2p-checkout-column p2p-stack">
+            <div class="p2p-panel p2p-row"><strong><%= account(buyer) %></strong><span class="p2p-chip p2p-neutral">Ваш аккаунт</span></div>
+            <div class="p2p-panel p2p-stack p2p-desktop">
+              <h2>Как проходит покупка</h2>
+              <%- include('../partials/p2p-steps', { icon, steps: [
+                ["Оформите заявку", "Напишите оператору UNQX в официальном Telegram."],
+                ["Оплатите по реквизитам", "Оператор сначала подтвердит заявку."],
+                ["Получите номер", "После проверки оплаты UNQ перейдёт к вам."],
+              ] }) %>
+            </div>
+            <div class="p2p-checkout-warning"><%- include('../partials/p2p-warning', { icon }) %></div>
+          </div>
+          <div class="p2p-checkout-column p2p-stack">
+            <%- include('../partials/p2p-quote', { quote, money }) %>
+            <aside class="p2p-note p2p-highlight p2p-mobile"><span class="p2p-icon"><%- icon("lock") %></span><div><strong>Оплата через Telegram</strong><p>Оператор UNQX сверит заявку и отправит реквизиты.</p></div></aside>
+            <form class="p2p-checkout-action" method="post" action="<%= link(listing.code) %>/checkout">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="total" value="<%= quote.total %>">
+              <button class="p2p-button p2p-full" type="submit">Оформить заявку</button>
+            </form>
+            <aside class="p2p-note p2p-desktop"><span class="p2p-icon"><%- icon("list") %></span><div><strong>Можно отменить до оплаты</strong><p>Если реквизиты уже выданы, оператор сначала сверит поступление.</p></div></aside>
+          </div>
+        </div>
+
+      <% } else if (view === "sell") { %>
+        <div class="p2p-intro"><h1><%= premium ? "Продать номер" : "Для продажи нужен Premium" %></h1><% if (premium) { %><p>Покупатель оплачивает комиссию и сбор за услугу.</p><% } %></div>
+        <% if (!premium) { %>
+          <aside class="p2p-note p2p-highlight"><span class="p2p-icon"><%- icon("lock") %></span><div><strong>Продажа доступна с Premium</strong><p>После подключения вы сможете выставить оплаченный UNQ.</p></div></aside>
+          <a class="p2p-button p2p-full" href="/profile#settings">Открыть настройки тарифа</a>
+          <a class="p2p-button p2p-secondary p2p-full" href="/market">Вернуться к рынку</a>
+        <% } else if (!slugs.length) { %>
+          <p class="p2p-panel">У вас нет платных номеров, доступных для продажи.</p><a class="p2p-button p2p-secondary" href="/profile#slugs">Открыть мои UNQ</a>
+        <% } else { %>
+          <form class="p2p-sell-form" method="post" action="/market/sell" autocomplete="off" data-p2p-sell>
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <label class="p2p-check"><input type="checkbox" name="safeToCancel" value="yes" required> Оплата не получена или деньги уже возвращены покупателю</label>
-            <button class="p2p-button p2p-secondary" name="action" value="cancel">Отменить сделку</button>
+            <div class="p2p-sell-fields p2p-stack">
+              <label>Номер для продажи
+                <span class="p2p-select">
+                  <select name="code" required><% slugs.forEach(slug => { %><option value="<%= slug.fullSlug %>" <%= slug.fullSlug === selected ? 'selected' : '' %>><%= slug.fullSlug %></option><% }) %></select>
+                  <span aria-hidden="true"><%- icon("chevron") %></span>
+                </span>
+              </label>
+              <label>Цена в сумах<input name="price" required inputmode="numeric" maxlength="18" placeholder="Укажите цену"></label>
+              <label>Номер карты для выплаты<input name="card" required type="text" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="0000 0000 0000 0000" aria-describedby="p2p-payout-help"></label>
+              <small id="p2p-payout-help">На эту карту оператор переведёт деньги после продажи номера.</small>
+            </div>
+            <div class="p2p-sell-summary p2p-stack">
+              <div class="p2p-panel p2p-row p2p-emphasis"><strong>Вы получите</strong><output name="payout" class="p2p-price">Укажите цену</output></div>
+              <aside class="p2p-note"><span class="p2p-icon"><%- icon("card") %></span><div><strong>Профиль останется доступен</strong><p>Адрес переключится на другой ваш UNQ или на бесплатный 12-значный номер.</p></div></aside>
+            </div>
+            <button class="p2p-button p2p-sell-action p2p-full" type="submit">Опубликовать объявление</button>
           </form>
-        </details>
+        <% } %>
+
+      <% } else if (view === "trades") { %>
+        <div class="p2p-intro"><h1>Мои сделки</h1></div>
+        <nav class="p2p-market-nav" aria-label="Мои сделки">
+          <a href="/market/deals?tab=sales"<% if (tab === "sales") { %> aria-current="page"<% } %>>Продажи</a>
+          <a href="/market/deals?tab=purchases"<% if (tab === "purchases") { %> aria-current="page"<% } %>>Покупки</a>
+        </nav>
+        <% if (tab === "sales") { %>
+          <% if (handle) { %><div class="p2p-panel p2p-row"><span>Адрес визитки</span><a href="<%= handle.href %>"><%= 'unqx.uz/' + handle.value %></a></div><% } %>
+          <% if (!listings.length) { %>
+            <p class="p2p-panel">У вас пока нет объявлений.</p>
+          <% } else { %>
+            <section class="p2p-list" aria-label="Мои объявления">
+              <% listings.forEach(item => { const latest = item.deals[0]; const state = latest && latest.state !== "cancelled" ? latest.state : item.state; %>
+                <a class="p2p-list-row" href="<%= manageLink(item.id) %>">
+                  <span class="p2p-list-main"><strong class="p2p-code"><%= item.code %></strong><small><%= latest?.cancelRequestedBy ? "Запрос на отмену" : item.closedReason === "premium" ? "Premium закончился" : status[state] %></small></span>
+                  <strong class="p2p-price"><%= money(item.price) %></strong><%- icon("chevron") %>
+                </a>
+              <% }) %>
+            </section>
+          <% } %>
+          <a class="p2p-button p2p-secondary p2p-full" href="/market/sell">Продать номер</a>
+        <% } else if (!purchases.length) { %>
+          <p class="p2p-panel">У вас пока нет покупок.</p>
+        <% } else { %>
+          <section class="p2p-list" aria-label="Мои покупки">
+            <% purchases.forEach(deal => { %>
+              <a href="<%= dealLink(deal.id) %>" class="p2p-list-row">
+                <span class="p2p-list-main"><strong class="p2p-code"><%= deal.listing.code %></strong><small><%= deal.cancelRequestedBy ? "Запрос на отмену" : status[deal.state] %></small></span>
+                <strong class="p2p-price"><%= money(deal.total) %></strong><%- icon("chevron") %>
+              </a>
+            <% }) %>
+          </section>
+        <% } %>
+
+      <% } else if (view === "manage") { const latest = listing.deals[0]; const editable = listing.state === "open" && (!latest || latest.state === "cancelled"); %>
+        <div class="p2p-intro"><h1><%= listing.closedReason === "premium" ? "Объявление снято" : "Ваше объявление" %></h1></div>
+        <div class="p2p-panel p2p-stack p2p-deal-summary">
+          <div class="p2p-row"><strong class="p2p-code"><%= listing.code %></strong><span class="p2p-chip p2p-<%= listing.state === 'open' && !editable ? 'warning' : dealTone(listing.state) %>"><%= listing.state === 'open' && !editable ? "Есть сделка" : status[listing.state] %></span></div>
+          <small>unqx.uz/<%= listing.code %></small>
+        </div>
+        <% if (listing.closedReason === "premium") { %>
+          <aside class="p2p-note"><span class="p2p-icon"><%- icon("card") %></span><div><strong>Номер снова привязан к профилю</strong><p>Premium закончился. После продления вы сможете выставить номер снова.</p></div></aside>
+          <a class="p2p-button p2p-secondary p2p-full" href="/profile">Открыть мой профиль</a>
+        <% } else if (editable) { %>
+          <form class="p2p-stack" method="post" action="<%= manageLink(listing.id) %>" autocomplete="off">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label>Цена в сумах<input name="price" value="<%= listing.price %>" required inputmode="numeric" maxlength="18"></label>
+            <label>Карта для выплаты<input name="card" type="text" placeholder="•••• <%= listing.payoutLast4 %>" inputmode="numeric" maxlength="25" aria-describedby="p2p-card-help"></label>
+            <small id="p2p-card-help">Введите новый номер карты, если её нужно заменить.</small>
+            <button class="p2p-button p2p-full" type="submit" name="action" value="update">Сохранить изменения</button>
+          </form>
+          <form method="post" action="<%= manageLink(listing.id) %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="p2p-button p2p-danger p2p-full" name="action" value="withdraw">Снять с продажи</button>
+          </form>
+        <% } %>
+        <% if (listing.state === "open") { %><a class="p2p-button p2p-secondary p2p-full" href="<%= link(listing.code) %>">Открыть объявление</a><% } %>
+        <% if (latest) { %><a class="p2p-button p2p-secondary p2p-full" href="<%= dealLink(latest.id) %>">Открыть сделку</a><% } %>
+
+      <% } else if (view === "deal") {
+        const cancelPending = deal.state === "review" && Boolean(deal.cancelRequestedBy);
+        const paid = ["transferred", "completed"].includes(deal.state);
+        const heading = cancelPending ? "Запрос на отмену" : deal.state === "requested" ? "Заявка оформлена" : deal.state === "cancelled" ? "Сделка отменена" : ownPurchase && paid ? "Номер теперь ваш" : status[deal.state];
+      %>
+        <div class="p2p-intro">
+          <h1><%= heading %></h1>
+          <% if (deal.state === "requested") { %><p>Номер зарезервирован на 30 минут до начала проверки.</p><% } %>
+          <% if (deal.state === "review" && !cancelPending) { %><p>Оператор сверяет поступление в Telegram.</p><% } %>
+        </div>
+        <div class="p2p-panel p2p-stack p2p-deal-summary">
+          <div class="p2p-row"><strong class="p2p-code"><%= deal.listing.code %></strong><span class="p2p-chip p2p-<%= dealTone(deal.state) %>"><%= cancelPending ? "Ожидает решения" : status[deal.state] %></span></div>
+          <small>Заявка · <span class="p2p-ref"><%= deal.id %></span></small>
+          <% if (ownPurchase) { %><small>Аккаунт покупателя: <%= account(deal.buyer) %></small>
+          <% } else if (deal.state !== "cancelled") { %><small>Выплата <strong><%= money(deal.price) %></strong> на карту •••• <%= deal.listing.payoutLast4 %></small><% } %>
+        </div>
+        <% if (cancelPending) { %>
+          <aside class="p2p-note p2p-warning" role="status"><span class="p2p-icon"><%- icon("list") %></span><div><strong>Оператор сверит оплату</strong><p>Запрос на отмену отправлен. Если оплата ещё не прошла, оператор отменит сделку.</p></div></aside>
+          <a class="p2p-button p2p-secondary p2p-full" href="/market/deals">В мои сделки</a>
+        <% } else if (deal.state === "cancelled") { %>
+          <aside class="p2p-note"><span class="p2p-icon"><%- icon("list") %></span><div><strong>Заявка закрыта.</strong><p><%= deal.listing.closedReason === "premium" ? "Номер снова привязан к профилю продавца." : "Бронь по этой заявке снята." %></p></div></aside>
+          <a class="p2p-button p2p-full" href="/market">Вернуться к рынку</a>
+        <% } else if (ownPurchase && paid) { %>
+          <aside class="p2p-note p2p-success"><span class="p2p-icon"><%- icon("check") %></span><div><strong><%= deal.listing.code %> подключён к аккаунту</strong><p>Адрес нового номера — unqx.uz/<%= deal.listing.code %>.</p></div></aside>
+          <div class="p2p-panel p2p-row p2p-emphasis"><strong>Оплачено</strong><strong class="p2p-price"><%= money(deal.total) %></strong></div>
+          <a class="p2p-button p2p-full" href="/profile#slugs">Открыть мои UNQ</a>
+        <% } else { %>
+          <% if (deal.state === "requested") { %>
+            <div class="p2p-panel">
+              <%- include('../partials/p2p-steps', { icon, steps: [
+                ["Заявка оформлена", "Бронь активна до начала проверки", true],
+                ["Подтверждение оплаты", "В официальном Telegram"],
+                ["Передача номера", "После подтверждения оплаты"],
+              ] }) %>
+            </div>
+          <% } %>
+          <% if (ownPurchase && !paid) { %><%- include('../partials/p2p-quote', { quote: deal, money }) %><% } %>
+          <% if (telegram) { %>
+            <%- include('../partials/p2p-warning', { icon }) %>
+            <a class="p2p-button p2p-full" href="<%= telegram %>" rel="noopener noreferrer">Открыть Telegram UNQX</a>
+          <% } %>
+          <% if (["requested", "review"].includes(deal.state) && !deal.paymentRef) { %>
+            <form method="post" action="<%= dealLink(deal.id) %>/cancel">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="p2p-button p2p-danger p2p-full" type="submit"><%= deal.state === "review" ? "Запросить отмену" : "Отменить сделку" %></button>
+            </form>
+          <% } %>
+        <% } %>
+
+      <% } else if (adminView) { %>
+        <%- include('../partials/p2p-admin-market', { selectedDeal: view === "admin-deal" ? deal : null, sellerContact: view === "admin-deal" ? sellerContact : null, queue, dealLink, dealTone, status, money, account, icon }) %>
+
+      <% } else { %>
+        <div class="p2p-intro"><h1><%= title %></h1><p role="alert"><%= message %></p></div>
+        <a class="p2p-button p2p-secondary p2p-full" href="<%= back %>">Вернуться</a>
       <% } %>
-    <% } else { %>
-      <div class="p2p-intro"><h1><%= title %></h1><p role="alert"><%= message %></p></div>
-      <a class="p2p-button p2p-secondary" href="<%= back %>">Вернуться</a>
-    <% } %>
-  </main>
+    </main>
+  </div>
 </body>
 </html>

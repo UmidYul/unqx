@@ -1,0 +1,6 @@
+<% if (page > 1 || more) { %>
+  <nav class="p2p-row" aria-label="<%= label %>">
+    <% if (page > 1) { %><a class="p2p-button p2p-secondary" href="<%= pageHref(page - 1) %>">Назад</a><% } %>
+    <% if (more) { %><a class="p2p-button p2p-secondary" href="<%= pageHref(page + 1) %>">Дальше</a><% } %>
+  </nav>
+<% } %>

@@ -8,12 +8,14 @@
   <title>Реквизиты выплаты · UNQX</title>
   <link rel="stylesheet" href="/css/p2p-market.css">
 </head>
-<body class="p2p-page">
-  <main class="p2p-shell p2p-stack">
-    <a href="/admin/p2p/<%= dealId %>">← К сделке</a>
+<body class="p2p-page p2p-private">
+  <main class="p2p-shell p2p-content">
+    <a class="p2p-back" href="/admin/p2p/<%= dealId %>">К сделке</a>
     <h1>Карта продавца</h1>
-    <p class="p2p-code"><%= card.replace(/(.{4})(?=.)/g, '$1 ') %></p>
-    <p>Сумма выплаты указана в сделке.</p>
+    <div class="p2p-panel">
+      <strong class="p2p-code"><%= card.replace(/(.{4})(?=.)/g, '$1 ') %></strong>
+      <p>Сумма выплаты указана в сделке.</p>
+    </div>
   </main>
 </body>
 </html>
