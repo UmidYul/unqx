@@ -297,6 +297,7 @@
   </head>
 
   <body class="antialiased" data-page="profile-page" data-telegram-bot-username="<%= telegramBotUsername || '' %>"
+    <% if (typeof p2pMarketEnabled !== 'undefined' && p2pMarketEnabled) { %>data-p2p-market<% } %>
     data-reactivation-window-days="<%= Number.isFinite(Number(reactivationWindowDays)) ? Number(reactivationWindowDays) : 30 %>"
     data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
     <%
@@ -410,6 +411,9 @@
                 UNQ</button>
             </div>
             <p id="profile-add-slug-note" class="mt-2 text-xs text-neutral-500"></p>
+            <% if (typeof p2pMarketEnabled !== 'undefined' && p2pMarketEnabled) { %>
+              <a href="/market/deals" class="profile-button profile-button-text mt-2"><%- icon("wallet") %> Мои сделки P2P</a>
+            <% } %>
             <div id="profile-slugs-list" class="mt-4 flex flex-col gap-2"></div>
           </article>
 

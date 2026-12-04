@@ -8,6 +8,7 @@ const { markReferralPaidByReferredUserId } = require("./referrals");
 const { ensureDailyRecalculation } = require("./unq-score");
 const { reconcileAnalyticsViewCounters } = require("./analytics-reconciliation");
 const { resetInactiveSubscriptionThemes } = require("./admin-subscriptions");
+const { reconcileMarket } = require("./p2p-market");
 const {
   sendAccountDeletedEmail,
   sendAccountReactivationReminderEmail,
@@ -268,6 +269,11 @@ async function processDeactivatedAccountLifecycle() {
 }
 
 async function runJobsOnce() {
+  try {
+    await reconcileMarket();
+  } catch (error) {
+    console.error("[p2p] reconciliation failed", { code: error.code || "UNKNOWN" });
+  }
   await processFlashSalesSchedule();
   await processDropsSchedule();
   await detectSuspiciousActivity();

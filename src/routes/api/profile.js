@@ -949,7 +949,7 @@ async function getUserSlugsWithStats(userId) {
       },
     }),
     prisma.slug.findMany({
-      where: { ownerId: userId },
+      where: { ownerId: userId, status: { not: "resale" } },
       orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
     }),
   ]);
@@ -1885,6 +1885,10 @@ router.patch(
 
     const onSaleRaw = req.body?.onSale;
     const onSale = onSaleRaw === true || onSaleRaw === 1 || String(onSaleRaw || "").trim().toLowerCase() === "true";
+    if (onSale && req.app.locals.p2pMarketEnabled) {
+      res.status(409).json({ error: "Выставите номер через P2P.", href: "/market/sell?slug=" + encodeURIComponent(fullSlug) });
+      return;
+    }
     const salePriceRaw = String(req.body?.salePrice || "").replace(/[^\d]/g, "");
     const salePrice = Number(salePriceRaw);
     if (onSale && (!Number.isFinite(salePrice) || salePrice <= 0)) {

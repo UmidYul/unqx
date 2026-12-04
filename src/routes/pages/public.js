@@ -59,6 +59,7 @@ const {
 const { sortProfileCardPets } = require("../../services/pets");
 const {
   findPublicHandleByValue,
+  PUBLIC_HANDLE_SLUG_STATUSES,
   getActivePublicHandle,
   getFreeProfileUserSelect,
   isFreeProfileCode,
@@ -2695,6 +2696,10 @@ async function renderSlugPage(req, res, editorPreview = null) {
     }
 
     if (slugRow) {
+      if (slugRow.status === "resale") {
+        res.redirect(`/market/${encodeURIComponent(slug)}`);
+        return;
+      }
       if (slugRow.status === "blocked") {
         res.status(200).render("public/slug-state", {
           title: "Неоступно",
@@ -2936,7 +2941,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
           prisma.slug.findMany({
             where: {
               ownerId: slugRow.ownerId,
-              status: { not: "free" },
+              status: { in: PUBLIC_HANDLE_SLUG_STATUSES },
             },
             orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
             select: { fullSlug: true, onSale: true, salePrice: true },

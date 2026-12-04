@@ -21,6 +21,8 @@ const { profileApiRouter } = require("./routes/api/profile");
 const { mobileApiRouter } = require("./routes/api/mobile");
 const { adminPagesRouter } = require("./routes/pages/admin");
 const { publicPagesRouter } = require("./routes/pages/public");
+const { p2pPagesRouter } = require("./routes/pages/p2p-market");
+const { isMarketConfigured } = require("./services/p2p-market");
 const { featuresApiRouter } = require("./routes/api/features");
 const { adminFeaturesApiRouter } = require("./routes/api/admin-features");
 const { telegramApiRouter } = require("./routes/api/telegram");
@@ -182,6 +184,7 @@ function createApp() {
   app.set("view engine", "ejs");
   app.locals.resolveBrowserTheme = resolveBrowserTheme;
   app.locals.getStaffNavigation = getStaffNavigation;
+  app.locals.p2pMarketEnabled = isMarketConfigured();
   app.set("views", path.join(__dirname, "views"));
   app.set("etag", false);
 
@@ -534,6 +537,7 @@ function createApp() {
 
   app.use(systemRouter);
   app.use(adminPagesRouter);
+  app.use(p2pPagesRouter);
   app.use(publicPagesRouter);
 
   app.use((req, res) => {

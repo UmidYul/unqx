@@ -424,6 +424,9 @@
         </section>
 
         <section id="tab-purchases" class="<%= pageActiveTab === 'purchases' ? '' : 'hidden' %> space-y-4">
+          <% if (typeof p2pMarketEnabled !== 'undefined' && p2pMarketEnabled && adminSession?.role === 'admin') { %>
+            <a href="/admin/p2p" class="inline-flex rounded-xl border border-neutral-300 px-4 py-2 font-semibold">Открыть сделки P2P</a>
+          <% } %>
           <form id="purchases-filters"
             class="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 md:grid-cols-5">
             <select name="type" class="rounded-xl border border-neutral-300 px-3 py-2 text-sm">

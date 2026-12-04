@@ -118,6 +118,7 @@ enum SlugStatus {
   private
   blocked
   reserved_drop
+  resale
 }
 
 enum ReferralStatus {
@@ -382,6 +383,8 @@ model User {
   createdAt              DateTime              @default(now()) @map("created_at")
   updatedAt              DateTime              @updatedAt @map("updated_at")
   slugs                  Slug[]
+  p2pListings            P2pListing[]
+  p2pDeals               P2pDeal[]
   profileCard            ProfileCard?
   paymentCards           PaymentCard[]
   slugRequests           SlugRequest[]
@@ -513,11 +516,67 @@ model Slug {
   activatedAt        DateTime?   @map("activated_at")
   createdAt          DateTime    @default(now()) @map("created_at")
   updatedAt          DateTime    @updatedAt @map("updated_at")
+  p2pListings        P2pListing[]
 
   @@index([ownerId, status])
   @@index([status, updatedAt])
   @@index([analyticsViewsCount(sort: Desc)])
   @@map("slugs")
+}
+
+model P2pListing {
+  id             String     @id @default(uuid()) @db.Uuid
+  slugId         String     @map("slug_id") @db.Uuid
+  slug           Slug       @relation(fields: [slugId], references: [id], onDelete: Restrict)
+  code           String
+  sellerId       String     @map("seller_id") @db.Uuid
+  seller         User       @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  price          BigInt
+  state          String     @default("open")
+  previousStatus SlugStatus @map("previous_status")
+  wasPrimary     Boolean    @map("was_primary")
+  payoutCipher   String?    @map("payout_cipher")
+  payoutLast4    String     @map("payout_last4")
+  closedReason   String?    @map("closed_reason")
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  deals          P2pDeal[]
+
+  @@index([sellerId, createdAt])
+  @@index([state, createdAt])
+  @@index([code, state])
+  @@map("p2p_listings")
+}
+
+model P2pDeal {
+  id               String     @id @default(uuid()) @db.Uuid
+  listingId        String     @map("listing_id") @db.Uuid
+  listing          P2pListing @relation(fields: [listingId], references: [id], onDelete: Restrict)
+  buyerId          String     @map("buyer_id") @db.Uuid
+  buyer            User       @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  state            String     @default("requested")
+  price            BigInt
+  commission       BigInt
+  serviceFee       BigInt     @map("service_fee")
+  total            BigInt
+  rateDate         String     @map("rate_date")
+  expiresAt        DateTime   @map("expires_at")
+  paymentRef       String?    @unique @map("payment_ref")
+  payoutRef        String?    @unique @map("payout_ref")
+  analyticsArchiveKey String? @unique @map("analytics_archive_key") @db.VarChar(20)
+  cancelledNote    String?    @map("cancelled_note")
+  reviewedBy       String?    @map("reviewed_by")
+  transferredBy    String?    @map("transferred_by")
+  completedBy      String?    @map("completed_by")
+  payoutAccessedBy String?    @map("payout_accessed_by")
+  payoutAccessedAt DateTime?  @map("payout_accessed_at")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  @@index([buyerId, createdAt])
+  @@index([listingId, createdAt])
+  @@index([state, expiresAt])
+  @@map("p2p_deals")
 }
 
 model SlugWaitlist {

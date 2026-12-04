@@ -29,6 +29,19 @@ npm run start
 
 Default URL: `http://127.0.0.1:3100`
 
+## P2P number market
+
+Apply migration 110 with `npm run migrate` before enabling transactions. Set `P2P_TELEGRAM_USERNAME`
+to the official Telegram account that handles buyer messages. Generate a separate encryption key with
+`openssl rand -hex 32`, store it in the server's secret configuration as `P2P_PAYOUT_KEY`, and retain
+it while there are unpaid listings or payouts. The market shows its opening page until both settings
+are available.
+
+Operators process deals at `/admin/p2p`. Mark a deal as under review before sending payment instructions
+in Telegram. Verify the received UZS total and record the payment reference to transfer the number.
+Open the seller's payout card in the operator panel and record the payout reference after sending the
+listed price. The application clears the encrypted card after payout or delisting.
+
 ## DB Backup (Google Drive/GCS + Telegram)
 
 Run manual backup:

@@ -224,6 +224,9 @@
                 <% } %>
                   <a href="/posts"
                     class="site-header-link text-sm text-neutral-500 transition-colors hover:text-neutral-900">Посты</a>
+                  <% if (typeof p2pMarketEnabled !== 'undefined' && p2pMarketEnabled) { %>
+                    <a href="/market" class="site-header-link text-sm text-neutral-500 transition-colors hover:text-neutral-900">Рынок</a>
+                  <% } %>
                   <div id="home-auth-nav-desktop" class="flex items-center gap-2">
                     <span data-site-appearance-slot></span>
                     <a href="/login" data-auth-login

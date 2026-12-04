@@ -2251,7 +2251,7 @@ router.post(
       prisma.slug.count({
         where: {
           ownerId: user.id,
-          status: { in: ["approved", "active", "paused", "private"] },
+          status: { in: ["approved", "active", "paused", "private", "resale"] },
         },
       }),
     );

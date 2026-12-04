@@ -2180,6 +2180,7 @@ Email: ${userEmail}
           .map((slugItem) => {
             const isPaused = normalizeCardVisibilityStatus(slugItem.status) === "paused";
             const canSellSlug = slugItem.type !== "free";
+            const useP2pMarket = root.hasAttribute("data-p2p-market");
             const isOnSale = Boolean(slugItem.onSale);
             const salePriceValue = formatMoneyInput(slugItem.salePrice || "");
 
@@ -2208,7 +2209,9 @@ Email: ${userEmail}
                 ? `<p class="mt-3 text-xs text-neutral-500">Сообщение паузы · ${esc(slugItem.pauseMessage)}</p>`
                 : ""
               }
-            ${canSellSlug
+            ${canSellSlug && useP2pMarket
+                ? `<a href="/market/sell?slug=${encodeURIComponent(slugItem.fullSlug)}" class="profile-button profile-button-text mt-3">Выставить через P2P</a>`
+                : canSellSlug
                 ? `<div class="mt-4 rounded-2xl border border-neutral-200 bg-neutral-50 p-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-neutral-900">

@@ -598,7 +598,7 @@ async function findPublicHandleByValue(value, options = {}) {
       },
     },
   });
-  if (!row) {
+  if (!row || row.status === "resale") {
     return null;
   }
 
