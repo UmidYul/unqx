@@ -7,6 +7,7 @@ const RESERVED_SLUG_PATHS = new Set([
   "API",
   "AUTH",
   "BADGES",
+  "CARDS",
   "CHILD-SAFETY",
   "DIRECTORY",
   "DROPS",

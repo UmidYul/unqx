@@ -1,0 +1,101 @@
+.cards-showcase {
+  min-height: 100vh;
+  background: var(--site-canvas);
+  color: var(--site-ink);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.cards-showcase-main {
+  width: min(100% - 32px, 1040px);
+  margin: 0 auto;
+  padding-block: clamp(26px, 5vw, 54px);
+}
+
+.cards-showcase-main h1 {
+  margin: 0 0 16px;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+
+.cards-viewer {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 0 12px 16px;
+  border: 1px solid var(--site-line);
+  border-radius: clamp(18px, 3vw, 28px);
+  background:
+    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, #8c3c46 14%, transparent), transparent 66%),
+    var(--site-panel);
+}
+
+.cards-viewer::before {
+  position: absolute;
+  inset: auto 18% 19% 18%;
+  height: 15%;
+  background: radial-gradient(ellipse, rgb(39 14 22 / .18), transparent 68%);
+  content: "";
+  pointer-events: none;
+}
+
+.cards-touch-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 740px);
+  aspect-ratio: 1.36;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  perspective: 1000px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.cards-touch-area:not(:disabled) { cursor: grab; touch-action: none; }
+.cards-touch-area[data-dragging] { cursor: grabbing; }
+.cards-touch-area:focus-visible { outline: 2px solid var(--site-accent); outline-offset: -4px; }
+
+.cards-object {
+  --thickness: clamp(4px, .9vw, 8px);
+  position: relative;
+  width: 70%;
+  aspect-ratio: 4444 / 2793;
+  transform-style: preserve-3d;
+  transform: rotateX(9deg) rotateY(-16deg);
+  pointer-events: none;
+}
+
+.cards-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.cards-front { transform: translateZ(calc(var(--thickness) / 2)); }
+.cards-back { transform: rotateY(180deg) translateZ(calc(var(--thickness) / 2)); }
+
+.cards-edge {
+  position: absolute;
+  height: var(--thickness);
+  background: linear-gradient(180deg, #9a7255 0%, #563530 25%, #261d22 70%, #75463e 100%);
+}
+
+.cards-viewer figcaption {
+  color: var(--site-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .cards-object { width: 82%; }
+  .cards-touch-area { perspective: 760px; }
+}

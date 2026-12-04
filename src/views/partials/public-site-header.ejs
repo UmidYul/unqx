@@ -6,6 +6,7 @@
     { href: "/leaderboard", route: "leaderboard", label: "UNQ ELITE" },
     { href: "/posts", route: "posts", label: "Посты" },
     { href: "/market", route: "market", label: "P2P" },
+    { href: "/cards", route: "cards", label: "Карты" },
   ];
   const showLeaderboard = typeof leaderboardEnabled === "undefined" || leaderboardEnabled;
   const headerReturnPath = typeof navReturnTo === "string" ? navReturnTo : headerLinks.find(link => link.route === activeRoute).href;

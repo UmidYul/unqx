@@ -1593,6 +1593,10 @@ router.get(
   }),
 );
 
+router.get("/cards", (_req, res) => {
+  res.render("public/cards-showcase", { title: "Карты | UNQX", noindex: true });
+});
+
 router.get(
   "/posts",
   asyncHandler(async (req, res) => {

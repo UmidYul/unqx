@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <%- include('../partials/head', {
+    title, description: "Интерактивный просмотр NFC-карты UNQX",
+    styles: ['/css/public-refresh.css', '/css/cards-showcase.css'],
+    siteLoader: false, publicMobileHeader: true,
+  }) %>
+  <script defer nonce="<%= typeof cspNonce === 'string' ? cspNonce : '' %>" src="/js/cards-showcase.js<%= typeof assetVersion === 'string' ? '?v=' + encodeURIComponent(assetVersion) : '' %>"></script>
+</head>
+<body class="cards-showcase" data-route="cards">
+  <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
+  <main class="cards-showcase-main">
+    <h1>NFC-карта UNQX</h1>
+    <figure class="cards-viewer" data-cards-viewer>
+      <button type="button" class="cards-touch-area" aria-label="Перевернуть NFC-карту" aria-describedby="cards-rotation-hint" disabled>
+        <span class="cards-object">
+          <img class="cards-face cards-front" src="/images/nfc-cards/vvv051-front.webp" width="1440" height="905" alt="" draggable="false" fetchpriority="high">
+          <img class="cards-face cards-back" src="/images/nfc-cards/vvv051-back.webp" width="1440" height="905" alt="" draggable="false" fetchpriority="low">
+        </span>
+      </button>
+      <figcaption id="cards-rotation-hint">Проведите по карте, чтобы повернуть её на 360°</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

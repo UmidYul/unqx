@@ -11,7 +11,7 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
       document.documentElement.dataset.pageTransition = String(Boolean(event.viewTransition));
     });
   });
-  const routes = new Map([["/", "home"], ["/posts", "posts"], ["/directory", "directory"], ["/leaderboard", "leaderboard"]]);
+  const routes = new Map([["/", "home"], ["/posts", "posts"], ["/directory", "directory"], ["/leaderboard", "leaderboard"], ["/cards", "cards-showcase"]]);
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.host !== "unqx.test") return route.abort();
@@ -44,7 +44,7 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
     expect(layout).toEqual(homeLayout);
     await toggle.click();
     const menu = header.getByRole("navigation", { name: "Навигация UNQX" });
-    await expect(menu.locator(".site-mobile-link")).toHaveText(["Резиденты", "UNQ ELITE", "Посты"]);
+    await expect(menu.locator(".site-mobile-link")).toHaveText(["Резиденты", "UNQ ELITE", "Посты", "P2P", "Карты"]);
     if (url !== "/") await expect(menu.locator('[aria-current="page"]')).toHaveAttribute("href", url);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
