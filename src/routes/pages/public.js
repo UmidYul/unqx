@@ -2924,7 +2924,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
 
         const viewerSession = getUserSession(req);
         const viewerUserId = String(viewerSession?.userId || "").trim();
-        const [views, ownerSlugs, verifiedIdentity, wall, viewerProfileCard, followSummary, selectedTrack, selectedPets] = await Promise.all([
+        const [views, ownerSlugs, verifiedIdentity, wall, viewerProfileCard, followSummary, selectedTrack, selectedPets, wishlist] = await Promise.all([
           prisma.analyticsView
             ? prisma.analyticsView
               .findMany({
@@ -2971,6 +2971,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
             userId: owner.id,
             limit: 3,
           }),
+          listWishlistItems(slugRow.ownerId, { visibleOnly: true, viewerUserId }),
         ]);
         const selectedPet = Array.isArray(selectedPets) && selectedPets.length ? selectedPets[0] : null;
         const selectedPetsPayload = (Array.isArray(selectedPets) ? selectedPets : [])
@@ -3057,7 +3058,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
           description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
           image,
           card,
-          wishlist: await listWishlistItems(slugRow.ownerId, { visibleOnly: true, viewerUserId }),
+          wishlist,
           customTheme,
           wall: wall
             ? {

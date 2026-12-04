@@ -5208,10 +5208,33 @@
           .join("")
         : '<div class="unq-wall-empty">Пока здесь нет постов. Первый пост появится сразу после публикации.</div>'
       : "";
-    const wishlistHtml = wishlistItems.length
-      ? `<div class="unq-wishlist-grid">${wishlistItems.map((item) => `<article class="unq-wishlist-item"><div class="unq-wishlist-heading"><p class="unq-wishlist-title">${esc(item.title)}</p><button type="button" class="unq-wishlist-like${item.viewerHasLiked ? " is-liked" : ""}" data-wishlist-like data-wishlist-id="${esc(item.id)}" aria-label="${item.viewerHasLiked ? "Убрать лайк" : "Поставить лайк"}" aria-pressed="${item.viewerHasLiked ? "true" : "false"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 4.1-8.8 10.2-8.8 10.2S3.2 12.7 3.2 8.6a4.7 4.7 0 0 1 8.8-2.3 4.7 4.7 0 0 1 8.8 2.3Z"></path></svg><span>${Number(item.likesCount || 0).toLocaleString("ru-RU")}</span></button></div>${item.description ? `<p class="unq-wishlist-description">${esc(item.description)}</p>` : ""}<div class="unq-wishlist-bottom"><strong class="unq-wishlist-price">$${Number(item.priceUsd || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}</strong>${item.isFulfilled ? `<span class="unq-wishlist-fulfilled">${esc(item.fulfilledBy ? `Подарил(а): ${item.fulfilledBy}` : "Уже подарено")}</span>` : `<a class="unq-wishlist-action" href="${esc(item.contactUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.actionLabel || "Подарить")}</a>`}</div></article>`).join("")}</div>`
-      : '<div class="unq-wall-empty">Здесь пока нет хотелок.</div>';
-    const activePublicTab = wall?.activeTab === "posts" || wall?.activeTab === "wishlist" ? wall.activeTab : "card";
+    const wishlistHtml = wishlistItems.length ? `
+      <div class="unq-wishlist-grid">
+        ${wishlistItems.map((item) => `
+          <article class="unq-wishlist-item">
+            <div class="unq-wishlist-copy">
+              <p class="unq-wishlist-title">${esc(item.title)}</p>
+              ${item.description ? `<p class="unq-wishlist-description">${esc(item.description)}</p>` : ""}
+              <button type="button" class="unq-wishlist-like${item.viewerHasLiked ? " is-liked" : ""}"
+                data-wishlist-like data-wishlist-id="${esc(item.id)}"
+                aria-label="${item.viewerHasLiked ? "Убрать лайк" : "Поставить лайк"}" aria-pressed="${Boolean(item.viewerHasLiked)}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.4 4.4 0 0 1 8.8-.9 4.4 4.4 0 0 1 8.8.9Z"></path></svg>
+                <span>${Number(item.likesCount || 0).toLocaleString("ru-RU")}</span>
+              </button>
+            </div>
+            <div class="unq-wishlist-details">
+              <strong class="unq-wishlist-price">$${Number(item.priceUsd || 0).toLocaleString("en-US", { maximumFractionDigits: 2 })}</strong>
+              ${item.isFulfilled
+                ? `<span class="unq-wishlist-fulfilled">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"></path></svg>
+                    ${esc(item.fulfilledBy ? `Подарил(а): ${item.fulfilledBy}` : "Подарено")}
+                  </span>`
+                : `<a class="unq-wishlist-action" href="${esc(item.contactUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.actionLabel || "Подарить")}</a>`}
+            </div>
+          </article>`).join("")}
+      </div>` : '<div class="unq-wall-empty">Здесь пока нет хотелок.</div>';
+    const requestedTab = options.activeTab ?? wall?.activeTab;
+    const activePublicTab = requestedTab === "posts" || requestedTab === "wishlist" ? requestedTab : "card";
     const wallTabsHtml = (wall || wishlistItems.length)
       ? `
           <div class="unq-wall-tabs" role="tablist" aria-label="Вкладки визитки">

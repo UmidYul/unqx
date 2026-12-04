@@ -11314,82 +11314,76 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   align-items: start;
-  gap: 10px;
+  gap: 8px;
   margin-top: 12px;
 }
 
 .unq-wishlist-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(44%);
+  align-items: center;
   min-width: 0;
-  flex-direction: column;
-  justify-content: flex-start;
+  min-height: 88px;
   gap: 8px;
   border: var(--theme-surface-border, 1px solid #e5e5e5);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--theme-surface-bg, #f7f7f7);
-  padding: 13px 14px;
+  padding: 8px 12px;
 }
 
-.unq-wishlist-heading {
-  display: flex;
+.unq-wishlist-copy, .unq-wishlist-details {
+  display: grid;
   min-width: 0;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
 }
+
+.unq-wishlist-copy { justify-items: start; gap: 3px; }
+.unq-wishlist-details { justify-items: end; gap: 6px; }
 
 .unq-wishlist-title {
-  min-width: 0;
   margin: 0;
-  color: var(--theme-name-color, #202020);
-  font-size: clamp(14px, 1.35vw, 16px);
-  font-weight: 750;
+  color: var(--theme-text-primary, #202020);
+  font-size: clamp(14px, 3.8vw, 15px);
+  font-weight: 650;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
 .unq-wishlist-description {
-  margin: 2px 0 0;
+  margin: 0;
   color: var(--theme-muted-color, #737373);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.unq-wishlist-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 0;
+.unq-wishlist-price {
+  color: var(--theme-text-primary, #202020);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-.unq-wishlist-price {
-  color: var(--theme-accent-color, #202020);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+.unq-wishlist-action, .unq-wishlist-fulfilled {
+  display: inline-flex;
+  min-height: 40px;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .unq-wishlist-action {
-  display: inline-flex;
-  min-height: 38px;
-  max-width: 62%;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--theme-button-primary-border, transparent);
-  border-radius: 9999px;
-  background: var(--theme-button-primary-bg, #202020);
-  color: var(--theme-button-primary-text, #ffffff);
-  padding: 7px 13px;
-  font-size: 12px;
-  font-weight: 750;
-  line-height: 1.15;
-  text-align: center;
+  color: var(--theme-accent-color, #194e9a);
+  background: color-mix(in srgb, currentColor 12%, transparent);
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
 
 .unq-wishlist-action:hover {
@@ -11397,30 +11391,26 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-wishlist-fulfilled {
-  display: inline-flex;
-  min-height: 38px;
-  align-items: center;
-  border-radius: 9999px;
-  background: var(--theme-button-secondary-bg, rgba(34, 197, 94, .12));
-  color: var(--theme-accent-color, #202020);
-  padding: 7px 13px;
-  font-size: 12px;
-  font-weight: 750;
-  text-align: center;
+  min-height: 32px;
+  gap: 4px;
+  color: color-mix(in srgb, var(--theme-text-primary, #202020) 68%, #2ba673);
+  background: color-mix(in srgb, currentColor 10%, transparent);
 }
+
+.unq-wishlist-fulfilled svg { flex: none; width: 14px; height: 14px; }
 
 .unq-wishlist-like {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  min-height: 25px;
+  gap: 4px;
   border: 0;
   background: transparent;
   color: var(--theme-muted-color, #737373);
-  padding: 1px 0 1px 4px;
-  font-size: 14px;
-  font-weight: 700;
+  padding: 0 5px 0 0;
+  font-size: 12px;
+  font-weight: 550;
   cursor: pointer;
 }
 

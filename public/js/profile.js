@@ -1915,6 +1915,7 @@ Email: ${userEmail}
       }
       $(".profile-notice-back")?.classList.toggle("hidden", active !== "notifications");
       if (active === "notifications") void loadNotices();
+      if (active === "wishlist") $("#wishlist")?.dispatchEvent(new Event("unqx:wishlist-open"));
       if (active === "analytics") {
         void refreshAnalytics();
       }

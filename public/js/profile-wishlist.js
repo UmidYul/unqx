@@ -1,161 +1,232 @@
 (function initProfileWishlist() {
-  const root = document.body;
+  const panel = document.getElementById("wishlist");
+  if (!panel?.matches('[data-tab-panel="wishlist"]')) return;
+
   const list = document.getElementById("profile-wishlist-list");
+  const rowTemplate = document.getElementById("profile-wishlist-row");
   const addButton = document.getElementById("profile-wishlist-add");
   const saveButton = document.getElementById("profile-wishlist-save");
+  const retryButton = document.getElementById("profile-wishlist-retry");
+  const count = document.getElementById("profile-wishlist-count");
   const note = document.getElementById("profile-wishlist-note");
-  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
-  const LIMIT = 12;
-
-  if (!root || root.getAttribute("data-page") !== "profile-page" || !list || !addButton || !saveButton) return;
+  const editor = document.getElementById("profile-wishlist-editor");
+  const heading = document.getElementById("profile-wishlist-heading");
+  const fields = editor.querySelector("[data-wishlist-fields]");
+  const donor = editor.querySelector("[data-wishlist-donor]");
+  const legacyContact = editor.querySelector("[data-wishlist-legacy-contact]");
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const splitLayout = window.matchMedia("(min-width: 1080px)");
+  const formatPrice = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
 
   let items = [];
-  const esc = (value) => String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-  const emptyItem = () => ({ title: "", description: "", priceUsd: "", actionLabel: "Подарить", contactPlatform: "telegram", contactUsername: "", isFulfilled: false, fulfilledBy: "", isVisible: true });
-  const normalItem = (item) => ({
-    id: String(item?.id || ""),
-    title: String(item?.title || ""),
-    description: String(item?.description || ""),
-    priceUsd: item?.priceUsd === 0 || item?.priceUsd ? String(item.priceUsd) : "",
-    actionLabel: String(item?.actionLabel || "Подарить"),
-    contactPlatform: String(item?.contactPlatform || "").toLowerCase() === "instagram" ? "instagram" : "telegram",
-    contactUsername: String(item?.contactUsername || "").replace(/^@+/, ""),
-    isFulfilled: item?.isFulfilled === true,
-    fulfilledBy: String(item?.fulfilledBy || ""),
-    isVisible: item?.isVisible !== false,
+  let limit = 12;
+  let selected = -1;
+  let loaded = false;
+  let loading = false;
+  let saving = false;
+
+  const emptyItem = () => ({
+    id: "", title: "", description: "", priceUsd: "", actionLabel: "Подарить",
+    contactPlatform: "telegram", contactUsername: "", contactUrl: "",
+    isFulfilled: false, fulfilledBy: "", isVisible: true,
   });
 
-  function setNote(message, type = "neutral") {
-    if (!note) return;
-    note.textContent = message || "";
-    note.className = `mt-4 rounded-xl px-3 py-2 text-sm ${message ? "" : "hidden"} ${type === "error" ? "bg-red-50 text-red-700" : type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-neutral-100 text-neutral-600"}`;
+  function normalizeItem(item) {
+    return {
+      ...emptyItem(),
+      id: String(item.id || ""),
+      title: String(item.title || ""),
+      description: String(item.description || ""),
+      priceUsd: item.priceUsd == null ? "" : String(item.priceUsd),
+      actionLabel: String(item.actionLabel || "Подарить"),
+      contactPlatform: item.contactPlatform === "instagram" ? "instagram" : "telegram",
+      contactUsername: String(item.contactUsername || "").replace(/^@+/, ""),
+      contactUrl: item.contactUsername ? "" : String(item.contactUrl || ""),
+      isFulfilled: item.isFulfilled === true,
+      fulfilledBy: String(item.fulfilledBy || ""),
+      isVisible: item.isVisible !== false,
+    };
   }
 
-  function render() {
-    addButton.disabled = items.length >= LIMIT;
-    addButton.classList.toggle("opacity-50", items.length >= LIMIT);
-    if (!items.length) {
-      list.innerHTML = '<div class="rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 px-4 py-8 text-center text-sm text-neutral-500">Добавьте первую хотелку — она появится в публичной визитке.</div>';
-      return;
-    }
-    list.innerHTML = items.map((item, index) => `
-      <article class="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4" data-wishlist-item="${index}">
-        <div class="flex items-center justify-between gap-3">
-          <p class="text-sm font-bold text-neutral-900">Хотелка ${index + 1}</p>
-          <button type="button" data-wishlist-remove="${index}" class="interactive-btn min-h-10 rounded-lg px-3 text-sm font-semibold text-red-600 hover:bg-red-50">Удалить</button>
-        </div>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <label class="block text-sm font-medium text-neutral-700">Название
-            <input data-wishlist-field="title" data-wishlist-index="${index}" value="${esc(item.title)}" maxlength="140" required class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="Например, виниловый проигрыватель">
-          </label>
-          <label class="block text-sm font-medium text-neutral-700">Цена, USD
-            <input data-wishlist-field="priceUsd" data-wishlist-index="${index}" value="${esc(item.priceUsd)}" type="number" min="0" step="0.01" inputmode="decimal" required class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="120">
-          </label>
-        </div>
-        <label class="mt-3 block text-sm font-medium text-neutral-700">Описание
-          <textarea data-wishlist-field="description" data-wishlist-index="${index}" maxlength="600" rows="3" class="mt-1 block w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-900" placeholder="Коротко расскажите, почему это важно">${esc(item.description)}</textarea>
-        </label>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <label class="block text-sm font-medium text-neutral-700">Текст кнопки
-            <input data-wishlist-field="actionLabel" data-wishlist-index="${index}" value="${esc(item.actionLabel)}" maxlength="48" class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="Подарить">
-          </label>
-          <label class="block text-sm font-medium text-neutral-700">Где написать вам
-            <select data-wishlist-field="contactPlatform" data-wishlist-index="${index}" class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900">
-              <option value="telegram" ${item.contactPlatform === "telegram" ? "selected" : ""}>Telegram</option>
-              <option value="instagram" ${item.contactPlatform === "instagram" ? "selected" : ""}>Instagram</option>
-            </select>
-          </label>
-          <label class="block text-sm font-medium text-neutral-700">Ваш username
-            <div class="mt-1 flex min-h-11 overflow-hidden rounded-xl border border-neutral-300 bg-white focus-within:ring-2 focus-within:ring-neutral-300">
-              <span class="flex items-center border-r border-neutral-200 px-3 text-base text-neutral-500">@</span>
-              <input data-wishlist-field="contactUsername" data-wishlist-index="${index}" value="${esc(item.contactUsername)}" maxlength="64" autocapitalize="none" autocomplete="off" required class="min-w-0 flex-1 bg-transparent px-3 text-base text-neutral-900 outline-none" placeholder="username">
-            </div>
-          </label>
-        </div>
-        <label class="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-neutral-700">
-          <input data-wishlist-field="isVisible" data-wishlist-index="${index}" type="checkbox" ${item.isVisible ? "checked" : ""} class="h-4 w-4 rounded border-neutral-300">
-          Показывать в моей визитке
-        </label>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2">
-          <label class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-neutral-700">
-            <input data-wishlist-field="isFulfilled" data-wishlist-index="${index}" type="checkbox" ${item.isFulfilled ? "checked" : ""} class="h-4 w-4 rounded border-neutral-300">
-            Уже подарено / выполнено
-          </label>
-          <label class="block text-sm font-medium text-neutral-700">Кто подарил
-            <input data-wishlist-field="fulfilledBy" data-wishlist-index="${index}" value="${esc(item.fulfilledBy)}" maxlength="120" class="mt-1 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-base text-neutral-900" placeholder="Имя или @username">
-          </label>
-        </div>
-      </article>`).join("");
+  function setNote(message, error = false) {
+    note.textContent = message;
+    note.classList.toggle("is-error", error);
+    note.hidden = !message;
   }
 
-  list.addEventListener("input", (event) => {
-    const field = event.target?.getAttribute?.("data-wishlist-field");
-    const index = Number(event.target?.getAttribute?.("data-wishlist-index"));
-    if (!field || !Number.isInteger(index) || !items[index]) return;
-    items[index][field] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
-  });
-  list.addEventListener("change", (event) => {
-    const field = event.target?.getAttribute?.("data-wishlist-field");
-    const index = Number(event.target?.getAttribute?.("data-wishlist-index"));
-    if (!field || !Number.isInteger(index) || !items[index]) return;
-    items[index][field] = event.target.type === "checkbox" ? event.target.checked : event.target.value;
-  });
-  list.addEventListener("click", (event) => {
-    const button = event.target?.closest?.("[data-wishlist-remove]");
-    if (!button) return;
-    const index = Number(button.getAttribute("data-wishlist-remove"));
-    if (!Number.isInteger(index)) return;
-    items.splice(index, 1);
-    render();
-  });
-  addButton.addEventListener("click", () => {
-    if (items.length >= LIMIT) return;
-    items.push(emptyItem());
-    render();
-    list.querySelector(`[data-wishlist-index="${items.length - 1}"][data-wishlist-field="title"]`)?.focus();
-  });
-  saveButton.addEventListener("click", async () => {
-    const invalid = items.some((item) => !String(item.title).trim() || String(item.priceUsd).trim() === "" || Number(item.priceUsd) < 0 || !String(item.contactUsername).trim());
-    if (invalid) {
-      setNote("Заполните название, цену и username для связи у каждой хотелки.", "error");
-      return;
+  function setControls() {
+    addButton.disabled = !loaded || saving || items.length >= limit;
+    saveButton.disabled = !loaded || saving;
+    saveButton.textContent = saving ? "Сохраняем…" : "Сохранить";
+    fields.disabled = saving;
+    list.inert = saving;
+    list.setAttribute("aria-busy", String(loading || saving));
+  }
+
+  function renderRows() {
+    count.textContent = loaded ? items.length + " из " + limit : "";
+    const rows = items.map((item, index) => {
+      const row = rowTemplate.content.firstElementChild.cloneNode(true);
+      row.dataset.wishlistIndex = index;
+      row.setAttribute("aria-expanded", String(index === selected));
+      row.querySelector("strong").textContent = item.title.trim() || "Новое желание";
+      row.querySelector("small").textContent = !item.isVisible ? "Скрыто" : item.isFulfilled ? "Подарено" : "В визитке";
+      row.querySelector(".profile-wishlist-row-price").textContent = item.priceUsd === "" ? "" : formatPrice.format(Number(item.priceUsd));
+      return row;
+    });
+    list.replaceChildren(...rows);
+    if (loaded && !items.length) {
+      const empty = document.createElement("p");
+      empty.className = "profile-wishlist-empty";
+      empty.textContent = "Добавьте первое желание.";
+      list.append(empty);
     }
-    saveButton.disabled = true;
-    saveButton.textContent = "Сохраняем...";
-    setNote("");
+    setControls();
+  }
+
+  function updateEditorDetails(item) {
+    donor.hidden = !item.isFulfilled;
+    legacyContact.hidden = !item.contactUrl || Boolean(item.contactUsername.trim());
+    editor.elements.contactUsername.required = !item.contactUrl;
+  }
+
+  function openEditor(index, focus = true, newItem = false) {
+    const item = items[index];
+    if (!item) return;
+    selected = index;
+    Array.from(fields.elements).forEach((field) => {
+      if (!field.name) return;
+      if (field.type === "checkbox") field.checked = item[field.name];
+      else field.value = item[field.name];
+    });
+    updateEditorDetails(item);
+    heading.textContent = newItem ? "Новое желание" : "Редактировать желание";
+    editor.hidden = false;
+    panel.classList.toggle("is-editing", focus);
+    renderRows();
+    if (focus) {
+      if (!splitLayout.matches) editor.scrollIntoView({ block: "start", behavior: "instant" });
+      (newItem ? editor.elements.title : heading).focus({ preventScroll: true });
+    }
+  }
+
+  function closeEditor(index = selected) {
+    selected = -1;
+    editor.hidden = true;
+    panel.classList.remove("is-editing");
+    renderRows();
+    (list.children[index]?.matches("button") ? list.children[index] : addButton).focus();
+  }
+
+  function validItem(item) {
+    const hasUsername = /^[A-Za-z0-9._]+$/.test(item.contactUsername.trim().replace(/^@+/, ""));
+    return Boolean(item.title.trim() && item.priceUsd !== "" && Number.isFinite(Number(item.priceUsd)) &&
+      Number(item.priceUsd) >= 0 && (hasUsername || (!item.contactUsername.trim() && item.contactUrl)));
+  }
+
+  async function wishlistRequest(options) {
+    const response = await fetch("/api/profile/wishlist", { credentials: "same-origin", ...options });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || (options ? "Не удалось сохранить желания." : "Не удалось загрузить желания."));
+    return data;
+  }
+
+  async function loadWishlist() {
+    if (loaded || loading) return;
+    loading = true;
+    retryButton.hidden = true;
+    setNote("Загружаем желания…");
+    setControls();
     try {
-      const response = await fetch("/api/profile/wishlist", {
+      const data = await wishlistRequest();
+      items = Array.isArray(data.items) ? data.items.map(normalizeItem) : [];
+      if (Number.isInteger(data.limit) && data.limit > 0) limit = data.limit;
+      loaded = true;
+      setNote("");
+      if (items.length && splitLayout.matches) openEditor(0, false);
+      else renderRows();
+    } catch (error) {
+      setNote(error.message, true);
+      retryButton.hidden = false;
+    } finally {
+      loading = false;
+      setControls();
+    }
+  }
+
+  panel.addEventListener("unqx:wishlist-open", loadWishlist);
+  retryButton.addEventListener("click", loadWishlist);
+
+  list.addEventListener("click", (event) => {
+    const row = event.target.closest("[data-wishlist-index]");
+    if (!row || saving) return;
+    openEditor(Number(row.dataset.wishlistIndex));
+  });
+
+  editor.addEventListener("input", (event) => {
+    const field = event.target;
+    const item = items[selected];
+    if (!item || !field.name || saving) return;
+    item[field.name] = field.type === "checkbox" ? field.checked : field.value;
+    if (field.name === "contactPlatform") item.contactUrl = "";
+    updateEditorDetails(item);
+  });
+
+  editor.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (saving || !items[selected]) return;
+    if (!validItem(items[selected])) {
+      setNote("Проверьте название, цену и имя пользователя для связи.", true);
+      return;
+    }
+    setNote("");
+    closeEditor();
+  });
+
+  editor.querySelector("[data-wishlist-done]").addEventListener("click", () => {
+    if (!saving) closeEditor();
+  });
+
+  editor.querySelector("[data-wishlist-remove]").addEventListener("click", () => {
+    if (saving || selected < 0) return;
+    const removed = selected;
+    items.splice(removed, 1);
+    setNote("");
+    closeEditor(Math.min(removed, items.length - 1));
+  });
+
+  addButton.addEventListener("click", () => {
+    if (addButton.disabled) return;
+    items.push(emptyItem());
+    setNote("");
+    openEditor(items.length - 1, true, true);
+  });
+
+  saveButton.addEventListener("click", async () => {
+    if (saveButton.disabled) return;
+    const invalidIndex = items.findIndex((item) => !validItem(item));
+    if (invalidIndex >= 0) {
+      openEditor(invalidIndex);
+      setNote("Заполните название, цену и имя пользователя для связи.", true);
+      return;
+    }
+    saving = true;
+    setNote("");
+    setControls();
+    try {
+      const data = await wishlistRequest({
         method: "PUT",
-        credentials: "same-origin",
         headers: { "Content-Type": "application/json", "x-csrf-token": csrf },
         body: JSON.stringify({ items }),
       });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "Не удалось сохранить хотелки.");
-      items = Array.isArray(payload.items) ? payload.items.map(normalItem) : items;
-      render();
-      setNote("Хотелки сохранены и уже отображаются в визитке.", "success");
+      if (Array.isArray(data.items)) items = data.items.map(normalizeItem);
+      renderRows();
+      setNote("Список желаний сохранён.");
     } catch (error) {
-      setNote(error?.message || "Не удалось сохранить хотелки.", "error");
+      setNote(error.message, true);
     } finally {
-      saveButton.disabled = false;
-      saveButton.textContent = "Сохранить хотелки";
+      saving = false;
+      setControls();
     }
   });
-  (async () => {
-    try {
-      const response = await fetch("/api/profile/wishlist", { credentials: "same-origin" });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || "Не удалось загрузить хотелки.");
-      items = Array.isArray(payload.items) ? payload.items.map(normalItem) : [];
-    } catch (error) {
-      setNote(error?.message || "Не удалось загрузить хотелки.", "error");
-    }
-    render();
-  })();
 })();

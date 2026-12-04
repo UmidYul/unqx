@@ -1,0 +1,65 @@
+<article id="wishlist" data-tab-panel="wishlist" class="profile-tab-panel profile-workspace-flat profile-wishlist hidden min-w-0">
+  <p id="profile-wishlist-note" class="profile-wishlist-note" role="status" hidden></p>
+  <div class="profile-wishlist-layout">
+    <section class="profile-wishlist-overview" aria-label="Мои желания">
+      <div class="profile-wishlist-toolbar">
+        <p id="profile-wishlist-count" class="profile-wishlist-count"></p>
+        <button id="profile-wishlist-add" type="button" class="profile-wishlist-primary" disabled>
+          <%- icon("plus") %> Добавить
+        </button>
+      </div>
+      <div id="profile-wishlist-list" class="profile-wishlist-list"></div>
+      <button id="profile-wishlist-retry" type="button" class="profile-wishlist-text" hidden>Повторить загрузку</button>
+      <div class="profile-wishlist-footer">
+        <a data-profile-public-link class="profile-wishlist-text hidden" target="_blank" rel="noopener noreferrer">
+          <%- icon("external") %> Посмотреть визитку
+        </a>
+        <button id="profile-wishlist-save" type="button" class="profile-wishlist-primary" disabled>Сохранить</button>
+      </div>
+    </section>
+
+    <form id="profile-wishlist-editor" class="profile-wishlist-editor" aria-labelledby="profile-wishlist-heading" hidden>
+      <button type="button" class="profile-wishlist-text profile-wishlist-back" data-wishlist-done>
+        <%- icon("chevron") %> Список желаний
+      </button>
+      <h2 id="profile-wishlist-heading" tabindex="-1">Редактировать желание</h2>
+      <fieldset class="profile-wishlist-fields" data-wishlist-fields>
+        <div class="profile-wishlist-name-price">
+          <label>Название <input name="title" maxlength="140" required placeholder="Виниловый проигрыватель" /></label>
+          <label>Цена, USD <input name="priceUsd" type="number" min="0" step="0.01" inputmode="decimal" required placeholder="120" /></label>
+        </div>
+        <label>Описание <textarea name="description" maxlength="600" rows="2" placeholder="Для коллекции пластинок"></textarea></label>
+        <div class="profile-wishlist-contact">
+          <p>Куда написать</p>
+          <div class="profile-wishlist-contact-fields">
+            <label>Платформа <span class="profile-wishlist-select">
+              <select name="contactPlatform"><option value="telegram">Telegram</option><option value="instagram">Instagram</option></select>
+              <%- icon("chevron") %>
+            </span></label>
+            <label>Имя пользователя <span class="profile-wishlist-handle">
+              <span aria-hidden="true">@</span><input name="contactUsername" aria-label="Имя пользователя" maxlength="64" autocapitalize="none" autocomplete="off" />
+            </span></label>
+          </div>
+          <p data-wishlist-legacy-contact hidden>У желания есть сохранённая ссылка для связи.</p>
+          <label>Текст кнопки <input name="actionLabel" maxlength="48" placeholder="Подарить" /></label>
+        </div>
+        <div class="profile-wishlist-switches">
+          <label>Показывать в визитке <input name="isVisible" type="checkbox" role="switch" /></label>
+          <label>Уже подарено <input name="isFulfilled" type="checkbox" role="switch" /></label>
+        </div>
+        <label data-wishlist-donor hidden>Кто подарил <input name="fulfilledBy" maxlength="120" placeholder="Имя или @username" /></label>
+        <div class="profile-wishlist-footer">
+          <button type="button" class="profile-wishlist-text profile-wishlist-remove" data-wishlist-remove>Удалить</button>
+          <button type="submit" class="profile-wishlist-primary">Готово</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+  <template id="profile-wishlist-row">
+    <button type="button" class="profile-wishlist-row" aria-controls="profile-wishlist-editor" aria-expanded="false">
+      <span class="profile-wishlist-row-copy"><strong></strong><small></small></span>
+      <span class="profile-wishlist-row-price"></span>
+      <%- icon("chevron") %>
+    </button>
+  </template>
+</article>

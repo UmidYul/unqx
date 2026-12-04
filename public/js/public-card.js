@@ -157,7 +157,13 @@
     return String(hashValue || "").trim().toLowerCase() === "#wishlist";
   }
 
-  state.activeTab = state.wall && isPostsHash(window.location.hash) ? "posts" : state.wishlist.length && isWishlistHash(window.location.hash) ? "wishlist" : "card";
+  function publicTabFromHash() {
+    if (state.wall && isPostsHash(window.location.hash)) return "posts";
+    if ((state.wall || state.wishlist.length) && isWishlistHash(window.location.hash)) return "wishlist";
+    return "card";
+  }
+
+  state.activeTab = publicTabFromHash();
   const initialExpandedCommentPostId =
     state.wall && shouldOpenHashPostComments(window.location.search) ? getWallPostIdFromHash(window.location.hash) : "";
   if (initialExpandedCommentPostId) {
@@ -539,6 +545,7 @@
       followSummary: state.followSummary,
       followDialog: state.followDialog,
       followBusySlugs: Array.from(state.followBusySlugs || []),
+      activeTab: state.activeTab,
       wall: buildWallOptions(),
       wishlist: state.wishlist,
     });
@@ -551,6 +558,26 @@
     return root;
   }
 
+  function setPublicCardTab(tab) {
+    if (tab !== state.activeTab) {
+      state.activeTab = tab;
+      if (!editorPreview) syncWallSeenState();
+      host.querySelectorAll("[data-card-tab]").forEach((button) => {
+        const active = button.dataset.cardTab === tab;
+        button.setAttribute("aria-selected", String(active));
+        button.classList.toggle("is-active", active);
+      });
+      host.querySelectorAll("[data-card-tab-panel]").forEach((panel) => {
+        const active = panel.dataset.cardTabPanel === tab;
+        panel.hidden = !active;
+        panel.classList.toggle("is-active", active);
+      });
+      const unreadDot = host.querySelector("[data-wall-posts-unread-dot]");
+      if (unreadDot && !state.wallHasUnreadPosts) unreadDot.remove();
+    }
+    if (!state.followDialog.open) scrollToWallHashTarget();
+  }
+
   async function toggleWishlistLike(itemId) {
     const item = state.wishlist.find((entry) => String(entry?.id || "") === itemId);
     if (!item || state.wishlistBusyIds.has(itemId)) return;
@@ -560,11 +587,18 @@
       if (response.status === 401) { window.location.assign(wallLoginUrl()); return; }
       if (!response.ok || !data.item) throw new Error(data.error || "Не удалось обновить лайк");
       state.wishlist = state.wishlist.map((entry) => String(entry?.id || "") === itemId ? data.item : entry);
+      const button = host.querySelector(`[data-wishlist-id="${CSS.escape(itemId)}"]`);
+      if (button) {
+        const liked = Boolean(data.item.viewerHasLiked);
+        button.classList.toggle("is-liked", liked);
+        button.setAttribute("aria-pressed", String(liked));
+        button.setAttribute("aria-label", liked ? "Убрать лайк" : "Поставить лайк");
+        button.querySelector("span").textContent = Number(data.item.likesCount || 0).toLocaleString("ru-RU");
+      }
     } catch (error) {
       showToast(error?.message || "Не удалось обновить лайк", "error");
     } finally {
       state.wishlistBusyIds.delete(itemId);
-      renderCard();
     }
   }
 
@@ -1455,19 +1489,16 @@
 
     const tabButton = target.closest("[data-card-tab]");
     if (tabButton instanceof HTMLElement) {
-      const requestedTab = tabButton.getAttribute("data-card-tab");
-      const nextTab = requestedTab === "posts" && state.wall ? "posts" : requestedTab === "wishlist" && state.wishlist.length ? "wishlist" : "card";
+      const nextTab = tabButton.dataset.cardTab;
       if (nextTab === "posts" || nextTab === "wishlist") {
         const nextHash = `#${nextTab}`;
         if (window.location.hash !== nextHash) {
           window.location.hash = nextTab;
-          return;
         }
       } else if (window.location.hash) {
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
       }
-      state.activeTab = nextTab;
-      renderCard();
+      setPublicCardTab(nextTab);
       return;
     }
 
@@ -1779,15 +1810,7 @@
   }
 
   if (state.wall || state.wishlist.length) {
-    window.addEventListener("hashchange", () => {
-      const nextTab = state.wall && isPostsHash(window.location.hash) ? "posts" : state.wishlist.length && isWishlistHash(window.location.hash) ? "wishlist" : "card";
-      if (nextTab !== state.activeTab) {
-        state.activeTab = nextTab;
-        renderCard();
-        return;
-      }
-      scrollToWallHashTarget();
-    });
+    window.addEventListener("hashchange", () => setPublicCardTab(publicTabFromHash()));
   }
 
   renderCard();
