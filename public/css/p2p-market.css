@@ -74,6 +74,10 @@ html[data-site-appearance="dark"] .p2p-brand img { filter: invert(1); }
 }
 .p2p-ref { overflow-wrap: anywhere; }
 .p2p-list { display: grid; gap: 8px; }
+.p2p-market-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.p2p-market-nav .p2p-button:not([aria-current]) { background: transparent; color: var(--p2p-muted); }
+.p2p-market-nav .p2p-button:not([aria-current]):hover { background: var(--p2p-control); color: var(--p2p-ink); }
+.p2p-sale-price { margin-inline-start: auto; text-align: end; }
 .p2p-offer { display: flex; align-items: center; gap: 10px; }
 .p2p-offer:hover { border-color: var(--p2p-accent); }
 .p2p-offer-code { flex: 1; min-width: 0; }

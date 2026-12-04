@@ -32,7 +32,7 @@ Default URL: `http://127.0.0.1:3100`
 ## P2P number market
 
 Checkout opens `@unqx_uz` by default. Set `P2P_TELEGRAM_USERNAME` to change the official buyer support
-account. On an up-to-date site the app applies migration 110 at startup using the shared migration lock.
+account. On an up-to-date site the app applies the P2P migrations at startup using the shared migration lock.
 On a fresh database or with a runtime role that cannot run migrations, use `npm run migrate` as usual.
 The market opens once the tables are ready.
 
@@ -45,6 +45,9 @@ Operators process deals at `/admin/p2p`. Mark a deal as under review before send
 in Telegram. Verify the received UZS total and record the payment reference to transfer the number.
 Open the seller's payout card in the operator panel and record the payout reference after sending the
 listed price. The application clears the encrypted card after payout or delisting.
+Buyers and sellers can cancel a reservation before payment instructions are issued. For a deal under
+review, confirm the cancellation request only after checking the payment. The public sales history
+shows the sold code, the agreed listing price, and the transfer date when it was recorded.
 
 ## DB Backup (Google Drive/GCS + Telegram)
 

@@ -9,6 +9,7 @@ const { getUsdRate, makeQuote, quoteError } = require("../../services/p2p-quote"
 
 const router = express.Router();
 const uzs = new Intl.NumberFormat("ru-RU");
+const saleDate = new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeZone: "Asia/Tashkent" });
 const money = (value) => uzs.format(value ?? 0) + " сум";
 const account = (user) => user?.login ? "@" + user.login : user?.displayName || user?.firstName || "Участник UNQX";
 const status = {
@@ -40,9 +41,9 @@ function route(handler) {
         return render(res.status(500), "error", "Объявление не опубликовано", { message: "Попробуйте ещё раз позже.", back: "/market/sell" });
       }
       if (!error.p2p) throw error;
-      const back = req.path.endsWith("/checkout")
-        ? req.path
-        : req.path.startsWith("/admin/") ? "/admin/p2p" : req.path === "/market/sell" ? "/market/sell" : "/market";
+      const back = req.path.endsWith("/checkout") ? req.path
+        : req.path.endsWith("/cancel") ? req.path.slice(0, -"/cancel".length)
+          : req.path.startsWith("/admin/") ? "/admin/p2p" : req.path === "/market/sell" ? "/market/sell" : "/market";
       render(res.status(error.status), "error", "Рынок номеров", { message: error.message, back });
     }
   });
@@ -68,6 +69,13 @@ router.get("/market", asyncHandler(async (req, res) => {
   render(res, "market", "Рынок номеров UNQX", { items, more, q, sort, page, pageHref });
 }));
 
+router.get("/market/history", route(async (req, res) => {
+  const page = Math.min(2000, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
+  const { items, more } = await market.listSales(page);
+  const pageHref = (number) => "/market/history?page=" + number;
+  render(res, "history", "История продаж", { items, more, page, pageHref, formatSaleDate: (date) => saleDate.format(date) });
+}));
+
 router.get("/market/sell", requireUserPage, route(async (req, res) => {
   const form = await market.sellerForm(viewer(req));
   const selected = form.slugs.some((slug) => slug.fullSlug === req.query.slug) ? req.query.slug : form.slugs[0]?.fullSlug;
@@ -86,10 +94,15 @@ router.get("/market/deals", requireUserPage, route(async (req, res) => {
 router.get("/market/deals/:id", requireUserPage, route(async (req, res) => {
   const deal = await market.getDeal(req.params.id, viewer(req));
   const ownPurchase = deal.buyerId === viewer(req);
-  const telegram = ownPurchase && ["requested", "review"].includes(deal.state)
+  const telegram = ownPurchase && !deal.cancelRequestedBy && ["requested", "review"].includes(deal.state)
     ? market.marketTelegram(deal.id, deal.listing.code)
     : null;
   render(res, "deal", "Сделка " + deal.listing.code, { deal, ownPurchase, telegram });
+}));
+
+router.post("/market/deals/:id/cancel", ...userWrite, route(async (req, res) => {
+  await market.cancelDealByParticipant(req.params.id, viewer(req));
+  res.redirect(303, "/market/deals/" + encodeURIComponent(req.params.id));
 }));
 
 router.post("/market/listings/:id", ...userWrite, route(async (req, res) => {

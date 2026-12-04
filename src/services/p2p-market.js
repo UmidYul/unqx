@@ -1,5 +1,5 @@
 const { randomBytes, randomUUID } = require("node:crypto");
-const { SlugStatus } = require("@prisma/client");
+const { Prisma, SlugStatus } = require("@prisma/client");
 const { env } = require("../config/env");
 const { prisma } = require("../db/prisma");
 const { getSubscriptionSnapshot } = require("./subscription");
@@ -31,7 +31,10 @@ let preparingStorage;
 let retryStorageAt = 0;
 
 function isMarketConfigured() {
-  return Boolean(payoutKey && env.P2P_TELEGRAM_USERNAME && prisma.p2pListing && prisma.p2pDeal && SlugStatus?.resale);
+  return Boolean(
+    payoutKey && env.P2P_TELEGRAM_USERNAME && prisma.p2pListing && prisma.p2pDeal &&
+    SlugStatus?.resale && Prisma.P2pDealScalarFieldEnum?.cancelRequestedBy && Prisma.P2pDealScalarFieldEnum?.soldAt,
+  );
 }
 
 function isMarketReady() {
@@ -268,6 +271,18 @@ async function listMarket(query, sort, page) {
   return { items: entries.slice(0, size).filter((row) => hasSellerPremium(row.seller)), more: entries.length > size };
 }
 
+async function listSales(page) {
+  const size = 24;
+  const entries = await prisma.p2pDeal.findMany({
+    where: { state: { in: ["transferred", "completed"] }, paymentRef: { not: null } },
+    select: { id: true, price: true, soldAt: true, listing: { select: { code: true } } },
+    orderBy: [{ soldAt: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }, { id: "desc" }],
+    skip: (page - 1) * size,
+    take: size + 1,
+  });
+  return { items: entries.slice(0, size), more: entries.length > size };
+}
+
 async function updateListing(userId, id, action, values = {}) {
   return runTransaction(async (tx) => {
     const listing = await lockListing(tx, id);
@@ -378,15 +393,52 @@ function operationRef(value) {
   return ref;
 }
 
-async function settleDeal(id, action, actor, values = {}) {
+async function withLockedDeal(id, work) {
   const dealId = safeId(id);
   return runTransaction(async (tx) => {
-    const original = await tx.p2pDeal.findUnique({ where: { id: dealId } });
+    const original = await tx.p2pDeal.findUnique({
+      where: { id: dealId }, select: { listingId: true, buyerId: true },
+    });
     if (!original) throw quoteError("Сделка не найдена.", 404);
     const listing = await lockListing(tx, original.listingId);
     await lockAccounts(tx, [listing.sellerId, original.buyerId]);
-    const seller = await readAccount(listing.sellerId, tx);
     const deal = await tx.p2pDeal.findUnique({ where: { id: dealId } });
+    return work(tx, deal, listing);
+  });
+}
+
+async function cancelUnpaidDeal(tx, deal, listing, seller, note, now) {
+  await tx.p2pDeal.update({
+    where: { id: deal.id },
+    data: { state: "cancelled", cancelledNote: note, cancelRequestedBy: null },
+  });
+  if (!hasSellerPremium(seller, now)) await restoreListing(tx, listing, "premium");
+  return "cancelled";
+}
+
+async function cancelDealByParticipant(id, userId) {
+  return withLockedDeal(id, async (tx, deal, listing) => {
+    const role = deal.buyerId === userId ? "buyer" : listing.sellerId === userId ? "seller" : null;
+    if (!role) throw quoteError("Сделка не найдена.", 404);
+    if (deal.state === "cancelled") return "cancelled";
+    if (deal.paymentRef || !PENDING.includes(deal.state)) {
+      throw quoteError("После подтверждения оплаты сделку отменить нельзя.", 409);
+    }
+    if (deal.state === "review") {
+      if (!deal.cancelRequestedBy) {
+        await tx.p2pDeal.update({ where: { id: deal.id }, data: { cancelRequestedBy: role } });
+      }
+      return "cancel-requested";
+    }
+    const seller = await readAccount(listing.sellerId, tx);
+    const note = role === "buyer" ? "Отменено покупателем" : "Отменено продавцом";
+    return cancelUnpaidDeal(tx, deal, listing, seller, note, new Date());
+  });
+}
+
+async function settleDeal(id, action, actor, values = {}) {
+  return withLockedDeal(id, async (tx, deal, listing) => {
+    const seller = await readAccount(listing.sellerId, tx);
     const now = new Date();
     if (action === "review" && deal.state === "requested") {
       const reconciled = await reconcileLocked(tx, listing, seller, now);
@@ -416,7 +468,13 @@ async function settleDeal(id, action, actor, values = {}) {
           analyticsViewsCount: 0,
         },
       });
-      await tx.p2pDeal.update({ where: { id }, data: { state: "transferred", paymentRef, transferredBy: actor, analyticsArchiveKey } });
+      await tx.p2pDeal.update({
+        where: { id },
+        data: {
+          state: "transferred", paymentRef, transferredBy: actor, analyticsArchiveKey,
+          soldAt: now, cancelRequestedBy: null,
+        },
+      });
       return "transferred";
     }
     if (action === "complete" && deal.state === "transferred") {
@@ -425,13 +483,9 @@ async function settleDeal(id, action, actor, values = {}) {
       await tx.p2pDeal.update({ where: { id }, data: { state: "completed", payoutRef, completedBy: actor } });
       return "completed";
     }
-    if (action === "cancel" && PENDING.includes(deal.state)) {
+    if (action === "cancel" && !deal.paymentRef && PENDING.includes(deal.state)) {
       if (values.safeToCancel !== "yes") throw quoteError("Подтвердите, что деньги не получены или уже возвращены.");
-      await tx.p2pDeal.update({
-        where: { id }, data: { state: "cancelled", cancelledNote: "Отменено оператором: " + actor },
-      });
-      if (!hasSellerPremium(seller)) await restoreListing(tx, listing, "premium");
-      return "cancelled";
+      return cancelUnpaidDeal(tx, deal, listing, seller, "Отменено оператором: " + actor, now);
     }
     throw quoteError("Это действие уже выполнено или недоступно для текущего статуса.", 409);
   });
@@ -460,6 +514,6 @@ async function revealPayout(id, actor) {
 
 module.exports = {
   isMarketReady, prepareMarket, marketTelegram, normalizeCode, hasSellerPremium, sellerForm, publishListing,
-  reconcileMarket, reconcileListing, getListing, listMarket, updateListing, createDeal, getMyTrades,
-  getDeal, adminQueue, settleDeal, revealPayout,
+  reconcileMarket, reconcileListing, getListing, listMarket, listSales, updateListing, createDeal, getMyTrades,
+  getDeal, cancelDealByParticipant, adminQueue, settleDeal, revealPayout,
 };

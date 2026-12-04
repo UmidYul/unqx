@@ -565,6 +565,8 @@ model P2pDeal {
   payoutRef        String?    @unique @map("payout_ref")
   analyticsArchiveKey String? @unique @map("analytics_archive_key") @db.VarChar(20)
   cancelledNote    String?    @map("cancelled_note")
+  cancelRequestedBy String?   @map("cancel_requested_by")
+  soldAt           DateTime?  @map("sold_at") @db.Timestamptz(6)
   reviewedBy       String?    @map("reviewed_by")
   transferredBy    String?    @map("transferred_by")
   completedBy      String?    @map("completed_by")

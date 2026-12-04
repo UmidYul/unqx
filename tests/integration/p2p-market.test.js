@@ -90,6 +90,8 @@ describeP2p("P2P market lifecycle", () => {
     const marketPage = await request(app).get("/market").expect(200);
     expect(marketPage.text).toContain(code);
     expect(marketPage.text).not.toContain("/js/site-loader.js");
+    expect(marketPage.text).toContain('href="/market/history"');
+    expect((await request(app).get("/market/history").expect(200)).text).not.toContain(code);
     await request(app).get("/market/sell").set("x-test-user", "1").expect(200, /Для продажи нужен Premium/);
 
     const checkoutUrl = "/market/" + code + "/checkout";
@@ -98,6 +100,28 @@ describeP2p("P2P market lifecycle", () => {
     expect(checkout.text).toMatch(/1\s498\s456 сум/);
     await request(app).post(checkoutUrl).set("x-test-user", "1").type("form")
       .send({ _csrf: csrfToken, total: "10" }).expect(409);
+    const reserve = () => market.createDeal({ userId: buyer.id, listingId: listing.id, quotedTotal: total });
+    const cancel = (id, user, token = csrfToken) => request(app).post("/market/deals/" + id + "/cancel")
+      .set("x-test-user", user).type("form").send({ _csrf: token });
+    for (const [user, note] of [["1", "Отменено покупателем"], ["0", "Отменено продавцом"]]) {
+      const id = await reserve();
+      await cancel(id, "2").expect(404);
+      await cancel(id, user, "wrong-token").expect(403);
+      await cancel(id, user).expect(303).expect("Location", "/market/deals/" + id);
+      expect(await market.getDeal(id)).toMatchObject({ state: "cancelled", cancelledNote: note });
+      expect((await request(app).get("/market").expect(200)).text).toContain(code);
+    }
+
+    const reviewId = await reserve();
+    await market.settleDeal(reviewId, "review", "operator");
+    await cancel(reviewId, "0").expect(303);
+    expect(await market.getDeal(reviewId)).toMatchObject({ state: "review", cancelRequestedBy: "seller" });
+    expect((await market.getListing(code)).available).toBe(false);
+    await expect(market.settleDeal(reviewId, "cancel", "operator")).rejects.toMatchObject({ status: 400 });
+    await market.settleDeal(reviewId, "cancel", "operator", { safeToCancel: "yes" });
+    expect((await market.getListing(code)).available).toBe(true);
+    expect((await request(app).get("/market/history").expect(200)).text).not.toContain(code);
+
     const attempts = await Promise.allSettled([buyer, other].map((user) =>
       market.createDeal({ userId: user.id, listingId: listing.id, quotedTotal: total })));
     const winners = attempts.filter((attempt) => attempt.status === "fulfilled");
@@ -111,6 +135,7 @@ describeP2p("P2P market lifecycle", () => {
     await request(app).get(publicDealUrl).set("x-test-user", loser).expect(404);
     const buyerDeal = await request(app).get(publicDealUrl).set("x-test-user", winner).expect(200);
     expect(buyerDeal.text).toContain("https://t.me/unqx_uz?text=");
+    expect(buyerDeal.text).toContain("Отменить сделку");
     expect(buyerDeal.text).not.toContain(testCard);
     expect((await request(app).get("/market/deals").set("x-test-user", "0").expect(200)).text).toContain(before.freeProfileCode);
 
@@ -120,11 +145,24 @@ describeP2p("P2P market lifecycle", () => {
     await request(app).get(adminDealUrl).set("x-test-admin", "admin").expect(200);
     await payout("admin").expect(409);
     await operate("review").expect(303);
+    await cancel(deal.id, winner).expect(303);
+    const awaitingCancel = await request(app).get(publicDealUrl).set("x-test-user", winner).expect(200);
+    expect(awaitingCancel.text).toContain("Запрос на отмену отправлен");
+    expect(awaitingCancel.text).not.toContain("https://t.me/unqx_uz?text=");
     await prisma.user.update({ where: { id: seller.id }, data: { subscriptionExpiresAt: new Date(0) } });
     expect((await market.getListing(code)).available).toBe(false);
     await operate("transfer", { amount: "100", reference: "test-payment-" + deal.id }).expect(400);
     await prisma.analyticsView.create({ data: { slug: code, sessionId: "previous-owner" } });
     await operate("transfer", { amount: total, reference: "test-payment-" + deal.id }).expect(303);
+    await cancel(deal.id, winner).expect(409);
+    await cancel(deal.id, "0").expect(409);
+    await operate("cancel", { safeToCancel: "yes" }).expect(409);
+    const history = await request(app).get("/market/history").expect(200);
+    expect(history.text).toContain(code);
+    expect(history.text).toMatch(/1\s250\s000 сум/);
+    expect(history.text).toContain("<time datetime=");
+    expect(history.text).not.toContain(deal.buyerId);
+    expect(history.text).not.toContain(testCard);
     expect(await prisma.slug.findUnique({ where: { id: number.id } })).toMatchObject({ ownerId: deal.buyerId, status: "active", isPrimary: true });
     await request(app).get("/market/" + code).expect(302).expect("Location", "/" + code);
     expect(await prisma.analyticsView.count({ where: { slug: code } })).toBe(0);
