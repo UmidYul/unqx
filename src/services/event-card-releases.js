@@ -6,7 +6,8 @@ const { Prisma } = require("@prisma/client");
 
 const { env } = require("../config/env");
 const { prisma, prismaPool } = require("../db/prisma");
-const migration = require("../../migrations/112_add_event_card_catalogue_fields");
+const catalogueMigration = require("../../migrations/112_add_event_card_catalogue_fields");
+const idMigration = require("../../migrations/113_standardize_event_card_public_ids");
 
 const EVENT_CARD_DIR = path.join(env.PUBLIC_DIR, "uploads", "event-cards");
 const SUPPORTED_FORMATS = new Set(["jpeg", "png", "webp"]);
@@ -24,14 +25,23 @@ const LEGACY_CARD_COLUMNS = Prisma.sql`
 let preparingStorage;
 
 async function prepareStorage() {
-  const check = "SELECT to_regclass('unqx_event_card_releases_public_id_uidx') IS NOT NULL AS ready";
-  if ((await prismaPool.query(check)).rows[0].ready) return;
+  const check = `
+    SELECT to_regclass('unqx_event_card_releases_public_id_uidx') IS NOT NULL AS "hasCatalogueFields",
+           EXISTS (
+             SELECT 1 FROM pg_constraint
+             WHERE conrelid = to_regclass('unqx_event_card_releases')
+               AND conname = 'unqx_event_card_public_id_format'
+           ) AS "hasStandardIds"
+  `;
+  if ((await prismaPool.query(check)).rows[0].hasStandardIds) return;
   const client = await prismaPool.connect();
   try {
     await client.query("BEGIN");
     await client.query("SET LOCAL lock_timeout = '2s'");
     await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["unqx_schema_migrations"]);
-    if (!(await client.query(check)).rows[0].ready) await migration.up(client);
+    const [state] = (await client.query(check)).rows;
+    if (!state.hasCatalogueFields) await catalogueMigration.up(client);
+    if (!state.hasStandardIds) await idMigration.up(client);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -58,8 +68,8 @@ function normalizeEventCardFields({ title, description, publicId, priceUzs }) {
   const code = String(publicId || "").trim().toUpperCase();
   const amount = String(priceUzs ?? "").replace(/\s/g, "");
   if (!name || name.length > 220) throw cardError("Введите название или номер UNQ (до 220 символов).", 400);
-  if (!/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(code)) {
-    throw cardError("Введите ID карты латиницей или цифрами. Можно использовать дефис и подчёркивание.", 400);
+  if (!/^UQXC-[0-9]{5}$/.test(code) || code === "UQXC-00000") {
+    throw cardError("Введите ID карты в формате UQXC-00001.", 400);
   }
   if (!/^\d{1,10}$/.test(amount) || Number(amount) < 1 || Number(amount) > 2_147_483_647) {
     throw cardError("Введите цену в сумах целым положительным числом.", 400);

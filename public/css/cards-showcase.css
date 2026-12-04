@@ -11,8 +11,16 @@
   padding-block: clamp(26px, 5vw, 54px);
 }
 
+.cards-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 .cards-showcase-main h1 {
-  margin: 0 0 16px;
+  margin: 0;
   font-size: clamp(28px, 5vw, 42px);
   font-weight: 700;
   line-height: 1.16;
@@ -20,13 +28,20 @@
   overflow-wrap: anywhere;
 }
 
-.cards-id, .cards-description {
+.cards-description {
   margin: -4px 0 16px;
   color: var(--site-muted);
   overflow-wrap: anywhere;
 }
 
-.cards-id { font-size: 13px; }
+.cards-id {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 .cards-back-link {
   display: inline-flex;
@@ -48,6 +63,7 @@
 
 .cards-catalogue a {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   height: 100%;
   align-content: start;
   gap: 9px;
@@ -57,10 +73,9 @@
 
 .cards-catalogue a:hover { color: var(--site-accent); }
 .cards-catalogue strong {
-  display: -webkit-box;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cards-catalogue img {
@@ -95,21 +110,6 @@
   display: grid;
   justify-items: center;
   margin: 0;
-  padding: 0 12px 16px;
-  border: 1px solid var(--site-line);
-  border-radius: clamp(18px, 3vw, 28px);
-  background:
-    radial-gradient(ellipse at 50% 50%, color-mix(in srgb, #8c3c46 14%, transparent), transparent 66%),
-    var(--site-panel);
-}
-
-.cards-viewer::before {
-  position: absolute;
-  inset: auto 18% 19% 18%;
-  height: 15%;
-  background: radial-gradient(ellipse, rgb(39 14 22 / .18), transparent 68%);
-  content: "";
-  pointer-events: none;
 }
 
 .cards-watermark {
@@ -129,13 +129,13 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
   z-index: 1;
   display: grid;
   place-items: center;
-  width: min(100%, 740px);
-  aspect-ratio: 1.36;
+  width: min(100%, 850px);
+  aspect-ratio: 1.52;
   padding: 0;
   border: 0;
   border-radius: 16px;
   background: transparent;
-  perspective: 1000px;
+  perspective: 1400px;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   user-select: none;
@@ -148,7 +148,7 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
 .cards-object {
   --thickness: clamp(2.8px, .63vw, 5.6px);
   position: relative;
-  width: 70%;
+  width: 80%;
   aspect-ratio: 4444 / 2793;
   transform-style: preserve-3d;
   transform: rotateX(9deg) rotateY(-16deg);
@@ -230,6 +230,6 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
 
 @media (max-width: 600px) {
   .cards-catalogue { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cards-object { width: 82%; }
-  .cards-touch-area { perspective: 760px; }
+  .cards-object { width: 94%; }
+  .cards-touch-area { aspect-ratio: 1.32; perspective: 820px; }
 }

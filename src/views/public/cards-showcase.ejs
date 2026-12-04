@@ -15,9 +15,11 @@
   <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
   <main class="cards-showcase-main">
     <% if (card?.id) { %><a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>">← Все карты</a><% } %>
-    <h1>Карты</h1>
+    <div class="cards-heading">
+      <h1>Карты</h1>
+      <% if (card?.publicId) { %><p class="cards-id">ID <%= card.publicId %></p><% } %>
+    </div>
     <% if (card) { %>
-      <% if (card.publicId) { %><p class="cards-id">ID <%= card.publicId %></p><% } %>
       <% if (card.description) { %><p class="cards-description"><%= card.description %></p><% } %>
       <figure class="cards-viewer" data-cards-viewer>
         <img class="cards-watermark" src="/brand/logojjs.svg" width="360" height="144" alt="" draggable="false">
@@ -42,7 +44,7 @@
           <li>
             <a href="/cards/<%= encodeURIComponent(item.id) %><%= page > 1 ? '?page=' + page : '' %>">
               <img src="<%= item.thumbnailUrl %>" width="384" height="241" alt="" loading="lazy" decoding="async">
-              <strong><%= item.title %></strong>
+              <strong title="<%= item.title %>"><%= item.title %></strong>
             </a>
           </li>
         <% } %>

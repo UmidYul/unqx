@@ -1618,6 +1618,7 @@ router.get("/cards", asyncHandler(async (req, res) => {
   const cards = rows.slice(0, PUBLIC_CARDS_PAGE_SIZE);
   const selected = cards.length ? null : {
     title: "VVV051",
+    publicId: "UQXC-00001",
     imageFrontUrl: "/images/nfc-cards/vvv051-front.webp",
     imageBackUrl: "/images/nfc-cards/vvv051-back.webp",
   };
