@@ -109,6 +109,8 @@ describeP2p("P2P market lifecycle", () => {
       await cancel(id, user, "wrong-token").expect(403);
       await cancel(id, user).expect(303).expect("Location", "/market/deals/" + id);
       expect(await market.getDeal(id)).toMatchObject({ state: "cancelled", cancelledNote: note });
+      const cancelled = await request(app).get("/market/deals/" + id).set("x-test-user", "0").expect(200);
+      expect(cancelled.text).not.toContain("на карту ••••");
       expect((await request(app).get("/market").expect(200)).text).toContain(code);
     }
 

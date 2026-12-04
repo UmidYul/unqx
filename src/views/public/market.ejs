@@ -199,7 +199,7 @@
         <div class="p2p-row"><strong class="p2p-code"><%= deal.listing.code %></strong><span class="p2p-chip"><%= status[deal.state] %></span></div>
         <small>Заявка <span class="p2p-ref"><%= deal.id %></span></small>
         <% if (ownPurchase) { %><small>Аккаунт покупателя: <%= account(deal.buyer) %></small>
-        <% } else { %><span>Выплата <strong><%= money(deal.price) %></strong> на карту •••• <%= deal.listing.payoutLast4 %></span><% } %>
+        <% } else if (deal.state !== "cancelled") { %><span>Выплата <strong><%= money(deal.price) %></strong> на карту •••• <%= deal.listing.payoutLast4 %></span><% } %>
       </div>
       <% if (ownPurchase && deal.state !== "cancelled") { %><%- include('../partials/p2p-quote', { quote: deal, money }) %><% } %>
       <% if (deal.state === "review" && deal.cancelRequestedBy) { %><p class="p2p-panel" role="status">Запрос на отмену отправлен. Если оплата ещё не прошла, оператор отменит сделку.</p>
