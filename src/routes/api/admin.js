@@ -195,7 +195,7 @@ const upload = multer({
 });
 const eventCardUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 },
+  limits: { fileSize: 20 * 1024 * 1024, files: 2 },
 });
 const trackUpload = multer({
   storage: multer.memoryStorage(),
@@ -2977,9 +2977,16 @@ router.delete(
 
 router.get(
   "/event-cards",
-  asyncHandler(async (_req, res) => {
-    const items = await listEventCardReleases({ limit: 100 });
-    res.json({ items, eventCards: items });
+  asyncHandler(async (req, res) => {
+    if (req.query.page === undefined) {
+      const items = await listEventCardReleases({ limit: 100 });
+      return res.json({ items, eventCards: items });
+    }
+    const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+    const pageSize = 20;
+    const rows = await listEventCardReleases({ limit: pageSize + 1, offset: (page - 1) * pageSize });
+    const items = rows.slice(0, pageSize);
+    res.json({ items, eventCards: items, page, hasMore: rows.length > pageSize });
   }),
 );
 
@@ -2990,6 +2997,8 @@ router.post(
     { name: "backImage", maxCount: 1 },
   ]),
   asyncHandler(async (req, res) => {
+    const title = String(req.body?.title || "").trim();
+    if (!title) return res.status(400).json({ error: "Введите номер UNQ или название карты." });
     const frontFile = Array.isArray(req.files?.frontImage) ? req.files.frontImage[0] : null;
     const backFile = Array.isArray(req.files?.backImage) ? req.files.backImage[0] : null;
     if (!frontFile || !backFile || !ALLOWED_MIME.has(frontFile.mimetype) || !ALLOWED_MIME.has(backFile.mimetype)) {
@@ -3003,7 +3012,7 @@ router.post(
       imageFrontUrl = await saveEventCardImage(frontFile.buffer, "front");
       imageBackUrl = await saveEventCardImage(backFile.buffer, "back");
       const item = await createEventCardRelease({
-        title: req.body?.title,
+        title,
         description: req.body?.description,
         imageFrontUrl,
         imageBackUrl,

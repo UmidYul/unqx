@@ -4120,39 +4120,46 @@
     const id = String(item?.id || "");
     const title = String(item?.title || "Untitled");
     const description = String(item?.description || "");
-    const front = String(item?.imageFrontUrl || "").trim();
-    const back = String(item?.imageBackUrl || "").trim();
+    const preview = String(item?.thumbnailUrl || item?.imageFrontUrl || "").trim();
+    const href = "/cards/" + encodeURIComponent(id);
     const createdAt = item?.createdAt ? D(item.createdAt) : "";
-    return `<article class="admin-event-card-shell">
+    return `<article class="admin-event-card-shell admin-event-card-list-item">
+      <a href="${href}"><img src="${X(preview)}" width="384" height="241" alt="${X(title)}" loading="lazy" decoding="async"></a>
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           <p class="admin-event-card-kicker">${X(createdAt || "Опубликовано")}</p>
-          <h2>${X(title)}</h2>
+          <h2><a href="${href}">${X(title)}</a></h2>
           ${description ? `<p>${X(description)}</p>` : ""}
         </div>
         <button type="button" data-act="event-card-delete" data-id="${X(id)}" class="interactive-btn min-h-10 rounded-xl border-2 border-black bg-white px-3 py-1.5 text-xs font-black text-red-700 shadow-[2px_2px_0_#000]">Удалить</button>
       </div>
-      <div class="admin-event-card-preview-grid">
-        <img src="${X(front)}" alt="${X(title)} лицевая сторона" loading="lazy" />
-        <img src="${X(back)}" alt="${X(title)} оборотная сторона" loading="lazy" />
-      </div>
     </article>`;
   }
 
-  async function loadEventCards() {
+  let eventCardsPage = 1;
+  async function loadEventCards(page = 1) {
     const list = document.getElementById("event-cards-admin-list");
     if (!(list instanceof HTMLElement)) return;
     list.innerHTML = '<div class="admin-event-card-shell text-sm font-semibold text-neutral-600">Загружаем карты...</div>';
-    const r = await fetch("/api/admin/event-cards", { headers: H() });
+    const r = await fetch("/api/admin/event-cards?" + Q({ page }), { headers: H() });
     if (!r.ok) {
       list.innerHTML = `<div class="admin-event-card-shell text-sm text-red-700">${X(await E(r))}</div>`;
       return;
     }
     const payload = await r.json().catch(() => ({}));
     const items = Array.isArray(payload.items) ? payload.items : [];
+    if (!items.length && page > 1) return loadEventCards(page - 1);
+    eventCardsPage = page;
     list.innerHTML = items.length
       ? items.map(renderEventCardRelease).join("")
       : '<div class="admin-event-card-shell text-sm font-semibold text-neutral-600">Публикаций карт пока нет.</div>';
+    if (page > 1 || payload.hasMore) {
+      list.insertAdjacentHTML("beforeend", `<nav class="flex items-center gap-4" aria-label="Страницы карт">
+        ${page > 1 ? '<button type="button" data-act="event-card-page" data-direction="-1">Назад</button>' : ''}
+        <span>Страница ${page}</span>
+        ${payload.hasMore ? '<button type="button" data-act="event-card-page" data-direction="1">Дальше</button>' : ''}
+      </nav>`);
+    }
   }
 
   function renderMusicTrack(item) {
@@ -5945,6 +5952,10 @@
       closeAllRowMenus();
       return;
     }
+    if (a === "event-card-page") {
+      await loadEventCards(eventCardsPage + Number(n.getAttribute("data-direction")));
+      return;
+    }
     if (a === "event-card-delete") {
       const id = n.getAttribute("data-id");
       if (!id) return;
@@ -5956,7 +5967,7 @@
       if (!r.ok) {
         await showAlert(await E(r));
       } else {
-        await loadEventCards();
+        await loadEventCards(eventCardsPage);
       }
       closeAllRowMenus();
       return;
@@ -6181,7 +6192,7 @@
   document.getElementById("event-card-create-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
-    if (!(form instanceof HTMLFormElement)) return;
+    if (!(form instanceof HTMLFormElement) || form.getAttribute("aria-busy") === "true") return;
     const title = getFormValue(form, "title", "").trim();
     const frontInput = form.elements.namedItem("frontImage");
     const backInput = form.elements.namedItem("backImage");
@@ -6189,26 +6200,35 @@
     const frontFile = frontInput instanceof HTMLInputElement && frontInput.files ? frontInput.files[0] : null;
     const backFile = backInput instanceof HTMLInputElement && backInput.files ? backInput.files[0] : null;
     if (!title) {
-      await showAlert("Укажите заголовок карты.");
+      await showAlert("Введите номер UNQ или название карты.");
       return;
     }
     if (!frontFile || !backFile || !allowedTypes.has(frontFile.type) || !allowedTypes.has(backFile.type)) {
       await showAlert("Загрузите две картинки PNG, JPG или WebP.");
       return;
     }
-    const data = new FormData(form);
-    const r = await fetch("/api/admin/event-cards", {
-      method: "POST",
-      headers: H(),
-      body: data,
-    });
-    if (!r.ok) {
-      await showAlert(await E(r));
-      return;
+    const submit = form.querySelector('button[type="submit"]');
+    const status = form.querySelector("[data-event-card-status]");
+    form.setAttribute("aria-busy", "true");
+    submit.disabled = true;
+    status.hidden = false;
+    status.textContent = "Загружаем и сжимаем изображения…";
+    try {
+      const r = await fetch("/api/admin/event-cards", {
+        method: "POST",
+        headers: H(),
+        body: new FormData(form),
+      });
+      if (!r.ok) throw new Error(await E(r));
+      form.reset();
+      status.textContent = "Карта опубликована.";
+      await loadEventCards().catch(() => {});
+    } catch (error) {
+      status.textContent = error.message || "Не удалось опубликовать карту.";
+    } finally {
+      form.removeAttribute("aria-busy");
+      submit.disabled = false;
     }
-    form.reset();
-    await loadEventCards();
-    await showAlert("Карта опубликована.");
   });
   document.getElementById("music-track-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();

@@ -1955,30 +1955,30 @@
 
             <section id="tab-event-cards" class="<%= pageActiveTab === 'event-cards' ? '' : 'hidden' %> admin-event-cards-panel">
               <header class="admin-event-card-shell">
-                <p class="admin-event-card-kicker">UNQX Cards</p>
-                <h2>Опубликовать ивентовую карту</h2>
-                <p>Загружайте лицевую и оборотную стороны дизайна. Рекомендуемый размер: 4444×2793 px, PNG/JPG/WebP.</p>
+                <h2>Добавить карту</h2>
+                <p>Карта появится в <a class="underline" href="/cards">публичном каталоге</a>. PNG, JPG или WebP, до 20 МБ на сторону.</p>
               </header>
               <form id="event-card-create-form" class="admin-event-card-shell admin-event-card-form" enctype="multipart/form-data">
                 <label>
-                  Заголовок
-                  <input name="title" type="text" maxlength="220" placeholder="Porsche design" required />
+                  Номер UNQ или название
+                  <input name="title" type="text" maxlength="220" placeholder="VVV051" required />
                 </label>
                 <label>
-                  Описание
-                  <textarea name="description" rows="4" placeholder="Описание релиза или ивента"></textarea>
+                  Описание (необязательно)
+                  <textarea name="description" rows="2"></textarea>
                 </label>
                 <div class="admin-event-card-upload-grid">
                   <label>
-                    Первое фото · лицевая сторона
+                    Лицевая сторона с номером
                     <input name="frontImage" type="file" accept="image/png,image/jpeg,image/webp" required />
                   </label>
                   <label>
-                    Второе фото · оборотная сторона
+                    Оборотная сторона
                     <input name="backImage" type="file" accept="image/png,image/jpeg,image/webp" required />
                   </label>
                 </div>
                 <button type="submit" class="interactive-btn admin-event-card-submit">Опубликовать карту</button>
+                <p data-event-card-status role="status" hidden></p>
               </form>
               <div id="event-cards-admin-list" class="admin-event-cards-list"></div>
             </section>

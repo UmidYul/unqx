@@ -7,30 +7,29 @@ const { env } = require("../config/env");
 const { prisma } = require("../db/prisma");
 
 const EVENT_CARD_DIR = path.join(env.PUBLIC_DIR, "uploads", "event-cards");
-const SUPPORTED_FORMATS = new Map([
-  ["jpeg", "jpg"],
-  ["jpg", "jpg"],
-  ["png", "png"],
-  ["webp", "webp"],
-]);
+const SUPPORTED_FORMATS = new Set(["jpeg", "png", "webp"]);
+const CARD_IMAGE_SIZE = { width: 1440, height: 905 };
+const PREVIEW_IMAGE_SIZE = { width: 384, height: 241 };
+
+function thumbnailPath(frontPath) {
+  return /^\/uploads\/event-cards\/event_card_v2_front_[a-f0-9]{32}\.webp$/.test(frontPath)
+    ? frontPath.replace("_front_", "_preview_") : null;
+}
 
 function isEventCardStorageMissing(error) {
-  const message = String(error?.message || "");
-  return (
-    error?.code === "P2021" ||
-    error?.code === "P2022" ||
-    /unqx_event_card_releases/i.test(message)
-  );
+  return error?.code === "P2021" || (error?.code === "P2010" && error.meta?.code === "42P01");
 }
 
 function mapEventCardRelease(row) {
   if (!row) return null;
+  const imageFrontUrl = String(row.imageFrontUrl || row.image_front_url || "");
   return {
     id: String(row.id || ""),
     title: String(row.title || ""),
     description: String(row.description || ""),
-    imageFrontUrl: String(row.imageFrontUrl || row.image_front_url || ""),
+    imageFrontUrl,
     imageBackUrl: String(row.imageBackUrl || row.image_back_url || ""),
+    thumbnailUrl: thumbnailPath(imageFrontUrl) || imageFrontUrl,
     createdAt: row.createdAt || row.created_at || null,
   };
 }
@@ -54,44 +53,52 @@ function getDiskPathFromPublicPath(publicPath) {
 }
 
 async function saveEventCardImage(buffer, side = "front") {
-  let metadata = null;
+  const imageOptions = {
+    fit: "contain",
+    background: { r: 36, g: 28, b: 31, alpha: 1 },
+  };
+  let image;
+  let preview;
   try {
-    metadata = await sharp(buffer).metadata();
+    const input = sharp(buffer, { limitInputPixels: 25_000_000 });
+    const metadata = await input.metadata();
+    if (!SUPPORTED_FORMATS.has(metadata.format) || (metadata.pages ?? 1) > 1) throw new Error();
+    image = await input.rotate().resize({ ...CARD_IMAGE_SIZE, ...imageOptions }).webp({ quality: 88 }).toBuffer();
+    if (side === "front") {
+      preview = await sharp(image).resize({ ...PREVIEW_IMAGE_SIZE, ...imageOptions }).webp({ quality: 78 }).toBuffer();
+    }
   } catch {
-    const error = new Error("Загрузите корректное изображение PNG, JPG или WebP.");
-    error.status = 400;
-    throw error;
-  }
-
-  const extension = SUPPORTED_FORMATS.get(String(metadata.format || "").toLowerCase());
-  if (!extension) {
-    const error = new Error("Поддерживаются только PNG, JPG и WebP.");
-    error.status = 400;
-    throw error;
+    throw Object.assign(new Error("Загрузите обычное изображение PNG, JPG или WebP размером до 25 мегапикселей."), { status: 400 });
   }
 
   await ensureEventCardDir();
-  const nonce = (typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : crypto.randomBytes(16).toString("hex")).replace(/-/g, "").slice(0, 16);
-  const safeSide = String(side || "front").replace(/[^a-z0-9_-]/gi, "").toLowerCase() || "front";
-  const fileName = `event_card_${safeSide}_${Date.now().toString(36)}_${nonce}.${extension}`;
-  await fs.writeFile(path.join(EVENT_CARD_DIR, fileName), buffer);
-  return buildPublicPath(fileName);
-}
-
-async function deleteEventCardImage(publicPath) {
-  const diskPath = getDiskPathFromPublicPath(publicPath);
-  if (!diskPath) return;
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const fileName = `event_card_v2_${side === "front" ? "front" : "back"}_${nonce}.webp`;
+  const url = buildPublicPath(fileName);
   try {
-    await fs.unlink(diskPath);
+    if (preview) await fs.writeFile(getDiskPathFromPublicPath(thumbnailPath(url)), preview);
+    await fs.writeFile(path.join(EVENT_CARD_DIR, fileName), image);
+    return url;
   } catch (error) {
-    if (error.code !== "ENOENT") throw error;
+    await deleteEventCardImage(url).catch(() => {});
+    throw error;
   }
 }
 
-async function listEventCardReleases({ limit = 50 } = {}) {
-  const take = Math.max(1, Math.min(100, Number(limit || 50)));
+async function deleteEventCardImage(publicPath) {
+  const paths = [publicPath, thumbnailPath(publicPath)].map(getDiskPathFromPublicPath).filter(Boolean);
+  await Promise.all(paths.map(async (diskPath) => {
+    try {
+      await fs.unlink(diskPath);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }));
+}
+
+async function listEventCardReleases({ limit = 50, offset = 0 } = {}) {
+  const take = Math.max(1, Math.min(101, Math.trunc(Number(limit)) || 50));
+  const skip = Math.max(0, Math.trunc(Number(offset)) || 0);
   try {
     const rows = await prisma.$queryRaw`
       SELECT id, title, description,
@@ -99,8 +106,8 @@ async function listEventCardReleases({ limit = 50 } = {}) {
              image_back_url AS "imageBackUrl",
              created_at AS "createdAt"
       FROM unqx_event_card_releases
-      ORDER BY created_at DESC
-      LIMIT ${take}
+      ORDER BY created_at DESC, id DESC
+      LIMIT ${take} OFFSET ${skip}
     `;
     return (Array.isArray(rows) ? rows : []).map(mapEventCardRelease).filter(Boolean);
   } catch (error) {
@@ -109,11 +116,29 @@ async function listEventCardReleases({ limit = 50 } = {}) {
   }
 }
 
+async function getEventCardRelease(id) {
+  if (!id || id.length > 64) return null;
+  try {
+    const [row] = await prisma.$queryRaw`
+      SELECT id, title, description,
+             image_front_url AS "imageFrontUrl",
+             image_back_url AS "imageBackUrl",
+             created_at AS "createdAt"
+      FROM unqx_event_card_releases
+      WHERE id = ${id}
+    `;
+    return mapEventCardRelease(row);
+  } catch (error) {
+    if (isEventCardStorageMissing(error)) return null;
+    throw error;
+  }
+}
+
 async function createEventCardRelease({ title, description, imageFrontUrl, imageBackUrl }) {
   const normalizedTitle = String(title || "").trim();
   const normalizedDescription = String(description || "").trim();
   if (!normalizedTitle || !imageFrontUrl || !imageBackUrl) {
-    const error = new Error("Укажите заголовок и загрузите две стороны карты.");
+    const error = new Error("Укажите номер или название и загрузите две стороны карты.");
     error.status = 400;
     throw error;
   }
@@ -157,6 +182,7 @@ module.exports = {
   createEventCardRelease,
   deleteEventCardImage,
   deleteEventCardRelease,
+  getEventCardRelease,
   isEventCardStorageMissing,
   listEventCardReleases,
   saveEventCardImage,

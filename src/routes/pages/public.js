@@ -281,6 +281,9 @@ const legalDocs = {
 };
 
 const { getOfficialUnqClientConfig, isOfficialUnqSlugWithPrefixes } = require("../../services/official-unq-config");
+const { getEventCardRelease, listEventCardReleases } = require("../../services/event-card-releases");
+
+const PUBLIC_CARDS_PAGE_SIZE = 12;
 
 router.use(
   asyncHandler(async (_req, res, next) => {
@@ -1593,9 +1596,30 @@ router.get(
   }),
 );
 
-router.get("/cards", (_req, res) => {
-  res.render("public/cards-showcase", { title: "Карты | UNQX", noindex: true });
-});
+router.get("/cards", asyncHandler(async (req, res) => {
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const rows = await listEventCardReleases({
+    limit: PUBLIC_CARDS_PAGE_SIZE + 1,
+    offset: (page - 1) * PUBLIC_CARDS_PAGE_SIZE,
+  });
+  if (page > 1 && !rows.length) return res.redirect("/cards");
+  const cards = rows.slice(0, PUBLIC_CARDS_PAGE_SIZE);
+  const selected = cards.length ? null : {
+    title: "NFC-карта UNQX",
+    imageFrontUrl: "/images/nfc-cards/vvv051-front.webp",
+    imageBackUrl: "/images/nfc-cards/vvv051-back.webp",
+  };
+  res.render("public/cards-showcase", {
+    title: "Карты | UNQX", noindex: true, cards, selected, page, hasMore: rows.length > cards.length,
+  });
+}));
+
+router.get("/cards/:id", asyncHandler(async (req, res) => {
+  const selected = await getEventCardRelease(req.params.id);
+  if (!selected) return res.status(404).render("public/not-found", { title: "Карта не найдена" });
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  res.render("public/cards-showcase", { title: selected.title + " | UNQX", noindex: true, selected, page });
+}));
 
 router.get(
   "/posts",

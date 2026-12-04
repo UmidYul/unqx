@@ -203,6 +203,23 @@ section[id^="tab-"].hidden {
   gap: 14px;
 }
 
+.admin-event-card-list-item {
+  display: grid;
+  grid-template-columns: clamp(56px, 18vw, 116px) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-event-card-list-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 384 / 241;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 .admin-event-card-submit {
   min-height: 44px;
   border: 2px solid #000000 !important;
@@ -218,21 +235,6 @@ section[id^="tab-"].hidden {
 .admin-event-card-submit:active {
   transform: translate(2px, 2px);
   box-shadow: 0 0 0 #000000;
-}
-
-.admin-event-card-preview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.admin-event-card-preview-grid img {
-  width: 100%;
-  aspect-ratio: 4444 / 2793;
-  border: 2px solid #000000 !important;
-  border-radius: 14px;
-  object-fit: cover;
 }
 
 @media (min-width: 760px) {
