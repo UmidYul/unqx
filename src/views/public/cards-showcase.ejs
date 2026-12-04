@@ -15,10 +15,11 @@
   <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
   <main class="cards-showcase-main">
     <% if (card?.id) { %><a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>">← Все карты</a><% } %>
-    <h1><%= card ? card.title : "Карты UNQX" %></h1>
+    <h1>Карты</h1>
     <% if (card) { %>
       <% if (card.description) { %><p class="cards-description"><%= card.description %></p><% } %>
       <figure class="cards-viewer" data-cards-viewer>
+        <img class="cards-watermark" src="/brand/logojjs.svg" width="360" height="144" alt="" draggable="false">
         <button type="button" class="cards-touch-area" aria-label="Перевернуть NFC-карту" aria-describedby="cards-rotation-hint" disabled>
           <span class="cards-object">
             <img class="cards-face cards-front" src="<%= card.imageFrontUrl %>" width="1440" height="905" alt="" draggable="false" fetchpriority="high">

@@ -115,8 +115,21 @@
   pointer-events: none;
 }
 
+.cards-watermark {
+  position: absolute;
+  inset: 0 0 34px;
+  width: min(84%, 580px);
+  height: auto;
+  margin: auto;
+  opacity: .09;
+  pointer-events: none;
+}
+
+html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
+
 .cards-touch-area {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: min(100%, 740px);
@@ -136,7 +149,7 @@
 .cards-touch-area:focus-visible { outline: 2px solid var(--site-accent); outline-offset: -4px; }
 
 .cards-object {
-  --thickness: clamp(4px, .9vw, 8px);
+  --thickness: clamp(2.8px, .63vw, 5.6px);
   position: relative;
   width: 70%;
   aspect-ratio: 4444 / 2793;

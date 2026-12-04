@@ -1605,7 +1605,6 @@ router.get("/cards", asyncHandler(async (req, res) => {
   if (page > 1 && !rows.length) return res.redirect("/cards");
   const cards = rows.slice(0, PUBLIC_CARDS_PAGE_SIZE);
   const selected = cards.length ? null : {
-    title: "NFC-карта UNQX",
     imageFrontUrl: "/images/nfc-cards/vvv051-front.webp",
     imageBackUrl: "/images/nfc-cards/vvv051-back.webp",
   };
