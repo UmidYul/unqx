@@ -188,6 +188,7 @@
   document.body.appendChild(followDialogPortal);
 
   let followDialogRequest = null;
+  let followDialogEntryType = "following";
 
   function getCsrfToken() {
     return csrfMeta instanceof HTMLMetaElement ? String(csrfMeta.getAttribute("content") || "") : "";
@@ -326,8 +327,10 @@
 
   function syncFollowDialogPortal(root) {
     const previousDialog = followDialogPortal.querySelector("[data-follows-dialog]:not([hidden])");
-    const scrollTop = previousDialog?.querySelector(".unq-follow-dialog-body")?.scrollTop || 0;
+    const sameList = previousDialog?.dataset.followType === state.followDialog.type;
+    const scrollTop = sameList ? previousDialog.querySelector(".unq-follow-dialog-body")?.scrollTop || 0 : 0;
     const shouldFocusDialog = state.followDialog.open && (!previousDialog || previousDialog.contains(document.activeElement));
+    const focusedControl = document.activeElement;
 
     if (root instanceof HTMLElement) {
       const themeKey = String(root.getAttribute("data-card-theme") || "").trim();
@@ -357,7 +360,10 @@
     }
 
     if (shouldFocusDialog) {
-      nextDialog.querySelector(".unq-follow-dialog-card")?.focus({ preventScroll: true });
+      const tab = focusedControl?.hasAttribute("data-follow-tab")
+        ? nextDialog.querySelector(`[data-follow-tab="${state.followDialog.type}"]`)
+        : null;
+      (tab || nextDialog.querySelector(".unq-follow-dialog-card"))?.focus({ preventScroll: true });
     }
   }
 
@@ -952,10 +958,11 @@
   }
 
   function openFollowDialog(type) {
+    followDialogEntryType = type === "followers" ? "followers" : "following";
     state.followDialog = {
       ...state.followDialog,
       open: true,
-      type: type === "followers" ? "followers" : "following",
+      type: followDialogEntryType,
       error: "",
     };
     void loadFollowDialog();
@@ -963,7 +970,6 @@
 
   function closeFollowDialog() {
     followDialogRequest?.abort();
-    const type = state.followDialog.type;
     state.followDialog = {
       ...state.followDialog,
       open: false,
@@ -971,7 +977,7 @@
       error: "",
     };
     renderCard();
-    host.querySelector(`[data-follow-open="${type}"]`)?.focus({ preventScroll: true });
+    host.querySelector(`[data-follow-open="${followDialogEntryType}"]`)?.focus({ preventScroll: true });
   }
 
   async function requestJson(url, options = {}, allowRetry = true) {
@@ -1460,6 +1466,16 @@
     if (followCloseButton instanceof HTMLElement) {
       event.preventDefault();
       closeFollowDialog();
+      return;
+    }
+
+    const followTab = target.closest("[data-follow-tab]");
+    if (followTab instanceof HTMLButtonElement) {
+      const type = followTab.dataset.followTab === "followers" ? "followers" : "following";
+      if (type !== state.followDialog.type) {
+        state.followDialog.type = type;
+        void loadFollowDialog();
+      }
       return;
     }
 

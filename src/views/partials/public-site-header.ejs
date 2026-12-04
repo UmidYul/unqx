@@ -8,6 +8,7 @@
   ];
   const showLeaderboard = typeof leaderboardEnabled === "undefined" || leaderboardEnabled;
   const headerReturnPath = typeof navReturnTo === "string" ? navReturnTo : headerLinks.find(link => link.route === activeRoute).href;
+  const headerLoginHref = `/login?next=${encodeURIComponent(headerReturnPath)}`;
 %>
 <header class="public-site-header">
   <div class="public-site-inner">
@@ -24,8 +25,9 @@
       <% if (headerUser?.userId) { %>
         <a href="/profile" aria-label="Мой профиль"><img src="<%= headerAvatar %>" alt="" class="public-site-avatar" width="31" height="31"></a>
       <% } else { %>
-        <a href="/login?next=<%= encodeURIComponent(headerReturnPath) %>" class="public-site-sign-in">Войти</a>
+        <a href="<%= headerLoginHref %>" class="public-site-sign-in">Войти</a>
       <% } %>
     </div>
   </div>
+  <%- include('./public-mobile-header', { activeRoute, showLeaderboard, loggedIn: Boolean(headerUser?.userId), avatar: headerAvatar, loginHref: headerLoginHref }) %>
 </header>

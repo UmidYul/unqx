@@ -7,7 +7,7 @@ async function openCard(page, search, card = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/card.ejs"), {
     title: "Визитка UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test",
     baseUrl: origin, canonicalUrl: origin + "/ABC123", publicSettings: {},
-    card: { slug: "ABC123", name: "UNQX", buttons: [], ...card },
+    card: { slug: "ABC123", name: "UNQX", wallAuthorLabel: "@resident", buttons: [], ...card },
   });
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
@@ -62,7 +62,8 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes
       await expect(rows).toHaveCount(2);
       expect(await dialog.boundingBox()).toEqual({ x: 0, y: 0, width: 320, height: 720 });
       await expect(dialog.getByText("UNQX", { exact: true })).toHaveCount(0);
-      const close = dialog.getByRole("button", { name: "Закрыть", exact: true });
+      await expect(dialog.getByRole("heading", { name: "@resident" })).toBeVisible();
+      const close = dialog.getByRole("button", { name: "Назад", exact: true });
       await expect(close).toHaveCSS("border-top-width", "0px");
       await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await expect(close.locator("svg")).toHaveCSS("width", "28px");
@@ -93,9 +94,8 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes
   });
 }
 
-test("keeps the full-screen list stable while loading, closing and adding results", async ({ page }) => {
+test("switches full-screen lists with a delayed loader and keeps the header fixed during paging", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await openCard(page, (route) => route.fulfill({ json: { items: [] } }));
   const pending = new Map();
   await page.route("**/api/cards/ABC123/follows?*", (route) => new Promise((done) => {
@@ -112,13 +112,13 @@ test("keeps the full-screen list stable while loading, closing and adding result
   await expect(followers.locator(".unq-follow-dialog-body")).toHaveAttribute("aria-busy", "true");
   await expect(followers.locator(".unq-follow-dialog-empty")).toHaveCount(0);
   await expect(page.locator("#public-card-layout")).toHaveAttribute("inert", "");
-  await page.keyboard.press("Escape");
-  await expect(followers).toBeHidden();
-  await expect(page.locator("#public-card-layout")).not.toHaveAttribute("inert", "");
+  await expect(followers.locator(".unq-follow-loader")).toBeVisible();
+  await expect(followers.locator(".unq-follow-loader span").first()).toHaveCSS("animation-name", "unq-follow-loader-bounce");
 
-  await page.locator('[data-follow-open="following"]').click();
+  await followers.getByRole("button", { name: /Подписки/ }).click();
   const following = page.getByRole("dialog", { name: "Подписки" });
   const body = following.locator(".unq-follow-dialog-body");
+  await expect(following.getByRole("button", { name: /Подписки/ })).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => pending.has("following:1")).toBe(true);
   await pending.get("followers:1")([{ name: "Устаревший ответ", primarySlug: "OLD123" }]);
   const items = Array.from({ length: 20 }, (_, index) => ({
@@ -126,20 +126,27 @@ test("keeps the full-screen list stable while loading, closing and adding result
   }));
   await pending.get("following:1")(items, true);
   await expect(following.getByRole("article")).toHaveCount(20);
+  await expect(following.locator(".unq-follow-loader")).toHaveCount(0);
   await expect(followers).toBeHidden();
   expect(await body.evaluate((element) => element.scrollTop)).toBe(0);
 
+  const heading = following.getByRole("heading", { name: "@resident" });
+  const pinnedTop = (await heading.boundingBox()).y;
   await following.getByRole("button", { name: "Показать ещё" }).click();
   await expect.poll(() => pending.has("following:2")).toBe(true);
   await expect(following.getByRole("article")).toHaveCount(20);
   await expect(following.getByRole("button", { name: "Показать ещё" })).toBeDisabled();
   const scrollTop = await body.evaluate((element) => element.scrollTop);
   expect(scrollTop).toBeGreaterThan(0);
+  expect((await heading.boundingBox()).y).toBe(pinnedTop);
   await pending.get("following:2")([{ name: "Новый резидент", primarySlug: "NEW001" }]);
   await expect(following.getByRole("article")).toHaveCount(21);
   expect(await body.evaluate((element) => element.scrollTop)).toBe(scrollTop);
   await page.setViewportSize({ width: 1280, height: 900 });
   expect(await following.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 900 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-follow-open="followers"]')).toBeFocused();
+  await expect(page.locator("#public-card-layout")).not.toHaveAttribute("inert", "");
 });
 
 test("starts lookup immediately on the sixth character and does not duplicate it on submit", async ({ page }) => {

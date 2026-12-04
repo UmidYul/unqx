@@ -5824,15 +5824,23 @@
           <div>© ${esc(viewsLabel)}</div>
           <div>${footBrandingLabel}</div>
         </div>
-        <div class="unq-follow-dialog" data-follows-dialog ${followDialog.open ? "" : "hidden"}>
+        <div class="unq-follow-dialog" data-follows-dialog data-follow-type="${followDialog.type}" ${followDialog.open ? "" : "hidden"}>
           <div class="unq-follow-dialog-card" role="dialog" aria-modal="true" aria-label="${esc(followDialog.title)}" tabindex="-1">
             <div class="unq-follow-dialog-head">
-              <h3 class="unq-follow-dialog-title">${esc(followDialog.title)}</h3>
-              <button type="button" class="unq-follow-dialog-close" data-follow-close aria-label="Закрыть">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                  <path d="m4 4 16 16M20 4 4 20" />
-                </svg>
-              </button>
+              <div class="unq-follow-dialog-heading">
+                <button type="button" class="unq-follow-dialog-close" data-follow-close aria-label="Назад">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 5-7 7 7 7" />
+                  </svg>
+                </button>
+                <h3 class="unq-follow-dialog-title">${esc(card.wallAuthorLabel)}</h3>
+              </div>
+              <div class="unq-follow-dialog-tabs" role="group" aria-label="Списки профиля">
+                ${[["followers", "Подписчики"], ["following", "Подписки"]].map(([type, label]) => `
+                  <button type="button" data-follow-tab="${type}" aria-pressed="${type === followDialog.type}">
+                    ${followSummary.counts[type].toLocaleString("ru-RU")} ${label}
+                  </button>`).join("")}
+              </div>
             </div>
             <div class="unq-follow-dialog-body" aria-busy="${followDialog.loading}">
               <div class="unq-follow-dialog-content">
@@ -5880,7 +5888,9 @@
                         `;
                       }).join("")}
                     </div>`
-                  : followDialog.loading || followDialog.error ? "" : '<p class="unq-follow-dialog-empty">Список пока пуст.</p>'}
+                  : followDialog.loading
+                    ? '<div class="unq-follow-loader" role="status" aria-label="Загружаем список"><span></span><span></span><span></span></div>'
+                    : followDialog.error ? "" : '<p class="unq-follow-dialog-empty">Список пока пуст.</p>'}
                 ${followDialog.pagination.hasMore
                   ? `<div class="unq-follow-dialog-foot"><button type="button" class="unq-follow-dialog-more" data-follow-load-more${followDialog.loading ? " disabled" : ""}>Показать ещё</button></div>`
                   : ""}

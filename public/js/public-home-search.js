@@ -56,7 +56,6 @@ let slugPricingConfig = { ...DEFAULT_HOME_SLUG_PRICING };
 
   const authApi = initTelegramAuth(pageNode);
   const orderApi = initOrderModalBridge();
-  initMobileMenu();
   initHeroSlugOccupancy();
   initSlugAvailability(orderApi);
   initSlugCalculator(orderApi);
@@ -1432,39 +1431,6 @@ function initTelegramAuth(pageNode) {
     },
     refreshUser,
   };
-}
-
-function initMobileMenu() {
-  const toggle = document.querySelector("[data-menu-toggle]");
-  const menu = document.querySelector("[data-mobile-menu]");
-  const openIcon = document.querySelector("[data-menu-open-icon]");
-  const closeIcon = document.querySelector("[data-menu-close-icon]");
-
-  if (!(toggle instanceof HTMLButtonElement) || !(menu instanceof HTMLElement)) {
-    return;
-  }
-
-  function setOpen(nextOpen) {
-    menu.classList.toggle("hidden", !nextOpen);
-    toggle.setAttribute("aria-expanded", String(nextOpen));
-    if (openIcon instanceof HTMLElement) {
-      openIcon.classList.toggle("hidden", nextOpen);
-    }
-    if (closeIcon instanceof HTMLElement) {
-      closeIcon.classList.toggle("hidden", !nextOpen);
-    }
-  }
-
-  toggle.addEventListener("click", () => {
-    const isOpen = toggle.getAttribute("aria-expanded") === "true";
-    setOpen(!isOpen);
-  });
-
-  menu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      setOpen(false);
-    });
-  });
 }
 
 function initHeroSlugOccupancy() {

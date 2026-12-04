@@ -181,13 +181,13 @@
 
   <head>
     <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/home-refresh.css'],
-      image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd, seasonalSnow: true }) %>
+      image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd, seasonalSnow: true, publicMobileHeader: true }) %>
   </head>
 
   <body class="unqx-home antialiased">
     <main class="relative min-h-screen overflow-hidden" data-page="public-home">
       <div class="relative z-10">
-        <nav
+        <header
           class="site-header fixed left-0 right-0 top-0 z-50 border-b border-neutral-200 bg-white/80 backdrop-blur-md">
           <div class="site-header-inner mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
             <div class="site-header-brand-row">
@@ -245,49 +245,10 @@
               </svg>
             </a>
 
-            <div class="site-appearance-mobile-actions md:hidden">
-              <span data-site-appearance-slot></span>
-              <button type="button" class="site-header-mobile-toggle text-neutral-900 md:hidden" data-menu-toggle
-                aria-expanded="false" aria-controls="mobile-menu" aria-label="Открыть меню">
-                <svg data-menu-open-icon class="icon-stroke h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 6h16M4 12h16M4 18h16"></path>
-                </svg>
-                <svg data-menu-close-icon class="icon-stroke hidden h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="m6 6 12 12M18 6 6 18"></path>
-                </svg>
-              </button>
-            </div>
           </div>
-
-          <div id="mobile-menu"
-            class="site-mobile-menu hidden bg-white px-6 pb-6 pt-4 md:hidden"
-            data-mobile-menu>
-            <div class="flex flex-col gap-4">
-              <a href="/directory" class="site-mobile-link text-sm text-neutral-500">Резиденты</a>
-              <% if (leaderboardEnabled) { %><a href="/leaderboard"
-                  class="site-mobile-link whitespace-nowrap text-sm text-neutral-500">UNQ&nbsp;ELITE</a>
-                <% } %>
-                  <a href="/posts" class="site-mobile-link text-sm text-neutral-500">Посты</a>
-                  <div id="home-auth-nav-mobile" class="site-mobile-actions">
-                    <a href="/login" data-auth-login
-                      class="site-header-login inline-flex min-h-11 items-center justify-center rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 <%= hasAuthSession ? 'hidden' : '' %>">Войти</a>
-                    <a href="/profile" data-auth-profile
-                      class="site-header-profile <%= hasAuthSession ? 'inline-flex' : 'hidden' %> h-9 w-9 items-center justify-center rounded-full border border-neutral-300 text-neutral-700 transition hover:bg-neutral-100"
-                      aria-label="Мой профиль">
-                      <img data-auth-avatar src="<%= authNavPhotoUrl %>" alt="avatar"
-                        class="h-7 w-7 rounded-full border border-neutral-200 bg-white object-cover" />
-                    </a>
-                    <a href="#" data-order-link
-                      class="site-header-cta flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white">
-                      Занять UNQ
-                      <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M5 12h14M13 5l7 7-7 7"></path>
-                      </svg>
-                    </a>
-                  </div>
-            </div>
-          </div>
-        </nav>
+          <%- include('../partials/public-mobile-header', { activeRoute: "home", showLeaderboard: leaderboardEnabled, loggedIn: hasAuthSession,
+            avatar: authNavPhotoUrl, loginHref: "/login", partner: headerCollaborationList[0] }) %>
+        </header>
 
         <%
           const flashSaleTitle = activeFlashSale ? (String(activeFlashSale.title || "").trim() || "Flash Sale") : "";

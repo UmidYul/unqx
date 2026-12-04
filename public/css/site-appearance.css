@@ -47,10 +47,6 @@ html[data-site-appearance="dark"] {
 
 [data-site-appearance-slot] { display: inline-flex; align-items: center; flex: none; }
 [data-site-appearance-slot]:empty { display: none; }
-.site-appearance-mobile-actions { align-items: center; gap: 6px; }
-@media (max-width: 767px) {
-  .site-appearance-mobile-actions { display: flex; }
-}
 
 .site-appearance-floating {
   position: fixed;
@@ -291,8 +287,7 @@ html[data-site-appearance="dark"] .unqx-home .site-header {
   background-color: var(--site-header-bg);
   box-shadow: inset 0 1px #ffffff0e;
 }
-html[data-site-appearance="dark"] .unqx-home :is(.site-header-login,.site-header-profile,.site-mobile-menu) { background: var(--site-panel); color: var(--site-ink); }
-html[data-site-appearance="dark"] .unqx-home .site-header-mobile-toggle { color: var(--site-ink); }
+html[data-site-appearance="dark"] .unqx-home :is(.site-header-login,.site-header-profile) { background: var(--site-panel); color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home :is(#hero-check > div,#calc-letters,#calc-digits):focus-within { box-shadow: 0 0 0 3px #7dafff45 !important; }
 html[data-site-appearance="dark"] .unqx-home :is(#home-slug-input,#calc-letters,#calc-digits)::placeholder { color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home #home-slug-primary-action { background: var(--site-primary) !important; border-color: var(--site-field-line) !important; }

@@ -113,6 +113,7 @@
     })(),
     avatarUrl: pageCardRaw.avatarUrl || null,
     name: pageCardRaw.name || "Unknown",
+    wallAuthorLabel: typeof pageCardRaw.wallAuthorLabel === "string" ? pageCardRaw.wallAuthorLabel : "",
     role: typeof pageCardRaw.role === "string" ? pageCardRaw.role.trim() : "",
     onlineStatus: (() => {
     const status = pageCardRaw.onlineStatus && typeof pageCardRaw.onlineStatus === "object" ? pageCardRaw.onlineStatus : null;

@@ -37,10 +37,12 @@ body.unqx-home { background: var(--unq-paper); }
   color: var(--unq-ink);
   border-radius: 999px;
 }
-[data-page="public-home"] .site-mobile-menu { background: #fbfcfe; }
-[data-page="public-home"] .site-mobile-link { color: var(--unq-secondary); }
 [data-page="public-home"] .site-header .site-appearance-trigger { border: 0; }
-[data-page="public-home"] .site-header-mobile-toggle { color: #384252; }
+@media (max-width: 767px) {
+  [data-page="public-home"] { --site-header-height: var(--public-mobile-header-height); }
+  [data-page="public-home"] .site-header { min-height: 0; padding: 0; border: 0; }
+  [data-page="public-home"] .site-header-inner { display: none; }
+}
 [data-page="public-home"] :is(.site-header-cta,#home-slug-check,#home-slug-primary-action,#calc-reserve-link) {
   color: white !important;
   border-radius: 999px !important;

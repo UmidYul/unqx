@@ -1,0 +1,42 @@
+<%
+  const mobileLinks = [
+    { route: "directory", href: "/directory", label: "Резиденты" },
+    { route: "leaderboard", href: "/leaderboard", label: "UNQ ELITE" },
+    { route: "posts", href: "/posts", label: "Посты" },
+  ];
+  const mobileIsHome = activeRoute === "home";
+  const mobilePartner = typeof partner !== "undefined" ? partner : null;
+%>
+<div class="public-mobile-header" data-public-mobile-header>
+  <div class="public-mobile-bar">
+    <a href="/" class="public-mobile-logo" aria-label="Главная UNQX">
+      <img src="/brand/logojjs.svg" alt="UNQX" width="68" height="28" />
+    </a>
+    <div class="public-mobile-controls">
+      <span data-site-appearance-slot></span>
+      <button type="button" class="public-mobile-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="Открыть меню">
+        <svg class="public-mobile-menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        <svg class="public-mobile-close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+  </div>
+  <nav id="mobile-menu" class="public-mobile-menu" data-mobile-menu aria-label="Навигация UNQX" hidden>
+    <% for (const link of mobileLinks) { %>
+      <% if (link.route !== "leaderboard" || showLeaderboard) { %>
+        <a href="<%= link.href %>" class="site-mobile-link"<% if (link.route === activeRoute) { %> aria-current="page"<% } %>><%= link.label %></a>
+      <% } %>
+    <% } %>
+    <% if (mobilePartner) { %>
+      <a href="<%= mobilePartner.targetUrl %>" class="public-mobile-partner" target="_blank" rel="noopener noreferrer" aria-label="Открыть сайт партнёра">
+        <img src="<%= mobilePartner.imageUrl %>" alt="Партнёр UNQX" loading="lazy" />
+      </a>
+    <% } %>
+    <div class="public-mobile-account">
+      <a href="<%= loginHref %>" data-auth-login class="public-mobile-account-link<%= loggedIn ? ' hidden' : '' %>">Войти</a>
+      <a href="/profile" data-auth-profile class="public-mobile-account-link<%= loggedIn ? '' : ' hidden' %>">
+        <img src="<%= avatar %>" data-auth-avatar alt="" width="22" height="22" /> Мой профиль
+      </a>
+      <a href="<%= mobileIsHome ? '#calculator' : '/#calculator' %>" class="public-mobile-reserve"<% if (mobileIsHome) { %> data-order-link<% } %>>Занять UNQ</a>
+    </div>
+  </nav>
+</div>

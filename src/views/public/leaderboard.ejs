@@ -15,7 +15,7 @@
     %>
     <%- include('../partials/head', { title: title || 'Топ визиток недели · UNQX' , description: description
       || 'Топ визиток UNQX' , image: typeof image==='string' ? image : undefined, styles: ['/css/public-card.css', '/css/public-refresh.css'],
-      jsonLd: leaderboardJsonLd, seasonalSnow: true }) %>
+      jsonLd: leaderboardJsonLd, seasonalSnow: true, publicMobileHeader: true }) %>
 </head>
 
 <body data-route="leaderboard" class="public-refresh antialiased bg-neutral-50" data-page="leaderboard" data-period="<%= period %>" data-type="<%= type %>">

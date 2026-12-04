@@ -91,6 +91,10 @@
 <% if (!pageBrowserTheme) { %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/site-appearance.css') %>" />
 <% } %>
+<% if (typeof publicMobileHeader !== "undefined" && publicMobileHeader) { %>
+<link rel="stylesheet" href="<%= withAssetVersion('/css/public-mobile-header.css') %>" />
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/public-mobile-header.js') %>" defer></script>
+<% } %>
 <% if (typeof seasonalSnow !== "undefined" && seasonalSnow) { %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/site-snow.css') %>" />
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-snow.js') %>" defer></script>

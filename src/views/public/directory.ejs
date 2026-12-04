@@ -14,7 +14,7 @@
 
   <head>
     <%- include('../partials/head', { styles: ['/css/public-refresh.css'], title: title || "UNQ Directory" , description: description || "Каталог UNQX" ,
-      image: typeof image==='string' ? image : undefined, noindex: false, jsonLd, seasonalSnow: true }) %>
+      image: typeof image==='string' ? image : undefined, noindex: false, jsonLd, seasonalSnow: true, publicMobileHeader: true }) %>
   </head>
 
   <body data-route="directory" class="public-refresh bg-neutral-50 antialiased">
