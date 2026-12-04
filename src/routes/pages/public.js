@@ -282,10 +282,9 @@ const legalDocs = {
 };
 
 const { getOfficialUnqClientConfig, isOfficialUnqSlugWithPrefixes } = require("../../services/official-unq-config");
-const { getEventCardRelease, listEventCardReleases } = require("../../services/event-card-releases");
+const { DEFAULT_EVENT_CARD_PRICE, getEventCardRelease, listEventCardReleases } = require("../../services/event-card-releases");
 
 const PUBLIC_CARDS_PAGE_SIZE = 12;
-const NFC_CARD_PRICE = 200_000;
 
 router.use(
   asyncHandler(async (_req, res, next) => {
@@ -1600,8 +1599,12 @@ router.get(
 
 async function getNfcCardPurchase(card) {
   const telegram = normalizeTelegramUsername(await getSetting("contact_support_telegram", "@unqx_uz"));
-  const price = NFC_CARD_PRICE.toLocaleString("ru-RU") + " сум";
-  const message = `Здравствуйте! Хочу купить NFC-карту «${card.title}».\nСтоимость карты: ${price}.`;
+  const price = (card.priceUzs ?? DEFAULT_EVENT_CARD_PRICE).toLocaleString("ru-RU") + " сум";
+  const message = [
+    `Здравствуйте! Хочу купить NFC-карту «${card.title}».`,
+    card.publicId && `ID карты: ${card.publicId}`,
+    `Стоимость карты: ${price}.`,
+  ].filter(Boolean).join("\n");
   return { price, href: `https://t.me/${telegram}?text=${encodeURIComponent(message)}` };
 }
 

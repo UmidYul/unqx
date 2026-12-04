@@ -135,10 +135,12 @@ const {
 } = require("../../services/advertisements");
 const {
   createEventCardRelease,
-  deleteEventCardImage,
   deleteEventCardRelease,
   listEventCardReleases,
+  normalizeEventCardFields,
+  removeEventCardImages,
   saveEventCardImage,
+  updateEventCardRelease,
 } = require("../../services/event-card-releases");
 const {
   createTrack,
@@ -2990,46 +2992,37 @@ router.get(
   }),
 );
 
-router.post(
-  "/event-cards",
-  eventCardUpload.fields([
-    { name: "frontImage", maxCount: 1 },
-    { name: "backImage", maxCount: 1 },
-  ]),
-  asyncHandler(async (req, res) => {
-    const title = String(req.body?.title || "").trim();
-    if (!title) return res.status(400).json({ error: "Введите номер UNQ или название карты." });
-    const frontFile = Array.isArray(req.files?.frontImage) ? req.files.frontImage[0] : null;
-    const backFile = Array.isArray(req.files?.backImage) ? req.files.backImage[0] : null;
-    if (!frontFile || !backFile || !ALLOWED_MIME.has(frontFile.mimetype) || !ALLOWED_MIME.has(backFile.mimetype)) {
-      res.status(400).json({ error: "Загрузите две картинки PNG, JPG или WebP.", code: "EVENT_CARD_IMAGES_REQUIRED" });
-      return;
-    }
+const eventCardImages = eventCardUpload.fields([
+  { name: "frontImage", maxCount: 1 },
+  { name: "backImage", maxCount: 1 },
+]);
+const saveEventCard = asyncHandler(async (req, res) => {
+  const id = req.params.id;
+  const front = req.files?.frontImage?.[0];
+  const back = req.files?.backImage?.[0];
+  if ((!id && (!front || !back)) || [front, back].some((file) => file && !ALLOWED_MIME.has(file.mimetype))) {
+    res.status(400).json({ error: "Загрузите изображения в формате PNG, JPG или WebP.", code: "EVENT_CARD_IMAGES_REQUIRED" });
+    return;
+  }
 
-    let imageFrontUrl = "";
-    let imageBackUrl = "";
-    try {
-      imageFrontUrl = await saveEventCardImage(frontFile.buffer, "front");
-      imageBackUrl = await saveEventCardImage(backFile.buffer, "back");
-      const item = await createEventCardRelease({
-        title,
-        description: req.body?.description,
-        imageFrontUrl,
-        imageBackUrl,
-      });
-      res.status(201).json({ ok: true, item });
-    } catch (error) {
-      await Promise.all([
-        imageFrontUrl ? deleteEventCardImage(imageFrontUrl) : Promise.resolve(),
-        imageBackUrl ? deleteEventCardImage(imageBackUrl) : Promise.resolve(),
-      ]);
-      const status = Number(error?.status || 500);
-      res.status(status >= 400 && status < 600 ? status : 500).json({
-        error: error?.message || "Не удалось опубликовать карту.",
-      });
-    }
-  }),
-);
+  const newImages = {};
+  let item;
+  try {
+    const fields = normalizeEventCardFields(req.body || {});
+    if (front) newImages.imageFrontUrl = await saveEventCardImage(front.buffer, "front");
+    if (back) newImages.imageBackUrl = await saveEventCardImage(back.buffer, "back");
+    const data = { ...fields, ...newImages };
+    item = id ? await updateEventCardRelease(id, data) : await createEventCardRelease(data);
+  } catch (error) {
+    await removeEventCardImages(Object.values(newImages));
+    if (error.status) return res.status(error.status).json({ error: error.message });
+    throw error;
+  }
+  res.status(id ? 200 : 201).json({ ok: true, item });
+});
+
+router.post("/event-cards", eventCardImages, saveEventCard);
+router.patch("/event-cards/:id", eventCardImages, saveEventCard);
 
 router.delete(
   "/event-cards/:id",

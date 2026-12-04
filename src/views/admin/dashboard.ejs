@@ -1955,7 +1955,7 @@
 
             <section id="tab-event-cards" class="<%= pageActiveTab === 'event-cards' ? '' : 'hidden' %> admin-event-cards-panel">
               <header class="admin-event-card-shell">
-                <h2>Добавить карту</h2>
+                <h2 id="event-card-form-title">Добавить карту</h2>
                 <p>Карта появится в <a class="underline" href="/cards">публичном каталоге</a>. PNG, JPG или WebP, до 20 МБ на сторону.</p>
               </header>
               <form id="event-card-create-form" class="admin-event-card-shell admin-event-card-form" enctype="multipart/form-data">
@@ -1963,6 +1963,16 @@
                   Номер UNQ или название
                   <input name="title" type="text" maxlength="220" placeholder="VVV051" required />
                 </label>
+                <div class="admin-event-card-upload-grid">
+                  <label>
+                    ID карты
+                    <input name="publicId" type="text" maxlength="40" placeholder="CARD-001" autocapitalize="characters" spellcheck="false" required />
+                  </label>
+                  <label>
+                    Цена в сумах
+                    <input name="priceUzs" type="text" inputmode="numeric" maxlength="16" placeholder="200 000" required />
+                  </label>
+                </div>
                 <label>
                   Описание (необязательно)
                   <textarea name="description" rows="2"></textarea>
@@ -1977,7 +1987,11 @@
                     <input name="backImage" type="file" accept="image/png,image/jpeg,image/webp" required />
                   </label>
                 </div>
-                <button type="submit" class="interactive-btn admin-event-card-submit">Опубликовать карту</button>
+                <small data-event-card-image-hint hidden>Загрузите новую сторону, если её нужно заменить.</small>
+                <div class="admin-event-card-actions">
+                  <button type="submit" class="interactive-btn admin-event-card-submit">Опубликовать карту</button>
+                  <button type="button" class="interactive-btn admin-event-card-cancel" data-act="event-card-edit-cancel" hidden>Отмена</button>
+                </div>
                 <p data-event-card-status role="status" hidden></p>
               </form>
               <div id="event-cards-admin-list" class="admin-event-cards-list"></div>

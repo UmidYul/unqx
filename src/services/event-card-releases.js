@@ -2,14 +2,78 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const sharp = require("sharp");
+const { Prisma } = require("@prisma/client");
 
 const { env } = require("../config/env");
-const { prisma } = require("../db/prisma");
+const { prisma, prismaPool } = require("../db/prisma");
+const migration = require("../../migrations/112_add_event_card_catalogue_fields");
 
 const EVENT_CARD_DIR = path.join(env.PUBLIC_DIR, "uploads", "event-cards");
 const SUPPORTED_FORMATS = new Set(["jpeg", "png", "webp"]);
 const CARD_IMAGE_SIZE = { width: 1440, height: 905 };
 const PREVIEW_IMAGE_SIZE = { width: 384, height: 241 };
+const DEFAULT_EVENT_CARD_PRICE = 200_000;
+const CARD_COLUMNS = Prisma.sql`
+  id, public_id AS "publicId", price_uzs AS "priceUzs", title, description,
+  image_front_url AS "imageFrontUrl", image_back_url AS "imageBackUrl", created_at AS "createdAt"
+`;
+const LEGACY_CARD_COLUMNS = Prisma.sql`
+  id, title, description, image_front_url AS "imageFrontUrl",
+  image_back_url AS "imageBackUrl", created_at AS "createdAt"
+`;
+let preparingStorage;
+
+async function prepareStorage() {
+  const check = "SELECT to_regclass('unqx_event_card_releases_public_id_uidx') IS NOT NULL AS ready";
+  if ((await prismaPool.query(check)).rows[0].ready) return;
+  const client = await prismaPool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SET LOCAL lock_timeout = '2s'");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["unqx_schema_migrations"]);
+    if (!(await client.query(check)).rows[0].ready) await migration.up(client);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+function ensureEventCardStorage() {
+  preparingStorage ||= prepareStorage().catch((error) => {
+    preparingStorage = null;
+    throw error;
+  });
+  return preparingStorage;
+}
+
+function cardError(message, status) {
+  return Object.assign(new Error(message), { status });
+}
+
+function normalizeEventCardFields({ title, description, publicId, priceUzs }) {
+  const name = String(title || "").trim();
+  const code = String(publicId || "").trim().toUpperCase();
+  const amount = String(priceUzs ?? "").replace(/\s/g, "");
+  if (!name || name.length > 220) throw cardError("Введите название или номер UNQ (до 220 символов).", 400);
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,39}$/.test(code)) {
+    throw cardError("Введите ID карты латиницей или цифрами. Можно использовать дефис и подчёркивание.", 400);
+  }
+  if (!/^\d{1,10}$/.test(amount) || Number(amount) < 1 || Number(amount) > 2_147_483_647) {
+    throw cardError("Введите цену в сумах целым положительным числом.", 400);
+  }
+  return { title: name, description: String(description || "").trim(), publicId: code, priceUzs: Number(amount) };
+}
+
+function normalizeEventCardWriteError(error) {
+  const databaseCode = error?.meta?.code || error?.meta?.driverAdapterError?.cause?.originalCode;
+  if (error?.code === "P2002" || databaseCode === "23505") {
+    return cardError("Этот ID уже используется другой картой.", 409);
+  }
+  return error;
+}
 
 function thumbnailPath(frontPath) {
   return /^\/uploads\/event-cards\/event_card_v2_front_[a-f0-9]{32}\.webp$/.test(frontPath)
@@ -17,7 +81,7 @@ function thumbnailPath(frontPath) {
 }
 
 function isEventCardStorageMissing(error) {
-  return error?.code === "P2021" || (error?.code === "P2010" && error.meta?.code === "42P01");
+  return error?.code === "42P01" || error?.code === "P2021" || (error?.code === "P2010" && error.meta?.code === "42P01");
 }
 
 function mapEventCardRelease(row) {
@@ -25,6 +89,8 @@ function mapEventCardRelease(row) {
   const imageFrontUrl = String(row.imageFrontUrl || row.image_front_url || "");
   return {
     id: String(row.id || ""),
+    publicId: row.publicId || null,
+    priceUzs: row.priceUzs ?? DEFAULT_EVENT_CARD_PRICE,
     title: String(row.title || ""),
     description: String(row.description || ""),
     imageFrontUrl,
@@ -32,6 +98,16 @@ function mapEventCardRelease(row) {
     thumbnailUrl: thumbnailPath(imageFrontUrl) || imageFrontUrl,
     createdAt: row.createdAt || row.created_at || null,
   };
+}
+
+async function getReadableColumns() {
+  try {
+    await ensureEventCardStorage();
+    return CARD_COLUMNS;
+  } catch (error) {
+    if (["42501", "55P03"].includes(error?.code)) return LEGACY_CARD_COLUMNS;
+    throw error;
+  }
 }
 
 async function ensureEventCardDir() {
@@ -100,11 +176,9 @@ async function listEventCardReleases({ limit = 50, offset = 0 } = {}) {
   const take = Math.max(1, Math.min(101, Math.trunc(Number(limit)) || 50));
   const skip = Math.max(0, Math.trunc(Number(offset)) || 0);
   try {
+    const columns = await getReadableColumns();
     const rows = await prisma.$queryRaw`
-      SELECT id, title, description,
-             image_front_url AS "imageFrontUrl",
-             image_back_url AS "imageBackUrl",
-             created_at AS "createdAt"
+      SELECT ${columns}
       FROM unqx_event_card_releases
       ORDER BY created_at DESC, id DESC
       LIMIT ${take} OFFSET ${skip}
@@ -119,11 +193,9 @@ async function listEventCardReleases({ limit = 50, offset = 0 } = {}) {
 async function getEventCardRelease(id) {
   if (!id || id.length > 64) return null;
   try {
+    const columns = await getReadableColumns();
     const [row] = await prisma.$queryRaw`
-      SELECT id, title, description,
-             image_front_url AS "imageFrontUrl",
-             image_back_url AS "imageBackUrl",
-             created_at AS "createdAt"
+      SELECT ${columns}
       FROM unqx_event_card_releases
       WHERE id = ${id}
     `;
@@ -134,56 +206,83 @@ async function getEventCardRelease(id) {
   }
 }
 
-async function createEventCardRelease({ title, description, imageFrontUrl, imageBackUrl }) {
-  const normalizedTitle = String(title || "").trim();
-  const normalizedDescription = String(description || "").trim();
-  if (!normalizedTitle || !imageFrontUrl || !imageBackUrl) {
-    const error = new Error("Укажите номер или название и загрузите две стороны карты.");
-    error.status = 400;
-    throw error;
-  }
-
-  const id = typeof crypto.randomUUID === "function"
-    ? crypto.randomUUID()
-    : crypto.randomBytes(16).toString("hex");
-  const rows = await prisma.$queryRaw`
-    INSERT INTO unqx_event_card_releases (id, title, description, image_front_url, image_back_url)
-    VALUES (${id}, ${normalizedTitle.slice(0, 220)}, ${normalizedDescription}, ${imageFrontUrl}, ${imageBackUrl})
-    RETURNING id, title, description,
-              image_front_url AS "imageFrontUrl",
-              image_back_url AS "imageBackUrl",
-              created_at AS "createdAt"
+async function createEventCardRelease({ title, description, publicId, priceUzs, imageFrontUrl, imageBackUrl }) {
+  await ensureEventCardStorage();
+  const id = crypto.randomUUID();
+  const [row] = await prisma.$queryRaw`
+    INSERT INTO unqx_event_card_releases (id, title, description, public_id, price_uzs, image_front_url, image_back_url)
+    VALUES (${id}, ${title}, ${description}, ${publicId}, ${priceUzs}, ${imageFrontUrl}, ${imageBackUrl})
+    ON CONFLICT (public_id) DO NOTHING
+    RETURNING ${CARD_COLUMNS}
   `;
-  return mapEventCardRelease(Array.isArray(rows) ? rows[0] : null);
+  if (!row) throw cardError("Этот ID уже используется другой картой.", 409);
+  return mapEventCardRelease(row);
+}
+
+async function updateEventCardRelease(id, { title, description, publicId, priceUzs, imageFrontUrl, imageBackUrl }) {
+  await ensureEventCardStorage();
+  try {
+    const { row, replacedImages } = await prisma.$transaction(async (tx) => {
+      const [before] = await tx.$queryRaw`
+        SELECT ${CARD_COLUMNS} FROM unqx_event_card_releases WHERE id = ${id} FOR UPDATE
+      `;
+      if (!before) throw cardError("Карта не найдена.", 404);
+      const [row] = await tx.$queryRaw`
+        UPDATE unqx_event_card_releases
+        SET title = ${title}, description = ${description}, public_id = ${publicId}, price_uzs = ${priceUzs},
+          image_front_url = ${imageFrontUrl || before.imageFrontUrl}, image_back_url = ${imageBackUrl || before.imageBackUrl}
+        WHERE id = ${id}
+        RETURNING ${CARD_COLUMNS}
+      `;
+      return {
+        row,
+        replacedImages: [
+          imageFrontUrl && before.imageFrontUrl,
+          imageBackUrl && before.imageBackUrl,
+        ].filter(Boolean),
+      };
+    });
+    await removeEventCardImages(replacedImages);
+    return mapEventCardRelease(row);
+  } catch (error) {
+    throw normalizeEventCardWriteError(error);
+  }
+}
+
+async function removeEventCardImages(paths) {
+  const results = await Promise.allSettled(paths.map(deleteEventCardImage));
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error("[event-cards] image cleanup failed", result.reason.code || result.reason.message);
+    }
+  }
 }
 
 async function deleteEventCardRelease(id) {
   const normalizedId = String(id || "").trim();
   if (!normalizedId) return null;
+  const columns = await getReadableColumns();
   const rows = await prisma.$queryRaw`
     DELETE FROM unqx_event_card_releases
     WHERE id = ${normalizedId}
-    RETURNING id, title, description,
-              image_front_url AS "imageFrontUrl",
-              image_back_url AS "imageBackUrl",
-              created_at AS "createdAt"
+    RETURNING ${columns}
   `;
   const item = mapEventCardRelease(Array.isArray(rows) ? rows[0] : null);
   if (item) {
-    await Promise.all([
-      deleteEventCardImage(item.imageFrontUrl),
-      deleteEventCardImage(item.imageBackUrl),
-    ]);
+    await removeEventCardImages([item.imageFrontUrl, item.imageBackUrl]);
   }
   return item;
 }
 
 module.exports = {
   createEventCardRelease,
-  deleteEventCardImage,
+  DEFAULT_EVENT_CARD_PRICE,
   deleteEventCardRelease,
   getEventCardRelease,
   isEventCardStorageMissing,
   listEventCardReleases,
+  normalizeEventCardFields,
+  removeEventCardImages,
   saveEventCardImage,
+  updateEventCardRelease,
 };

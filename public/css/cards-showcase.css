@@ -20,11 +20,13 @@
   overflow-wrap: anywhere;
 }
 
-.cards-description {
+.cards-id, .cards-description {
   margin: -4px 0 16px;
   color: var(--site-muted);
   overflow-wrap: anywhere;
 }
+
+.cards-id { font-size: 13px; }
 
 .cards-back-link {
   display: inline-flex;
@@ -49,15 +51,11 @@
   height: 100%;
   align-content: start;
   gap: 9px;
-  padding: 10px;
-  border: 1px solid var(--site-line);
-  border-radius: 14px;
-  background: var(--site-panel);
   color: var(--site-ink);
   overflow-wrap: anywhere;
 }
 
-.cards-catalogue a:hover { border-color: var(--site-accent); }
+.cards-catalogue a:hover { color: var(--site-accent); }
 .cards-catalogue strong {
   display: -webkit-box;
   overflow: hidden;
@@ -70,8 +68,7 @@
   height: auto;
   aspect-ratio: 384 / 241;
   object-fit: contain;
-  border-radius: 8px;
-  background: var(--site-control);
+  border-radius: clamp(8px, 1.3vw, 15px);
 }
 
 .cards-pages {
@@ -118,7 +115,7 @@
 .cards-watermark {
   position: absolute;
   inset: 0 0 34px;
-  width: min(84%, 580px);
+  width: min(62%, 440px);
   height: auto;
   margin: auto;
   opacity: .09;
@@ -192,11 +189,7 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
   justify-content: space-between;
   gap: 12px 16px;
   width: min(100%, 740px);
-  margin: 14px auto 0;
-  padding: clamp(14px, 2.2vw, 20px);
-  border: 1px solid var(--site-line);
-  border-radius: clamp(18px, 3vw, 24px);
-  background: var(--site-panel);
+  margin: 18px auto 0;
 }
 
 .cards-purchase-price {
@@ -226,7 +219,7 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
   padding: 8px 20px;
   border-radius: 100px;
   background: var(--site-accent);
-  color: var(--site-panel);
+  color: var(--site-canvas);
   font-size: 14px;
   font-weight: 650;
   text-decoration: none;

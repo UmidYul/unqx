@@ -220,6 +220,21 @@ section[id^="tab-"].hidden {
   border-radius: 8px;
 }
 
+.admin-event-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-event-card-actions .admin-event-card-submit { flex: 1 1 auto; }
+
+.admin-event-card-cancel {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--admin-line);
+  border-radius: 14px;
+}
+
 .admin-event-card-submit {
   min-height: 44px;
   border: 2px solid #000000 !important;

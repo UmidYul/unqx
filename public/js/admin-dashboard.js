@@ -4129,14 +4129,38 @@
         <div class="min-w-0">
           <p class="admin-event-card-kicker">${X(createdAt || "Опубликовано")}</p>
           <h2><a href="${href}">${X(title)}</a></h2>
+          <p>${item.publicId ? X(item.publicId) + " · " : ""}${X(Number(item.priceUzs ?? 200000).toLocaleString("ru-RU"))} сум</p>
           ${description ? `<p>${X(description)}</p>` : ""}
         </div>
-        <button type="button" data-act="event-card-delete" data-id="${X(id)}" class="interactive-btn min-h-10 rounded-xl border-2 border-black bg-white px-3 py-1.5 text-xs font-black text-red-700 shadow-[2px_2px_0_#000]">Удалить</button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-act="event-card-edit" data-id="${X(id)}" class="interactive-btn admin-event-card-cancel">Редактировать</button>
+          <button type="button" data-act="event-card-delete" data-id="${X(id)}" class="interactive-btn admin-event-card-cancel text-red-700">Удалить</button>
+        </div>
       </div>
     </article>`;
   }
 
   let eventCardsPage = 1;
+  let eventCardsItems = [];
+  const eventCardForm = document.getElementById("event-card-create-form");
+
+  function setEventCardForm(item) {
+    if (!(eventCardForm instanceof HTMLFormElement) || eventCardForm.getAttribute("aria-busy") === "true") return;
+    eventCardForm.reset();
+    eventCardForm.dataset.editing = item?.id || "";
+    eventCardForm.elements.namedItem("title").value = item?.title || "";
+    eventCardForm.elements.namedItem("publicId").value = item?.publicId || "";
+    eventCardForm.elements.namedItem("priceUzs").value = item?.priceUzs ?? "";
+    eventCardForm.elements.namedItem("description").value = item?.description || "";
+    eventCardForm.elements.namedItem("frontImage").required = !item;
+    eventCardForm.elements.namedItem("backImage").required = !item;
+    eventCardForm.querySelector("[data-event-card-image-hint]").hidden = !item;
+    eventCardForm.querySelector('[data-act="event-card-edit-cancel"]').hidden = !item;
+    eventCardForm.querySelector('button[type="submit"]').textContent = item ? "Сохранить изменения" : "Опубликовать карту";
+    eventCardForm.querySelector("[data-event-card-status]").hidden = true;
+    document.getElementById("event-card-form-title").textContent = item ? "Редактировать карту" : "Добавить карту";
+  }
+
   async function loadEventCards(page = 1) {
     const list = document.getElementById("event-cards-admin-list");
     if (!(list instanceof HTMLElement)) return;
@@ -4150,6 +4174,7 @@
     const items = Array.isArray(payload.items) ? payload.items : [];
     if (!items.length && page > 1) return loadEventCards(page - 1);
     eventCardsPage = page;
+    eventCardsItems = items;
     list.innerHTML = items.length
       ? items.map(renderEventCardRelease).join("")
       : '<div class="admin-event-card-shell text-sm font-semibold text-neutral-600">Публикаций карт пока нет.</div>';
@@ -5952,6 +5977,18 @@
       closeAllRowMenus();
       return;
     }
+    if (a === "event-card-edit") {
+      const item = eventCardsItems.find((card) => card.id === n.getAttribute("data-id"));
+      if (item) {
+        setEventCardForm(item);
+        eventCardForm.elements.namedItem("title").focus();
+      }
+      return;
+    }
+    if (a === "event-card-edit-cancel") {
+      setEventCardForm(null);
+      return;
+    }
     if (a === "event-card-page") {
       await loadEventCards(eventCardsPage + Number(n.getAttribute("data-direction")));
       return;
@@ -5967,6 +6004,7 @@
       if (!r.ok) {
         await showAlert(await E(r));
       } else {
+        if (eventCardForm?.dataset.editing === id) setEventCardForm(null);
         await loadEventCards(eventCardsPage);
       }
       closeAllRowMenus();
@@ -6189,40 +6227,29 @@
       homepageBannerFields.disabled = false;
     }
   });
-  document.getElementById("event-card-create-form")?.addEventListener("submit", async (e) => {
+  eventCardForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
     if (!(form instanceof HTMLFormElement) || form.getAttribute("aria-busy") === "true") return;
-    const title = getFormValue(form, "title", "").trim();
-    const frontInput = form.elements.namedItem("frontImage");
-    const backInput = form.elements.namedItem("backImage");
-    const allowedTypes = new Set(["image/png", "image/jpeg", "image/webp"]);
-    const frontFile = frontInput instanceof HTMLInputElement && frontInput.files ? frontInput.files[0] : null;
-    const backFile = backInput instanceof HTMLInputElement && backInput.files ? backInput.files[0] : null;
-    if (!title) {
-      await showAlert("Введите номер UNQ или название карты.");
-      return;
-    }
-    if (!frontFile || !backFile || !allowedTypes.has(frontFile.type) || !allowedTypes.has(backFile.type)) {
-      await showAlert("Загрузите две картинки PNG, JPG или WebP.");
-      return;
-    }
+    const editing = form.dataset.editing;
     const submit = form.querySelector('button[type="submit"]');
     const status = form.querySelector("[data-event-card-status]");
     form.setAttribute("aria-busy", "true");
     submit.disabled = true;
     status.hidden = false;
-    status.textContent = "Загружаем и сжимаем изображения…";
+    status.textContent = editing ? "Сохраняем изменения…" : "Загружаем и сжимаем изображения…";
     try {
-      const r = await fetch("/api/admin/event-cards", {
-        method: "POST",
+      const r = await fetch("/api/admin/event-cards" + (editing ? "/" + encodeURIComponent(editing) : ""), {
+        method: editing ? "PATCH" : "POST",
         headers: H(),
         body: new FormData(form),
       });
       if (!r.ok) throw new Error(await E(r));
-      form.reset();
-      status.textContent = "Карта опубликована.";
-      await loadEventCards().catch(() => {});
+      form.removeAttribute("aria-busy");
+      setEventCardForm(null);
+      status.hidden = false;
+      status.textContent = editing ? "Изменения сохранены." : "Карта опубликована.";
+      await loadEventCards(editing ? eventCardsPage : 1).catch(() => {});
     } catch (error) {
       status.textContent = error.message || "Не удалось опубликовать карту.";
     } finally {
