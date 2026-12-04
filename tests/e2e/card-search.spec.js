@@ -189,7 +189,30 @@ test("starts lookup immediately on the sixth character and does not duplicate it
   expect(calls).toEqual([1, 1]);
   const results = page.locator("#card-slug-search-results");
   await expect(results.getByRole("link", { name: /BBB001.*Резидент/ })).toHaveAttribute("href", "/BBB001");
+  await expect(results).not.toContainText("сум");
   await expect(results.getByRole("link", { name: /Купить/ })).toHaveCount(0);
+});
+
+test("opens existing profiles from copied links, Cyrillic lookalikes and numeric handles", async ({ page }) => {
+  await openCard(page, (route, slug) => route.fulfill({ json: { items: [{ slug, name: "Резидент" }] } }));
+  const input = page.getByRole("textbox", { name: "Поиск UNQ" });
+  const results = page.locator("#card-slug-search-results");
+  for (const [text, slug] of [
+    ["https://unqx.uz/bbb001?ref=foo", "BBB001"],
+    ["ВВВ 001", "BBB001"],
+    ["123456789012", "123456789012"],
+    ["7", "7"],
+  ]) {
+    const search = page.waitForRequest((request) => {
+      const url = new URL(request.url());
+      return url.pathname === "/api/cards/search" && url.searchParams.get("q") === slug
+        && url.searchParams.get("view") === "profile";
+    });
+    await input.fill(text);
+    if (text === "7") await input.press("Enter");
+    await search;
+    await expect(results.getByRole("link", { name: new RegExp(slug) })).toHaveAttribute("href", "/" + slug);
+  }
 });
 
 test("offers to buy only after a confirmed free result and ignores stale search responses", async ({ page }) => {

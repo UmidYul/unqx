@@ -27,6 +27,7 @@ describeP2p("P2P market lifecycle", () => {
     ({ prisma } = require("../../src/db/prisma"));
     market = require("../../src/services/p2p-market");
     const { p2pPagesRouter } = require("../../src/routes/pages/p2p-market");
+    const { publicApiRouter } = require("../../src/routes/api/cards");
     users = await Promise.all(["Seller", "Buyer", "Other"].map(async (firstName, index) => {
       const id = randomUUID();
       const plan = index === 0 ? "premium" : "none";
@@ -54,6 +55,7 @@ describeP2p("P2P market lifecycle", () => {
       res.locals.csrfToken = csrfToken;
       next();
     });
+    app.use("/api/cards", publicApiRouter);
     app.use(p2pPagesRouter);
   });
 
@@ -84,6 +86,13 @@ describeP2p("P2P market lifecycle", () => {
     expect(before.freeProfileCode).toMatch(/^\d{12}$/);
     const listing = await market.getListing(code);
     expect(listing).toMatchObject({ price: 1250000n, available: true });
+    const lookup = "/api/cards/search?view=profile&q=" + code;
+    await request(app).get(lookup).expect(200, {
+      items: [{ slug: code, name: "На рынке P2P" }], available: false,
+    });
+    await request(app).get("/api/cards/search?view=profile&q=" + before.freeProfileCode).expect(200, {
+      items: [{ slug: before.freeProfileCode, name: "Seller" }],
+    });
     const manageUrl = "/market/listings/" + listing.id;
     const sellerListing = await request(app).get(manageUrl).set("x-test-user", "0").expect(200);
     expect(sellerListing.text).toContain("•••• 4242");
@@ -176,6 +185,9 @@ describeP2p("P2P market lifecycle", () => {
     expect(history.text).not.toContain(deal.buyerId);
     expect(history.text).not.toContain(testCard);
     expect(await prisma.slug.findUnique({ where: { id: number.id } })).toMatchObject({ ownerId: deal.buyerId, status: "active", isPrimary: true });
+    await request(app).get(lookup).expect(200, {
+      items: [{ slug: code, name: winner === "1" ? "Buyer" : "Other" }], available: false,
+    });
     await request(app).get("/market/" + code).expect(302).expect("Location", "/" + code);
     expect(await prisma.analyticsView.count({ where: { slug: code } })).toBe(0);
     await payout("manager").expect(302).expect("Location", "/admin/login");

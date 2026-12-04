@@ -114,7 +114,8 @@ const {
   resolveFollowPage,
   resolveFollowPageSize: resolveFollowListPageSize,
 } = require("../../services/follows");
-const { findPublicHandleByValue, normalizePublicHandleValue, PUBLIC_HANDLE_SLUG_STATUSES } = require("../../services/public-handle");
+const { findPublicHandleByValue, isFreeProfileCode, normalizePublicHandleValue, PUBLIC_HANDLE_SLUG_STATUSES } = require("../../services/public-handle");
+const { isAssignableSlug } = require("../../services/slug");
 const {
   getActiveAuction,
   placeBid,
@@ -1007,10 +1008,47 @@ async function logChecker({ slug, pattern, source, result }) {
   }
 }
 
+async function findExactProfile(raw) {
+  const slug = normalizePublicHandleValue(raw);
+  const items = [];
+  if (isFreeProfileCode(slug)) {
+    const handle = await findPublicHandleByValue(slug, { includeSlugs: false });
+    if (isPublicOwnerAvailable(handle?.owner)) {
+      const { owner } = handle;
+      const name = handle.status === "private" ? "Закрытый профиль"
+        : owner.profileCard?.name || owner.displayName || owner.firstName || "UNQX User";
+      items.push({ slug, name });
+    }
+    return { items };
+  }
+
+  if (!isAssignableSlug(slug)) return { items };
+
+  // Exact code lookup and its public name use one indexed query.
+  const [row] = await prisma.$queryRaw`
+    SELECT s.status::text AS status, u.status::text AS "ownerStatus",
+      COALESCE(NULLIF(c.name, ''), NULLIF(u.display_name, ''), NULLIF(u.first_name, '')) AS name
+    FROM slugs s
+    LEFT JOIN users u ON u.id = s.owner_id
+    LEFT JOIN profile_cards c ON c.owner_id = u.id
+    WHERE s.full_slug = ${slug}
+  `;
+  if (row?.status === "resale") {
+    items.push({ slug, name: "На рынке P2P" });
+  } else if (row?.ownerStatus === "active" && PUBLIC_HANDLE_SLUG_STATUSES.includes(row.status)) {
+    items.push({ slug, name: row.status === "private" ? "Закрытый профиль" : row.name || "UNQX User" });
+  }
+  return SLUG_REGEX.test(slug) ? { items, available: !row || row.status === "free" } : { items };
+}
+
 router.get(
   "/search",
   asyncHandler(async (req, res) => {
     const raw = typeof req.query.q === "string" ? req.query.q : "";
+    if (req.query.view === "profile") {
+      res.json(await findExactProfile(raw));
+      return;
+    }
     const query = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
 
     if (!query) {

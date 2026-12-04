@@ -337,7 +337,7 @@
                 <div class="public-card-nav-field">
                   <span aria-hidden="true">unqx.uz/</span>
                   <input id="card-slug-search-input" type="text" inputmode="text" autocomplete="off" spellcheck="false"
-                    maxlength="6" placeholder="AAA001" aria-controls="card-slug-search-results" />
+                    maxlength="250" placeholder="AAA001" aria-controls="card-slug-search-results" />
                 </div>
                 <button type="submit" class="public-card-nav-button public-card-nav-submit" aria-label="Искать">
                   <svg class="icon-stroke h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -380,7 +380,7 @@
     editorPreview: pageEditorPreview,
   }).replace(/</g, "\\u003c") %></script>
       <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=9"></script>
-      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1"></script>
+      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1&search=2"></script>
       <% if (!pageEditorPreview) { %>
         <script nonce="<%= cspNonce %>" src="/js/public-private-access-session.js"></script>
       <% } %>

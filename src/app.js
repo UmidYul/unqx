@@ -449,7 +449,8 @@ function createApp() {
       path.startsWith("/uploads/") ||
       path === "/favicon.ico";
     const isHtmlPageRequest = acceptsHtml && !isStaticAssetRequest && !path.startsWith("/api/");
-    const csrfToken = ensureCsrfToken(req);
+    const isPublicProfileLookup = req.method === "GET" && path === "/api/cards/search" && req.query.view === "profile";
+    const csrfToken = isPublicProfileLookup ? "" : ensureCsrfToken(req);
 
     res.locals.adminSession = getAdminSession(req);
     res.locals.userSession = getUserSession(req);
@@ -482,6 +483,7 @@ function createApp() {
       res.vary("Cookie");
     }
 
+    if (isPublicProfileLookup) return next();
     touchUserActivity(req, res.locals.userSession).finally(() => {
       next();
     });
