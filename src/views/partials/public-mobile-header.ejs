@@ -20,7 +20,7 @@
       </button>
     </div>
   </div>
-  <nav id="mobile-menu" class="public-mobile-menu" data-mobile-menu aria-label="Навигация UNQX" hidden>
+  <nav id="mobile-menu" class="public-mobile-menu" data-mobile-menu aria-label="Навигация UNQX" inert>
     <% for (const link of mobileLinks) { %>
       <% if (link.route !== "leaderboard" || showLeaderboard) { %>
         <a href="<%= link.href %>" class="site-mobile-link"<% if (link.route === activeRoute) { %> aria-current="page"<% } %>><%= link.label %></a>

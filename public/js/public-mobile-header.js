@@ -5,20 +5,21 @@
   if (!toggle || !menu) return;
 
   function setOpen(open) {
-    menu.hidden = !open;
+    menu.inert = !open;
+    menu.toggleAttribute("data-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
   }
 
-  toggle.addEventListener("click", () => setOpen(menu.hidden));
+  toggle.addEventListener("click", () => setOpen(menu.inert));
   menu.addEventListener("click", (event) => {
-    if (event.target.closest("a")) setOpen(false);
+    if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
   });
   document.addEventListener("click", (event) => {
-    if (!menu.hidden && !header.contains(event.target)) setOpen(false);
+    if (!menu.inert && !header.contains(event.target)) setOpen(false);
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || menu.hidden) return;
+    if (event.key !== "Escape" || menu.inert) return;
     setOpen(false);
     toggle.focus();
   });

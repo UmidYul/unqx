@@ -3771,17 +3771,32 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   background: #dc2626;
 }
 
-.unq-follow-dialog {
+body > [data-follow-dialog-portal] {
   position: fixed;
   inset: 0;
   z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.unq-follow-dialog {
+  position: absolute;
+  inset: 0;
   height: 100dvh;
   display: grid;
   background: var(--unqx-browser-initial-bg, #fff);
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: transform var(--unqx-motion-panel) var(--unqx-motion-ease),
+    visibility 0s var(--unqx-motion-panel);
 }
 
-.unq-follow-dialog[hidden] {
-  display: none;
+.unq-follow-dialog[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition-duration: var(--unqx-motion-screen), 0s;
+  transition-delay: 0s;
 }
 
 .unq-follow-dialog-card {
@@ -3883,6 +3898,10 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 
 .unq-follow-dialog-content { max-width: 608px; margin-inline: auto; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .unq-follow-list.is-entering { animation: unqx-panel-in var(--unqx-motion-quick) var(--unqx-motion-ease); }
+}
+
 .unq-follow-loader {
   display: flex;
   justify-content: center;
@@ -3902,6 +3921,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 
 .unq-follow-loader span:nth-child(2) { animation-delay: 100ms; }
 .unq-follow-loader span:nth-child(3) { animation-delay: 200ms; }
+.unq-follow-dialog:not([data-open]) .unq-follow-loader span { animation: none; }
 
 @keyframes unq-follow-loader-show { from { visibility: hidden; } to { visibility: visible; } }
 @keyframes unq-follow-loader-bounce {
@@ -3910,6 +3930,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .unq-follow-dialog, .unq-follow-dialog[data-open] { transition: none; transform: none; }
   .unq-follow-loader span { animation: none; }
 }
 

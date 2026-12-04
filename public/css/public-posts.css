@@ -154,6 +154,10 @@
   box-shadow: 0 8px 20px #22395218;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .posts-menu[open] .posts-menu-links { animation: unqx-panel-in var(--unqx-motion-quick) var(--unqx-motion-ease); }
+}
+
 .posts-menu-links :is(a, button) { padding: 8px; text-align: left; font-size: 13px; }
 .posts-menu-links :is(a, button):hover, .posts-icon-button:hover, .posts-reaction:hover { background: #edf2f8; }
 

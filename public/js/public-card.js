@@ -326,11 +326,15 @@
   }
 
   function syncFollowDialogPortal(root) {
-    const previousDialog = followDialogPortal.querySelector("[data-follows-dialog]:not([hidden])");
-    const sameList = previousDialog?.dataset.followType === state.followDialog.type;
-    const scrollTop = sameList ? previousDialog.querySelector(".unq-follow-dialog-body")?.scrollTop || 0 : 0;
-    const shouldFocusDialog = state.followDialog.open && (!previousDialog || previousDialog.contains(document.activeElement));
+    const previousDialog = followDialogPortal.querySelector("[data-follows-dialog]");
+    const previousBody = previousDialog?.querySelector(".unq-follow-dialog-body");
+    const open = state.followDialog.open;
+    const wasOpen = previousDialog?.hasAttribute("data-open");
+    const sameList = wasOpen && previousDialog.dataset.followType === state.followDialog.type;
+    const scrollTop = sameList ? previousBody?.scrollTop || 0 : 0;
     const focusedControl = document.activeElement;
+    const shouldFocusDialog = open && (!wasOpen || previousDialog.contains(focusedControl));
+    const showNewList = sameList && previousBody?.querySelector(".unq-follow-loader") && !state.followDialog.loading;
 
     if (root instanceof HTMLElement) {
       const themeKey = String(root.getAttribute("data-card-theme") || "").trim();
@@ -352,18 +356,30 @@
       return;
     }
 
-    followDialogPortal.replaceChildren(nextDialog);
+    // Keep the moving element attached while requests replace the dialog contents.
+    const dialog = previousDialog || nextDialog;
+    if (!previousDialog) {
+      followDialogPortal.replaceChildren(dialog);
+    } else {
+      if (open) dialog.replaceChildren(...nextDialog.children);
+      nextDialog.remove();
+    }
+    dialog.dataset.followType = state.followDialog.type;
+    dialog.inert = !open;
+    dialog.toggleAttribute("data-open", open);
+    if (!open) return;
 
-    const nextDialogBody = followDialogPortal.querySelector(".unq-follow-dialog-body");
+    const nextDialogBody = dialog.querySelector(".unq-follow-dialog-body");
     if (nextDialogBody instanceof HTMLElement) {
       nextDialogBody.scrollTop = scrollTop;
+      if (showNewList) nextDialogBody.querySelector(".unq-follow-list")?.classList.add("is-entering");
     }
 
     if (shouldFocusDialog) {
       const tab = focusedControl?.hasAttribute("data-follow-tab")
-        ? nextDialog.querySelector(`[data-follow-tab="${state.followDialog.type}"]`)
+        ? dialog.querySelector(`[data-follow-tab="${state.followDialog.type}"]`)
         : null;
-      (tab || nextDialog.querySelector(".unq-follow-dialog-card"))?.focus({ preventScroll: true });
+      (tab || dialog.querySelector(".unq-follow-dialog-card"))?.focus({ preventScroll: true });
     }
   }
 

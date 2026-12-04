@@ -96,6 +96,7 @@ for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes
 
 test("switches full-screen lists with a delayed loader and keeps the header fixed during paging", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await openCard(page, (route) => route.fulfill({ json: { items: [] } }));
   const pending = new Map();
   await page.route("**/api/cards/ABC123/follows?*", (route) => new Promise((done) => {
@@ -106,7 +107,16 @@ test("switches full-screen lists with a delayed loader and keeps the header fixe
     }).catch(() => {}).finally(done));
   }));
 
-  await page.locator('[data-follow-open="followers"]').click();
+  const opening = await page.locator('[data-follow-open="followers"]').evaluate((trigger) => {
+    trigger.click();
+    const screen = document.querySelector("[data-follows-dialog][data-open]");
+    const slide = screen.getAnimations().find((animation) => animation.transitionProperty === "transform");
+    const duration = slide.effect.getTiming().duration;
+    slide.currentTime = 0;
+    return { x: screen.getBoundingClientRect().x, duration, scrollWidth: document.documentElement.scrollWidth };
+  });
+  expect(opening).toEqual({ x: 390, duration: 270, scrollWidth: 390 });
+  const slideScreen = await page.locator("[data-follows-dialog][data-open]").elementHandle();
   const followers = page.getByRole("dialog", { name: "Подписчики" });
   await expect.poll(() => pending.has("followers:1")).toBe(true);
   await expect(followers.locator(".unq-follow-dialog-body")).toHaveAttribute("aria-busy", "true");
@@ -126,6 +136,7 @@ test("switches full-screen lists with a delayed loader and keeps the header fixe
   }));
   await pending.get("following:1")(items, true);
   await expect(following.getByRole("article")).toHaveCount(20);
+  expect(await slideScreen.evaluate((screen) => screen.isConnected && screen.querySelectorAll("article").length === 20)).toBe(true);
   await expect(following.locator(".unq-follow-loader")).toHaveCount(0);
   await expect(followers).toBeHidden();
   expect(await body.evaluate((element) => element.scrollTop)).toBe(0);
@@ -143,10 +154,11 @@ test("switches full-screen lists with a delayed loader and keeps the header fixe
   await expect(following.getByRole("article")).toHaveCount(21);
   expect(await body.evaluate((element) => element.scrollTop)).toBe(scrollTop);
   await page.setViewportSize({ width: 1280, height: 900 });
-  expect(await following.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 900 });
+  await expect.poll(() => following.boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 900 });
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-follow-open="followers"]')).toBeFocused();
   await expect(page.locator("#public-card-layout")).not.toHaveAttribute("inert", "");
+  await expect(page.locator("[data-follows-dialog]")).toBeHidden();
 });
 
 test("starts lookup immediately on the sixth character and does not duplicate it on submit", async ({ page }) => {

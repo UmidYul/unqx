@@ -5824,7 +5824,7 @@
           <div>© ${esc(viewsLabel)}</div>
           <div>${footBrandingLabel}</div>
         </div>
-        <div class="unq-follow-dialog" data-follows-dialog data-follow-type="${followDialog.type}" ${followDialog.open ? "" : "hidden"}>
+        <div class="unq-follow-dialog" data-follows-dialog data-follow-type="${followDialog.type}" ${followDialog.open ? "data-open" : "inert"}>
           <div class="unq-follow-dialog-card" role="dialog" aria-modal="true" aria-label="${esc(followDialog.title)}" tabindex="-1">
             <div class="unq-follow-dialog-head">
               <div class="unq-follow-dialog-heading">

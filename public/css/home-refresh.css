@@ -550,3 +550,9 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
   .home-site-footer .home-contact { min-height: 38px; }
   .home-site-footer .home-legal-copy { padding-inline: 1px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-page="public-home"] .faq-item[open] > p {
+    animation: unqx-panel-in var(--unqx-motion-quick) var(--unqx-motion-ease);
+  }
+}

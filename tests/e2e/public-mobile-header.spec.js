@@ -5,7 +5,12 @@ const path = require("node:path");
 test("shares the same mobile header across home, posts, residents and UNQ ELITE", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await page.addInitScript(() => {
+    localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
+    addEventListener("pagereveal", (event) => {
+      document.documentElement.dataset.pageTransition = String(Boolean(event.viewTransition));
+    });
+  });
   const routes = new Map([["/", "home"], ["/posts", "posts"], ["/directory", "directory"], ["/leaderboard", "leaderboard"]]);
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -43,6 +48,29 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
     if (url !== "/") await expect(menu.locator('[aria-current="page"]')).toHaveAttribute("href", url);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
+  }
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const menu = page.locator("[data-mobile-menu]");
+  await expect(menu).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, -12)");
+  const menuMotion = await page.locator("[data-menu-toggle]").evaluate((toggle) => {
+    toggle.click();
+    const panel = document.querySelector("[data-mobile-menu]");
+    const slide = panel.getAnimations().find((animation) => animation.transitionProperty === "transform");
+    return {
+      y: new DOMMatrixReadOnly(slide.effect.getKeyframes()[0].transform).m42,
+      duration: slide.effect.getTiming().duration,
+    };
+  });
+  expect(menuMotion).toEqual({ y: -12, duration: 210 });
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("inert", "");
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Открыть меню" }).click();
+  await menu.getByRole("link", { name: "Посты" }).click();
+  await expect(page).toHaveURL("http://unqx.test/posts");
+  if (await page.evaluate(() => "onpagereveal" in window && "CSSViewTransitionRule" in window)) {
+    await expect(page.locator("html")).toHaveAttribute("data-page-transition", "true");
   }
 
   await page.emulateMedia({ colorScheme: "dark" });

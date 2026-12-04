@@ -3,6 +3,30 @@
   --foreground: #0a0a0a;
   --unqx-graphite-gradient: linear-gradient(180deg, #29303c, #191f27);
   --unqx-graphite-border: #29303c;
+  --unqx-motion-quick: 150ms;
+  --unqx-motion-panel: 210ms;
+  --unqx-motion-screen: 270ms;
+  --unqx-motion-ease: cubic-bezier(.22, .8, .28, 1);
+}
+
+@keyframes unqx-panel-in {
+  from { opacity: .65; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.site-appearance-dialog, .posts-write-dialog)[open] {
+    animation: unqx-panel-in var(--unqx-motion-panel) var(--unqx-motion-ease);
+  }
+
+  :is(.site-appearance-dialog, .posts-write-dialog)[open]::backdrop {
+    animation: unqx-backdrop-in var(--unqx-motion-panel) ease-out;
+  }
+}
+
+@keyframes unqx-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 *,
