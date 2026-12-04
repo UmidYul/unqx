@@ -159,7 +159,7 @@ const schema = z.object({
   TELEGRAM_WEBHOOK_SECRET: z.string().min(1).optional(),
   PAYME_WEBHOOK_SECRET: z.string().min(1).optional(),
   P2P_PAYOUT_KEY: z.string().regex(/^[0-9a-f]{64}$/i).optional(),
-  P2P_TELEGRAM_USERNAME: z.string().regex(/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/).optional(),
+  P2P_TELEGRAM_USERNAME: z.string().regex(/^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/).default("unqx_uz"),
   EMAIL_FROM: z.string().min(1).optional(),
   SMTP_HOST: z.string().min(1).optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
