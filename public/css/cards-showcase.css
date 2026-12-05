@@ -13,7 +13,7 @@
 
 .cards-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 16px;
@@ -47,6 +47,7 @@
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+  gap: 6px;
   color: var(--site-accent);
   font-size: 14px;
   font-weight: 650;
@@ -72,6 +73,12 @@
 }
 
 .cards-catalogue a:hover { color: var(--site-accent); }
+.cards-catalogue-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
 .cards-catalogue strong {
   overflow: hidden;
   text-overflow: ellipsis;

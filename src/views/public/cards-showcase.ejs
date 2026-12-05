@@ -14,9 +14,13 @@
 <body class="cards-showcase" data-route="cards">
   <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
   <main class="cards-showcase-main">
-    <% if (card?.id) { %><a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>">← Все карты</a><% } %>
     <div class="cards-heading">
-      <h1>Карты</h1>
+      <% if (card?.id) { %>
+        <h1 class="sr-only"><%= card.title %></h1>
+        <a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>"><span aria-hidden="true">←</span> Назад к картам</a>
+      <% } else { %>
+        <h1>Карты</h1>
+      <% } %>
       <% if (card?.publicId) { %><p class="cards-id">ID <%= card.publicId %></p><% } %>
     </div>
     <% if (card) { %>
@@ -44,7 +48,10 @@
           <li>
             <a href="/cards/<%= encodeURIComponent(item.id) %><%= page > 1 ? '?page=' + page : '' %>">
               <img src="<%= item.thumbnailUrl %>" width="384" height="241" alt="" loading="lazy" decoding="async">
-              <strong title="<%= item.title %>"><%= item.title %></strong>
+              <div class="cards-catalogue-caption">
+                <% if (item.publicId) { %><span class="cards-id"><%= item.publicId %></span><% } %>
+                <strong title="<%= item.title %>"><%= item.title %></strong>
+              </div>
             </a>
           </li>
         <% } %>
