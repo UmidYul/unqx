@@ -14,9 +14,8 @@
 <body class="cards-showcase" data-route="cards">
   <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
   <main class="cards-showcase-main">
-    <div class="cards-heading">
+    <div class="cards-heading<%= card?.id ? ' cards-heading-detail' : '' %>">
       <% if (card?.id) { %>
-        <h1 class="sr-only"><%= card.title %></h1>
         <a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>"><span aria-hidden="true">←</span> Назад к картам</a>
       <% } else { %>
         <h1>Карты</h1>
@@ -24,7 +23,12 @@
       <% if (card?.publicId) { %><p class="cards-id">ID <%= card.publicId %></p><% } %>
     </div>
     <% if (card) { %>
-      <% if (card.description) { %><p class="cards-description"><%= card.description %></p><% } %>
+      <% if (card.id) { %>
+        <div class="cards-detail-copy">
+          <h1><%= card.title %></h1>
+          <% if (card.description) { %><p class="cards-description"><%= card.description %></p><% } %>
+        </div>
+      <% } %>
       <figure class="cards-viewer" data-cards-viewer>
         <img class="cards-watermark" src="/brand/logojjs.svg" width="360" height="144" alt="" draggable="false">
         <button type="button" class="cards-touch-area" aria-label="Перевернуть NFC-карту" aria-describedby="cards-rotation-hint" disabled>

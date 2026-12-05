@@ -19,6 +19,9 @@
   margin-bottom: 16px;
 }
 
+.cards-heading-detail { margin-bottom: 8px; }
+.cards-detail-copy { margin-bottom: 12px; }
+
 .cards-showcase-main h1 {
   margin: 0;
   font-size: clamp(28px, 5vw, 42px);
@@ -28,8 +31,10 @@
   overflow-wrap: anywhere;
 }
 
+.cards-detail-copy h1 { font-size: clamp(24px, 4vw, 34px); }
+
 .cards-description {
-  margin: -4px 0 16px;
+  margin: 4px 0 0;
   color: var(--site-muted);
   overflow-wrap: anywhere;
 }
@@ -38,7 +43,8 @@
   margin: 0;
   color: var(--site-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -67,7 +73,7 @@
   grid-template-columns: minmax(0, 1fr);
   height: 100%;
   align-content: start;
-  gap: 9px;
+  gap: 6px;
   color: var(--site-ink);
   overflow-wrap: anywhere;
 }
@@ -76,10 +82,10 @@
 .cards-catalogue-caption {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
 }
 
 .cards-catalogue strong {
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -184,9 +190,10 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
 }
 
 .cards-viewer figcaption {
-  color: var(--site-muted);
+  color: var(--site-ink);
   font-size: 13px;
   text-align: center;
+  opacity: .5;
 }
 
 .cards-purchase {
