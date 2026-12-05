@@ -13,7 +13,7 @@
 </head>
 <body class="cards-showcase" data-route="cards">
   <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
-  <main class="cards-showcase-main">
+  <main class="cards-showcase-main<%= card?.id ? ' cards-showcase-main--detail' : '' %>">
     <div class="cards-heading<%= card?.id ? ' cards-heading-detail' : '' %>">
       <% if (card?.id) { %>
         <a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>"><span aria-hidden="true">←</span> Назад к картам</a>

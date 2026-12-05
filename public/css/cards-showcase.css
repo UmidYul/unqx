@@ -11,6 +11,8 @@
   padding-block: clamp(26px, 5vw, 54px);
 }
 
+.cards-showcase-main--detail { padding-top: 2px; }
+
 .cards-heading {
   display: flex;
   align-items: center;
@@ -19,7 +21,16 @@
   margin-bottom: 16px;
 }
 
-.cards-heading-detail { margin-bottom: 8px; }
+.cards-heading-detail {
+  align-items: flex-end;
+  margin-bottom: 0;
+}
+
+.cards-heading-detail :is(.cards-back-link, .cards-id) {
+  padding-bottom: 4px;
+  line-height: 18px;
+}
+
 .cards-detail-copy { margin-bottom: 12px; }
 
 .cards-showcase-main h1 {
@@ -51,12 +62,16 @@
 
 .cards-back-link {
   display: inline-flex;
-  min-height: 44px;
-  align-items: center;
+  min-height: 32px;
+  align-items: flex-end;
   gap: 6px;
   color: var(--site-accent);
   font-size: 14px;
   font-weight: 650;
+}
+
+@media (pointer: coarse) {
+  .cards-back-link { min-height: 44px; }
 }
 
 .cards-catalogue {
