@@ -256,6 +256,34 @@ test("displays the admin headline without animation", async ({ page }) => {
 test.describe("touch focus", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+  test("keeps page scale fixed when tapping or pinching the mobile menu", async ({ page, context, browserName }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+    await openHome(page);
+    await page.locator("[data-menu-toggle]").tap();
+
+    const menu = page.locator("[data-mobile-menu]");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("touch-action", "pan-x pan-y");
+    const { x, y, width, height } = await menu.boundingBox();
+    await page.touchscreen.tap(x + 7, y + 40);
+    await page.touchscreen.tap(x + 7, y + 40);
+
+    if (browserName === "chromium") {
+      const session = await context.newCDPSession(page);
+      await session.send("Input.synthesizePinchGesture", {
+        x: Math.round(x + width / 2),
+        y: Math.round(y + height / 2),
+        scaleFactor: 1.6,
+        relativeSpeed: 600,
+        gestureSourceType: "touch",
+      });
+    }
+
+    await expect(menu).toBeVisible();
+    expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
+  });
+
   test("highlights the rounded field without an inner outline in either theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
     await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));

@@ -17,7 +17,6 @@
   const pageCsrfToken = typeof csrfToken === "string" ? csrfToken : "";
   const pageCspNonce = typeof cspNonce === "string" ? cspNonce : "";
   const pageAssetVersion = typeof assetVersion === "string" && assetVersion ? assetVersion : "";
-  const pageViewportFitCover = typeof viewportFitCover === "boolean" ? viewportFitCover : false;
   const pageLoaderEnabled = typeof siteLoader === "undefined" || siteLoader;
   const fallbackBrowserColor = typeof browserThemeColor === "string" && /^#[0-9a-f]{6}$/i.test(browserThemeColor) ? browserThemeColor : "#111111";
   const pageBrowserTheme = typeof browserThemeKey === "string"
@@ -33,7 +32,7 @@
   };
 %>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0<%= pageViewportFitCover ? ', viewport-fit=cover' : '' %>" />
+<%- include('./viewport', { viewportFitCover: typeof viewportFitCover === 'boolean' && viewportFitCover }) %>
 <title><%= pageTitle %></title>
 <meta name="description" content="<%= pageDescription %>" />
 <meta name="author" content="UNQX" />

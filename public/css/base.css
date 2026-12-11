@@ -57,7 +57,7 @@ body.modal-open {
 }
 
 /* iOS enlarges editable fields whose type is smaller than 16px. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   select,
   textarea {
