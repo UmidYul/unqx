@@ -47,7 +47,10 @@
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="<%= withAssetVersion('/favicon.ico?icon=transparent') %>" />
 <link rel="icon" type="image/svg+xml" sizes="any" href="<%= withAssetVersion('/brand/favicon.svg?icon=transparent') %>" />
 <link rel="mask-icon" href="<%= withAssetVersion('/brand/safari-pinned-tab.svg') %>" color="#647da0" />
-<link rel="apple-touch-icon" sizes="180x180" href="<%= withAssetVersion('/brand/touch-icon.png?icon=transparent') %>" />
+<link rel="apple-touch-icon" sizes="180x180" href="<%= withAssetVersion('/brand/touch-icon.png?icon=wordmark') %>" />
+<% if (typeof webAppManifest !== "undefined" && webAppManifest) { %>
+<link rel="manifest" href="<%= withAssetVersion('/brand/unqx.webmanifest') %>" />
+<% } %>
 <% if (pageLoaderEnabled) { %>
 <link rel="preload" as="video" href="/brand/unqx-logo-loader.mp4" type="video/mp4" />
 <% } %>
