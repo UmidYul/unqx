@@ -326,9 +326,6 @@
     <body class="antialiased" data-card-theme="<%= pageCardTheme %>"<% if (pageSeasonalTheme) { %> data-seasonal-card-snow="<%= pageSeasonalTheme %>"<% } %><% if (pageEditorPreview) { %> data-card-editor-preview="<%= pageEditorPreview %>"<% } %>>
       <main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
         <div id="public-card-layout" class="relative z-10 w-full max-w-[640px]">
-          <% if (pageSeasonalTheme) { %>
-          <div id="card-view-root" class="animate-card-enter flex justify-center"<% if (pageEditorPreview) { %> inert<% } %>></div>
-          <% } %>
           <% if (!pageEditorPreview) { %>
           <nav class="public-card-navigation" aria-label="Навигация и поиск UNQ">
             <div class="public-card-nav-bar">
@@ -356,9 +353,7 @@
             <div id="card-slug-search-results" class="hidden" aria-live="polite"></div>
           </nav>
           <% } %>
-          <% if (!pageSeasonalTheme) { %>
           <div id="card-view-root" class="animate-card-enter flex justify-center"<% if (pageEditorPreview) { %> inert<% } %>></div>
-          <% } %>
         </div>
       </main>
 

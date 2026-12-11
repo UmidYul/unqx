@@ -243,45 +243,6 @@
   }
 
   const THEME_CONFIG = {
-    winter_2027: {
-      cardBg: "linear-gradient(140deg, rgba(142,29,42,.97), rgba(102,18,30,.96))",
-      cardBgOverlay: "none",
-      surfaceBg: "rgba(255,246,237,.10)",
-      cardBorder: "1px solid rgba(252,188,178,.36)",
-      surfaceBorder: "1px solid rgba(252,188,178,.27)",
-      dividerColor: "rgba(252,188,178,.18)",
-      nameColor: "#fff6ed",
-      roleColor: "#ffdbd3",
-      mutedColor: "#ffdbd3",
-      accentColor: "#fff6ed",
-      emailColor: "#fff6ed",
-      buttonPrimaryBg: "#ffeee2",
-      buttonPrimaryText: "#651019",
-      buttonPrimaryBorder: "#ffeee2",
-      buttonSecondaryBg: "rgba(255,246,237,.10)",
-      buttonSecondaryText: "#fff6ed",
-      buttonSecondaryBorder: "rgba(252,188,178,.27)",
-      badgeText: "#fff6ed",
-      badgeBg: "rgba(255,246,237,.11)",
-      badgeBorder: "1px solid rgba(252,188,178,.29)",
-      topLineGradient: "none",
-      avatarBg: "#971d28",
-      avatarText: "#fff6ed",
-      avatarBorder: "3px solid #fff0e5",
-      cardBorderRadius: "27px",
-      buttonBorderRadius: "14px",
-      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-      nameFontStyle: "normal",
-      nameFontWeight: "700",
-      roleLetterSpacing: "normal",
-      scoreLabelColor: "#ffdbd3",
-      scoreValueColor: "#fff6ed",
-      scoreBarFill: "#ffeee2",
-      scoreBarTrack: "rgba(255,246,237,.15)",
-      scorePercentileColor: "#ffdbd3",
-      cardShadow: "0 14px 36px rgba(64,9,21,.35)",
-      buttonShineGradient: "none",
-    },
     default_dark: {
       cardBg: "#ffffff",
       cardBgOverlay: "none",
@@ -320,6 +281,44 @@
       cardShadow: "0 1px 2px rgba(17, 17, 17, 0.08)",
       buttonShineGradient:
         "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.2) 45%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0.2) 55%, rgba(255,255,255,0) 100%)",
+    },
+    winter_2027: {
+      cardBg: "linear-gradient(140deg, rgba(142,29,42,.97), rgba(102,18,30,.96))",
+      cardBgOverlay: "none",
+      surfaceBg: "rgba(255,246,237,.10)",
+      cardBorder: "1px solid rgba(252,188,178,.36)",
+      surfaceBorder: "1px solid rgba(252,188,178,.27)",
+      dividerColor: "rgba(252,188,178,.18)",
+      nameColor: "#fff6ed",
+      roleColor: "#ffdbd3",
+      mutedColor: "#ffdbd3",
+      accentColor: "#fff6ed",
+      emailColor: "#fff6ed",
+      buttonPrimaryBg: "#ffeee2",
+      buttonPrimaryText: "#651019",
+      buttonPrimaryBorder: "#ffeee2",
+      buttonSecondaryBg: "rgba(255,246,237,.10)",
+      buttonSecondaryText: "#fff6ed",
+      buttonSecondaryBorder: "rgba(252,188,178,.27)",
+      badgeText: "#fff6ed",
+      badgeBg: "rgba(255,246,237,.11)",
+      badgeBorder: "0",
+      topLineGradient: "none",
+      avatarBg: "#971d28",
+      avatarText: "#fff6ed",
+      avatarBorder: "1px solid #fff0e5",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "400",
+      roleLetterSpacing: "normal",
+      scoreLabelColor: "#ffdbd3",
+      scoreValueColor: "#fff6ed",
+      scoreBarFill: "#ffeee2",
+      scoreBarTrack: "rgba(255,246,237,.15)",
+      scorePercentileColor: "#ffdbd3",
+      cardShadow: "0 14px 36px rgba(64,9,21,.35)",
+      buttonShineGradient: "none",
     },
     arctic: {
       cardBg: "linear-gradient(160deg, #f8fafc 0%, #eef2f7 100%)",
@@ -4837,7 +4836,6 @@
   function renderCardView(input, options = {}) {
     const card = normalizeCard(input);
     const theme = resolveCustomTheme(card.theme, options.customThemeTokens);
-    const winter = theme.key === "winter_2027";
     const shareUrl = String(options.shareUrl || "").trim() || window.location.href;
     const showPausedBanner = Boolean(options.showPausedBanner);
     const pausedText = String(options.pausedText || "Визитка на паузе - посетители видят заглушку");
@@ -4914,13 +4912,12 @@
         ? `<div class="unq-ref-tags">${card.tags.map((tag) => `<span class="unq-ref-tag">${esc(tag)}</span>`).join("")}</div>`
         : "";
 
-    const winterPrimaryIndex = winter ? Math.max(0, card.buttons.findIndex((button) => button.type === "telegram")) : -1;
     const buttonsHtml =
       card.buttons.length > 0
         ? card.buttons
           .map((button, index) => {
             const buttonKind = classifyButton(button);
-            const toneClass = index === winterPrimaryIndex ? "is-winter-primary" : "is-secondary";
+            const toneClass = "is-secondary";
             if (button.type === "card") {
               const cardDigits = parseCardDigits(String(button.url || "").replace(/^card:/i, ""));
               if (!cardDigits) {
@@ -4970,7 +4967,7 @@
     ];
     const activeSocialLinks = socialLinks.filter((link) => /^https?:\/\//i.test(link.url));
 
-    const mainHashtag = card.hashtag ? (card.hashtag.startsWith("#") ? card.hashtag : `#${card.hashtag}`) : winter ? "" : "#UnqPower2026";
+    const mainHashtag = card.hashtag ? (card.hashtag.startsWith("#") ? card.hashtag : `#${card.hashtag}`) : "#UnqPower2026";
     const aboutAddress = card.address;
     const aboutEmail = card.email;
     const aboutPhone = card.extraPhone;
@@ -5104,18 +5101,16 @@
     const onlineStatusHtml = card.onlineStatus?.label
       ? `<p class="unq-ref-online-status${card.onlineStatus.isOnline ? " is-online" : ""}">${esc(card.onlineStatus.label)}</p>`
       : "";
-    const roleHtml = (winter && card.role ? `<p class="unq-ref-role">${esc(card.role)}</p>` : "")
-      + (onlineStatusHtml || (!winter && card.role ? `<p class="unq-ref-role">${esc(card.role)}</p>` : ""));
+    const roleHtml = onlineStatusHtml || (card.role ? `<p class="unq-ref-role">${esc(card.role)}</p>` : "");
     const footBrandingLabel = card.showBranding ? (theme.key === "velours" ? "◆ UNQX" : "• UNQX") : "";
-    const saveContactHtml = `<button type="button" class="unq-ref-save interactive-btn" data-save-contact>${iconSvg("save")}<span>${winter ? "Сохранить контакт" : "Сохранить контакт (.vcf)"}</span></button>`;
     const detailSections = [
       tagsHtml,
       scoreBlock,
-      `<div class="unq-ref-actions">${buttonsHtml}${winter ? saveContactHtml : ""}</div>`,
-      mainHashtag ? `<p class="unq-ref-hashtag">${esc(mainHashtag)}</p>` : "",
+      `<div class="unq-ref-actions">${buttonsHtml}</div>`,
+      `<p class="unq-ref-hashtag">${esc(mainHashtag)}</p>`,
       aboutHtml,
       activeSocialLinks.length ? `<div class="unq-ref-social">${activeSocialLinks.map(renderSocialLink).join("")}</div>` : "",
-      winter ? "" : saveContactHtml,
+      `<button type="button" class="unq-ref-save interactive-btn" data-save-contact>${iconSvg("save")}<span>Сохранить контакт (.vcf)</span></button>`,
     ].filter((section) => String(section || "").trim());
     const cardDetailsHtml = detailSections.join('<div class="unq-ref-divider"></div>');
     const wallPostsHtml = wall
@@ -5800,24 +5795,6 @@
         </div>`
       : "";
 
-    const slugControls = `<div class="unq-ref-slug-wrap">
-      <div class="unq-ref-slugs">${slugItems.map((value) => {
-        const normalizedValue = String(value || "").trim().toUpperCase();
-        const active = normalizedValue === activeSlugKey;
-        const saleListing = slugSaleListings[normalizedValue];
-        const salePrice = Number(saleListing?.salePrice || 0);
-        return `<a href="/${encodeURIComponent(normalizedValue)}" class="unq-ref-slug-chip${active ? " is-active" : ""}" data-profile-slug-chip data-slug="${esc(normalizedValue)}" data-sale-price="${Number.isFinite(salePrice) && salePrice > 0 ? esc(String(salePrice)) : ""}">${winter ? "" : "# "}${esc(normalizedValue)}</a>`;
-      }).join("")}</div>${slugSaleBubbleHtml}</div>`;
-    const shareControl = `<div class="unq-ref-top-actions">
-      <button type="button" data-share-card class="unq-ref-share" aria-label="Поделиться">
-        ${iconSvg("share")}<span class="sr-only" data-share-label>Поделиться</span>
-      </button>
-    </div>`;
-    const winterHeading = winter ? `<header class="winter-card-header">
-      ${card.showBranding ? '<a href="/" aria-label="Главная UNQX"><img src="/brand/logojjs.svg" width="90" height="36" alt="UNQX"></a>' : ""}
-      ${shareControl}
-    </header><div class="winter-card-season"><span aria-hidden="true">#2027</span><p>Зима 2027</p></div>` : "";
-
     return `
       <div data-card-view data-card-theme="${esc(theme.key)}" data-emoji-background-pack="${esc(card.emojiBackgroundPack)}" data-slug="${esc(card.slug)}" data-share-url="${esc(shareUrl)}"${rootStyle}>
         ${portalEffectsHtml}
@@ -5844,9 +5821,29 @@
         ${codexDaVinciEffectsHtml}
         ${musicPlayerHtml}
         ${showPausedBanner ? `<div class="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">${esc(pausedText)}</div>` : ""}
-        ${winter ? winterHeading : `<div class="unq-ref-top">${slugControls}${shareControl}</div>`}
+        <div class="unq-ref-top">
+          <div class="unq-ref-slug-wrap">
+                <div class="unq-ref-slugs">
+              ${slugItems
+        .map((value) => {
+          const normalizedValue = String(value || "").trim().toUpperCase();
+          const active = normalizedValue === activeSlugKey;
+          const saleListing = slugSaleListings[normalizedValue];
+          const salePrice = Number(saleListing?.salePrice || 0);
+          return `<a href="/${encodeURIComponent(normalizedValue)}" class="unq-ref-slug-chip${active ? " is-active" : ""}" data-profile-slug-chip data-slug="${esc(normalizedValue)}" data-sale-price="${Number.isFinite(salePrice) && salePrice > 0 ? esc(String(salePrice)) : ""}"># ${esc(normalizedValue)}</a>`;
+        })
+        .join("")}
+            </div>
+            ${slugSaleBubbleHtml}
+          </div>
+          <div class="unq-ref-top-actions">
+            <button type="button" data-share-card class="unq-ref-share" aria-label="Поделиться">
+              ${iconSvg("share")}
+              <span class="sr-only" data-share-label>Поделиться</span>
+            </button>
+          </div>
+        </div>
         <div class="public-card-shell unq-ref-shell">
-          ${winter ? `<div class="winter-card-slugs">${slugControls}</div>` : ""}
           <div class="unq-ref-card-overlay">${overlayHtml}</div>
           ${graffitiCardDripsHtml}
           ${shinobiWayCardGlowHtml}
@@ -5855,7 +5852,7 @@
           ${officialUnqHtml}
           ${staffBadgeHtml}
           ${limitedCardBadgeHtml}
-          ${card.showBranding && !winter
+          ${card.showBranding
         ? `<div class="unq-ref-brand">
             <h2>UNQX</h2>
             <p>POWERED BY SCXR</p>
@@ -5883,13 +5880,12 @@
             </div>
           </div>
           ${wallTabsHtml}
-          ${winter && card.slug ? `<p class="winter-card-address">unqx.uz/${esc(card.slug)}</p>` : ""}
           ${egyptNileWaterHtml}
           ${theme.key === "maftun" ? '<div class="maftun-leaves" data-maftun-leaves aria-hidden="true"></div>' : ""}
         </div>
         <div class="unq-ref-footline">
           <div>© ${esc(viewsLabel)}</div>
-          <div>${winter && card.showBranding ? "Цифровая визитка UNQX" : footBrandingLabel}</div>
+          <div>${footBrandingLabel}</div>
         </div>
         <div class="unq-follow-dialog" data-follows-dialog data-follow-type="${followDialog.type}" ${followDialog.open ? "data-open" : "inert"}>
           <div class="unq-follow-dialog-card" role="dialog" aria-modal="true" aria-label="${esc(followDialog.title)}" tabindex="-1">
