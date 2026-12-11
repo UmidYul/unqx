@@ -66,6 +66,7 @@ const {
   getSubscriptionRenewalWindow,
 } = require("../../services/subscription");
 const { sendVerificationRequestToAdmin, sendViolationReportToAdmin } = require("../../services/telegram");
+const { createTelegramLink, unlinkTelegram } = require("../../services/telegram-account");
 const { sendAccountDeactivatedEmail } = require("../../services/email");
 const { resolveUzbekistanCity } = require("../../constants/uzbekistan-cities");
 const { getSetting } = require("../../services/platform-settings");
@@ -781,6 +782,7 @@ async function getCurrentUser(req) {
       profileType: true,
       telegramUsername: true,
       telegramChatId: true,
+      telegramNotificationsLinkedAt: true,
       displayName: true,
       plan: true,
       notificationsEnabled: true,
@@ -1156,6 +1158,7 @@ router.get(
         welcomeDismissed: Boolean(user.welcomeDismissed),
         planBadge: getPlanBadgeLabel(effective.plan),
         notificationsEnabled: Boolean(user.notificationsEnabled),
+        telegramLinked: Boolean(user.telegramChatId && user.telegramNotificationsLinkedAt),
         status: user.status,
         isVerified: Boolean(user.isVerified),
         verifiedCompany: user.verifiedCompany || "",
@@ -3260,7 +3263,7 @@ router.patch(
     }
 
     const displayName = normalizeDisplayName(req.body.displayName, user.firstName);
-    const notificationsEnabled = Boolean(req.body.notificationsEnabled);
+    const notificationsEnabled = req.body.notificationsEnabled;
     const showInDirectory =
       typeof req.body.showInDirectory === "boolean" ? req.body.showInDirectory : Boolean(user.showInDirectory);
     const telegramUsername = String(req.body.telegramUsername || "")
@@ -3303,7 +3306,7 @@ router.patch(
         city,
         ...(loginUpdate?.shouldUpdate ? { login: loginUpdate.login } : {}),
         telegramUsername: telegramUsername || null,
-        notificationsEnabled,
+        ...(typeof notificationsEnabled === "boolean" ? { notificationsEnabled } : {}),
         showInDirectory,
       },
     });
@@ -3328,27 +3331,16 @@ router.post(
       return;
     }
 
-    const botUsername = String(env.TELEGRAM_BOT_USERNAME || "")
-      .replace(/^@+/, "")
-      .trim();
-    if (!botUsername) {
-      res.status(400).json({
-        error: "Telegram bot is not configured",
+    const url = await createTelegramLink(user.id);
+    if (!url) {
+      res.status(503).json({
+        error: "Подключение Telegram сейчас недоступно",
         code: "TELEGRAM_BOT_NOT_CONFIGURED",
       });
       return;
     }
 
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { notificationsEnabled: true },
-    });
-
-    res.json({
-      ok: true,
-      url: `https://t.me/${encodeURIComponent(botUsername)}?start=notify`,
-      notificationsEnabled: true,
-    });
+    res.json({ ok: true, url });
   }),
 );
 
@@ -3360,14 +3352,33 @@ router.post(
       return;
     }
 
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        telegramChatId: null,
-        notificationsEnabled: false,
+    await unlinkTelegram({ userId: user.id });
+    res.json({ ok: true, telegramLinked: false, notificationsEnabled: false });
+  }),
+);
+
+router.patch(
+  "/telegram/notifications",
+  asyncHandler(async (req, res) => {
+    const user = await getCurrentUser(req);
+    if (!assertUserActive(user, res)) return;
+
+    const { enabled } = req.body || {};
+    if (typeof enabled !== "boolean") {
+      res.status(400).json({ error: "Укажи, включены ли уведомления" });
+      return;
+    }
+    const updated = await prisma.user.updateMany({
+      where: {
+        id: user.id, status: "active", telegramChatId: { not: null }, telegramNotificationsLinkedAt: { not: null },
       },
+      data: { notificationsEnabled: enabled },
     });
-    res.json({ ok: true, notificationsEnabled: false });
+    if (!updated.count) {
+      res.status(409).json({ error: "Сначала подключи Telegram" });
+      return;
+    }
+    res.json({ notificationsEnabled: enabled });
   }),
 );
 

@@ -1,6 +1,7 @@
 const { prisma } = require("../db/prisma");
 const { env } = require("../config/env");
 const { sendTelegramMessage } = require("./telegram");
+const { processTelegramNotifications } = require("./telegram-notifications");
 const { getActiveFlashSale, resolveConditionLabel } = require("./flash-sales");
 const { processDropsSchedule } = require("./drops");
 const { detectSuspiciousActivity } = require("./leaderboard");
@@ -152,6 +153,7 @@ async function finalizeDeletedAccount(user) {
         username: null,
         telegramUsername: null,
         telegramChatId: null,
+        telegramNotificationsLinkedAt: null,
         displayName: null,
         notificationsEnabled: false,
         showInDirectory: false,
@@ -269,6 +271,9 @@ async function processDeactivatedAccountLifecycle() {
 }
 
 async function runJobsOnce() {
+  void processTelegramNotifications().catch((error) => {
+    console.error("[telegram] notification queue failed", error);
+  });
   try {
     await reconcileMarket();
   } catch (error) {

@@ -77,6 +77,7 @@ function buildProfileSettingsUserPayload(updatedUser) {
     displayName: updatedUser?.displayName || "",
     city: updatedUser?.city || "",
     notificationsEnabled: Boolean(updatedUser?.notificationsEnabled),
+    telegramLinked: Boolean(updatedUser?.telegramChatId && updatedUser?.telegramNotificationsLinkedAt),
     showInDirectory: Boolean(updatedUser?.showInDirectory),
     login: updatedUser?.login || "",
     username: updatedUser?.login || updatedUser?.username || "",

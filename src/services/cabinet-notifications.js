@@ -8,7 +8,7 @@ const PAGE_SIZE = 25;
 const localDate = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Tashkent", dateStyle: "short" });
 const amountFormat = new Intl.NumberFormat("ru-RU");
 
-async function createActivity(db, { ownerId, actorId, type, postId, commentId, tapId, ownerSlug, visitorSlug, source }) {
+async function createActivity(db, { ownerId, actorId, type, postId, commentId, tapId, ownerSlug, visitorSlug, source, notifyTelegram = false }) {
   if (!ownerId || ownerId === actorId) return;
   const eventKey = tapId
     ? `visit:${tapId}`
@@ -23,22 +23,40 @@ async function createActivity(db, { ownerId, actorId, type, postId, commentId, t
   const data = JSON.stringify({ actorId, postId, ownerSlug, visitorSlug, source });
 
   await db.$executeRaw`
-    INSERT INTO notifications (user_id, type, title, body, data, event_key)
-    SELECT owner.id, ${type}, ${title},
-      CASE
-        WHEN ${type} = 'post_like' THEN COALESCE(actor.name, 'Пользователь') || ' поставил(а) лайк вашему посту.'
-        WHEN ${type} = 'post_comment' THEN COALESCE(actor.name, 'Пользователь') || ' прокомментировал(а) ваш пост.'
-        WHEN actor.id IS NULL THEN 'Гость открыл вашу визитку.'
-        ELSE actor.name || ' открыл(а) вашу визитку.'
-      END, ${data}::jsonb || jsonb_build_object('actorName', actor.name), ${eventKey}
-    FROM users owner
-    LEFT JOIN LATERAL (
-      SELECT id, COALESCE(NULLIF(btrim(display_name), ''),
-        NULLIF(btrim(concat_ws(' ', first_name, last_name)), ''), 'Пользователь') AS name
-      FROM users WHERE id::text = ${actorId || null}
-    ) actor ON true
-    WHERE owner.id::text = ${ownerId}
-    ON CONFLICT (user_id, event_key) DO NOTHING
+    WITH created AS (
+      INSERT INTO notifications (user_id, type, title, body, data, event_key)
+      SELECT owner.id, ${type}, ${title},
+        CASE
+          WHEN ${type} = 'post_like' THEN COALESCE(actor.name, 'Пользователь') || ' поставил(а) лайк вашему посту.'
+          WHEN ${type} = 'post_comment' THEN COALESCE(actor.name, 'Пользователь') || ' прокомментировал(а) ваш пост.'
+          WHEN actor.id IS NULL THEN 'Гость открыл вашу визитку.'
+          ELSE actor.name || ' открыл(а) вашу визитку.'
+        END, ${data}::jsonb || jsonb_build_object('actorName', actor.name), ${eventKey}
+      FROM users owner
+      LEFT JOIN LATERAL (
+        SELECT id, COALESCE(NULLIF(btrim(display_name), ''),
+          NULLIF(btrim(concat_ws(' ', first_name, last_name)), ''), 'Пользователь') AS name
+        FROM users WHERE id::text = ${actorId || null}
+      ) actor ON true
+      WHERE owner.id::text = ${ownerId}
+      ON CONFLICT (user_id, event_key) DO NOTHING
+      RETURNING id, user_id, type
+    )
+    INSERT INTO telegram_notification_outbox (notification_id, chat_id, linked_at, dedupe_key)
+    SELECT created.id, owner.telegram_chat_id, owner.telegram_notifications_linked_at,
+      'visit:' || owner.id || ':' || CASE
+        WHEN actor.id IS NULL OR ${visitorSlug || null}::text IS NULL THEN
+          'guest:' || floor(extract(epoch FROM now()) / 900)::text
+        ELSE ${ownerSlug || ""} || ':' || actor.id || ':' || floor(extract(epoch FROM now()) / 1800)::text
+      END
+    FROM created
+    JOIN users owner ON owner.id = created.user_id
+    LEFT JOIN users actor ON actor.id::text = ${actorId || null}
+      AND actor.status = 'active' AND actor.show_in_directory
+    WHERE ${notifyTelegram} AND created.type = 'tap'
+      AND owner.status = 'active' AND owner.notifications_enabled
+      AND owner.telegram_chat_id IS NOT NULL AND owner.telegram_notifications_linked_at IS NOT NULL
+    ON CONFLICT DO NOTHING
   `;
 }
 

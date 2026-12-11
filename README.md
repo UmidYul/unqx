@@ -163,6 +163,14 @@ Semi-automatic payments (current mode):
 - To prepare migration to gateways later, configure optional settings now:
 	`payment_click_merchant_id`, `payment_payme_merchant_id`.
 
+### Telegram notifications
+
+Run `npm run migrate` before restarting the updated app. Keep `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`, and the public HTTPS `APP_URL` configured. On startup, the app registers the webhook for private messages and payment callbacks on the same bot.
+
+In the cabinet, open **Настройки → Безопасность → Подключить уведомления**, follow the link, and press **Start** in Telegram. The link expires after ten minutes. Users can pause delivery in the cabinet or disconnect with `/stop` in the bot.
+
+The bot delivers visit alerts and cabinet broadcasts to connected accounts with Telegram notifications enabled. A visitor with an active public card visible in Directory is identified by their public name and card link. Other visitors appear as guests. Duplicate visits and automated previews are filtered from Telegram delivery.
+
 Notes for hosting:
 
 - If admin login refreshes without entering dashboard, usually the session cookie is not being set behind reverse proxy.

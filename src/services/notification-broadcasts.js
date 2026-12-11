@@ -88,7 +88,14 @@ async function sendBroadcast({ id, revision, count }) {
         INSERT INTO notifications (user_id, type, title, body, data, event_key)
         SELECT audience.id, 'broadcast', ${draft.title}, ${draft.body}, ${data}::jsonb, ${key}
         FROM audience, size WHERE size.total = ${count}
-        RETURNING id
+        RETURNING id, user_id
+      ), queued AS (
+        INSERT INTO telegram_notification_outbox (notification_id, chat_id, linked_at)
+        SELECT sent.id, owner.telegram_chat_id, owner.telegram_notifications_linked_at
+        FROM sent JOIN users owner ON owner.id = sent.user_id
+        WHERE owner.status = 'active' AND owner.notifications_enabled
+          AND owner.telegram_chat_id IS NOT NULL AND owner.telegram_notifications_linked_at IS NOT NULL
+        ON CONFLICT DO NOTHING
       )
       SELECT size.total, (SELECT count(*)::int FROM sent) AS inserted FROM size
     `;

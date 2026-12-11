@@ -3396,16 +3396,17 @@ router.post(
       return;
     }
 
-    res.json({ ok: true });
     void recordView({
       req,
       res,
       ownerSlug: slugRow.fullSlug,
       ownerId: slugRow.ownerId || null,
       sourceInput: req.query?.src || req.body?.src,
+      trackTelegram: slugRow.status === "active",
     }).catch((error) => {
       console.error("[express-app] failed to write slug analytics view", error);
     });
+    res.json({ ok: true });
   }),
 );
 router.get(

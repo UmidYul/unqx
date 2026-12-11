@@ -1092,7 +1092,7 @@
                 <div class="profile-settings-section-head">
                   <div>
                     <h3 class="profile-settings-section-title">Вход и связь</h3>
-                    <p class="profile-settings-section-text">Пароль, Telegram и уведомления по заявкам.</p>
+                    <p class="profile-settings-section-text">Пароль, Telegram и уведомления.</p>
                   </div>
                 </div>
                 <div class="profile-settings-grid">
@@ -1114,7 +1114,7 @@
                       class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Telegram</label>
                     <input id="profile-settings-telegram" type="text"
                       class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" placeholder="@username" />
-                    <p class="mt-1 text-xs text-neutral-500">Для связи по заявкам. Не используется для входа.</p>
+                    <p class="mt-1 text-xs text-neutral-500">Имя пользователя для связи по заявкам.</p>
                     <div class="profile-settings-inline-actions mt-2">
                       <button id="profile-settings-link-telegram" type="button"
                         class="interactive-btn profile-settings-action-btn rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold">Подключить
@@ -1123,6 +1123,7 @@
                         class="interactive-btn profile-settings-action-btn hidden rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold">Отключить
                         уведомления</button>
                     </div>
+                    <p id="profile-settings-telegram-status" class="profile-settings-card-text mt-2" role="status">Telegram не подключён. Открой бота и нажми Start, чтобы получать уведомления.</p>
                   </div>
                   <div class="profile-settings-item is-full">
                     <div class="profile-settings-toggles">
@@ -1130,11 +1131,10 @@
                         class="profile-settings-toggle-row inline-flex cursor-pointer items-center justify-between gap-3 text-sm select-none">
                         <span>
                           <span class="profile-settings-card-title">Получать уведомления от бота</span>
-                          <span class="profile-settings-card-text block">Сообщения о заявках и изменениях
-                            статуса.</span>
+                          <span class="profile-settings-card-text block">Новые просмотры визитки и объявления UNQX.</span>
                         </span>
                         <span class="relative inline-flex h-6 w-11 shrink-0 items-center">
-                          <input id="profile-settings-notifications" type="checkbox" class="peer sr-only" />
+                          <input id="profile-settings-notifications" type="checkbox" class="peer sr-only" disabled />
                           <span
                             class="block h-6 w-11 rounded-full bg-neutral-300 transition-colors peer-checked:bg-neutral-900"></span>
                           <span
@@ -1176,8 +1176,7 @@
                         class="profile-settings-toggle-row inline-flex cursor-pointer items-center justify-between gap-3 text-sm select-none">
                         <span>
                           <span class="profile-settings-card-title">Показывать визитку в Directory</span>
-                          <span class="profile-settings-card-text block">Разрешить отображение в каталоге
-                            резидентов.</span>
+                          <span class="profile-settings-card-text block">Публичная визитка появится в каталоге резидентов и в Telegram-уведомлениях о твоих визитах.</span>
                         </span>
                         <span class="relative inline-flex h-6 w-11 shrink-0 items-center">
                           <input id="profile-settings-directory" type="checkbox" class="peer sr-only" />

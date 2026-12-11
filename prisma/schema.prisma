@@ -330,6 +330,7 @@ model Testimonial {
 model User {
   id                     String                @id @default(uuid())
   telegramChatId         String?               @unique @map("telegram_chat_id") @db.VarChar(40)
+  telegramNotificationsLinkedAt DateTime?      @map("telegram_notifications_linked_at") @db.Timestamptz(6)
   telegramUsername       String?               @map("telegram_username") @db.VarChar(120)
   email                  String?               @unique @db.VarChar(190)
   login                  String?               @unique @db.VarChar(190)

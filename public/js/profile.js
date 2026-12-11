@@ -4,6 +4,9 @@
   (function () {
     const root = document.body;
     if (!root || root.getAttribute("data-page") !== "profile-page") return;
+    if (new URLSearchParams(window.location.search).get("settings") === "security") {
+      s.settingsCategory = "security";
+    }
     const reactivationWindowDays = Math.max(1, Number(root.getAttribute("data-reactivation-window-days") || 30));
 
     const $ = (s) => document.querySelector(s);
@@ -873,6 +876,7 @@ Email: ${userEmail}
       passwordConfirm: $("#profile-password-confirm"),
       stLinkTelegram: $("#profile-settings-link-telegram"),
       stUnlinkTelegram: $("#profile-settings-unlink-telegram"),
+      stTelegramStatus: $("#profile-settings-telegram-status"),
       stNotif: $("#profile-settings-notifications"),
       stDirectory: $("#profile-settings-directory"),
       privatePasswordOpenAdd: $("#profile-private-password-open-add"),
@@ -3732,14 +3736,21 @@ Email: ${userEmail}
       el.reqBanner.classList.add("hidden");
     };
 
-    const renderTelegramNotificationActions = (enabled) => {
-      const resolvedEnabled =
-        typeof enabled === "boolean" ? enabled : Boolean(s.user && s.user.notificationsEnabled);
-      if (el.stLinkTelegram instanceof HTMLButtonElement) {
-        el.stLinkTelegram.classList.toggle("hidden", resolvedEnabled);
+    const renderTelegramNotificationActions = () => {
+      const linked = Boolean(s.user?.telegramLinked);
+      const enabled = linked && Boolean(s.user?.notificationsEnabled);
+      if (linked) s.telegramLinkPending = false;
+      el.stLinkTelegram?.classList.toggle("hidden", linked);
+      el.stUnlinkTelegram?.classList.toggle("hidden", !linked);
+      if (el.stNotif) {
+        el.stNotif.disabled = !linked || Boolean(s.telegramSettingsSaving);
+        el.stNotif.checked = enabled;
       }
-      if (el.stUnlinkTelegram instanceof HTMLButtonElement) {
-        el.stUnlinkTelegram.classList.toggle("hidden", !resolvedEnabled);
+      if (el.stTelegramStatus) {
+        el.stTelegramStatus.textContent = linked
+          ? (enabled ? "Telegram подключён. Уведомления включены." : "Telegram подключён. Уведомления приостановлены.")
+          : (s.telegramLinkPending ? "Нажми Start в Telegram и вернись в кабинет."
+            : "Telegram не подключён. Открой бота и нажми Start, чтобы получать уведомления.");
       }
     };
 
@@ -4166,8 +4177,7 @@ Email: ${userEmail}
         }
       }
       if (el.stTg) el.stTg.value = s.user.telegramUsername ? `@${s.user.telegramUsername}` : "";
-      if (el.stNotif) el.stNotif.checked = Boolean(s.user.notificationsEnabled);
-      renderTelegramNotificationActions(Boolean(s.user.notificationsEnabled));
+      renderTelegramNotificationActions();
       if (el.stDirectory) el.stDirectory.checked = Boolean(s.user.showInDirectory);
       if (el.verificationStatus) {
         const latest = s.verification?.latestRequest;
@@ -6741,7 +6751,6 @@ Email: ${userEmail}
             city: el.stCity?.value || "",
             login: loginGuard.login,
             telegramUsername: String(el.stTg?.value || "").replace(/^@+/, "").trim(),
-            notificationsEnabled: Boolean(el.stNotif?.checked),
             showInDirectory: Boolean(el.stDirectory?.checked),
           }),
         });
@@ -6753,6 +6762,7 @@ Email: ${userEmail}
           s.user.username = payload.user.username || payload.user.login || null;
           s.user.telegramUsername = payload.user.telegramUsername || null;
           s.user.notificationsEnabled = payload.user.notificationsEnabled;
+          s.user.telegramLinked = payload.user.telegramLinked;
           s.user.showInDirectory = payload.user.showInDirectory;
         }
         settingsLoginDraft = normalizeProfileLoginValue(payload?.user?.login || "");
@@ -6766,7 +6776,6 @@ Email: ${userEmail}
         renderSettings();
         $$("[data-settings-panel='account'] details[open]").forEach((row) => { row.open = false; });
         el.stSaveWrap?.classList.remove("is-dirty");
-        renderTelegramNotificationActions(Boolean(payload?.user?.notificationsEnabled));
         el.stStatus.textContent = PROFILE_SAVE_SUCCESS_MESSAGE;
         el.stStatus.className = "text-sm text-emerald-700";
         showSaveAlert(PROFILE_SAVE_SUCCESS_MESSAGE);
@@ -6783,8 +6792,23 @@ Email: ${userEmail}
       }
     });
 
-    el.stNotif?.addEventListener("change", () => {
-      renderTelegramNotificationActions(Boolean(el.stNotif?.checked));
+    el.stNotif?.addEventListener("change", async () => {
+      const enabled = el.stNotif.checked;
+      s.telegramSettingsSaving = true;
+      el.stNotif.disabled = true;
+      try {
+        const payload = await api("/api/profile/telegram/notifications", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ enabled }),
+        });
+        if (s.user) s.user.notificationsEnabled = payload.notificationsEnabled;
+      } catch (error) {
+        showModal("Ошибка", error.message || "Не удалось изменить уведомления Telegram");
+      } finally {
+        s.telegramSettingsSaving = false;
+        renderTelegramNotificationActions();
+      }
     });
 
     el.stDeact?.addEventListener("click", () => {
@@ -6852,17 +6876,12 @@ Email: ${userEmail}
           body: JSON.stringify({}),
         });
         const url = String(payload?.url || "").trim();
-        if (!url) {
+        if (!/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=link_[A-Za-z0-9_-]{32}$/.test(url)) {
           throw new Error("Не удалось получить ссылку Telegram");
         }
-        if (s.user) {
-          s.user.notificationsEnabled = true;
-        }
-        if (el.stNotif instanceof HTMLInputElement) {
-          el.stNotif.checked = true;
-        }
-        renderTelegramNotificationActions(true);
-        window.open(url, "_blank", "noopener,noreferrer");
+        s.telegramLinkPending = true;
+        renderTelegramNotificationActions();
+        window.location.assign(url);
       } catch (error) {
         showModal("Ошибка", error.message || "Не удалось подключить Telegram");
       } finally {
@@ -6881,12 +6900,10 @@ Email: ${userEmail}
           body: JSON.stringify({}),
         });
         if (s.user) {
+          s.user.telegramLinked = false;
           s.user.notificationsEnabled = false;
         }
-        if (el.stNotif instanceof HTMLInputElement) {
-          el.stNotif.checked = false;
-        }
-        renderTelegramNotificationActions(false);
+        renderTelegramNotificationActions();
         showModal("Готово", "Telegram уведомления отключены", "Ок");
       } catch (error) {
         showModal("Ошибка", error.message || "Не удалось отключить Telegram");

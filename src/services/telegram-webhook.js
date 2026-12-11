@@ -1,4 +1,5 @@
 const { env } = require("../config/env");
+const ALLOWED_UPDATES = ["callback_query", "message"];
 
 function isPublicHttpsAppUrl(rawUrl) {
   try {
@@ -68,11 +69,11 @@ async function ensureTelegramWebhook() {
   const webhookInfo = await telegramApiCall("getWebhookInfo");
   const currentUrl = String(webhookInfo?.url || "");
   const currentAllowedUpdates = Array.isArray(webhookInfo?.allowed_updates) ? webhookInfo.allowed_updates : [];
-  const hasCallbackUpdates =
-    currentAllowedUpdates.length === 0 || currentAllowedUpdates.includes("callback_query");
+  const hasRequiredUpdates =
+    currentAllowedUpdates.length === 0 || ALLOWED_UPDATES.every((type) => currentAllowedUpdates.includes(type));
   const forceSetForSecretSync = Boolean(secret);
 
-  const shouldUpdate = !sameWebhookUrl(currentUrl, expectedUrl) || !hasCallbackUpdates || forceSetForSecretSync;
+  const shouldUpdate = !sameWebhookUrl(currentUrl, expectedUrl) || !hasRequiredUpdates || forceSetForSecretSync;
 
   if (!shouldUpdate) {
     console.info("[telegram-webhook] webhook is up to date", {
@@ -86,7 +87,7 @@ async function ensureTelegramWebhook() {
 
   const payload = {
     url: expectedUrl,
-    allowed_updates: ["callback_query"],
+    allowed_updates: ALLOWED_UPDATES,
     drop_pending_updates: false,
   };
   if (secret) {

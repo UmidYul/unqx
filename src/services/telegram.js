@@ -10,9 +10,11 @@ class TelegramConfigError extends Error {
 }
 
 class TelegramDeliveryError extends Error {
-  constructor(message) {
+  constructor(message, { status, retryAfter } = {}) {
     super(message);
     this.name = "TelegramDeliveryError";
+    this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -102,6 +104,7 @@ async function sendTelegramMessage({
   inlineButtonText = "",
   inlineButtonUrl = "",
   inlineKeyboard = null,
+  disableLinkPreview = false,
 }) {
   if (!env.TELEGRAM_BOT_TOKEN) {
     throw new TelegramConfigError("Telegram bot token is not configured");
@@ -113,11 +116,13 @@ async function sendTelegramMessage({
   const endpoint = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`;
   const response = await fetch(endpoint, {
     method: "POST",
+    signal: AbortSignal.timeout(8000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
       text,
       parse_mode: parseMode,
+      ...(disableLinkPreview ? { link_preview_options: { is_disabled: true } } : {}),
       ...((Array.isArray(inlineKeyboard) && inlineKeyboard.length > 0)
         ? {
           reply_markup: {
@@ -141,13 +146,13 @@ async function sendTelegramMessage({
     }),
   });
 
-  if (!response.ok) {
-    throw new TelegramDeliveryError(`Telegram API returned ${response.status}`);
-  }
-
-  const body = await response.json();
-  if (!body || body.ok !== true) {
-    throw new TelegramDeliveryError("Telegram API returned non-ok payload");
+  const body = await response.json().catch(() => null);
+  if (!response.ok || body?.ok !== true) {
+    const status = Number(body?.error_code) || (response.ok ? 502 : response.status);
+    throw new TelegramDeliveryError(`Telegram sendMessage returned ${status}`, {
+      status,
+      retryAfter: Number(body?.parameters?.retry_after) || undefined,
+    });
   }
 
   return body;
@@ -454,6 +459,7 @@ async function sendNewAccountToAdmin(payload) {
 module.exports = {
   TelegramConfigError,
   TelegramDeliveryError,
+  escapeHtml,
   sendOrderRequestToTelegram,
   sendTelegramMessage,
   sendTelegramCallbackAnswer,

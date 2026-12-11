@@ -5,6 +5,7 @@ const { env } = require("../../config/env");
 const { prisma } = require("../../db/prisma");
 const { getSetting } = require("../../services/platform-settings");
 const { sendTelegramCallbackAnswer } = require("../../services/telegram");
+const { handleTelegramPrivateMessage } = require("../../services/telegram-account");
 const { applyOrderStatusTransition } = require("../../services/order-status-transition");
 const { safeSecretEqual } = require("../../utils/secrets");
 
@@ -259,6 +260,7 @@ async function handleTelegramWebhook(req, res) {
   }
 
   if (!callback || typeof callback !== "object") {
+    await handleTelegramPrivateMessage(update.message);
     res.json({ ok: true });
     return;
   }

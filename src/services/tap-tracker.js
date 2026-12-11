@@ -26,6 +26,13 @@ const TRACKED_BUTTON_TYPES = new Set([
 ]);
 const VIEW_DEDUPE_WINDOW_MINUTES = 30;
 
+function isTelegramVisit(req) {
+  return req.method !== "HEAD" && req.get("sec-fetch-dest") !== "iframe"
+    && !/prefetch|prerender/i.test(`${req.get("sec-purpose") || ""} ${req.get("purpose") || ""}`)
+    && Boolean(req.get("user-agent"))
+    && !/bot\b|crawler|spider|preview|headless|facebookexternalhit|curl\b|wget\b/i.test(req.get("user-agent"));
+}
+
 function withTimeout(promise, ms) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("timeout")), ms);
@@ -175,7 +182,7 @@ async function resolveCityForView({ viewerUserId, visitorIp }) {
   return geo.city || "unknown";
 }
 
-async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId, source, visitorIp, resolvedCity }) {
+async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId, source, visitorIp, resolvedCity, notifyTelegram }) {
   const visitorSlug = viewerUserId ? await getPrimarySlugForUser(viewerUserId) : null;
 
   try {
@@ -215,7 +222,7 @@ async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId,
       RETURNING id
     `;
     if (tap) {
-      await createActivity(prisma, { ownerId, actorId: viewerUserId, type: "tap", tapId: tap.id, ownerSlug, visitorSlug, source });
+      await createActivity(prisma, { ownerId, actorId: viewerUserId, type: "tap", tapId: tap.id, ownerSlug, visitorSlug, source, notifyTelegram });
     }
   } catch (error) {
     console.error("[tap-tracker] failed to write tap event", {
@@ -285,7 +292,7 @@ async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId,
   }
 }
 
-async function recordView({ req, res, ownerSlug, ownerId, sourceInput }) {
+async function recordView({ req, res, ownerSlug, ownerId, sourceInput, trackTelegram = true }) {
   const source = resolveTapSource(req, sourceInput);
   const device = detectDevice(req.get("user-agent"));
   const sessionId = getAnalyticsSessionId(req, res);
@@ -401,6 +408,7 @@ async function recordView({ req, res, ownerSlug, ownerId, sourceInput }) {
     source,
     visitorIp,
     resolvedCity,
+    notifyTelegram: trackTelegram && persisted.inserted && isTelegramVisit(req),
   });
 
   return {
