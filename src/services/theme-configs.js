@@ -1,4 +1,5 @@
 const { prisma } = require("../db/prisma");
+const { isSeasonalTheme } = require("./seasonal-themes");
 
 const THEME_KEY_RE = /^[a-z][a-z0-9_]{1,79}$/;
 const REQUIRED_CONFIG_KEYS = [
@@ -229,6 +230,9 @@ async function findPublicThemeConfigByKey(themeKey) {
 
 async function upsertThemeConfig(input) {
   const key = normalizeThemeKey(input?.key || input?.themeKey);
+  if (isSeasonalTheme(key)) {
+    throw Object.assign(new Error("Этот ключ используется сезонной темой."), { status: 400 });
+  }
   if (!THEME_KEY_RE.test(key)) {
     const error = new Error("Ключ темы должен быть в формате latin_key_123 и начинаться с буквы.");
     error.status = 400;

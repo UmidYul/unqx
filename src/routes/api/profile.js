@@ -110,6 +110,7 @@ const {
   updateUserLibraryPetPreferences,
 } = require("../../services/profile-pets-library");
 const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
+const { isSeasonalTheme, listSeasonalThemes, setProfileSeasonalTheme, clearProfileSeasonalTheme } = require("../../services/seasonal-themes");
 const {
   PUBLIC_HANDLE_SLUG_STATUSES,
   getActivePublicHandle,
@@ -1070,7 +1071,7 @@ router.get(
     }
     await touchProfileUserLastSeen(user.id);
 
-    const [slugs, card, slugRequests, credits, petRequests, pets, petCatalog, score, pricing, supportTelegramRaw, privatePasswords, followSummary] = await Promise.all([
+    const [slugs, card, slugRequests, credits, petRequests, pets, petCatalog, score, pricing, supportTelegramRaw, privatePasswords, followSummary, seasonalThemes] = await Promise.all([
       getUserSlugsWithStats(user.id),
       findProfileCardByOwnerId(user.id),
       prisma.slugRequest.findMany({
@@ -1099,6 +1100,7 @@ router.get(
         ownerId: user.id,
         viewerUserId: user.id,
       }),
+      listSeasonalThemes({ ownerId: user.id }),
     ]);
     const supportTelegram = normalizeTelegramUsername(supportTelegramRaw);
 
@@ -1185,6 +1187,7 @@ router.get(
       },
       slugs,
       card: cardPayload,
+      seasonalThemes,
       pets,
       petCatalog,
       petLibrary,
@@ -2168,6 +2171,31 @@ router.get(
   }),
 );
 
+router.patch(
+  "/card/seasonal-theme",
+  asyncHandler(async (req, res) => {
+    const user = await getCurrentUser(req);
+    if (!assertUserActive(user, res)) return;
+
+    const { key } = req.body || {};
+    if (key !== null && !isSeasonalTheme(key)) {
+      res.status(400).json({ error: "Сезонная тема не найдена." });
+      return;
+    }
+    const result = await setProfileSeasonalTheme(user.id, key);
+    if (result !== "applied") {
+      const message = {
+        "account-unavailable": "Аккаунт недоступен.",
+        "season-ended": "Сезон завершён. Выбери другую тему.",
+        "no-card": "Сначала сохрани визитку, чтобы применить тему.",
+      }[result];
+      res.status(result === "account-unavailable" ? 403 : 409).json({ error: message, code: result });
+      return;
+    }
+    res.json({ seasonalThemes: await listSeasonalThemes({ ownerId: user.id }) });
+  }),
+);
+
 router.put(
   "/card",
   asyncHandler(async (req, res) => {
@@ -2214,9 +2242,11 @@ router.put(
     }
     const tags = normalizeTags(body.tags, effective.plan);
     const buttons = normalizeButtons(body.buttons, effective.plan);
-    const theme = normalizeThemeByPlan(body.theme, effective.plan);
-    const themeForDatabase = await normalizeCardThemeForDatabase(theme);
-    const customColor = effective.plan === "premium" ? normalizeColor(body.customColor) : null;
+    const keepBaseTheme = body.keepBaseTheme === true && body.clearSeasonalTheme !== true;
+    const themeForDatabase = keepBaseTheme
+      ? undefined
+      : await normalizeCardThemeForDatabase(normalizeThemeByPlan(body.theme, effective.plan));
+    const customColor = keepBaseTheme ? undefined : (effective.plan === "premium" ? normalizeColor(body.customColor) : null);
     const avatarFrame = normalizeAvatarFrameByPlan(body.avatarFrame, effective.plan);
     const emojiBackgroundPack = normalizeEmojiBackgroundByPlan(body.emojiBackgroundPack, effective.plan);
     const requestedTrackId = Object.prototype.hasOwnProperty.call(body, "selectedTrackId")
@@ -2361,6 +2391,7 @@ router.put(
         postcode,
         extraPhone,
       });
+      if (body.clearSeasonalTheme === true) await clearProfileSeasonalTheme(tx, user.id);
 
       await tx.slug.updateMany({
         where: {

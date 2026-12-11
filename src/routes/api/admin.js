@@ -187,6 +187,7 @@ const {
 const { ensureAdminSubscriptionStorage } = require("../../services/admin-subscription-storage");
 
 const { applySubscriptionAppearance } = require("../../services/subscription");
+const { isSeasonalTheme, listSeasonalThemes, setSeasonalThemeActive } = require("../../services/seasonal-themes");
 
 const router = express.Router();
 const ONLINE_WINDOW_SECONDS = 90;
@@ -2817,6 +2818,29 @@ router.post(
     res.status(201).json({ ok: true, imageUrl });
   }),
 );
+
+router.get("/seasonal-themes", requireAdminApi, asyncHandler(async (_req, res) => {
+  res.json({ items: await listSeasonalThemes({ includeInactive: true }) });
+}));
+
+router.patch("/seasonal-themes/:key", requireAdminApi, asyncHandler(async (req, res) => {
+  const { key } = req.params;
+  if (!isSeasonalTheme(key)) {
+    res.status(404).json({ error: "Сезонная тема не найдена." });
+    return;
+  }
+  const { active } = req.body || {};
+  if (typeof active !== "boolean") {
+    res.status(400).json({ error: "Укажите статус сезона." });
+    return;
+  }
+  const item = await setSeasonalThemeActive(key, active);
+  if (!item) {
+    res.status(404).json({ error: "Сезонная тема не найдена." });
+    return;
+  }
+  res.json({ item });
+}));
 
 router.get(
   "/themes",

@@ -35,6 +35,7 @@ const { listWishlistItems } = require("../../services/profile-wishlist");
 const { findTrackById, normalizeTrackId } = require("../../services/profile-music");
 const { listLibraryPets, listVisibleUserLibraryPets, normalizeLibraryPetId } = require("../../services/profile-pets-library");
 const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
+const { findActiveSeasonalTheme } = require("../../services/seasonal-themes");
 const { getProfileEditorPresetsWithDisplayNames } = require("../../services/profile-editor-presets");
 const { recordView } = require("../../services/tap-tracker");
 const { isPublicProfileVisible, applySubscriptionAppearance } = require("../../services/subscription");
@@ -155,6 +156,7 @@ function getLatestPublicActivityAt(...values) {
 }
 
 async function resolvePublicCustomTheme(card) {
+  if (card?.seasonalTheme) return null;
   const theme = normalizePublicThemeKey(card?.theme);
   if (!theme || CARD_THEMES.has(theme)) return null;
   if (card?.tariff !== "premium") return null;
@@ -1053,7 +1055,7 @@ function buildImmediatePublicProfileCard(user, profileCard) {
   };
 }
 
-function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity, viewsCount, allSlugs = [], pets = [] }) {
+function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity, viewsCount, allSlugs = [], pets = [], seasonalTheme = null }) {
   const effectiveProfileCard = buildImmediatePublicProfileCard(user, profileCard);
   const plan = getEffectivePlan(user).plan;
   const isCurrentlyVerified = Boolean(user?.isVerified);
@@ -1101,8 +1103,9 @@ function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity,
     verified: isCurrentlyVerified,
     verifiedCompany,
     tariff: plan,
-    theme: normalizedCardTheme || "default_dark",
-    customColor: effectiveProfileCard.customColor || "",
+    theme: seasonalTheme?.key || normalizedCardTheme || "default_dark",
+    seasonalTheme: seasonalTheme?.key || null,
+    customColor: seasonalTheme ? "" : effectiveProfileCard.customColor || "",
     avatarFrame: (() => {
       const nextFrame = String(effectiveProfileCard.avatarFrame || "").trim().toLowerCase();
       return PROFILE_AVATAR_FRAMES.has(nextFrame) ? nextFrame : "none";
@@ -2870,11 +2873,17 @@ async function renderSlugPage(req, res, editorPreview = null) {
           return;
         }
 
-        const [owner, profileCard, ownedPets] = await Promise.all([
+        const previewSeason = editorPreview && typeof req.query.seasonal === "string" ? req.query.seasonal : null;
+        const [owner, profileCard, ownedPets, seasonalTheme] = await Promise.all([
           findUserByTelegramIdWithLegacyFallback(slugRow.ownerId),
           findProfileCardByOwnerId(slugRow.ownerId),
           listOwnedPetsByUserId(slugRow.ownerId),
+          findActiveSeasonalTheme(slugRow.ownerId, previewSeason),
         ]);
+        if (previewSeason && !seasonalTheme) {
+          res.status(404).send("Сезонная тема больше недоступна.");
+          return;
+        }
 
         if (!owner) {
           res.status(200).render("public/slug-state", {
@@ -3055,6 +3064,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
           verifiedIdentity,
           viewsCount: views,
           allSlugs: ownerSlugs,
+          seasonalTheme,
         });
         const image = card.avatarUrl ? absoluteUrl(card.avatarUrl) : absoluteUrl("/brand/logo.PNG");
         const score = null;
@@ -3098,7 +3108,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
           placeholder: "Добавьте ответ...",
         };
         const customTheme = await resolvePublicCustomTheme(card);
-        if (customTheme && !editorPreview) {
+        if ((customTheme || seasonalTheme) && !editorPreview) {
           res.set("Cache-Control", "no-cache, must-revalidate");
         }
         res.render("public/card", {

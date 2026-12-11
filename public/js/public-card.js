@@ -1717,7 +1717,8 @@
         ].forEach((key) => {
           if (Object.hasOwn(fields, key)) draft[key] = fields[key];
         });
-        const theme = savedCard.tariff === "premium" ? draft.theme : "default_dark";
+        const seasonal = savedCard.seasonalTheme && draft.theme === savedCard.seasonalTheme;
+        const theme = (seasonal || savedCard.tariff === "premium") ? draft.theme : "default_dark";
         if (!themeConfigs.has(theme)) {
           themeConfigs.set(theme, fetch(`/profile/card-preview/theme/${encodeURIComponent(theme)}`)
             .then((response) => response.ok ? response.json() : {})
@@ -1729,7 +1730,7 @@
         }
         const customTheme = await themeConfigs.get(theme);
         if (currentRevision !== revision) return;
-        state.card = { ...draft, theme };
+        state.card = { ...draft, theme, seasonalTheme: seasonal ? theme : null };
         state.customTheme = customTheme;
         document.documentElement.dataset.pageTheme = theme;
         document.documentElement.dir = /[\u0600-\u06FF]/.test(draft.name) ? "rtl" : "ltr";

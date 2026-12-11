@@ -22,6 +22,7 @@
     forged_carbon: "#050505",
     maftun: "#301d17",
     scarlet_portrait: "#610717",
+    winter_2027: "#9f1e27",
     crimson_crown_2d: "#231e20",
     arcadia_painted: "#34402a",
     ocean_2d: "#dff7ff",

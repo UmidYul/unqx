@@ -480,6 +480,9 @@
         : "none";
     };
 
+    const savedSeasonalTheme = () => (s.seasonalThemes || []).find((theme) => theme.selected) || null;
+    const currentSeasonalTheme = () => s.clearSeasonalTheme ? null : savedSeasonalTheme();
+
     const getSavedCardDraftState = () => {
       if (!s.user || (getCurrentPlan() === "none" && !hasPublicProfileAccess())) return null;
       const card = s.card || {};
@@ -495,6 +498,7 @@
         buttons: toComparableButtonStateList(card.buttons),
         pets: toComparablePetStateList(card.pets || s.pets),
         theme: resolveEditableTheme(card.theme),
+        seasonalTheme: savedSeasonalTheme()?.key || null,
         avatarFrame: resolveEditableAvatarFrame(card.avatarFrame),
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(card.emojiBackgroundPack),
         selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(card.selectedTrackId) : null,
@@ -517,6 +521,7 @@
         buttons: toComparableButtonStateList(s.buttons),
         pets: toComparablePetStateList(s.pets),
         theme: resolveEditableTheme(s.theme),
+        seasonalTheme: currentSeasonalTheme()?.key || null,
         avatarFrame: resolveEditableAvatarFrame(s.avatarFrame),
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack),
         selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(s.selectedTrackId) : null,
@@ -2402,17 +2407,48 @@ Email: ${userEmail}
       });
     };
 
+    const seasonalList = $("#profile-seasonal-theme-list");
+    const seasonalStatus = $("#profile-seasonal-theme-status");
+    let seasonalSaving = false;
+
+    const renderSeasonalThemes = () => {
+      if (!seasonalList) return;
+      const themes = s.seasonalThemes || [];
+      $("#profile-seasonal-themes")?.classList.toggle("hidden", themes.length === 0 && !seasonalStatus?.textContent);
+      const handle = getOverviewHandle();
+      const path = handle?.value ? `/${encodeURIComponent(handle.value)}` : "";
+      seasonalList.innerHTML = themes.map((theme) => {
+        const active = theme.key === currentSeasonalTheme()?.key;
+        const preview = path ? `/profile/card-preview${path}?seasonal=${encodeURIComponent(theme.key)}` : "";
+        const published = active && ["active", "approved"].includes(handle?.status);
+        return `<article class="seasonal-tile">
+          <img class="seasonal-cover" src="${esc(theme.coverUrl)}" alt="" width="330" height="163">
+          <div class="seasonal-tile-body">
+            <div class="seasonal-tile-heading"><strong>${esc(theme.title)}</strong><span class="seasonal-badge">Бесплатно в сезон</span></div>
+            <p>${esc(theme.description)}</p>
+            <button type="button" class="seasonal-action ${active ? "is-selected" : ""}" data-seasonal-apply="${esc(theme.key)}"${seasonalSaving || active ? " disabled" : ""}>
+              ${active ? "Тема применена" : "Применить тему"}
+            </button>
+            ${preview ? `<a class="seasonal-preview" href="${esc(published ? path : preview)}" target="_blank" rel="noopener">${published ? "Открыть визитку" : "Предпросмотр"}</a>` : ""}
+            ${active ? '<button type="button" class="seasonal-restore" data-seasonal-restore>Вернуть прежнюю тему</button>' : ""}
+          </div>
+        </article>`;
+      }).join("");
+    };
+
     const renderTheme = () => {
+      const seasonal = currentSeasonalTheme();
       renderAppearanceOptions(el.cThemes, {
-        key: "data-theme", selected: s.theme, premiumRequired: PREMIUM_ONLY_THEMES,
+        key: "data-theme", selected: seasonal ? null : s.theme, premiumRequired: PREMIUM_ONLY_THEMES,
         lock: "[data-theme-lock]", note: el.cThemeLock,
       });
       const selected = el.cThemes.find((button) => button.dataset.theme === s.theme);
-      const name = selected?.querySelector(".profile-appearance-name")?.textContent || "";
-      const cover = selected?.querySelector("[data-theme-swatch]")?.style.background || "";
+      const name = seasonal?.title || selected?.querySelector(".profile-appearance-name")?.textContent || "";
+      const cover = seasonal ? `center / cover no-repeat url("${seasonal.coverUrl}")` : selected?.querySelector("[data-theme-swatch]")?.style.background || "";
       $$("[data-profile-theme-current]").forEach((label) => { label.textContent = name; });
       $$("[data-profile-theme-cover]").forEach((swatch) => { swatch.style.background = cover; });
       if (el.cBranding) el.cBranding.disabled = getCurrentPlan() !== "premium";
+      renderSeasonalThemes();
     };
 
     const renderFrame = () => renderAppearanceOptions(el.cFrames, {
@@ -2608,7 +2644,7 @@ Email: ${userEmail}
           url: String(button?.href || button?.value || button?.url || "").trim(),
           isActive: true,
         })),
-        theme: premium && PROFILE_THEMES.includes(s.theme) ? s.theme : "default_dark",
+        theme: currentSeasonalTheme()?.key || (premium && PROFILE_THEMES.includes(s.theme) ? s.theme : "default_dark"),
         avatarFrame: resolveEditableAvatarFrame(s.avatarFrame),
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack),
         showBranding: el.cBranding ? !el.cBranding.checked : true,
@@ -4914,6 +4950,8 @@ Email: ${userEmail}
         s.limits = payload.limits || {};
         s.slugs = payload.slugs || [];
         s.card = payload.card || null;
+        s.seasonalThemes = Array.isArray(payload.seasonalThemes) ? payload.seasonalThemes : [];
+        s.clearSeasonalTheme = false;
         s.tracks = normalizeTracks(payload.tracks);
         s.selectedTrackId = getCurrentPlan() === "premium" ? normalizeTrackId(s.card?.selectedTrackId) : null;
         s.petLibrary = normalizePetLibrary(payload.petLibrary);
@@ -5043,6 +5081,8 @@ Email: ${userEmail}
               value: typeof b.url === 'string' ? b.url : (typeof b.value === 'string' ? b.value : ''),
             })),
             theme: s.theme,
+            keepBaseTheme: Boolean(currentSeasonalTheme()),
+            clearSeasonalTheme: s.clearSeasonalTheme === true,
             avatarFrame: s.avatarFrame || "none",
             emojiBackgroundPack: s.emojiBackgroundPack || "none",
             selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(s.selectedTrackId) : null,
@@ -6528,11 +6568,43 @@ Email: ${userEmail}
           return;
         }
         s.theme = PROFILE_THEMES.includes(selectedTheme) ? selectedTheme : "default_dark";
+        s.clearSeasonalTheme = Boolean(savedSeasonalTheme());
         renderTheme();
         renderPreview();
         saveDraft();
       }),
     );
+
+    seasonalList?.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-seasonal-apply], [data-seasonal-restore]");
+      if (!button || seasonalSaving) return;
+      const key = button.dataset.seasonalApply || null;
+      seasonalSaving = true;
+      if (seasonalStatus) seasonalStatus.textContent = "";
+      renderSeasonalThemes();
+      try {
+        const payload = await api("/api/profile/card/seasonal-theme", {
+          method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }),
+        });
+        s.seasonalThemes = payload.seasonalThemes;
+        s.clearSeasonalTheme = false;
+        if (seasonalStatus) seasonalStatus.textContent = key ? "Тема применена к публичной визитке." : "Предыдущая тема восстановлена.";
+        refreshWorkspacePreviews();
+        syncCardDraftState();
+      } catch (error) {
+        if (error.code === "season-ended") {
+          s.seasonalThemes = s.seasonalThemes.filter((theme) => theme.key !== key);
+          refreshWorkspacePreviews();
+          syncCardDraftState();
+        }
+        if (seasonalStatus) seasonalStatus.textContent = error.message || "Не удалось изменить сезонную тему.";
+      } finally {
+        seasonalSaving = false;
+        renderTheme();
+        const focus = seasonalList.querySelector("[data-seasonal-restore]:not(:disabled), [data-seasonal-apply]:not(:disabled)");
+        focus?.focus({ preventScroll: true });
+      }
+    });
 
     el.cEmojiPacks.forEach((button) =>
       button.addEventListener("click", () => {

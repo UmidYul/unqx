@@ -1,0 +1,107 @@
+.seasonal-picker {
+  --seasonal-surface: var(--site-panel, #fff);
+  --seasonal-line: var(--site-line, #dde1da);
+  --seasonal-ink: var(--site-ink, #17211c);
+  --seasonal-muted: var(--site-muted, #58655d);
+  margin-bottom: 26px;
+}
+
+.seasonal-picker-list { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.seasonal-tile {
+  width: min(100%, 350px);
+  border: 1px solid var(--seasonal-line);
+  border-radius: 23px;
+  background: var(--seasonal-surface);
+  color: var(--seasonal-ink);
+  padding: 9px;
+}
+
+.seasonal-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.seasonal-tile-body { padding: 14px 7px 6px; }
+.seasonal-tile-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.seasonal-tile-heading strong { font-size: 20px; line-height: 1.2; letter-spacing: -.035em; }
+
+.seasonal-badge {
+  display: inline-block;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: #fae7e4;
+  color: #9f1e27;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.seasonal-tile-body p, .seasonal-picker-note {
+  margin: 7px 0 0;
+  color: var(--seasonal-muted);
+  font-size: 13px;
+}
+
+.seasonal-picker-note:empty { display: none; }
+
+.seasonal-action, .seasonal-preview, .seasonal-restore {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.seasonal-action { min-height: 48px; margin-top: 16px; background: #214c3d; color: #fff; }
+.seasonal-action.is-selected { background: #eaf1e7; color: #214c3d; }
+.seasonal-action:disabled { cursor: default; }
+.seasonal-preview { margin-top: 8px; border-color: var(--seasonal-line); color: var(--seasonal-ink); }
+.seasonal-restore { margin-top: 4px; color: var(--seasonal-muted); }
+.seasonal-action:focus-visible, .seasonal-preview:focus-visible, .seasonal-restore:focus-visible { outline: 2px solid #a93840; outline-offset: 3px; }
+
+.seasonal-admin-tile {
+  display: grid;
+  grid-template-columns: minmax(120px, 174px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--site-line, #dde1da);
+  border-radius: 16px;
+}
+
+.seasonal-admin-tile h4 { margin: 0 0 5px; font-size: 19px; }
+.seasonal-admin-tile p { margin: 0 0 8px; font-size: 13px; }
+.seasonal-admin-status { margin: 9px 0 0; font-size: 13px; }
+.seasonal-admin-status:empty { display: none; }
+
+.seasonal-admin-dialog {
+  box-sizing: border-box;
+  width: min(calc(100% - 30px), 460px);
+  max-height: calc(100dvh - 30px);
+  margin: auto;
+  border: 1px solid var(--site-line, #dde1da);
+  border-radius: 22px;
+  background: var(--site-panel, #fff);
+  color: var(--site-ink, #17211c);
+  padding: 22px;
+}
+
+.seasonal-admin-dialog::backdrop { background: #14201880; }
+.seasonal-admin-dialog h3 { font-size: 22px; font-weight: 700; letter-spacing: -.04em; line-height: 1.24; }
+.seasonal-admin-dialog p { margin: 14px 0; font-size: 14px; }
+.seasonal-admin-dialog form { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
+.seasonal-admin-dialog .seasonal-end-button { border-color: #ad242c; background: #ad242c; color: #fff; }
+
+@media (max-width: 620px) {
+  .seasonal-admin-tile { grid-template-columns: minmax(92px, 128px) minmax(0, 1fr); }
+  .seasonal-admin-tile > button { grid-column: 1 / -1; justify-self: start; }
+}

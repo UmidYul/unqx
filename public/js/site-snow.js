@@ -1,6 +1,8 @@
 (() => {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const canvas = document.createElement("canvas");
+  const seasonalCardTheme = document.body.dataset.seasonalCardSnow;
+  const canvasParent = (seasonalCardTheme && document.querySelector("body > main")) || document.body;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
@@ -28,14 +30,14 @@
     Object.assign(flake, {
       x: random(0, width),
       y,
-      size: 2.8 + depth * 4,
-      speed: 20 + depth * 30,
+      size: seasonalCardTheme ? 2.1 + depth * 3.2 : 2.8 + depth * 4,
+      speed: seasonalCardTheme ? 20 + depth * 38 : 20 + depth * 30,
       sway: random(4, 12),
       frequency: random(.7, 1.3),
       phase: random(0, Math.PI * 2),
       opacity: .38 + depth * .36,
-      crystal: depth > .78,
-      canSettle: Math.random() < .52,
+      crystal: !seasonalCardTheme && depth > .78,
+      canSettle: !seasonalCardTheme && Math.random() < .52,
     });
     return flake;
   }
@@ -75,7 +77,7 @@
 
   function refreshPalette() {
     if (!canvas.isConnected) return;
-    const dark = document.documentElement.dataset.siteAppearance === "dark";
+    const dark = Boolean(seasonalCardTheme) || document.documentElement.dataset.siteAppearance === "dark";
     sprites = [makeSprite(dark, false), makeSprite(dark, true)];
   }
 
@@ -95,7 +97,8 @@
       }
     }
 
-    const count = Math.round(Math.min(78, 22 + width * height / 23500) * 0.7);
+    const count = seasonalCardTheme ? Math.round(Math.min(110, 45 + width * height / 22500))
+      : Math.round(Math.min(78, 22 + width * height / 23500) * 0.7);
     flakes.length = Math.min(count, flakes.length);
     while (flakes.length < count) flakes.push(createFlake({}, random(0, height)));
     needsResize = false;
@@ -176,16 +179,17 @@
   }
 
   function syncAnimation() {
-    if (motion.matches || document.hidden) {
+    const seasonalPreviewChanged = seasonalCardTheme && document.body.dataset.cardTheme !== seasonalCardTheme;
+    if (motion.matches || document.hidden || seasonalPreviewChanged) {
       window.cancelAnimationFrame(frame);
       frame = 0;
       previousTime = 0;
-      if (motion.matches) canvas.remove();
+      if (motion.matches || seasonalPreviewChanged) canvas.remove();
       return;
     }
 
     if (!canvas.isConnected) {
-      document.body.append(canvas);
+      canvasParent.append(canvas);
       needsResize = true;
       refreshPalette();
     }
@@ -203,5 +207,8 @@
   document.addEventListener("visibilitychange", syncAnimation);
   window.addEventListener("unqx:appearancechange", refreshPalette);
   motion.addEventListener("change", syncAnimation);
+  if (seasonalCardTheme) {
+    new MutationObserver(syncAnimation).observe(document.body, { attributes: true, attributeFilter: ["data-card-theme"] });
+  }
   syncAnimation();
 })();

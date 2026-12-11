@@ -4627,6 +4627,77 @@
     </article>`;
   }
 
+  const seasonalAdminList = document.getElementById("admin-seasonal-theme-list");
+  const seasonalAdminStatus = document.getElementById("admin-seasonal-theme-status");
+  const seasonalAdminDialog = document.getElementById("admin-seasonal-theme-dialog");
+  const seasonalAdminConfirm = document.getElementById("admin-seasonal-theme-confirm");
+  let seasonalAdminSaving = false;
+
+  async function loadSeasonalThemes() {
+    if (!seasonalAdminList) return;
+    try {
+      const response = await fetch("/api/admin/seasonal-themes", { headers: H() });
+      if (!response.ok) throw new Error(await E(response));
+      const { items } = await response.json();
+      seasonalAdminList.innerHTML = items.map((theme) => `<article class="seasonal-admin-tile">
+        <img class="seasonal-cover" src="${X(theme.coverUrl)}" alt="" width="330" height="163">
+        <div>
+          <h4>${X(theme.title)}</h4>
+          <p>Бесплатно для всех пользователей в сезон.</p>
+          <span class="seasonal-badge">${theme.active ? "Сезон активен" : "Сезон завершён"}</span>
+        </div>
+        <button type="button" class="admin-theme-ghost-btn" data-seasonal-admin-key="${X(theme.key)}"
+          data-seasonal-admin-title="${X(theme.title)}" data-seasonal-admin-active="${theme.active}">${theme.active ? "Завершить сезон" : "Включить сезон"}</button>
+      </article>`).join("");
+    } catch (error) {
+      if (seasonalAdminStatus) seasonalAdminStatus.textContent = error.message || "Не удалось загрузить сезонные темы.";
+    }
+  }
+
+  async function updateSeasonalTheme(key, active) {
+    if (!key || seasonalAdminSaving) return;
+    seasonalAdminSaving = true;
+    if (seasonalAdminConfirm) seasonalAdminConfirm.disabled = true;
+    if (seasonalAdminStatus) seasonalAdminStatus.textContent = "Сохраняем…";
+    try {
+      const response = await fetch(`/api/admin/seasonal-themes/${encodeURIComponent(key)}`, {
+        method: "PATCH",
+        headers: H({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ active }),
+      });
+      if (!response.ok) throw new Error(await E(response));
+      const { item } = await response.json();
+      if (seasonalAdminStatus) seasonalAdminStatus.textContent = item.active
+        ? "Сезон включён. Тема доступна в оформлении визитки."
+        : `Сезон завершён. Восстановлено визиток: ${item.restored}.`;
+      await loadSeasonalThemes();
+    } catch (error) {
+      if (seasonalAdminStatus) seasonalAdminStatus.textContent = error.message || "Не удалось изменить состояние сезона.";
+    } finally {
+      seasonalAdminSaving = false;
+      if (seasonalAdminConfirm) seasonalAdminConfirm.disabled = false;
+      if (seasonalAdminDialog?.open) seasonalAdminDialog.close();
+      seasonalAdminList?.querySelector(`[data-seasonal-admin-key="${CSS.escape(key)}"]`)?.focus();
+    }
+  }
+
+  seasonalAdminList?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-seasonal-admin-key]");
+    if (!button || seasonalAdminSaving) return;
+    const key = button.dataset.seasonalAdminKey;
+    if (button.dataset.seasonalAdminActive === "false") {
+      void updateSeasonalTheme(key, true);
+      return;
+    }
+    if (!seasonalAdminDialog || !seasonalAdminConfirm) return;
+    const title = document.getElementById("admin-seasonal-theme-confirm-title");
+    if (title) title.textContent = `Завершить сезон «${button.dataset.seasonalAdminTitle}»?`;
+    seasonalAdminConfirm.dataset.key = key;
+    seasonalAdminDialog.showModal();
+  });
+
+  seasonalAdminConfirm?.addEventListener("click", () => void updateSeasonalTheme(seasonalAdminConfirm.dataset.key, false));
+
   async function loadVisualStyles() {
     const list = document.getElementById("visual-style-labels-list");
     if (!(list instanceof HTMLElement)) return;
@@ -7229,6 +7300,7 @@
   }
   if (tab === "themes") {
     dbg("load", "themes");
+    void loadSeasonalThemes();
     void loadThemeConfigs();
     void loadVisualStyles();
     renderThemeBuilderPreview();

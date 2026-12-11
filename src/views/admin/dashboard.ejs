@@ -52,7 +52,7 @@
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : []), '/css/admin-refresh.css'] }) %>
+    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : []), '/css/admin-refresh.css', '/css/seasonal-themes.css'] }) %>
   </head>
 
   <body class="antialiased" data-admin-layout="1" data-page="admin-dashboard"
@@ -1581,6 +1581,21 @@
             </section>
 
             <section id="tab-themes" class="<%= pageActiveTab === 'themes' ? '' : 'hidden' %> admin-theme-creator-panel">
+              <section class="admin-theme-shell" aria-labelledby="admin-seasonal-heading">
+                <div class="admin-theme-list-head">
+                  <div><h3 id="admin-seasonal-heading">Сезонные темы</h3><p>Бесплатные временные темы для публичных визиток.</p></div>
+                </div>
+                <div id="admin-seasonal-theme-list"></div>
+                <p id="admin-seasonal-theme-status" class="seasonal-admin-status" role="status"></p>
+                <dialog id="admin-seasonal-theme-dialog" class="seasonal-admin-dialog" aria-labelledby="admin-seasonal-theme-confirm-title">
+                  <h3 id="admin-seasonal-theme-confirm-title"></h3>
+                  <p>Тема исчезнет из выбора. На визитках, где она включена, восстановится предыдущая доступная тема.</p>
+                  <form method="dialog">
+                    <button type="submit" class="admin-theme-ghost-btn">Отмена</button>
+                    <button id="admin-seasonal-theme-confirm" type="button" class="admin-theme-primary-btn seasonal-end-button">Завершить сезон</button>
+                  </form>
+                </dialog>
+              </section>
               <header class="admin-theme-shell admin-theme-hero">
                 <div>
                   <p class="admin-theme-kicker">Theme Creator</p>
