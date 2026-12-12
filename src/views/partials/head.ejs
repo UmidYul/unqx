@@ -89,7 +89,7 @@
 <link rel="alternate" hreflang="x-default" href="<%= pageCanonical %>" />
 <% } %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/tailwind.generated.css') %>" />
-<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css?loader=2') %>" />
+<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css?loader=3') %>" />
 <% pageStyles.forEach((styleHref) => { %>
 <link rel="stylesheet" href="<%= withAssetVersion(styleHref) %>" />
 <% }); %>
@@ -106,7 +106,7 @@
 <% } %>
 <% if (pageLoaderEnabled) { %>
 <script nonce="<%= pageCspNonce %>">document.documentElement.classList.add('unqx-site-loading');</script>
-<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=3') %>" defer></script>
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=4') %>" defer></script>
 <% } %>
 <% if (pageBrowserTheme) { %>
 <meta name="color-scheme" content="<%= pageBrowserTheme.scheme %>" />

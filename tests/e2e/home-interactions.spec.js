@@ -50,6 +50,41 @@ const promoBanners = [
   { imageUrl: "/brand/default-avatar.svg", targetUrl: "https://www.instagram.com/unqx", alt: "Новости в Instagram" },
 ];
 
+test("keeps the intro credit above mobile browser controls while the video plays", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const viewport = window.visualViewport;
+    let height = 768;
+    let top = 0;
+    Object.defineProperties(viewport, {
+      height: { get: () => height },
+      offsetTop: { get: () => top },
+    });
+    window.moveIntroViewport = () => {
+      height = 704;
+      top = 12;
+      viewport.dispatchEvent(new Event("resize"));
+    };
+    document.addEventListener("ended", (event) => {
+      if (event.target.matches(".unqx-site-loader__video")) window.introVideoEnded = true;
+    }, true);
+  });
+  await openHome(page);
+
+  const loader = page.locator(".unqx-site-loader");
+  const credit = loader.locator(".unqx-site-loader__credit");
+  await expect(credit).toHaveText("powered by scxr");
+  await expect(credit).toHaveCSS("opacity", "1");
+  expect(await loader.locator("video").evaluate((video) => video.currentTime)).toBeGreaterThanOrEqual(0.56);
+  const creditBottom = () => credit.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await creditBottom()).toBeCloseTo(748, 0);
+
+  await page.evaluate(() => window.moveIntroViewport());
+  expect(await creditBottom()).toBeCloseTo(696, 0);
+  await expect(loader).toHaveCount(0);
+  expect(await page.evaluate(() => window.introVideoEnded)).toBe(true);
+});
+
 test("keeps a single uploaded banner clickable without carousel controls", async ({ page }) => {
   await openHome(page, { banners: [promoBanners[0]] });
   const section = page.getByRole("region", { name: "Промо-баннеры" });

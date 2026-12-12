@@ -42,8 +42,39 @@
     video.preload = "auto";
     video.setAttribute("aria-hidden", "true");
 
-    loader.append(video);
+    const credit = document.createElement("p");
+    credit.className = "unqx-site-loader__credit";
+    credit.setAttribute("aria-hidden", "true");
+    const author = document.createElement("strong");
+    author.textContent = "scxr";
+    credit.append("powered by ", author);
+    loader.append(video, credit);
     document.body.prepend(loader);
+
+    const viewport = window.visualViewport;
+    const positionCredit = () => {
+      const viewportBottom = viewport.offsetTop + viewport.height;
+      const gap = Math.max(0, Math.ceil(loader.getBoundingClientRect().bottom - viewportBottom));
+      loader.style.setProperty("--unqx-loader-viewport-gap", `${gap}px`);
+    };
+    if (viewport) {
+      positionCredit();
+      viewport.addEventListener("resize", positionCredit);
+      viewport.addEventListener("scroll", positionCredit);
+    }
+
+    let creditFrame;
+    const revealCredit = () => {
+      creditFrame = undefined;
+      if (video.currentTime >= 0.56) {
+        loader.classList.add("has-credit");
+        video.removeEventListener("timeupdate", revealCredit);
+      } else if (video.requestVideoFrameCallback) {
+        creditFrame = video.requestVideoFrameCallback(revealCredit);
+      }
+    };
+    if (video.requestVideoFrameCallback) revealCredit();
+    else video.addEventListener("timeupdate", revealCredit);
 
     let completed = false;
     let fallbackTimer = 0;
@@ -52,6 +83,10 @@
       if (completed) return;
       completed = true;
       window.clearTimeout(fallbackTimer);
+      viewport?.removeEventListener("resize", positionCredit);
+      viewport?.removeEventListener("scroll", positionCredit);
+      video.removeEventListener("timeupdate", revealCredit);
+      if (creditFrame !== undefined) video.cancelVideoFrameCallback(creditFrame);
       loader.classList.add("is-leaving");
       revealPage();
       window.setTimeout(() => loader.remove(), 260);

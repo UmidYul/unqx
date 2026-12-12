@@ -261,7 +261,7 @@ describe("home page", () => {
   test("renders key user elements", async () => {
     const html = await renderHomeTemplate();
     expect(html).toContain('as="video" href="/brand/unqx-logo-loader.mp4"');
-    expect(html).toContain('/js/site-loader.js?loader=3');
+    expect(html).toContain('/js/site-loader.js?loader=4');
     expect(html).toContain('id="hero-check"');
     expect(html).toContain('id="home-slug-input"');
     expect(html).toContain('id="calc-result"');

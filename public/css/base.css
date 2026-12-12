@@ -1053,6 +1053,30 @@ html.unqx-site-loading body > .unqx-site-loader {
   object-fit: contain;
 }
 
+.unqx-site-loader__credit {
+  --unqx-loader-credit-offset: clamp(20px, 3vw, 42px);
+  position: absolute;
+  inset-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--unqx-loader-credit-offset) + max(env(safe-area-inset-bottom, 0px), var(--unqx-loader-viewport-gap, 0px)));
+  margin: 0;
+  color: #676d76;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .25px;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 320ms ease-in-out;
+}
+
+.unqx-site-loader__credit strong { color: #21252c; font-weight: 600; }
+.unqx-site-loader.has-credit .unqx-site-loader__credit { opacity: 1; }
+
+@media (max-height: 420px) {
+  .unqx-site-loader__credit { --unqx-loader-credit-offset: 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   *,
