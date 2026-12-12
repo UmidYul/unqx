@@ -1,4 +1,55 @@
 (() => {
+  const status = document.querySelector("[data-card-status]");
+  const setStatus = (message = "") => {
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = !message;
+  };
+
+  const share = document.querySelector("[data-card-share]");
+  share?.addEventListener("click", async () => {
+    setStatus();
+    const { cardShare: url, cardTitle: title } = share.dataset;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setStatus("Ссылка скопирована.");
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      setStatus(`Ссылка на карту: ${url}`);
+    }
+  });
+
+  const like = document.querySelector("[data-card-like]");
+  like?.addEventListener("click", async () => {
+    if (like.disabled) return;
+    const liked = like.getAttribute("aria-pressed") === "true";
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+    setStatus();
+    like.disabled = true;
+    try {
+      const response = await fetch(`/api/cards/nfc/${encodeURIComponent(like.dataset.cardLike)}/like`, {
+        method: liked ? "DELETE" : "PUT",
+        headers: { Accept: "application/json", "X-CSRF-Token": csrfToken },
+      });
+      if (response.status === 401) {
+        location.assign(like.dataset.loginPath);
+        return;
+      }
+      if (!response.ok) throw new Error("like_failed");
+      const { viewerHasLiked, likesCount } = await response.json();
+      like.setAttribute("aria-pressed", String(viewerHasLiked));
+      like.querySelector("[data-card-like-count]").textContent = String(likesCount);
+    } catch {
+      setStatus("Не удалось обновить лайк. Попробуйте ещё раз.");
+    } finally {
+      like.disabled = false;
+    }
+  });
+
   const area = document.querySelector("[data-cards-viewer] .cards-touch-area");
   if (!area) return;
   const card = area.querySelector(".cards-object");

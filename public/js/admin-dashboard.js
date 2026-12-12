@@ -4122,7 +4122,7 @@
     const title = String(item?.title || "Untitled");
     const description = String(item?.description || "");
     const preview = String(item?.thumbnailUrl || item?.imageFrontUrl || "").trim();
-    const href = "/cards/" + encodeURIComponent(id);
+    const href = X(item?.publicPath || "/cards/" + encodeURIComponent(id));
     const createdAt = item?.createdAt ? D(item.createdAt) : "";
     return `<article class="admin-event-card-shell admin-event-card-list-item">
       <a href="${href}"><img src="${X(preview)}" width="384" height="241" alt="${X(title)}" loading="lazy" decoding="async"></a>
@@ -4144,15 +4144,31 @@
   let eventCardsPage = 1;
   let eventCardsItems = [];
   const eventCardForm = document.getElementById("event-card-create-form");
+  const eventCardNumber = eventCardForm?.elements.namedItem("publicId");
+  const eventCardIdPreview = document.getElementById("event-card-id-preview");
+
+  function updateEventCardIdPreview() {
+    const value = eventCardNumber.value.trim();
+    const pastedId = /^UQXC-([0-9]{5})$/i.exec(value);
+    if (pastedId) eventCardNumber.value = String(Number(pastedId[1]));
+    const digits = eventCardNumber.value;
+    const validNumber = /^[0-9]{1,5}$/.test(digits) && Number(digits) > 0;
+    eventCardNumber.setCustomValidity(digits && !validNumber ? "Введите номер карты от 1 до 99 999." : "");
+    eventCardIdPreview.textContent = validNumber ? `UQXC-${digits.padStart(5, "0")}` : "UQXC-00001";
+  }
+
+  eventCardNumber?.addEventListener("input", updateEventCardIdPreview);
 
   function setEventCardForm(item) {
     if (!(eventCardForm instanceof HTMLFormElement) || eventCardForm.getAttribute("aria-busy") === "true") return;
     eventCardForm.reset();
     eventCardForm.dataset.editing = item?.id || "";
     eventCardForm.elements.namedItem("title").value = item?.title || "";
-    eventCardForm.elements.namedItem("publicId").value = item?.publicId || "";
+    eventCardNumber.value = item?.publicId || "";
     eventCardForm.elements.namedItem("priceUzs").value = item?.priceUzs ?? "";
+    eventCardForm.elements.namedItem("category").value = item?.category || "";
     eventCardForm.elements.namedItem("description").value = item?.description || "";
+    updateEventCardIdPreview();
     eventCardForm.elements.namedItem("frontImage").required = !item;
     eventCardForm.elements.namedItem("backImage").required = !item;
     eventCardForm.querySelector("[data-event-card-image-hint]").hidden = !item;

@@ -47,6 +47,7 @@ const { requireCsrfToken } = require("../../middleware/csrf");
 const { publicOrderRateLimit, publicGameSpinRateLimit } = require("../../middleware/rate-limit");
 const { getUserSession, requireUserApi } = require("../../middleware/auth");
 const { listWishlistItems } = require("../../services/profile-wishlist");
+const { setEventCardLike } = require("../../services/event-card-releases");
 const { OrderRequestSchema } = require("../../validation/order-request");
 const { getSetting, getManySettings } = require("../../services/platform-settings");
 const { resolveSlugTotalLimit } = require("../../services/slug-capacity");
@@ -149,6 +150,22 @@ const affordablePickCache = {
   estimatedPrice: 0,
 };
 const affordableLoadWindow = [];
+
+const saveEventCardLike = asyncHandler(async (req, res) => {
+  let likes;
+  try {
+    likes = await setEventCardLike(req.params.id, getUserSession(req).userId, req.method === "PUT");
+  } catch (error) {
+    if (error.status === 503) return res.status(503).json({ error: error.message });
+    throw error;
+  }
+  if (!likes) return res.status(404).json({ error: "Карта не найдена." });
+  res.json(likes);
+});
+router.route("/nfc/:id/like")
+  .all(requireUserApi, requireSameOrigin, requireCsrfToken)
+  .put(saveEventCardLike)
+  .delete(saveEventCardLike);
 
 router.get(
   "/auctions/active",

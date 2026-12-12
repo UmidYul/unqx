@@ -1,9 +1,15 @@
-<% const card = typeof selected === "object" && selected; %>
+<%
+  const card = typeof selected === "object" && selected;
+  const categoryLabels = typeof categories === "object" && categories ? categories : {};
+  const activeCategory = typeof category === "string" ? category : "general";
+  const share = typeof shareUrl === "string" ? shareUrl : "";
+  const cardLikes = typeof likes === "object" && likes;
+%>
 <!doctype html>
 <html lang="ru">
 <head>
   <%- include('../partials/head', {
-    title, description: "Каталог NFC-карт UNQX",
+    title, description: card?.description || "Каталог NFC-карт UNQX", canonicalUrl: share,
     styles: ['/css/public-refresh.css', '/css/cards-showcase.css'],
     siteLoader: false, publicMobileHeader: true,
   }) %>
@@ -14,19 +20,39 @@
 <body class="cards-showcase" data-route="cards">
   <%- include('../partials/public-site-header', { activeRoute: "cards" }) %>
   <main class="cards-showcase-main<%= card?.id ? ' cards-showcase-main--detail' : '' %>">
-    <div class="cards-heading<%= card?.id ? ' cards-heading-detail' : '' %>">
+    <div class="cards-heading<%= card?.id ? ' cards-heading-detail' : ' cards-heading-catalogue' %>">
       <% if (card?.id) { %>
-        <a class="cards-back-link" href="<%= page > 1 ? '/cards?page=' + page : '/cards' %>"><span aria-hidden="true">←</span> Назад к картам</a>
+        <a class="cards-back-link" href="<%= typeof backPath === 'string' ? backPath : '/cards' %>"><span aria-hidden="true">←</span> Назад к картам</a>
       <% } else { %>
         <h1>Карты</h1>
       <% } %>
-      <% if (card?.publicId) { %><p class="cards-id">ID <%= card.publicId %></p><% } %>
+      <% if (card?.publicId) { %>
+        <div class="cards-heading-meta">
+          <p class="cards-id">ID <%= card.publicId %></p>
+          <% if (share) { %>
+            <button type="button" class="cards-share" data-card-share="<%= share %>" data-card-title="<%= card.title %>" aria-label="Поделиться картой">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg>
+            </button>
+          <% } %>
+        </div>
+      <% } %>
+      <% if (!card?.id && Object.keys(categoryLabels).length) { %>
+        <nav class="cards-categories" aria-label="Категории карт">
+          <% for (const [key, item] of Object.entries(categoryLabels)) { %>
+            <a href="<%= cataloguePath(key) %>"<% if (key === activeCategory) { %> aria-current="page"<% } %>><%= item.label %></a>
+          <% } %>
+        </nav>
+      <% } %>
     </div>
     <% if (card) { %>
       <% if (card.id) { %>
         <div class="cards-detail-copy">
-          <h1><%= card.title %></h1>
+          <div class="cards-title-row">
+            <h1><%= card.title %></h1>
+            <% if (categoryLabels[card.category]) { %><span class="cards-category"><%= categoryLabels[card.category].singular %></span><% } %>
+          </div>
           <% if (card.description) { %><p class="cards-description"><%= card.description %></p><% } %>
+          <p class="cards-status" data-card-status role="status" hidden></p>
         </div>
       <% } %>
       <figure class="cards-viewer" data-cards-viewer>
@@ -44,27 +70,43 @@
           <span>Стоимость</span>
           <strong><%= purchase.price %></strong>
         </div>
-        <a class="cards-buy-link" href="<%= purchase.href %>" aria-label="Купить в Telegram">Купить</a>
+        <div class="cards-purchase-actions">
+          <% if (cardLikes) { %>
+            <% if (typeof isSignedIn === 'boolean' && isSignedIn) { %>
+              <button type="button" class="cards-like" aria-label="Лайк" aria-pressed="<%= cardLikes.viewerHasLiked %>" data-card-like="<%= card.id %>" data-login-path="<%= loginPath %>">
+            <% } else { %>
+              <a class="cards-like" href="<%= loginPath %>" aria-label="Войти, чтобы поставить лайк">
+            <% } %>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10a4.4 4.4 0 0 1 8.8-.9 4.4 4.4 0 0 1 8.8.9Z"/></svg>
+              <span data-card-like-count><%= cardLikes.likesCount %></span>
+            <% if (typeof isSignedIn === 'boolean' && isSignedIn) { %></button><% } else { %></a><% } %>
+          <% } %>
+          <a class="cards-buy-link" href="<%= purchase.href %>" aria-label="Купить в Telegram">Купить</a>
+        </div>
       </section>
     <% } else if (typeof cards !== "undefined") { %>
       <ul class="cards-catalogue">
         <% for (const item of cards) { %>
           <li>
-            <a href="/cards/<%= encodeURIComponent(item.id) %><%= page > 1 ? '?page=' + page : '' %>">
+            <a href="<%= item.publicPath || '/cards/' + encodeURIComponent(item.id) %><%= page > 1 ? '?page=' + page : '' %>">
               <img src="<%= item.thumbnailUrl %>" width="384" height="241" alt="" loading="lazy" decoding="async">
               <div class="cards-catalogue-caption">
                 <% if (item.publicId) { %><span class="cards-id"><%= item.publicId %></span><% } %>
-                <strong title="<%= item.title %>"><%= item.title %></strong>
+                <div class="cards-title-row">
+                  <strong title="<%= item.title %>"><%= item.title %></strong>
+                  <% if (categoryLabels[item.category]) { %><span class="cards-category"><%= categoryLabels[item.category].singular %></span><% } %>
+                </div>
               </div>
             </a>
           </li>
         <% } %>
       </ul>
+      <% if (!cards.length) { %><p class="cards-empty">В этой категории пока нет карт.</p><% } %>
       <% if (hasMore || page > 1) { %>
         <nav class="cards-pages" aria-label="Страницы каталога">
-          <% if (page > 1) { %><a href="<%= page === 2 ? '/cards' : '/cards?page=' + (page - 1) %>" rel="prev">Назад</a><% } %>
+          <% if (page > 1) { %><a href="<%= cataloguePath(activeCategory, page - 1) %>" rel="prev">Назад</a><% } %>
           <span>Страница <%= page %></span>
-          <% if (hasMore) { %><a href="/cards?page=<%= page + 1 %>" rel="next">Дальше</a><% } %>
+          <% if (hasMore) { %><a href="<%= cataloguePath(activeCategory, page + 1) %>" rel="next">Дальше</a><% } %>
         </nav>
       <% } %>
     <% } %>

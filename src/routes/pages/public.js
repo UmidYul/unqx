@@ -284,7 +284,9 @@ const legalDocs = {
 };
 
 const { getOfficialUnqClientConfig, isOfficialUnqSlugWithPrefixes } = require("../../services/official-unq-config");
-const { DEFAULT_EVENT_CARD_PRICE, getEventCardRelease, listEventCardReleases } = require("../../services/event-card-releases");
+const {
+  DEFAULT_EVENT_CARD_PRICE, EVENT_CARD_CATEGORIES, getEventCardLikes, getEventCardRelease, listEventCardReleases,
+} = require("../../services/event-card-releases");
 
 const PUBLIC_CARDS_PAGE_SIZE = 12;
 
@@ -1611,32 +1613,66 @@ async function getNfcCardPurchase(card) {
   return { price, href: `https://t.me/${telegram}?text=${encodeURIComponent(message)}` };
 }
 
+function getNfcCataloguePath(category, page = 1) {
+  const query = new URLSearchParams();
+  if (category !== "general") query.set("category", category);
+  if (page > 1) query.set("page", page);
+  return query.size ? `/cards?${query}` : "/cards";
+}
+
+function getNfcCardPage(req) {
+  return Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+}
+
 router.get("/cards", asyncHandler(async (req, res) => {
-  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const page = getNfcCardPage(req);
+  const requestedCategory = req.query.category;
+  const category = typeof requestedCategory === "string" && Object.hasOwn(EVENT_CARD_CATEGORIES, requestedCategory)
+    ? requestedCategory : "general";
   const rows = await listEventCardReleases({
+    category,
     limit: PUBLIC_CARDS_PAGE_SIZE + 1,
     offset: (page - 1) * PUBLIC_CARDS_PAGE_SIZE,
   });
-  if (page > 1 && !rows.length) return res.redirect("/cards");
+  if (page > 1 && !rows.length) return res.redirect(getNfcCataloguePath(category));
   const cards = rows.slice(0, PUBLIC_CARDS_PAGE_SIZE);
-  const selected = cards.length ? null : {
+  const showExample = !cards.length && category === "general" && !(await listEventCardReleases({ limit: 1 })).length;
+  const selected = showExample ? {
     title: "VVV051",
     publicId: "UQXC-00001",
     imageFrontUrl: "/images/nfc-cards/vvv051-front.webp",
     imageBackUrl: "/images/nfc-cards/vvv051-back.webp",
-  };
+  } : null;
   res.render("public/cards-showcase", {
     title: "Карты | UNQX", noindex: true, cards, selected, page, hasMore: rows.length > cards.length,
+    category, categories: EVENT_CARD_CATEGORIES, cataloguePath: getNfcCataloguePath,
     purchase: selected ? await getNfcCardPurchase(selected) : null,
   });
 }));
 
+async function renderNfcCard(req, res, selected) {
+  if (!selected) return res.status(404).render("public/not-found", { title: "Карта не найдена" });
+  const viewerId = getUserSession(req)?.userId;
+  const [purchase, likes] = await Promise.all([getNfcCardPurchase(selected), getEventCardLikes(selected.id, viewerId)]);
+  res.set("Cache-Control", "private, no-store");
+  res.render("public/cards-showcase", {
+    title: selected.title + " | UNQX", noindex: true, selected, purchase, likes,
+    categories: EVENT_CARD_CATEGORIES, backPath: getNfcCataloguePath(selected.category, getNfcCardPage(req)),
+    shareUrl: absoluteUrl(selected.publicPath), image: absoluteUrl(selected.imageFrontUrl),
+    loginPath: `/login?next=${encodeURIComponent(selected.publicPath)}`, isSignedIn: Boolean(viewerId),
+  });
+}
+
 router.get("/cards/:id", asyncHandler(async (req, res) => {
   const selected = await getEventCardRelease(req.params.id);
-  if (!selected) return res.status(404).render("public/not-found", { title: "Карта не найдена" });
-  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
-  const purchase = await getNfcCardPurchase(selected);
-  res.render("public/cards-showcase", { title: selected.title + " | UNQX", noindex: true, selected, purchase, page });
+  if (!selected?.publicId) return renderNfcCard(req, res, selected);
+  const page = getNfcCardPage(req);
+  res.redirect(selected.publicPath + (page > 1 ? `?page=${page}` : ""));
+}));
+
+router.get("/UQXC-:number(\\d{5})", asyncHandler(async (req, res) => {
+  const selected = await getEventCardRelease(req.params.number, { byPublicId: true });
+  return renderNfcCard(req, res, selected);
 }));
 
 router.get(

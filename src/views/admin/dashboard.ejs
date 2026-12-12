@@ -1979,15 +1979,28 @@
                   <input name="title" type="text" maxlength="220" placeholder="VVV051" required />
                 </label>
                 <div class="admin-event-card-upload-grid">
-                  <label>
-                    ID карты
-                    <input name="publicId" type="text" maxlength="10" placeholder="UQXC-00001" autocapitalize="characters" spellcheck="false" required />
-                  </label>
+                  <div class="admin-event-card-id-field">
+                    <label>
+                      ID карты
+                      <input id="event-card-number" name="publicId" type="text" inputmode="numeric" pattern="[0-9]{1,5}" maxlength="10" placeholder="Например, 5" aria-describedby="event-card-id-preview" spellcheck="false" required />
+                    </label>
+                    <output id="event-card-id-preview" for="event-card-number" class="admin-event-card-id-preview">UQXC-00001</output>
+                  </div>
                   <label>
                     Цена в сумах
                     <input name="priceUzs" type="text" inputmode="numeric" maxlength="16" placeholder="200 000" required />
                   </label>
                 </div>
+                <label>
+                  Категория
+                  <select name="category" required>
+                    <option value="" disabled selected>Выберите категорию</option>
+                    <option value="named">Именная</option>
+                    <option value="general">Общая</option>
+                    <option value="permanent">Постоянная</option>
+                    <option value="seasonal">Сезонная</option>
+                  </select>
+                </label>
                 <label>
                   Описание (необязательно)
                   <textarea name="description" rows="2"></textarea>
