@@ -74,6 +74,7 @@ test("keeps the intro credit above mobile browser controls while the video plays
   const loader = page.locator(".unqx-site-loader");
   const credit = loader.locator(".unqx-site-loader__credit");
   await expect(credit).toHaveText("powered by scxr");
+  await expect(credit.locator("strong")).toHaveCSS("color", "rgb(103, 109, 118)");
   await expect(credit).toHaveCSS("opacity", "1");
   expect(await loader.locator("video").evaluate((video) => video.currentTime)).toBeGreaterThanOrEqual(0.56);
   const creditBottom = () => credit.evaluate((el) => el.getBoundingClientRect().bottom);

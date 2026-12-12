@@ -1070,7 +1070,7 @@ html.unqx-site-loading body > .unqx-site-loader {
   transition: opacity 320ms ease-in-out;
 }
 
-.unqx-site-loader__credit strong { color: #21252c; font-weight: 600; }
+.unqx-site-loader__credit strong { font-weight: 600; }
 .unqx-site-loader.has-credit .unqx-site-loader__credit { opacity: 1; }
 
 @media (max-height: 420px) {
