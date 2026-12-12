@@ -178,17 +178,45 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-page="public-home"] button.home-promo-dot:focus-visible { outline-color: var(--site-accent); outline-offset: -2px; }
 
 [data-page="public-home"] #calc-result {
+  --quote-fade: 320ms;
+  --quote-radius: 28px;
+  --quote-surface-opacity: 1;
   color: #f5f6f8;
   border-color: #2e3541 !important;
-  border-radius: 28px !important;
-  background: linear-gradient(122deg,#2c323e 0%,#232932 49%,#171b22 100%) !important;
+  border-radius: var(--quote-radius) !important;
+  background: transparent !important;
   box-shadow: 0 18px 43px #242d4233, inset 0 1px #ffffff1c !important;
   isolation: isolate;
   overflow: hidden;
+  transition: border-color 160ms ease var(--quote-fade), box-shadow 160ms ease var(--quote-fade);
+}
+[data-page="public-home"] #calc-result::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(122deg,#2c323e 0%,#232932 49%,#171b22 100%);
+  pointer-events: none;
+  opacity: var(--quote-surface-opacity);
+  transition: opacity var(--quote-fade) ease;
+}
+[data-page="public-home"] #calc-result[data-quote-state] {
+  --quote-fade: 120ms;
+  --quote-surface-opacity: 0;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  /* Use a single rounded clip to avoid a faint edge in WebKit. */
+  overflow: visible;
+  clip-path: inset(0 round var(--quote-radius));
+  transition: none;
 }
 [data-page="public-home"] #calc-result :is(.text-neutral-900,#calc-result-price,#calc-result-slug) { color: #fafbfe; }
 [data-page="public-home"] #calc-result :is(.text-neutral-400,.text-neutral-500,.text-neutral-700) { color: #c5cdd9; }
-[data-page="public-home"] .calc-result-logo { filter: brightness(0) invert(1); opacity: .87; }
+[data-page="public-home"] #calc-result .calc-result-logo {
+  filter: brightness(0) invert(1);
+  opacity: calc(.87 * var(--quote-surface-opacity));
+  transition: opacity var(--quote-fade) ease;
+}
 [data-page="public-home"] #calc-result #calc-reserve-link {
   background: #f2f5fc !important;
   border-color: #f2f5fc !important;
@@ -199,53 +227,54 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 [data-page="public-home"] #calc-result #calc-retry { color: #dbe6ff; }
 
 #calc-result .calc-quote-content {
-  transition: filter 320ms ease-out, transform 320ms cubic-bezier(.22,1,.36,1);
+  opacity: var(--quote-surface-opacity);
+  transition: opacity var(--quote-fade) ease, filter var(--quote-fade) ease-out,
+    transform var(--quote-fade) cubic-bezier(.22,1,.36,1);
 }
 #calc-result .calc-quote-loader {
   position: absolute;
   inset: 0;
   z-index: 1;
   overflow: hidden;
-  background: #0d0e12;
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%);
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 320ms ease, visibility 0s linear 320ms;
+  transition: opacity var(--quote-fade) ease, visibility 0s linear var(--quote-fade);
 }
 #calc-result .calc-quote-matrix {
   position: absolute;
   inset: 0;
-  background: #5c6271;
-  mask-image: radial-gradient(circle, #000 .75px, transparent 1.3px);
+  background: color-mix(in srgb, var(--unq-ink) 34%, var(--unq-paper));
+  mask-image: radial-gradient(circle, #000 .65px, transparent 1.2px);
   mask-size: 5px 5px;
   transition: opacity 170ms ease;
 }
-#calc-result .calc-quote-matrix::before,
-#calc-result .calc-quote-loader::after {
+#calc-result .calc-quote-matrix::before {
   content: "";
   position: absolute;
-  inset: 0;
-}
-#calc-result .calc-quote-matrix::before {
-  background: linear-gradient(112deg, transparent 19%, #65cddc 33%, #a796ea 43%, #f4eff9 50%, #dab383 58%, transparent 75%);
-  opacity: .84;
-  transform: translateX(-46%);
-}
-#calc-result .calc-quote-loader::after {
-  background: radial-gradient(ellipse at 50% 47%, transparent 22%, #0d0e12c9 84%, #0d0e12 110%);
+  top: 50%;
+  left: 50%;
+  width: clamp(220px, 78%, 520px);
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle closest-side, transparent 24%, #ebe7f57a 54%, transparent 97%),
+    radial-gradient(circle closest-side at 35% 36%, #6cbed4bd, transparent),
+    radial-gradient(circle closest-side at 63% 35%, #9b83cfb0, transparent),
+    radial-gradient(circle closest-side at 59% 68%, #d8a371aa, transparent);
+  transform: translate(-50%, -50%);
 }
 #calc-result[data-quote-state] .calc-quote-content {
   filter: blur(8px);
   transform: scale(1.02);
-  transition-duration: 120ms;
 }
 #calc-result[data-quote-state] .calc-quote-loader {
   opacity: 1;
   visibility: visible;
-  transition: opacity 120ms ease-out;
+  transition: opacity var(--quote-fade) ease-out;
 }
 #calc-result[data-quote-state] .calc-quote-matrix::before {
-  animation: calc-quote-shimmer 2.15s linear infinite;
+  animation: calc-quote-halo 5.2s linear infinite;
 }
 #calc-result[data-quote-state="dimming"] .calc-quote-matrix {
   opacity: 0;
@@ -253,13 +282,14 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #505c6a;
 #calc-result[data-quote-state="dimming"] .calc-quote-matrix::before {
   animation-play-state: paused;
 }
-@keyframes calc-quote-shimmer {
-  from { transform: translateX(-85%); }
-  to { transform: translateX(85%); }
+@keyframes calc-quote-halo {
+  from { transform: translate(-50%, -50%) rotate(-140deg) translateX(17%) rotate(140deg); }
+  to { transform: translate(-50%, -50%) rotate(220deg) translateX(17%) rotate(-220deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #calc-result .calc-quote-loader,
-  #calc-result[data-quote-state] .calc-quote-loader {
+  [data-page="public-home"] #calc-result,
+  [data-page="public-home"] #calc-result[data-quote-state] {
+    --quote-fade: 0ms;
     transition: none;
   }
   #calc-result[data-quote-state] .calc-quote-content {

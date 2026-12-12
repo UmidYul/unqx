@@ -385,13 +385,28 @@ test("smoothly forms the server price and combination without waiting for recomm
   await expect(card).toHaveAttribute("data-quote-state", "loading");
   await expect(loader).toBeVisible();
   await expect(loader).toHaveText("");
+  await expect(card).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+  await expect(card).toHaveCSS("box-shadow", "none");
+  await expect.poll(() => card.evaluate((node) => getComputedStyle(node, "::before").opacity)).toBe("0");
+  await expect(loader).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const home = page.locator('[data-page="public-home"]');
+  const matrix = loader.locator(".calc-quote-matrix");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(home).toHaveCSS("background-color", "rgb(17, 21, 28)");
+  const darkDots = await matrix.evaluate((node) => getComputedStyle(node).backgroundColor);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(home).toHaveCSS("background-color", "rgb(246, 247, 249)");
+  await expect(matrix).not.toHaveCSS("background-color", darkDots);
   await expect(page.locator("#calc-status-text")).toBeEmpty();
   await page.evaluate(() => {
     window.priceValues = [];
     window.quoteStates = [];
+    window.quoteBorders = [];
     const card = document.getElementById("calc-result");
-    new MutationObserver(() => window.quoteStates.push(card.dataset.quoteState || "revealed"))
-      .observe(card, { attributes: true, attributeFilter: ["data-quote-state"] });
+    new MutationObserver(() => {
+      window.quoteStates.push(card.dataset.quoteState || "revealed");
+      window.quoteBorders.push(getComputedStyle(card).borderTopColor);
+    }).observe(card, { attributes: true, attributeFilter: ["data-quote-state"] });
     const node = document.getElementById("calc-result-price");
     new MutationObserver(() => window.priceValues.push(node.textContent.replace(/\s/g, "")))
       .observe(node, { childList: true, subtree: true, characterData: true });
@@ -414,6 +429,8 @@ test("smoothly forms the server price and combination without waiting for recomm
   await expect(card).not.toHaveAttribute("data-animating", "true");
   await expect(loader).toBeHidden();
   expect(await page.evaluate(() => window.quoteStates)).toEqual(["dimming", "revealed"]);
+  expect(await page.evaluate(() => window.quoteBorders)).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
+  await expect(card).toHaveCSS("border-top-color", "rgb(46, 53, 65)");
   await expect(page.locator("#calc-result-slug")).toHaveText("JCH843");
   const values = await page.evaluate(() => window.priceValues.map(Number));
   expect(values.length).toBeGreaterThan(10);
@@ -576,7 +593,7 @@ test("keeps the quote card and previous amount in place until the next price arr
   await expect.poll(() => gate.pending.has("XYZ111")).toBe(true);
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute("aria-busy", "true");
-  await expect(card).toHaveCSS("overflow", "hidden");
+  await expect(card).toHaveCSS("clip-path", /inset\(0px round 28px\)/);
   expect(await card.evaluate((node) => {
     const outer = node.getBoundingClientRect();
     const inner = node.querySelector(".calc-quote-loader").getBoundingClientRect();
