@@ -524,50 +524,55 @@
 
                         <div id="calc-result" class="mt-8 rounded-2xl border border-neutral-200 bg-white p-8">
                           <img src="/brand/logojjs.svg" alt="" class="calc-result-logo" aria-hidden="true" loading="lazy" />
-                          <div class="flex items-center gap-3">
-                            <span id="calc-rarity-badge"
-                              class="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-[11px] font-medium tracking-wider">
-                              <svg class="icon-stroke h-3 w-3" viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="m12 3 2.5 5.5L20 10l-4 4 .9 6L12 17l-4.9 3 .9-6-4-4 5.5-1.5L12 3Z"></path>
+                          <div class="calc-quote-content">
+                            <div class="flex items-center gap-3">
+                              <span id="calc-rarity-badge"
+                                class="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-[11px] font-medium tracking-wider">
+                                <svg class="icon-stroke h-3 w-3" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path d="m12 3 2.5 5.5L20 10l-4 4 .9 6L12 17l-4.9 3 .9-6-4-4 5.5-1.5L12 3Z"></path>
+                                </svg>
+                                <span id="calc-rarity-text">COMMON</span>
+                              </span>
+                            </div>
+
+                            <p id="calc-result-slug"
+                              class="mt-5 font-mono text-2xl font-bold tracking-wider text-neutral-900">AAA000</p>
+
+                            <div class="mt-4 flex items-baseline gap-2">
+                              <span id="calc-result-price" class="text-3xl font-bold text-neutral-900">—</span>
+                              <span class="text-sm text-neutral-400">сум</span>
+                            </div>
+                            <p id="calc-result-formula" class="mt-2 font-mono text-xs text-neutral-400"></p>
+
+                            <div id="calc-official-notice" class="home-official-unq-notice mt-6 hidden" role="status">
+                            </div>
+
+                            <div class="mt-6 flex gap-6">
+                              <div>
+                                <p class="text-xs text-neutral-400">Буквы</p>
+                                <p id="calc-letter-meta" class="mt-1 text-sm font-medium text-neutral-700">Обычные x1</p>
+                              </div>
+                              <div>
+                                <p class="text-xs text-neutral-400">Цифры</p>
+                                <p id="calc-digit-meta" class="mt-1 text-sm font-medium text-neutral-700">Обычные x1</p>
+                              </div>
+                            </div>
+
+                            <div id="calc-status" class="calc-status is-idle text-xs text-neutral-500" role="status" aria-live="polite">
+                              <span id="calc-status-text"></span>
+                              <button id="calc-retry" type="button" class="hidden font-semibold text-neutral-900 underline">Повторить</button>
+                            </div>
+                            <a id="calc-reserve-link" href="#" data-order-link aria-disabled="true" tabindex="-1"
+                              class="interactive-btn btn-shimmer inline-flex min-h-11 items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
+                              Занять AAA000
+                              <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 12h14M13 5l7 7-7 7"></path>
                               </svg>
-                              <span id="calc-rarity-text">COMMON</span>
-                            </span>
+                            </a>
                           </div>
-
-                          <p id="calc-result-slug"
-                            class="mt-5 font-mono text-2xl font-bold tracking-wider text-neutral-900">AAA000</p>
-
-                          <div class="mt-4 flex items-baseline gap-2">
-                            <span id="calc-result-price" class="text-3xl font-bold text-neutral-900">—</span>
-                            <span class="text-sm text-neutral-400">сум</span>
+                          <div class="calc-quote-loader" aria-hidden="true">
+                            <div class="calc-quote-matrix"></div>
                           </div>
-                          <p id="calc-result-formula" class="mt-2 font-mono text-xs text-neutral-400"></p>
-
-                          <div id="calc-official-notice" class="home-official-unq-notice mt-6 hidden" role="status">
-                          </div>
-
-                          <div class="mt-6 flex gap-6">
-                            <div>
-                              <p class="text-xs text-neutral-400">Буквы</p>
-                              <p id="calc-letter-meta" class="mt-1 text-sm font-medium text-neutral-700">Обычные x1</p>
-                            </div>
-                            <div>
-                              <p class="text-xs text-neutral-400">Цифры</p>
-                              <p id="calc-digit-meta" class="mt-1 text-sm font-medium text-neutral-700">Обычные x1</p>
-                            </div>
-                          </div>
-
-                          <div id="calc-status" class="calc-status is-idle text-xs text-neutral-500" role="status" aria-live="polite">
-                            <span id="calc-status-text"></span>
-                            <button id="calc-retry" type="button" class="hidden font-semibold text-neutral-900 underline">Повторить</button>
-                          </div>
-                          <a id="calc-reserve-link" href="#" data-order-link aria-disabled="true" tabindex="-1"
-                            class="interactive-btn btn-shimmer inline-flex min-h-11 items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
-                            Занять AAA000
-                            <svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true">
-                              <path d="M5 12h14M13 5l7 7-7 7"></path>
-                            </svg>
-                          </a>
                         </div>
                           <div id="calc-similar-wrap"
                             class="mt-4 hidden rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5">

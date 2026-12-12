@@ -1890,8 +1890,9 @@ function initSlugCalculator(orderApi) {
     if (statusText instanceof HTMLElement) statusText.textContent = message;
     if (retryButton instanceof HTMLButtonElement) retryButton.classList.toggle("hidden", !isError);
     resultWrap?.setAttribute("aria-busy", pending ? "true" : "false");
-    reserveLink?.setAttribute("aria-disabled", message ? "true" : "false");
-    if (reserveLink) reserveLink.tabIndex = message ? -1 : 0;
+    const disabled = pending || Boolean(message);
+    reserveLink?.setAttribute("aria-disabled", String(disabled));
+    if (reserveLink) reserveLink.tabIndex = disabled ? -1 : 0;
   }
 
   if (
@@ -1915,13 +1916,15 @@ function initSlugCalculator(orderApi) {
 
   const RESERVE_ICON =
     '<svg class="icon-stroke h-3.5 w-3.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>';
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   let quoteAnimation = null;
   let confirmedPrice = 0;
   let confirmedSlug = resultSlug.textContent.trim();
   let resultSeq = 0;
   let priceController = null;
+  let priceDebounce;
+  let revealTimer;
   let activeSlug = "";
-  let isApplyingDefaultSlug = false;
   const unavailableSlugCache = new Set();
 
   function animateQuote(slug, price, priceNode) {
@@ -1929,7 +1932,6 @@ function initSlugCalculator(orderApi) {
     const fromSlug = confirmedSlug;
     confirmedPrice = price;
     confirmedSlug = slug;
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motionPreference.matches) {
       resultSlug.textContent = slug;
       priceNode.textContent = formatPrice(price);
@@ -2242,9 +2244,9 @@ function initSlugCalculator(orderApi) {
     const digits = buildRandomDigits();
     lettersInput.value = letters;
     digitsInput.value = digits;
+    updateResult({ force: true });
     lettersInput.dispatchEvent(new Event("input", { bubbles: true }));
     digitsInput.dispatchEvent(new Event("input", { bubbles: true }));
-    void updateResult();
 
     window.setTimeout(() => {
       if (icon instanceof SVGElement) {
@@ -2282,34 +2284,43 @@ function initSlugCalculator(orderApi) {
     similarWrap.classList.remove("hidden");
   }
 
-  async function updateResult() {
+  function updateResult({ debounce = false, force = false } = {}) {
     lettersInput.value = normalizeLetters(lettersInput.value);
     digitsInput.value = normalizeDigits(digitsInput.value);
+    if (!lettersInput.value && !digitsInput.value) {
+      lettersInput.value = "AAA";
+      digitsInput.value = "000";
+    }
 
     const pricing = calculateSlugPricing(lettersInput.value, digitsInput.value);
     updatePreview(lettersInput.value, digitsInput.value);
-    if (pricing && pricing.slug === activeSlug) return;
+    if (!force && pricing && pricing.slug === activeSlug) return;
     // Settle the last confirmed quote before waiting for a different request.
     quoteAnimation?.finish();
     const seq = ++resultSeq;
+    window.clearTimeout(priceDebounce);
+    window.clearTimeout(revealTimer);
     priceController?.abort();
+    priceController = null;
     activeSlug = pricing?.slug || "";
 
     if (!pricing) {
-      if (!isApplyingDefaultSlug && !lettersInput.value && !digitsInput.value) {
-        isApplyingDefaultSlug = true;
-        lettersInput.value = "AAA";
-        digitsInput.value = "000";
-        await updateResult();
-        isApplyingDefaultSlug = false;
-        return;
-      }
+      delete resultWrap.dataset.quoteState;
       showIncompleteState();
       return;
     }
 
     showResultState();
-    setStatus("Обновляем цену…", false, true);
+    setStatus("", false, true);
+    resultWrap.dataset.quoteState = "loading";
+    if (debounce) {
+      priceDebounce = window.setTimeout(() => void requestQuote(pricing, seq), 160);
+    } else {
+      void requestQuote(pricing, seq);
+    }
+  }
+
+  async function requestQuote(pricing, seq) {
     priceController = new AbortController();
     let serverPricing;
     try {
@@ -2317,9 +2328,22 @@ function initSlugCalculator(orderApi) {
     } catch (error) {
       if (seq !== resultSeq || error.name === "AbortError") return;
       activeSlug = "";
+      delete resultWrap.dataset.quoteState;
       setStatus("Не удалось получить цену.", true);
       return;
+    } finally {
+      if (seq === resultSeq) priceController = null;
     }
+    if (seq !== resultSeq) return;
+    if (motionPreference.matches) {
+      revealQuote(pricing, serverPricing, seq);
+    } else {
+      resultWrap.dataset.quoteState = "dimming";
+      revealTimer = window.setTimeout(() => revealQuote(pricing, serverPricing, seq), 170);
+    }
+  }
+
+  function revealQuote(pricing, serverPricing, seq) {
     if (seq !== resultSeq) return;
     const finalPrice = serverPricing.total;
     const rarity = getRarityBadge(finalPrice);
@@ -2367,7 +2391,7 @@ function initSlugCalculator(orderApi) {
     reserveLink.setAttribute("data-order-prefill", pricing.slug);
     reserveLink.innerHTML = `Занять ${pricing.slug}${RESERVE_ICON}`;
     setStatus();
-    showResultState();
+    delete resultWrap.dataset.quoteState;
     animateQuote(pricing.slug, finalPrice, resultPrice.querySelector("#calc-flash-final-price") || resultPrice);
     // Recommendations must not delay or change the confirmed price.
     void loadSimilarAvailable(pricing.slug).then((suggestions) => {
@@ -2399,13 +2423,9 @@ function initSlugCalculator(orderApi) {
   }, true);
   retryButton?.addEventListener("click", () => void updateResult());
 
-  lettersInput.addEventListener("input", () => {
-    updateResult();
-  });
-
-  digitsInput.addEventListener("input", () => {
-    updateResult();
-  });
+  const handlePriceInput = () => updateResult({ debounce: true });
+  lettersInput.addEventListener("input", handlePriceInput);
+  digitsInput.addEventListener("input", handlePriceInput);
 
   if (generateButton instanceof HTMLButtonElement) {
     generateButton.addEventListener("click", () => {

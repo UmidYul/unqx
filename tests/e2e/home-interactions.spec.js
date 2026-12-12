@@ -380,10 +380,18 @@ test("selects Premium month and year directly and updates the renewal total", as
 test("smoothly forms the server price and combination without waiting for recommendations", async ({ page }) => {
   const gate = priceGate();
   await openHome(page, { price: gate.handler, availability: () => new Promise(() => {}) });
-  await expect(page.locator("#calc-status")).toContainText("Обновляем цену");
-  await expect(page.locator("#calc-result")).toBeVisible();
+  const card = page.locator("#calc-result");
+  const loader = card.locator(".calc-quote-loader");
+  await expect(card).toHaveAttribute("data-quote-state", "loading");
+  await expect(loader).toBeVisible();
+  await expect(loader).toHaveText("");
+  await expect(page.locator("#calc-status-text")).toBeEmpty();
   await page.evaluate(() => {
     window.priceValues = [];
+    window.quoteStates = [];
+    const card = document.getElementById("calc-result");
+    new MutationObserver(() => window.quoteStates.push(card.dataset.quoteState || "revealed"))
+      .observe(card, { attributes: true, attributeFilter: ["data-quote-state"] });
     const node = document.getElementById("calc-result-price");
     new MutationObserver(() => window.priceValues.push(node.textContent.replace(/\s/g, "")))
       .observe(node, { childList: true, subtree: true, characterData: true });
@@ -394,16 +402,18 @@ test("smoothly forms the server price and combination without waiting for recomm
   await gate.pending.get("JCH843")({ price: 1170000, calculation: {
     basePrice: 100000, lettersMultiplier: 3, digitsMultiplier: 3, markupPercent: 30, markupAmount: 270000,
   } });
-  await expect(page.locator("#calc-result")).toHaveAttribute("data-animating", "true");
+  await expect(card).toHaveAttribute("data-animating", "true");
   const reels = page.locator(".calc-slug-reel-track");
   await expect(reels).toHaveCount(6);
   const firstTransform = await reels.first().evaluate((node) => getComputedStyle(node).transform);
   await page.waitForTimeout(100);
   expect(await reels.first().evaluate((node) => getComputedStyle(node).transform)).not.toBe(firstTransform);
-  await expect(page.locator("#calc-result")).toBeVisible();
+  await expect(card).toBeVisible();
   await expect(page.locator("#calc-result-price")).toHaveText(/1\s170\s000/);
   await expect(page.locator("#calc-result-formula")).toContainText("наценка 30%");
-  await expect(page.locator("#calc-result")).not.toHaveAttribute("data-animating", "true");
+  await expect(card).not.toHaveAttribute("data-animating", "true");
+  await expect(loader).toBeHidden();
+  expect(await page.evaluate(() => window.quoteStates)).toEqual(["dimming", "revealed"]);
   await expect(page.locator("#calc-result-slug")).toHaveText("JCH843");
   const values = await page.evaluate(() => window.priceValues.map(Number));
   expect(values.length).toBeGreaterThan(10);
@@ -566,6 +576,13 @@ test("keeps the quote card and previous amount in place until the next price arr
   await expect.poll(() => gate.pending.has("XYZ111")).toBe(true);
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute("aria-busy", "true");
+  await expect(card).toHaveCSS("overflow", "hidden");
+  expect(await card.evaluate((node) => {
+    const outer = node.getBoundingClientRect();
+    const inner = node.querySelector(".calc-quote-loader").getBoundingClientRect();
+    return inner.left >= outer.left && inner.top >= outer.top
+      && inner.right <= outer.right && inner.bottom <= outer.bottom;
+  })).toBe(true);
   await expect(page.locator("#calc-result-price")).toHaveText(/1\s170\s000/);
   await expect(page.locator("#calc-result-slug")).toHaveText("JCH843");
   const pending = await card.boundingBox();
@@ -580,4 +597,48 @@ test("keeps the quote card and previous amount in place until the next price arr
   await expect(page.locator("#calc-reserve-link")).toHaveAttribute("aria-disabled", "false");
   await expect.poll(() => page.locator("#calc-result-price").evaluate((node) => node.getAnimations().length)).toBe(0);
   await expect(page.locator("#calc-result-slug")).toHaveText("XYZ111");
+});
+
+test("debounces typing and lets repeated random clicks replace a dimming quote", async ({ page }) => {
+  const gate = priceGate();
+  await openHome(page, { price: gate.handler });
+  const card = page.locator("#calc-result");
+  await page.locator("#calc-digits").evaluate((input) => {
+    for (const value of ["123", "234", "345"]) {
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+  await expect(card).toHaveAttribute("data-quote-state", "loading");
+  await expect.poll(() => gate.pending.has("JCH345")).toBe(true);
+  expect(gate.pending.has("JCH123")).toBe(false);
+  expect(gate.pending.has("JCH234")).toBe(false);
+
+  await card.evaluate((node) => {
+    const watch = new MutationObserver(() => {
+      if (node.dataset.quoteState !== "dimming") return;
+      watch.disconnect();
+      const random = Math.random;
+      const button = document.getElementById("calc-generate-button");
+      try {
+        Math.random = () => 0.13;
+        button.click();
+        Math.random = () => 0.85;
+        button.click();
+      } finally {
+        Math.random = random;
+      }
+    });
+    watch.observe(node, { attributes: true, attributeFilter: ["data-quote-state"] });
+  });
+  await gate.pending.get("JCH345")({ price: 900000 });
+  await expect.poll(() => gate.pending.has("WWW888")).toBe(true);
+  await expect(card).toHaveAttribute("data-quote-state", "loading");
+  await expect(card.locator(".calc-quote-loader")).toHaveCount(1);
+  await expect(card.locator("#calc-result-price")).toHaveText("—");
+  await gate.pending.get("WWW888")({ price: 650000 });
+  await expect(card.locator("#calc-result-price")).toHaveText(/650\s000/);
+  await expect(card.locator("#calc-result-slug")).toHaveText("WWW888");
+  await expect(card.locator("#calc-reserve-link")).toHaveAttribute("data-order-prefill", "WWW888");
+  await expect(card.locator(".calc-quote-loader")).toBeHidden();
 });
