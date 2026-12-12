@@ -49,12 +49,20 @@ test("keeps the short canonical URL and renders a mention below the description 
     isSignedIn: true,
     loginPath: "/login?next=%2FUQXC-00005",
     canonicalUrl,
+    recommendedCards: Array.from({ length: 4 }, (_, index) => ({
+      id: `related-${index}`, publicPath: `/UQXC-0010${index}`, title: `Другая карта ${index}`, thumbnailUrl: `/preview-${index}.webp`,
+    })),
   });
   expect(html).toMatch(/<h1>Шахматы<\/h1>\s*<span class="cards-category">Именная<\/span>/);
   expect(html).not.toContain("data-card-share");
   expect(html).toContain(`rel="canonical" href="${canonicalUrl}"`);
   expect(html).toMatch(/<p class="cards-description">Описание карты<\/p>\s*<p class="cards-mention">[\s\S]*?href="https:\/\/unqx\.uz\/AAA000"[\s\S]*?Имя &lt;участника&gt;[\s\S]*?profile-icon-verified/);
   expect(html).toMatch(/class="cards-purchase-actions"[\s\S]*?class="cards-like"[\s\S]*?data-card-like-count>2<\/span>[\s\S]*?class="cards-buy-link"/);
+  const recommendations = html.split('class="cards-recommendations"')[1];
+  expect(recommendations).toContain("Другие карты");
+  expect(recommendations.match(/<li>/g)).toHaveLength(4);
+  expect(recommendations).toContain('loading="lazy" decoding="async" fetchpriority="low"');
+  expect(html).toContain('class="cards-face cards-back" data-src="/back.webp"');
 });
 
 test("shows like totals at the end of catalogue rows and only a heart for zero likes", async () => {

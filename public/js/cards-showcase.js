@@ -36,6 +36,20 @@
   const area = document.querySelector("[data-cards-viewer] .cards-touch-area");
   if (!area) return;
   const card = area.querySelector(".cards-object");
+  const front = card.querySelector(".cards-front");
+  const back = card.querySelector(".cards-back");
+  const loadBack = () => {
+    if (!back.dataset.src) return;
+    back.src = back.dataset.src;
+    delete back.dataset.src;
+  };
+  if (front.complete) loadBack();
+  else {
+    front.addEventListener("load", loadBack, { once: true });
+    front.addEventListener("error", loadBack, { once: true });
+  }
+  area.addEventListener("pointerdown", loadBack, { once: true });
+  area.addEventListener("click", loadBack, { once: true });
   const height = 2793 / 4444;
   const radius = 0.035;
   const edge = document.createDocumentFragment();
@@ -149,6 +163,7 @@
       ArrowUp: [20, 0], ArrowDown: [-20, 0], ArrowLeft: [0, -20], ArrowRight: [0, 20],
     }[event.key];
     if (!offset) return;
+    loadBack();
     event.preventDefault();
     rotateTo(targetPitch + offset[0], targetYaw + offset[1]);
   });

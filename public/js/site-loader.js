@@ -16,13 +16,13 @@
       if (Number.isFinite(lastShownAt) && now - lastShownAt < replayIntervalMs) return true;
       window.localStorage.setItem(shownKey, String(now));
     } catch {
-      // The loader remains available when session storage is unavailable.
+      // The loader remains available when local storage is unavailable.
     }
     return false;
   };
 
   const mount = () => {
-    if (wasShownRecently()) {
+    if (!root.classList.contains("unqx-site-loading") || wasShownRecently()) {
       revealPage();
       return;
     }

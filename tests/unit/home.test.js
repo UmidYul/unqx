@@ -308,7 +308,8 @@ describe("home page", () => {
     expect(html).toContain('data-home-post-like');
     expect(html).toContain('data-home-post-comment');
     expect(html).toContain('data-home-post-share');
-    expect(html).toContain('/vendor/html2canvas/html2canvas.min.js');
+    expect(html).not.toContain('/vendor/html2canvas/html2canvas.min.js');
+    expect(html).not.toContain('/brand/unqx-logo-loader.mp4');
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("/ABC123#wall-post-post_1");
     expect(html).toContain('data-post-comments-href="/ABC123?comments=1#wall-post-post_1"');
@@ -387,6 +388,7 @@ describe("home page", () => {
     expect(source).toContain("const limit = Number.isFinite(total) && total > 0 ? total : TOTAL_LIMIT;");
     expect(source).toContain('lettersInput.dispatchEvent(new Event("input", { bubbles: true }));');
     expect(source).toContain('window.html2canvas(root, {');
+    expect(source).toContain('if (canUseDomRenderer) await loadStoryRenderer();');
     expect(source).toContain("scale: 2,");
     expect(source).toContain("Картинка для сторис сохранена в галерею, а ссылка на пост скопирована!");
     expect(styles).toContain("--home-post-like-accent: #111111;");

@@ -62,7 +62,7 @@
         <button type="button" class="cards-touch-area" aria-label="Перевернуть NFC-карту" aria-describedby="cards-rotation-hint" disabled>
           <span class="cards-object">
             <img class="cards-face cards-front" src="<%= card.imageFrontUrl %>" width="1440" height="905" alt="" draggable="false" fetchpriority="high">
-            <img class="cards-face cards-back" src="<%= card.imageBackUrl %>" width="1440" height="905" alt="" draggable="false" fetchpriority="low">
+            <img class="cards-face cards-back" data-src="<%= card.imageBackUrl %>" width="1440" height="905" alt="" draggable="false" fetchpriority="low" decoding="async">
           </span>
         </button>
         <figcaption id="cards-rotation-hint">Проведите по карте, чтобы повернуть её на 360°</figcaption>
@@ -86,26 +86,14 @@
           <a class="cards-buy-link" href="<%= purchase.href %>" aria-label="Купить в Telegram">Купить</a>
         </div>
       </section>
+      <% if (typeof recommendedCards !== 'undefined' && recommendedCards.length) { %>
+        <section class="cards-recommendations" aria-labelledby="cards-recommendations-title">
+          <h2 id="cards-recommendations-title">Другие карты</h2>
+          <%- include('../partials/nfc-card-grid', { items: recommendedCards, page: 1, imagePriority: 'low' }) %>
+        </section>
+      <% } %>
     <% } else if (typeof cards !== "undefined") { %>
-      <ul class="cards-catalogue">
-        <% for (const item of cards) { %>
-          <li>
-            <a href="<%= item.publicPath || '/cards/' + encodeURIComponent(item.id) %><%= page > 1 ? '?page=' + page : '' %>">
-              <img src="<%= item.thumbnailUrl %>" width="384" height="241" alt="" loading="lazy" decoding="async">
-              <div class="cards-catalogue-caption">
-                <% if (item.publicId) { %><span class="cards-id"><%= item.publicId %></span><% } %>
-                <div class="cards-catalogue-title-row">
-                  <strong title="<%= item.title %>"><%= item.title %></strong>
-                  <span class="cards-catalogue-likes" role="img" aria-label="Лайков: <%= item.likesCount ?? 0 %>">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-heart"/></svg>
-                    <% if (item.likesCount > 0) { %><span aria-hidden="true"><%= item.likesCount %></span><% } %>
-                  </span>
-                </div>
-              </div>
-            </a>
-          </li>
-        <% } %>
-      </ul>
+      <%- include('../partials/nfc-card-grid', { items: cards, page }) %>
       <% if (!cards.length) { %><p class="cards-empty">В этой категории пока нет карт.</p><% } %>
       <% if (hasMore || page > 1) { %>
         <nav class="cards-pages" aria-label="Страницы каталога">

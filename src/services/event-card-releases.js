@@ -242,14 +242,17 @@ async function deleteEventCardImage(publicPath) {
   }));
 }
 
-async function listEventCardReleases({ limit = 50, offset = 0, category, includeLikes = false } = {}) {
+async function listEventCardReleases({ limit = 50, offset = 0, category, excludeId, includeLikes = false } = {}) {
   const take = Math.max(1, Math.min(101, Math.trunc(Number(limit)) || 50));
   const skip = Math.max(0, Math.trunc(Number(offset)) || 0);
   try {
     const columns = await getReadableColumns();
     const hasEngagement = hasEventCardEngagement(columns);
     if (category && category !== "general" && !hasEngagement) return [];
-    const filter = category && hasEngagement ? Prisma.sql`WHERE category = ${category}` : Prisma.empty;
+    const filters = [];
+    if (category && hasEngagement) filters.push(Prisma.sql`category = ${category}`);
+    if (excludeId) filters.push(Prisma.sql`id <> ${excludeId}`);
+    const filter = filters.length ? Prisma.sql`WHERE ${Prisma.join(filters, " AND ")}` : Prisma.empty;
     const likesColumn = includeLikes && hasEngagement ? Prisma.sql`
       , (SELECT COUNT(*)::integer FROM unqx_event_card_release_likes
          WHERE release_id = unqx_event_card_releases.id) AS "likesCount"

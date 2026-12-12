@@ -330,6 +330,15 @@ html[data-site-appearance="dark"] .cards-watermark { opacity: .12; }
   white-space: nowrap;
 }
 
+.cards-recommendations { margin-top: clamp(26px, 5vw, 48px); }
+
+.cards-recommendations h2 {
+  margin: 0 0 12px;
+  font-size: clamp(18px, 4vw, 24px);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
 .cards-buy-link {
   display: inline-flex;
   align-items: center;

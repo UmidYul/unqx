@@ -883,10 +883,29 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     });
   }
 
+  let storyRendererRequest;
+  function loadStoryRenderer() {
+    if (typeof window.html2canvas === "function") return Promise.resolve();
+    storyRendererRequest ||= new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "/vendor/html2canvas/html2canvas.min.js";
+      script.addEventListener("load", resolve, { once: true });
+      script.addEventListener("error", () => {
+        script.remove();
+        storyRendererRequest = null;
+        resolve();
+      }, { once: true });
+      document.head.appendChild(script);
+    });
+    return storyRendererRequest;
+  }
+
   async function generateAndDownloadStory(postCard) {
     let canvas = null;
+    const canUseDomRenderer = !postCard.closest("[data-posts-page]");
+    if (canUseDomRenderer) await loadStoryRenderer();
 
-    if (!postCard.closest("[data-posts-page]") && typeof window.html2canvas === "function") {
+    if (canUseDomRenderer && typeof window.html2canvas === "function") {
       const root = createStoryRenderRoot(postCard);
       document.body.appendChild(root);
 

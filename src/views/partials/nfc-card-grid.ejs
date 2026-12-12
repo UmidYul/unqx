@@ -1,0 +1,19 @@
+<ul class="cards-catalogue">
+  <% for (const item of items) { %>
+    <li>
+      <a href="<%= item.publicPath || '/cards/' + encodeURIComponent(item.id) %><%= page > 1 ? '?page=' + page : '' %>">
+        <img src="<%= item.thumbnailUrl %>" width="384" height="241" alt="" loading="lazy" decoding="async" fetchpriority="<%= typeof imagePriority === 'string' ? imagePriority : 'auto' %>">
+        <div class="cards-catalogue-caption">
+          <% if (item.publicId) { %><span class="cards-id"><%= item.publicId %></span><% } %>
+          <div class="cards-catalogue-title-row">
+            <strong title="<%= item.title %>"><%= item.title %></strong>
+            <span class="cards-catalogue-likes" role="img" aria-label="Лайков: <%= item.likesCount ?? 0 %>">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-heart"/></svg>
+              <% if (item.likesCount > 0) { %><span aria-hidden="true"><%= item.likesCount %></span><% } %>
+            </span>
+          </div>
+        </div>
+      </a>
+    </li>
+  <% } %>
+</ul>

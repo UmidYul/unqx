@@ -290,17 +290,6 @@ const {
 
 const PUBLIC_CARDS_PAGE_SIZE = 12;
 
-router.use(
-  asyncHandler(async (_req, res, next) => {
-    try {
-      res.locals.officialUnqClientConfig = await getOfficialUnqClientConfig();
-    } catch {
-      res.locals.officialUnqClientConfig = null;
-    }
-    next();
-  }),
-);
-
 function buildBreadcrumbJsonLd(items) {
   return {
     "@context": "https://schema.org",
@@ -1240,6 +1229,55 @@ function mapPublicPaymentCardRow(row) {
   };
 }
 
+async function listHomeTestimonials() {
+  let testimonials = [];
+  try {
+    const rawTestimonials = await prisma.testimonial.findMany({
+      where: { isVisible: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    const testimonialSlugs = rawTestimonials
+      .map((item) => sanitizeSlug(item.slug))
+      .filter(Boolean);
+
+    const avatarBySlug = new Map();
+    if (testimonialSlugs.length) {
+      const slugRows = await withMissingTableFallback("Slug", [], () =>
+        prisma.slug.findMany({
+          where: { fullSlug: { in: testimonialSlugs } },
+          select: {
+            fullSlug: true,
+            owner: {
+              select: {
+                profileCard: {
+                  select: { avatarUrl: true },
+                },
+              },
+            },
+          },
+        }),
+      );
+      for (const row of slugRows) {
+        const key = String(row?.fullSlug || "").trim().toUpperCase();
+        if (!key) continue;
+        avatarBySlug.set(key, String(row?.owner?.profileCard?.avatarUrl || "").trim());
+      }
+    }
+
+    testimonials = rawTestimonials.map((item) => {
+      const normalizedSlug = sanitizeSlug(item.slug);
+      return {
+        ...item,
+        slug: normalizedSlug || item.slug,
+        avatarUrl: avatarBySlug.get(normalizedSlug) || "",
+      };
+    });
+  } catch (error) {
+    console.error("[express-app] failed to load testimonials", error);
+  }
+  return testimonials;
+}
+
 router.get(
   "/",
   asyncHandler(async (req, res) => {
@@ -1247,7 +1285,7 @@ router.get(
     const userId = userSession?.userId ? String(userSession.userId) : "";
     const [
       leaderboardSettings,
-      activeFlashSale,
+      { activeFlashSale, flashSaleSlotsLeft },
       nextDrop,
       pricing,
       publicSettingsRaw,
@@ -1257,9 +1295,14 @@ router.get(
       activeAuction,
       advertisements,
       authPhotoUrl,
+      officialUnqClientConfig,
+      testimonials,
     ] = await Promise.all([
       getFeatureSetting("leaderboard"),
-      getActiveFlashSale(),
+      getActiveFlashSale().then(async (activeFlashSale) => ({
+        activeFlashSale,
+        flashSaleSlotsLeft: activeFlashSale ? await getFlashSaleSlotsLeft(activeFlashSale) : null,
+      })),
       prisma.drop.findFirst({
         where: {
           isFinished: false,
@@ -1475,8 +1518,9 @@ router.get(
           .then((card) => String(card?.avatarUrl || "").trim())
           .catch(() => "")
         : Promise.resolve(""),
+      getOfficialUnqClientConfig().catch(() => null),
+      listHomeTestimonials(),
     ]);
-    const flashSaleSlotsLeft = activeFlashSale ? await getFlashSaleSlotsLeft(activeFlashSale) : null;
     const latestHomePostOwnerIds = Array.isArray(latestHomeWallPosts)
       ? latestHomeWallPosts.map((item) => String(item?.author?.userId || item?.ownerId || "").trim()).filter(Boolean)
       : [];
@@ -1511,52 +1555,6 @@ router.get(
         },
       }))
       : [];
-
-    let testimonials = [];
-    try {
-      const rawTestimonials = await prisma.testimonial.findMany({
-        where: { isVisible: true },
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-      });
-      const testimonialSlugs = rawTestimonials
-        .map((item) => sanitizeSlug(item.slug))
-        .filter(Boolean);
-
-      const avatarBySlug = new Map();
-      if (testimonialSlugs.length) {
-        const slugRows = await withMissingTableFallback("Slug", [], () =>
-          prisma.slug.findMany({
-            where: { fullSlug: { in: testimonialSlugs } },
-            select: {
-              fullSlug: true,
-              owner: {
-                select: {
-                  profileCard: {
-                    select: { avatarUrl: true },
-                  },
-                },
-              },
-            },
-          }),
-        );
-        for (const row of slugRows) {
-          const key = String(row?.fullSlug || "").trim().toUpperCase();
-          if (!key) continue;
-          avatarBySlug.set(key, String(row?.owner?.profileCard?.avatarUrl || "").trim());
-        }
-      }
-
-      testimonials = rawTestimonials.map((item) => {
-        const normalizedSlug = sanitizeSlug(item.slug);
-        return {
-          ...item,
-          slug: normalizedSlug || item.slug,
-          avatarUrl: avatarBySlug.get(normalizedSlug) || "",
-        };
-      });
-    } catch (error) {
-      console.error("[express-app] failed to load testimonials", error);
-    }
 
     res.render("public/home", {
       title: "UNQX | Цифровая визитка за 1 минуту",
@@ -1595,6 +1593,7 @@ router.get(
       latestCreatedCard: Array.isArray(latestCreatedCards) && latestCreatedCards.length ? latestCreatedCards[0] : null,
       pricing,
       authPhotoUrl,
+      officialUnqClientConfig,
       publicSettings: publicSettingsRaw,
       homePromoBanners: readHomepageBanners(publicSettingsRaw),
       adminSession: getAdminSession(req),
@@ -1654,10 +1653,17 @@ router.get("/cards", asyncHandler(async (req, res) => {
 async function renderNfcCard(req, res, selected) {
   if (!selected) return res.status(404).render("public/not-found", { title: "Карта не найдена" });
   const viewerId = getUserSession(req)?.userId;
-  const [purchase, likes] = await Promise.all([getNfcCardPurchase(selected), getEventCardLikes(selected.id, viewerId)]);
+  const [purchase, likes, recommendedCards] = await Promise.all([
+    getNfcCardPurchase(selected),
+    getEventCardLikes(selected.id, viewerId),
+    listEventCardReleases({ limit: 4, excludeId: selected.id, includeLikes: true }).catch((error) => {
+      console.error("[event-cards] failed to load recommendations", error);
+      return [];
+    }),
+  ]);
   res.set("Cache-Control", "private, no-store");
   res.render("public/cards-showcase", {
-    title: selected.title + " | UNQX", noindex: true, selected, purchase, likes,
+    title: selected.title + " | UNQX", noindex: true, selected, purchase, likes, recommendedCards,
     categories: EVENT_CARD_CATEGORIES, backPath: getNfcCataloguePath(selected.category, getNfcCardPage(req)),
     canonicalUrl: absoluteUrl(selected.publicPath), image: absoluteUrl(selected.imageFrontUrl),
     loginPath: `/login?next=${encodeURIComponent(selected.publicPath)}`, isSignedIn: Boolean(viewerId),
@@ -1674,6 +1680,11 @@ router.get("/cards/:id", asyncHandler(async (req, res) => {
 router.get("/UQXC-:number(\\d{5})", asyncHandler(async (req, res) => {
   const selected = await getEventCardRelease(req.params.number, { byPublicId: true });
   return renderNfcCard(req, res, selected);
+}));
+
+router.use(asyncHandler(async (_req, res, next) => {
+  res.locals.officialUnqClientConfig = await getOfficialUnqClientConfig().catch(() => null);
+  next();
 }));
 
 router.get(
