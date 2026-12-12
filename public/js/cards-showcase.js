@@ -6,23 +6,6 @@
     status.hidden = !message;
   };
 
-  const share = document.querySelector("[data-card-share]");
-  share?.addEventListener("click", async () => {
-    setStatus();
-    const { cardShare: url, cardTitle: title } = share.dataset;
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setStatus("Ссылка скопирована.");
-      }
-    } catch (error) {
-      if (error.name === "AbortError") return;
-      setStatus(`Ссылка на карту: ${url}`);
-    }
-  });
-
   const like = document.querySelector("[data-card-like]");
   like?.addEventListener("click", async () => {
     if (like.disabled) return;

@@ -24,12 +24,23 @@ describe("NFC card public IDs", () => {
   });
 });
 
-test("renders the category next to the card title, the like before Buy, and a short sharing URL", async () => {
-  const shareUrl = "https://unqx.uz/UQXC-00005";
+test("accepts an optional mention with an HTTP link and distinguishes clearing it from an older edit", () => {
+  const fields = { title: "Шахматы", publicId: "5", priceUzs: "200 000" };
+  expect(normalizeEventCardFields(fields)).not.toHaveProperty("mentionUrl");
+  expect(normalizeEventCardFields({ ...fields, mentionName: "", mentionUrl: "" })).toMatchObject({ mentionName: "", mentionUrl: "" });
+  expect(normalizeEventCardFields({ ...fields, mentionName: " Имя ", mentionUrl: "https://unqx.uz/AAA000" }))
+    .toMatchObject({ mentionName: "Имя", mentionUrl: "https://unqx.uz/AAA000" });
+  expect(() => normalizeEventCardFields({ ...fields, mentionName: "Имя" })).toThrow("ссылку");
+  expect(() => normalizeEventCardFields({ ...fields, mentionName: "Имя", mentionUrl: "javascript:void(0)" })).toThrow("https://");
+});
+
+test("keeps the short canonical URL and renders a mention below the description without a share button", async () => {
+  const canonicalUrl = "https://unqx.uz/UQXC-00005";
   const html = await ejs.renderFile(path.resolve("src/views/public/cards-showcase.ejs"), {
     title: "Шахматы | UNQX",
     selected: {
       id: "test-card", publicId: "UQXC-00005", category: "named", title: "Шахматы",
+      description: "Описание карты", mentionName: "Имя <участника>", mentionUrl: "https://unqx.uz/AAA000",
       imageFrontUrl: "/front.webp", imageBackUrl: "/back.webp",
     },
     categories: EVENT_CARD_CATEGORIES,
@@ -37,10 +48,25 @@ test("renders the category next to the card title, the like before Buy, and a sh
     likes: { viewerHasLiked: true, likesCount: 2 },
     isSignedIn: true,
     loginPath: "/login?next=%2FUQXC-00005",
-    shareUrl,
+    canonicalUrl,
   });
   expect(html).toMatch(/<h1>Шахматы<\/h1>\s*<span class="cards-category">Именная<\/span>/);
-  expect(html).toContain(`data-card-share="${shareUrl}"`);
-  expect(html).toContain(`rel="canonical" href="${shareUrl}"`);
+  expect(html).not.toContain("data-card-share");
+  expect(html).toContain(`rel="canonical" href="${canonicalUrl}"`);
+  expect(html).toMatch(/<p class="cards-description">Описание карты<\/p>\s*<p class="cards-mention">[\s\S]*?href="https:\/\/unqx\.uz\/AAA000"[\s\S]*?Имя &lt;участника&gt;[\s\S]*?profile-icon-verified/);
   expect(html).toMatch(/class="cards-purchase-actions"[\s\S]*?class="cards-like"[\s\S]*?data-card-like-count>2<\/span>[\s\S]*?class="cards-buy-link"/);
+});
+
+test("shows like totals at the end of catalogue rows and only a heart for zero likes", async () => {
+  const html = await ejs.renderFile(path.resolve("src/views/public/cards-showcase.ejs"), {
+    title: "Карты | UNQX",
+    cards: [0, 3].map((likesCount, index) => ({ id: String(index), title: `Карта ${index}`, category: "general", likesCount })),
+    page: 1,
+    hasMore: false,
+    categories: EVENT_CARD_CATEGORIES,
+    cataloguePath: () => "/cards",
+  });
+  expect(html).not.toContain('class="cards-category"');
+  expect(html).toMatch(/Карта 0<\/strong>\s*<span class="cards-catalogue-likes"[\s\S]*?<\/svg>\s*<\/span>/);
+  expect(html).toMatch(/Карта 1<\/strong>\s*<span class="cards-catalogue-likes"[\s\S]*?<span aria-hidden="true">3<\/span>/);
 });

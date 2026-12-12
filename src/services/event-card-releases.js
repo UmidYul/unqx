@@ -9,6 +9,7 @@ const { prisma, prismaPool } = require("../db/prisma");
 const catalogueMigration = require("../../migrations/112_add_event_card_catalogue_fields");
 const idMigration = require("../../migrations/113_standardize_event_card_public_ids");
 const engagementMigration = require("../../migrations/117_add_event_card_categories_and_likes");
+const mentionsMigration = require("../../migrations/118_add_event_card_mentions");
 
 const EVENT_CARD_DIR = path.join(env.PUBLIC_DIR, "uploads", "event-cards");
 const SUPPORTED_FORMATS = new Set(["jpeg", "png", "webp"]);
@@ -25,7 +26,8 @@ const CATALOGUE_CARD_COLUMNS = Prisma.sql`
   id, public_id AS "publicId", price_uzs AS "priceUzs", title, description,
   image_front_url AS "imageFrontUrl", image_back_url AS "imageBackUrl", created_at AS "createdAt"
 `;
-const CARD_COLUMNS = Prisma.sql`${CATALOGUE_CARD_COLUMNS}, category`;
+const ENGAGEMENT_CARD_COLUMNS = Prisma.sql`${CATALOGUE_CARD_COLUMNS}, category`;
+const CARD_COLUMNS = Prisma.sql`${ENGAGEMENT_CARD_COLUMNS}, mention_name AS "mentionName", mention_url AS "mentionUrl"`;
 const LEGACY_CARD_COLUMNS = Prisma.sql`
   id, title, description, image_front_url AS "imageFrontUrl",
   image_back_url AS "imageBackUrl", created_at AS "createdAt"
@@ -35,6 +37,10 @@ const storageCheck = `
   SELECT to_regclass('unqx_event_card_releases_public_id_uidx') IS NOT NULL AS "hasCatalogueFields",
          to_regclass('unqx_event_card_release_likes') IS NOT NULL AS "hasEngagement",
          EXISTS (
+           SELECT 1 FROM pg_attribute
+           WHERE attrelid = to_regclass('unqx_event_card_releases') AND attname = 'mention_url' AND NOT attisdropped
+         ) AS "hasMentions",
+         EXISTS (
            SELECT 1 FROM pg_constraint
            WHERE conrelid = to_regclass('unqx_event_card_releases')
              AND conname = 'unqx_event_card_public_id_format'
@@ -43,7 +49,7 @@ const storageCheck = `
 
 async function prepareStorage() {
   const [current] = (await prismaPool.query(storageCheck)).rows;
-  if (current.hasStandardIds && current.hasEngagement) return;
+  if (current.hasStandardIds && current.hasEngagement && current.hasMentions) return;
   const client = await prismaPool.connect();
   try {
     await client.query("BEGIN");
@@ -53,6 +59,7 @@ async function prepareStorage() {
     if (!state.hasCatalogueFields) await catalogueMigration.up(client);
     if (!state.hasStandardIds) await idMigration.up(client);
     if (!state.hasEngagement) await engagementMigration.up(client);
+    if (!state.hasMentions) await mentionsMigration.up(client);
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
@@ -79,7 +86,27 @@ function normalizeEventCardPublicId(value) {
   return digits && Number(digits) > 0 ? `UQXC-${digits.padStart(5, "0")}` : null;
 }
 
-function normalizeEventCardFields({ title, description, publicId, priceUzs, category }) {
+function normalizeEventCardMention(name, url) {
+  if (name === undefined && url === undefined) return undefined;
+  const mentionName = String(name ?? "").trim();
+  const value = String(url ?? "").trim();
+  if (!mentionName && !value) return { mentionName: "", mentionUrl: "" };
+  if (!mentionName || mentionName.length > 120 || !value) {
+    throw cardError("Для упоминания укажите имя до 120 символов и ссылку.", 400);
+  }
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw cardError("Введите полную ссылку для упоминания, начиная с https:// или http://.", 400);
+  }
+  if (!["https:", "http:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.href.length > 2048) {
+    throw cardError("Укажите ссылку на сайт или профиль в формате https:// или http://.", 400);
+  }
+  return { mentionName, mentionUrl: parsed.href };
+}
+
+function normalizeEventCardFields({ title, description, publicId, priceUzs, category, mentionName, mentionUrl }) {
   const name = String(title || "").trim();
   const code = normalizeEventCardPublicId(publicId);
   const amount = String(priceUzs ?? "").replace(/\s/g, "");
@@ -91,7 +118,10 @@ function normalizeEventCardFields({ title, description, publicId, priceUzs, cate
   if (!/^\d{1,10}$/.test(amount) || Number(amount) < 1 || Number(amount) > 2_147_483_647) {
     throw cardError("Введите цену в сумах целым положительным числом.", 400);
   }
-  return { title: name, description: String(description || "").trim(), publicId: code, priceUzs: Number(amount), category };
+  return {
+    title: name, description: String(description || "").trim(), publicId: code, priceUzs: Number(amount), category,
+    ...normalizeEventCardMention(mentionName, mentionUrl),
+  };
 }
 
 function normalizeEventCardWriteError(error) {
@@ -120,6 +150,9 @@ function mapEventCardRelease(row) {
     publicPath: row.publicId ? `/${encodeURIComponent(row.publicId)}` : `/cards/${encodeURIComponent(row.id)}`,
     priceUzs: row.priceUzs ?? DEFAULT_EVENT_CARD_PRICE,
     category: row.category || "general",
+    likesCount: row.likesCount ?? 0,
+    mentionName: row.mentionName || "",
+    mentionUrl: row.mentionUrl || "",
     title: String(row.title || ""),
     description: String(row.description || ""),
     imageFrontUrl,
@@ -136,10 +169,15 @@ async function getReadableColumns() {
   } catch (error) {
     if (["42501", "55P03"].includes(error?.code)) {
       const [state] = (await prismaPool.query(storageCheck)).rows;
+      if (state.hasEngagement) return state.hasMentions ? CARD_COLUMNS : ENGAGEMENT_CARD_COLUMNS;
       return state.hasCatalogueFields ? CATALOGUE_CARD_COLUMNS : LEGACY_CARD_COLUMNS;
     }
     throw error;
   }
+}
+
+function hasEventCardEngagement(columns) {
+  return columns === CARD_COLUMNS || columns === ENGAGEMENT_CARD_COLUMNS;
 }
 
 async function ensureEventCardDir() {
@@ -204,15 +242,20 @@ async function deleteEventCardImage(publicPath) {
   }));
 }
 
-async function listEventCardReleases({ limit = 50, offset = 0, category } = {}) {
+async function listEventCardReleases({ limit = 50, offset = 0, category, includeLikes = false } = {}) {
   const take = Math.max(1, Math.min(101, Math.trunc(Number(limit)) || 50));
   const skip = Math.max(0, Math.trunc(Number(offset)) || 0);
   try {
     const columns = await getReadableColumns();
-    if (category && category !== "general" && columns !== CARD_COLUMNS) return [];
-    const filter = category && columns === CARD_COLUMNS ? Prisma.sql`WHERE category = ${category}` : Prisma.empty;
+    const hasEngagement = hasEventCardEngagement(columns);
+    if (category && category !== "general" && !hasEngagement) return [];
+    const filter = category && hasEngagement ? Prisma.sql`WHERE category = ${category}` : Prisma.empty;
+    const likesColumn = includeLikes && hasEngagement ? Prisma.sql`
+      , (SELECT COUNT(*)::integer FROM unqx_event_card_release_likes
+         WHERE release_id = unqx_event_card_releases.id) AS "likesCount"
+    ` : Prisma.empty;
     const rows = await prisma.$queryRaw`
-      SELECT ${columns}
+      SELECT ${columns}${likesColumn}
       FROM unqx_event_card_releases
       ${filter}
       ORDER BY created_at DESC, id DESC
@@ -256,13 +299,13 @@ async function readEventCardLikes(db, id, viewerId) {
 }
 
 async function getEventCardLikes(id, viewerId) {
-  if (await getReadableColumns() !== CARD_COLUMNS) return null;
+  if (!hasEventCardEngagement(await getReadableColumns())) return null;
   return readEventCardLikes(prisma, id, viewerId);
 }
 
 async function setEventCardLike(id, viewerId, liked) {
   if (typeof id !== "string" || !id || id.length > 64) return null;
-  if (await getReadableColumns() !== CARD_COLUMNS) throw cardError("Лайки пока недоступны.", 503);
+  if (!hasEventCardEngagement(await getReadableColumns())) throw cardError("Лайки пока недоступны.", 503);
   return prisma.$transaction(async (tx) => {
     const [card] = await tx.$queryRaw`SELECT id FROM unqx_event_card_releases WHERE id = ${id} FOR KEY SHARE`;
     if (!card) return null;
@@ -278,12 +321,12 @@ async function setEventCardLike(id, viewerId, liked) {
   });
 }
 
-async function createEventCardRelease({ title, description, publicId, priceUzs, category = "general", imageFrontUrl, imageBackUrl }) {
+async function createEventCardRelease({ title, description, publicId, priceUzs, category = "general", mentionName = "", mentionUrl = "", imageFrontUrl, imageBackUrl }) {
   await ensureEventCardStorage();
   const id = crypto.randomUUID();
   const [row] = await prisma.$queryRaw`
-    INSERT INTO unqx_event_card_releases (id, title, description, public_id, price_uzs, category, image_front_url, image_back_url)
-    VALUES (${id}, ${title}, ${description}, ${publicId}, ${priceUzs}, ${category}, ${imageFrontUrl}, ${imageBackUrl})
+    INSERT INTO unqx_event_card_releases (id, title, description, public_id, price_uzs, category, mention_name, mention_url, image_front_url, image_back_url)
+    VALUES (${id}, ${title}, ${description}, ${publicId}, ${priceUzs}, ${category}, ${mentionName}, ${mentionUrl}, ${imageFrontUrl}, ${imageBackUrl})
     ON CONFLICT (public_id) DO NOTHING
     RETURNING ${CARD_COLUMNS}
   `;
@@ -291,7 +334,7 @@ async function createEventCardRelease({ title, description, publicId, priceUzs, 
   return mapEventCardRelease(row);
 }
 
-async function updateEventCardRelease(id, { title, description, publicId, priceUzs, category, imageFrontUrl, imageBackUrl }) {
+async function updateEventCardRelease(id, { title, description, publicId, priceUzs, category, mentionName, mentionUrl, imageFrontUrl, imageBackUrl }) {
   await ensureEventCardStorage();
   try {
     const { row, replacedImages } = await prisma.$transaction(async (tx) => {
@@ -303,6 +346,7 @@ async function updateEventCardRelease(id, { title, description, publicId, priceU
         UPDATE unqx_event_card_releases
         SET title = ${title}, description = ${description}, public_id = ${publicId}, price_uzs = ${priceUzs},
           category = ${category ?? before.category},
+          mention_name = ${mentionName ?? before.mentionName}, mention_url = ${mentionUrl ?? before.mentionUrl},
           image_front_url = ${imageFrontUrl || before.imageFrontUrl}, image_back_url = ${imageBackUrl || before.imageBackUrl}
         WHERE id = ${id}
         RETURNING ${CARD_COLUMNS}

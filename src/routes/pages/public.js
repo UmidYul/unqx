@@ -1631,6 +1631,7 @@ router.get("/cards", asyncHandler(async (req, res) => {
     ? requestedCategory : "general";
   const rows = await listEventCardReleases({
     category,
+    includeLikes: true,
     limit: PUBLIC_CARDS_PAGE_SIZE + 1,
     offset: (page - 1) * PUBLIC_CARDS_PAGE_SIZE,
   });
@@ -1658,7 +1659,7 @@ async function renderNfcCard(req, res, selected) {
   res.render("public/cards-showcase", {
     title: selected.title + " | UNQX", noindex: true, selected, purchase, likes,
     categories: EVENT_CARD_CATEGORIES, backPath: getNfcCataloguePath(selected.category, getNfcCardPage(req)),
-    shareUrl: absoluteUrl(selected.publicPath), image: absoluteUrl(selected.imageFrontUrl),
+    canonicalUrl: absoluteUrl(selected.publicPath), image: absoluteUrl(selected.imageFrontUrl),
     loginPath: `/login?next=${encodeURIComponent(selected.publicPath)}`, isSignedIn: Boolean(viewerId),
   });
 }

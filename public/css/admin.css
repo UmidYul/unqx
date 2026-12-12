@@ -191,6 +191,9 @@ section[id^="tab-"].hidden {
 
 .admin-event-card-id-field { display: grid; gap: 6px; }
 
+.admin-event-card-mention { min-width: 0; margin: 0; padding: 0; border: 0; }
+.admin-event-card-mention legend { margin-bottom: 8px; font-size: 14px; font-weight: 800; }
+
 .admin-event-card-id-preview {
   color: var(--admin-muted, #525252);
   font-size: 12px;

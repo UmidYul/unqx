@@ -4168,6 +4168,8 @@
     eventCardForm.elements.namedItem("priceUzs").value = item?.priceUzs ?? "";
     eventCardForm.elements.namedItem("category").value = item?.category || "";
     eventCardForm.elements.namedItem("description").value = item?.description || "";
+    eventCardForm.elements.namedItem("mentionName").value = item?.mentionName || "";
+    eventCardForm.elements.namedItem("mentionUrl").value = item?.mentionUrl || "";
     updateEventCardIdPreview();
     eventCardForm.elements.namedItem("frontImage").required = !item;
     eventCardForm.elements.namedItem("backImage").required = !item;
