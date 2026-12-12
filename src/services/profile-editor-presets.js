@@ -81,6 +81,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "chess_fairytale",
+    label: "Шахматная сказка",
+    description: "Бежево-коричневая доска и белый ферзь",
+    swatchStyle: "border-color:#b98d6b;background:#f0d9b5 url(/assets/themes/chess-fairytale/cover.png) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "arcadia_painted",
     label: "АРКАДИЯ · Живописный сад",
     description: "Рисованный сад, лазурь, олива и кружащиеся листья",

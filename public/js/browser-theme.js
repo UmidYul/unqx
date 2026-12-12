@@ -24,6 +24,7 @@
     scarlet_portrait: "#610717",
     winter_2027: "#9f1e27",
     crimson_crown_2d: "#231e20",
+    chess_fairytale: "#f0d9b5",
     arcadia_painted: "#34402a",
     ocean_2d: "#dff7ff",
     greek_olympus_2d: "#0f1a14",

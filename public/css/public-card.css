@@ -20060,3 +20060,136 @@ body[data-card-editor-preview] > main {
 
 body[data-card-editor-preview="published"] #public-card-layout { zoom: .79; }
 body[data-card-editor-preview] #card-view-root { animation: none; }
+
+/* Шахматная сказка */
+body[data-card-theme="chess_fairytale"] {
+  --theme-page-bg: #f0d9b5;
+  --theme-screen-pattern: none;
+  --unqx-nav-bg: #684a38;
+  --chess-board-cell: #b58863c4;
+  background-image: conic-gradient(transparent 25%, var(--chess-board-cell) 0 50%, transparent 0 75%, var(--chess-board-cell) 0);
+  background-size: 166px 166px;
+  background-position: -26px -11px;
+}
+
+body[data-card-theme="chess_fairytale"] #public-card-layout {
+  --public-card-nav-background: #684a38;
+  --public-card-nav-text: #fffcf5;
+  --public-card-nav-border: #89664d;
+  --public-card-nav-hover: #79533c;
+}
+
+body[data-card-theme="chess_fairytale"] #public-card-layout .unq-ref-top .unq-ref-slug-chip.is-active {
+  --public-card-nav-background: #f1e1ca;
+  --public-card-nav-hover: #f1e1ca;
+  --public-card-nav-text: #39281e;
+  --public-card-nav-border: #b98d6b;
+}
+
+body[data-card-theme="chess_fairytale"] .private-card-field-wrap input {
+  background: #f1e1ca;
+  color: #39281e;
+}
+
+body[data-card-theme="chess_fairytale"] .private-card-field-wrap input::placeholder {
+  color: #705440;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] {
+  --chess-header-cell: #b5886342;
+  --chess-header-board: 94px;
+  --chess-emblem-size: 32px;
+  --chess-queen-height: 24px;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-card-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 162px;
+  background-image:
+    linear-gradient(transparent 65px, var(--theme-card-bg)),
+    conic-gradient(transparent 25%, var(--chess-header-cell) 0 50%, transparent 0 75%, var(--chess-header-cell) 0);
+  background-size: 100% 100%, var(--chess-header-board) var(--chess-header-board);
+  background-position: 0 0, calc(var(--chess-header-board) / -4) -8px;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-card-overlay::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 17px;
+  inset-inline-end: 20px;
+  width: var(--chess-emblem-size);
+  aspect-ratio: 1;
+  border: 1px solid #b98d6bbf;
+  border-radius: 7px;
+  background: #684a38 url("/assets/themes/chess-fairytale/queen.svg") center / auto var(--chess-queen-height) no-repeat;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-shell:has(.unq-ref-shell-meta .unq-ref-follow-toggle) .unq-ref-card-overlay::after {
+  display: none;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-top-badge {
+  box-shadow: inset 0 0 0 1px #b98d6b7d;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-brand h2 {
+  color: var(--theme-name-color);
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-avatar-img {
+  box-shadow: 0 2px 10px #54382a2b;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-social-value {
+  color: var(--theme-accent-color);
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-tag {
+  background: #f1e1ca9e;
+  box-shadow: inset 0 0 0 1px #dcc2a4ba;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-social-link {
+  background: var(--theme-surface-bg);
+  color: var(--theme-accent-color);
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-actions > .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-action-btn + .unq-ref-action-btn {
+  border-color: var(--theme-button-secondary-border) !important;
+}
+
+[data-card-view][data-card-theme="chess_fairytale"] .unq-ref-footline {
+  color: var(--theme-name-color);
+}
+
+@media (min-width: 641px) {
+  body[data-card-theme="chess_fairytale"] {
+    --chess-board-cell: #b58863d4;
+    background-size: 206px 206px;
+    background-position: -43px -12px;
+  }
+
+  [data-card-view][data-card-theme="chess_fairytale"] {
+    --chess-header-board: 116px;
+    --chess-emblem-size: 34px;
+    --chess-queen-height: 27px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body[data-card-theme="chess_fairytale"] {
+    background-size: 268px 268px;
+    background-position: -51px -20px;
+  }
+
+  [data-card-view][data-card-theme="chess_fairytale"] {
+    --chess-emblem-size: 36px;
+  }
+}

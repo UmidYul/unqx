@@ -19,6 +19,7 @@ const PROFILE_THEME_KEYS = [
   "maftun",
   "scarlet_portrait",
   "crimson_crown_2d",
+  "chess_fairytale",
   "arcadia_painted",
   "ocean_2d",
   "greek_olympus_2d",

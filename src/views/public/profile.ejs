@@ -20,6 +20,8 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "chess_fairytale", label: "Шахматная сказка", description: "Бежево-коричневая доска и белый ферзь",
+  swatchStyle: "border-color:#b98d6b;background:#f0d9b5 url(/assets/themes/chess-fairytale/cover.png) center/cover;", premiumRequired: true, },
   { id: "greek_olympus_2d" , label: "Greek Olympus 2D" , description: "Antique marble, olive wreath and Zeus lightning" ,
   swatchStyle: "border-color:#131B15;background:radial-gradient(circle at 50% 48%,rgba(212,175,55,.24),transparent 38%),linear-gradient(135deg,#0F1A14 0%,#1B2A21 100%);box-shadow:5px 5px 0 #131B15,inset 0 0 0 2px #D4AF37;" , premiumRequired:
 	  true, }, { id: "aurora_codex" , label: "Aurora Scriptum" , description: "Renaissance parchment" ,
@@ -309,7 +311,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {
