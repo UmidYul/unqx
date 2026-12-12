@@ -260,6 +260,8 @@ describe("home page", () => {
 
   test("renders key user elements", async () => {
     const html = await renderHomeTemplate();
+    expect(html).toContain('as="video" href="/brand/unqx-logo-loader.mp4"');
+    expect(html).toContain('/js/site-loader.js?loader=3');
     expect(html).toContain('id="hero-check"');
     expect(html).toContain('id="home-slug-input"');
     expect(html).toContain('id="calc-result"');
@@ -309,7 +311,6 @@ describe("home page", () => {
     expect(html).toContain('data-home-post-comment');
     expect(html).toContain('data-home-post-share');
     expect(html).not.toContain('/vendor/html2canvas/html2canvas.min.js');
-    expect(html).not.toContain('/brand/unqx-logo-loader.mp4');
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("/ABC123#wall-post-post_1");
     expect(html).toContain('data-post-comments-href="/ABC123?comments=1#wall-post-post_1"');
