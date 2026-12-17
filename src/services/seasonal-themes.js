@@ -2,6 +2,12 @@ const { Prisma } = require("@prisma/client");
 const { prisma } = require("../db/prisma");
 
 const SEASONAL_THEMES = new Map([
+  ["doomsday_2026", Object.freeze({
+    key: "doomsday_2026",
+    title: "Doomsday 2026",
+    description: "Доктор Дум, зелёный плащ и свет витража.",
+    coverUrl: "/assets/themes/doomsday-2026/cover.png",
+  })],
   ["winter_2027", Object.freeze({
     key: "winter_2027",
     title: "Зима 2027",

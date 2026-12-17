@@ -3005,7 +3005,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
                 ownerUsername: ownerHandle ? `@${ownerHandle}` : "",
                 ownerAvatar: effectiveProfileCard.avatarUrl || "",
                 ownerIsVerified: Boolean(owner?.isVerified),
-                theme: effectiveProfileCard.theme || "default_dark",
+                theme: seasonalTheme?.key === "doomsday_2026" ? seasonalTheme.key : effectiveProfileCard.theme || "default_dark",
                 customColor: effectiveProfileCard.customColor || "",
                 avatarFrame: effectiveProfileCard.avatarFrame || "none",
                 lockedReason: lockedQuery === "expired" ? "expired" : "",

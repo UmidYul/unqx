@@ -6,40 +6,65 @@ const { resolveBrowserTheme } = require("../../public/js/browser-theme");
 const { getProfileEditorPresets } = require("../../src/services/profile-editor-presets");
 const { normalizeThemeByPlan } = require("../../src/services/profile");
 const { CardUpsertSchema } = require("../../src/validation/card");
+const { isSeasonalTheme, listSeasonalThemes } = require("../../src/services/seasonal-themes");
+const { prisma } = require("../../src/db/prisma");
 
 const theme = "doomsday_2026";
-const card = { theme, name: "Амир Каримов", slug: "AKR129", tariff: "premium", buttons: [] };
+const card = { theme, seasonalTheme: theme, name: "Амир Каримов", slug: "AKR129", tariff: "none", buttons: [] };
 const locals = { resolveBrowserTheme, cspNonce: "nonce", csrfToken: "test", assetVersion: "test", userSession: null };
 const render = (view, options) => ejs.renderFile(path.join(__dirname, "../../src/views/public", view + ".ejs"), {
   ...locals, ...options,
 });
 
 describe("Doomsday 2026", () => {
-  test("is a featured Premium theme accepted when saving a card", async () => {
+  test("appears beside Winter as a free season only, never as a permanent Premium theme", async () => {
+    expect(isSeasonalTheme(theme)).toBe(true);
+    const query = prisma.$queryRaw;
+    prisma.$queryRaw = vi.fn().mockResolvedValue([
+      { key: theme, active: true, selected: true },
+      { key: "winter_2027", active: true, selected: false },
+    ]);
+    try {
+      const items = await listSeasonalThemes();
+      expect(items).toMatchObject([
+        { key: theme, title: "Doomsday 2026", selected: true },
+        { key: "winter_2027", title: "Зима 2027", selected: false },
+      ]);
+      expect(fs.existsSync(path.join(__dirname, "../../public", items[0].coverUrl))).toBe(true);
+    } finally {
+      prisma.$queryRaw = query;
+    }
     const themePresets = getProfileEditorPresets();
-    expect(themePresets.signatureThemes.find((item) => item.id === theme))
-      .toMatchObject({ label: "Doomsday 2026", premiumRequired: true });
-    expect(CardUpsertSchema.shape.theme.parse(theme)).toBe(theme);
-    expect(normalizeThemeByPlan(theme, "premium")).toBe(theme);
-    expect(normalizeThemeByPlan(theme, "none")).toBe("default_dark");
+    expect(themePresets.signatureThemes.some((item) => item.id === theme)).toBe(false);
+    expect(CardUpsertSchema.shape.theme.safeParse(theme).success).toBe(false);
+    expect(normalizeThemeByPlan(theme, "premium")).toBe("default_dark");
 
     const profile = await render("profile", {
       themePresets, title: "UNQX", telegramBotUsername: "unqx_bot", reactivationWindowDays: 30,
     });
-    const tile = profile.match(/<button[^>]*data-theme="doomsday_2026"[^>]*>[\s\S]*?<\/button>/)?.[0];
-    expect(tile).toContain("doomsday-2026/doom.svg");
-    expect(tile).not.toContain("data-profile-theme-collection-item");
+    expect(profile).toContain('id="profile-seasonal-theme-list"');
+    expect(profile).not.toContain('data-theme="doomsday_2026"');
   });
 
-  test("loads the light theme on published and locked pages and supports switching from a different draft", async () => {
-    for (const html of [await render("card", { card }), await render("slug-private", { theme })]) {
+  test("renders a green seasonal card for free users without snow", async () => {
+    for (const html of [await render("card", { card }), await render("card", { card, editorPreview: "draft" }),
+      await render("slug-private", { theme })]) {
       expect(html).toContain(`data-card-theme="${theme}"`);
-      expect(html).toContain('name="color-scheme" content="light"');
+      expect(html).toContain('name="theme-color" content="#113a1e"');
+      expect(html).toContain('name="color-scheme" content="dark"');
       expect(html).toContain("/css/doomsday-2026.css");
+      expect(html).not.toContain("winter-2027.css");
+      expect(html).not.toContain("data-seasonal-card-snow");
+      expect(html).not.toContain("/js/site-snow.js");
     }
-    const other = { ...card, theme: "default_dark" };
-    expect(await render("card", { card: other })).not.toContain("/css/doomsday-2026.css");
-    expect(await render("card", { card: other, editorPreview: "draft" })).toContain("/css/doomsday-2026.css");
+  });
+
+  test("requires an active seasonal selection even on Premium cards", async () => {
+    for (const seasonalTheme of [null, "winter_2027"]) {
+      const html = await render("card", { card: { ...card, tariff: "premium", seasonalTheme } });
+      expect(html).toContain('data-card-theme="default_dark"');
+      expect(html).not.toContain("/css/doomsday-2026.css");
+    }
   });
 
   test("keeps the illustration decorative and pauses the effects in hidden tabs", () => {
@@ -56,7 +81,7 @@ describe("Doomsday 2026", () => {
     expect(html).toContain('data-card-tab="posts"');
     expect(html).toContain("Топ #9 этой недели");
     expect(html).toContain("data-save-contact");
-    expect(window.CardView.renderCardView({ ...card, theme: "default_dark" })).not.toContain("doomsday-panel");
+    expect(window.CardView.renderCardView({ ...card, seasonalTheme: null })).not.toContain("doomsday-panel");
     expect(classList.toggle).toHaveBeenCalledWith("doomsday-motion-paused", false);
     document.hidden = true;
     listeners.visibilitychange();

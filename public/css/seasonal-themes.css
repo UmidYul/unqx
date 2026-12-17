@@ -8,6 +8,13 @@
 
 .seasonal-picker-list { display: flex; flex-wrap: wrap; gap: 12px; }
 
+.seasonal-picker-list:has(> :nth-child(2)) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  max-width: 712px;
+  align-items: start;
+}
+
 .seasonal-tile {
   width: min(100%, 350px);
   border: 1px solid var(--seasonal-line);
@@ -66,6 +73,23 @@
 .seasonal-preview { margin-top: 8px; border-color: var(--seasonal-line); color: var(--seasonal-ink); }
 .seasonal-restore { margin-top: 4px; color: var(--seasonal-muted); }
 .seasonal-action:focus-visible, .seasonal-preview:focus-visible, .seasonal-restore:focus-visible { outline: 2px solid #a93840; outline-offset: 3px; }
+
+.seasonal-tile:has([data-seasonal-apply="doomsday_2026"]) {
+  --seasonal-surface: linear-gradient(160deg, #306333, #164824 58%, #10371b);
+  --seasonal-line: #75a55d;
+  --seasonal-ink: #fff5ce;
+  --seasonal-muted: #cee7bc;
+}
+
+.seasonal-tile:has([data-seasonal-apply="doomsday_2026"]) .seasonal-badge,
+.seasonal-admin-tile:has([data-seasonal-admin-key="doomsday_2026"]) .seasonal-badge {
+  background: #d6efaa;
+  color: #193d19;
+}
+
+.seasonal-action[data-seasonal-apply="doomsday_2026"] { background: #c7e984; color: #102d12; }
+.seasonal-action[data-seasonal-apply="doomsday_2026"].is-selected { background: #34713b; color: #f5ffdf; }
+.seasonal-tile:has([data-seasonal-apply="doomsday_2026"]) :focus-visible { outline-color: #dbf590; }
 
 .seasonal-admin-tile {
   display: grid;

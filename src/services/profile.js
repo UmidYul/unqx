@@ -20,7 +20,6 @@ const PROFILE_THEME_KEYS = [
   "scarlet_portrait",
   "crimson_crown_2d",
   "chess_fairytale",
-  "doomsday_2026",
   "arcadia_painted",
   "ocean_2d",
   "greek_olympus_2d",

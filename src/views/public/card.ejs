@@ -1,12 +1,15 @@
 <% const pageTitle=typeof title==="string" && title ? title : "UNQX" ; const pageDescription=typeof
   description==="string" && description ? description : "UNQX platform for digital business cards" ; const
   pageImage=typeof image==="string" && image ? image : null; const pageCardRaw=typeof card==="object" && card ? card :
-  {}; const pageSeasonalTheme=pageCardRaw.seasonalTheme === "winter_2027" && pageCardRaw.theme === "winter_2027" ? "winter_2027" : null;
+  {};
+  const pageSeasonalTheme = ["winter_2027", "doomsday_2026"].includes(pageCardRaw.seasonalTheme)
+    && pageCardRaw.theme === pageCardRaw.seasonalTheme ? pageCardRaw.seasonalTheme : null;
+  const winterSnow = pageSeasonalTheme === "winter_2027";
   const pageCustomThemeRaw=typeof customTheme==="object" && customTheme ? customTheme : null; const pageBaseUrl=typeof baseUrl==="string" && baseUrl ? baseUrl : "" ; const pageCanonicalUrl=typeof
   canonicalUrl==="string" && canonicalUrl ? canonicalUrl : `${pageBaseUrl}/${pageCardRaw.slug || "unknown" }`; const
   pageShareUrl=pageCanonicalUrl.includes("?") ? `${pageCanonicalUrl}&src=share` : `${pageCanonicalUrl}?src=share`; const
   pageCardThemes = [
-  "default_dark", "arctic", "linen", "marble", "forest", "sage_luxe", "midnight_obsidian", "golden_noir", "black_gold_leaf", "jade_luxe", "comic_fire", "forged_carbon", "maftun", "scarlet_portrait", "crimson_crown_2d", "chess_fairytale", "doomsday_2026", "arcadia_painted", "ocean_2d", "greek_olympus_2d",
+  "default_dark", "arctic", "linen", "marble", "forest", "sage_luxe", "midnight_obsidian", "golden_noir", "black_gold_leaf", "jade_luxe", "comic_fire", "forged_carbon", "maftun", "scarlet_portrait", "crimson_crown_2d", "chess_fairytale", "arcadia_painted", "ocean_2d", "greek_olympus_2d",
   "aurora_codex", "codex_da_vinci", "nebula_glass", "galaxy", "volt_sport", "minion_yellow", "casino_royale", "soviet_carpet", "vintage_mickey", "looney_tunes", "rick_morty_portal", "gravity_falls", "venom_symbiote", "snow_leopard", "shinobi_path", "shinobi_way", "samarkand_heritage", "uzbekistan_35", "uzbekistan_2d", "turtle_power", "egypt_nile", "kawaii_kitty", "sakura_blossom", "starry_night", "velours", "graffiti", "graffiti_neon", "color_red", "color_orange", "color_yellow",
   "color_green", "color_teal", "color_blue", "color_purple", "color_pink", "heritage_crest", "ivory_tennis",
   "grand_slam_clay", "racing_green", "polo_navy", "alpine_ski", "boxing_legend", "basketball_court",
@@ -322,13 +325,13 @@
         [
           '/css/public-card.css?preview=1',
           ...(!pageEditorPreview ? ['/css/public-card-navigation.css'] : []),
-          ...(pageSeasonalTheme ? ['/css/winter-2027.css'] : []),
-          ...(pageCardTheme === 'doomsday_2026' || pageEditorPreview === 'draft' ? ['/css/doomsday-2026.css'] : []),
-        ], ogType: 'profile' , jsonLd: pageJsonLd, viewportFitCover: true, seasonalSnow: Boolean(pageSeasonalTheme), browserThemeKey: pageCardTheme, browserThemeBackground: [pageCustomTheme?.config?.pageBg, pageCustomTheme?.config?.cardBg].filter(Boolean).join(' '), noindex: typeof noindex==='boolean' ? noindex
+          ...(winterSnow ? ['/css/winter-2027.css'] : []),
+          ...(pageSeasonalTheme === 'doomsday_2026' ? ['/css/doomsday-2026.css'] : []),
+        ], ogType: 'profile' , jsonLd: pageJsonLd, viewportFitCover: true, seasonalSnow: winterSnow, browserThemeKey: pageCardTheme, browserThemeBackground: [pageCustomTheme?.config?.pageBg, pageCustomTheme?.config?.cardBg].filter(Boolean).join(' '), noindex: typeof noindex==='boolean' ? noindex
         : false }) %>
     </head>
 
-    <body class="antialiased" data-card-theme="<%= pageCardTheme %>"<% if (pageSeasonalTheme) { %> data-seasonal-card-snow="<%= pageSeasonalTheme %>"<% } %><% if (pageEditorPreview) { %> data-card-editor-preview="<%= pageEditorPreview %>"<% } %>>
+    <body class="antialiased" data-card-theme="<%= pageCardTheme %>"<% if (winterSnow) { %> data-seasonal-card-snow="<%= pageSeasonalTheme %>"<% } %><% if (pageEditorPreview) { %> data-card-editor-preview="<%= pageEditorPreview %>"<% } %>>
       <main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
         <div id="public-card-layout" class="relative z-10 w-full max-w-[640px]">
           <% if (!pageEditorPreview) { %>
