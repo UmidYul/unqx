@@ -137,6 +137,19 @@
     return "";
   };
   const privateThemeTokens = {
+    doomsday_2026: {
+      cardBg: "#fffaed",
+      cardBorder: "#254737",
+      buttonPrimaryBg: "#1c5944",
+      buttonPrimaryText: "#fffaf0",
+      buttonSecondaryBg: "#f4ecd7",
+      nameColor: "#162f28",
+      mutedColor: "#596758",
+      accentColor: "#1c5944",
+      avatarBg: "#214d3c",
+      avatarText: "#fff2cc",
+      radius: "22px",
+    },
     chess_fairytale: {
       cardBg: "#fff8ed",
       cardBorder: "#b98d6b",
@@ -692,7 +705,7 @@
     title: pageTitle,
     description: 'Введите пароль, чтобы открыть закрытую визитку на UNQX',
     image: pageImage,
-    styles: ['/css/public-card.css'],
+    styles: ['/css/public-card.css', ...(pageTheme === 'doomsday_2026' ? ['/css/doomsday-2026.css'] : [])],
     viewportFitCover: true,
     browserThemeKey: pageTheme,
     noindex: true,

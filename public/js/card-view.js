@@ -27,6 +27,7 @@
     "scarlet_portrait",
     "crimson_crown_2d",
     "chess_fairytale",
+    "doomsday_2026",
     "arcadia_painted",
     "ocean_2d",
     "aurora_codex",
@@ -319,6 +320,48 @@
       scoreBarTrack: "rgba(255,246,237,.15)",
       scorePercentileColor: "#ffdbd3",
       cardShadow: "0 14px 36px rgba(64,9,21,.35)",
+      buttonShineGradient: "none",
+    },
+    doomsday_2026: {
+      cardBg: "#fffaed",
+      cardBgOverlay: "doomsday_2026",
+      surfaceBg: "#f4eedb",
+      cardBorder: "2px solid #1d382d",
+      surfaceBorder: "1px solid #cec6a9",
+      dividerColor: "#d6ccb1",
+      nameColor: "#162f28",
+      roleColor: "#4e6152",
+      mutedColor: "#596758",
+      accentColor: "#1c5944",
+      emailColor: "#2f5845",
+      buttonPrimaryBg: "#1c5944",
+      buttonPrimaryText: "#fffaf0",
+      buttonPrimaryBorder: "#102e24",
+      buttonSecondaryBg: "#f3eedc",
+      buttonSecondaryText: "#173f30",
+      buttonSecondaryBorder: "#506b57",
+      badgeText: "#382b16",
+      badgeBg: "#ffdf92",
+      badgeBorder: "1.5px solid #293b2f",
+      badgeBorderRadius: "7px",
+      topLineGradient: "none",
+      avatarBg: "#214d3c",
+      avatarText: "#fff2cc",
+      avatarBorder: "2px solid #193629",
+      cardBorderRadius: "22px",
+      buttonBorderRadius: "12px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "700",
+      nameFontSize: "32px",
+      roleFontSize: "13px",
+      roleLetterSpacing: ".02em",
+      scoreLabelColor: "#4e6152",
+      scoreValueColor: "#162f28",
+      scoreBarFill: "#287052",
+      scoreBarTrack: "#ddd4b9",
+      scorePercentileColor: "#4e6152",
+      cardShadow: "0 4px 0 #1d382d, 0 22px 56px rgba(53,45,21,.2)",
       buttonShineGradient: "none",
     },
     chess_fairytale: {
@@ -2717,6 +2760,13 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "doomsday_2026") {
+      return `<span class="doomsday-panel" aria-hidden="true">
+        <span class="doomsday-light"></span>
+        <span class="doomsday-portrait"></span>
+        <span class="doomsday-motes"></span>
+      </span>`;
+    }
     if (themeKey === "default_dark") {
       return `<svg class="unq-ref-overlay-svg" viewBox="0 0 360 600" preserveAspectRatio="none" aria-hidden="true">
         <defs>
@@ -6197,6 +6247,7 @@
     document.documentElement.classList.toggle("arcadia-motion-paused", document.hidden);
     document.documentElement.classList.toggle("forged-carbon-motion-paused", document.hidden);
     document.documentElement.classList.toggle("comic-fire-motion-paused", document.hidden);
+    document.documentElement.classList.toggle("doomsday-motion-paused", document.hidden);
     document.documentElement.classList.toggle("jade-motion-paused", document.hidden);
   }
   document.addEventListener("visibilitychange", syncThemeMotionVisibility);

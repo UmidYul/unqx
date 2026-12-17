@@ -1,0 +1,404 @@
+/* Doomsday 2026 · coloured glass and printed ink */
+[data-card-theme="doomsday_2026"] {
+  --doomsday-glass: url("/assets/themes/doomsday-2026/glass-small.webp");
+}
+
+@media (min-width: 801px) {
+  [data-card-theme="doomsday_2026"] {
+    --doomsday-glass: url("/assets/themes/doomsday-2026/glass.webp");
+  }
+}
+
+body[data-card-theme="doomsday_2026"] {
+  --theme-page-bg: #f3e6c9;
+  --unqx-nav-bg: #fff9e9;
+  --theme-screen-opacity: 1;
+  --theme-screen-pattern:
+    radial-gradient(ellipse at 50% 44%, #fff9e7 4%, #fff7e2ab 44%, #f3edcf40 100%),
+    var(--doomsday-glass);
+}
+
+body[data-card-theme="doomsday_2026"] main::after {
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+}
+
+#profile-card-live-preview[data-preview-theme="doomsday_2026"] {
+  --preview-page-bg: #f3e6c9 url("/assets/themes/doomsday-2026/glass-small.webp") center / cover;
+  --preview-border-color: #395541;
+}
+
+body[data-card-theme="doomsday_2026"] #public-card-layout {
+  max-width: 460px;
+  --public-card-nav-text: #183b2f;
+  --public-card-nav-background: #fffaed;
+  --public-card-nav-hover: #f6e7bd;
+  --public-card-nav-border: #395541;
+}
+
+body[data-card-theme="doomsday_2026"] #public-card-layout .unq-ref-slug-chip.is-active {
+  --public-card-nav-text: #fff9e9;
+  --public-card-nav-background: #1c5944;
+  --public-card-nav-hover: #1c5944;
+  --public-card-nav-border: #142e25;
+}
+
+[data-card-view][data-card-theme="doomsday_2026"] {
+  --ink: #19392e;
+  --gutter: clamp(16px, 5vw, 24px);
+  --medallion: clamp(74px, 21vw, 90px);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-top {
+  padding: 0;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-slug-chip,
+[data-card-theme="doomsday_2026"] .unq-ref-share {
+  color: var(--ink);
+  background: var(--theme-card-bg);
+  border: 1px solid var(--ink);
+  border-radius: 10px;
+  padding: 5px 10px;
+  min-height: 30px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-share {
+  padding: 6px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-slug-chip.is-active {
+  background: var(--theme-accent-color);
+  color: #fff9e9;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-shell {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter) 22px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#99734540 .8px, transparent 1px) 0 0 / 4px 4px;
+  mask-image: linear-gradient(90deg, #000, transparent 19% 81%, #000),
+    linear-gradient(black 155px, transparent 320px);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* The cover reserves its height even before the illustrations have loaded. */
+[data-card-theme="doomsday_2026"] .unq-ref-card-overlay {
+  position: relative;
+  flex: none;
+  width: calc(100% + 2 * var(--gutter));
+  margin-inline: calc(-1 * var(--gutter));
+  border-bottom: 2px solid var(--ink);
+  background: #f8e4ad var(--doomsday-glass) center 39% / cover;
+  aspect-ratio: 1000 / 472;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.doomsday-panel, .doomsday-panel > span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.doomsday-light {
+  background:
+    radial-gradient(ellipse at 34% 56%, #fff 1%, #fffac7a6 21%, transparent 45%),
+    linear-gradient(125deg, transparent 17%, #fffee2ab 27%, transparent 32%, #fff6c984 36%, transparent 43%);
+}
+
+.doomsday-portrait {
+  background: url("/assets/themes/doomsday-2026/doom.svg") center bottom / 100% auto no-repeat;
+}
+
+.doomsday-portrait::after {
+  content: "";
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  top: 51%;
+  left: 24%;
+  background: radial-gradient(closest-side, #fff8c9, #ffdd7d77 32%, transparent);
+}
+
+.doomsday-motes::before,
+.doomsday-motes::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 10% 77%, #fff 1px, #ffef9880 2px, transparent 5px),
+    radial-gradient(circle at 25% 69%, #fff8c6 1.5px, transparent 2px),
+    radial-gradient(circle at 33% 43%, #fff 1px, transparent 2px),
+    radial-gradient(circle at 64% 60%, #ffefa8 1px, transparent 2px),
+    radial-gradient(circle at 75% 79%, #fff 1px, #fff0a986 2px, transparent 4px),
+    radial-gradient(circle at 88% 58%, #fffbd4 1.5px, transparent 2px);
+}
+
+.doomsday-motes::after {
+  inset: -18% -6% 18% 6%;
+}
+
+/* Keep the face clear, including when follow and rank are both shown. */
+[data-card-theme="doomsday_2026"] .unq-ref-shell-meta {
+  position: absolute;
+  inset: 12px 12px auto;
+  align-items: flex-start;
+  margin: 0;
+}
+
+[data-card-theme="doomsday_2026"] :is(.unq-ref-top-badge, .unq-ref-follow-toggle) {
+  max-width: 35%;
+  font-size: clamp(10px, 2.7vw, 12px);
+  padding: 7px;
+  letter-spacing: normal;
+  text-align: center;
+  text-wrap: balance;
+  border-radius: 8px;
+  box-shadow: 0 2px var(--ink);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-follow-toggle {
+  border: 1.5px solid var(--ink);
+  background: var(--theme-card-bg);
+  color: var(--ink);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-follow-toggle.is-active {
+  background: var(--ink);
+  color: var(--theme-card-bg);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-brand {
+  order: 1;
+  margin-top: 20px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-brand h2 {
+  font-size: 23px;
+  font-style: italic;
+  letter-spacing: -.06em;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-brand p {
+  margin-top: 3px;
+  font-size: 9px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-profile {
+  margin-top: calc(-.35 * var(--medallion));
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-shell:has(> [role="status"]) .unq-ref-card-overlay {
+  margin-bottom: 18px;
+}
+
+[data-card-theme="doomsday_2026"] [role="status"] ~ .unq-ref-profile {
+  margin-top: 6px;
+}
+
+[data-card-view][data-card-theme="doomsday_2026"] .unq-ref-avatar-wrap {
+  --avatar-size: var(--medallion);
+  box-shadow: 0 0 0 3px #fffaed, 0 0 0 5px var(--ink), 0 3px 0 5px #c9aa62;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-avatar-fallback {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: calc(var(--avatar-size) * .43);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-name-wrap {
+  max-width: 100%;
+  margin-top: 19px;
+  overflow-wrap: anywhere;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-name {
+  font-family: Georgia, "Times New Roman", serif;
+  text-wrap: balance;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-bio {
+  max-width: 34ch;
+  color: #374e41;
+  font-weight: 400;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-social-value {
+  font-size: 21px;
+  color: var(--theme-accent-color);
+  font-weight: 750;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-tag {
+  background: #e8efda;
+  font-size: 13px;
+  font-weight: 500;
+  color: #27543c;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-divider {
+  margin: 16px 0 0;
+  background: linear-gradient(90deg, transparent, #c0ac7c, transparent);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-hashtag {
+  margin-top: 16px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-actions {
+  margin-top: 16px;
+  gap: 12px;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-action-btn {
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 3px var(--ink);
+  min-height: 46px;
+  padding: 9px 12px;
+  text-transform: none;
+  font-size: 15px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-action-btn::after {
+  content: none;
+  animation: none;
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-social-link {
+  background: var(--theme-surface-bg);
+  color: var(--ink);
+}
+
+[data-card-theme="doomsday_2026"] .unq-ref-footline {
+  margin-top: 14px;
+  color: #213d30;
+  text-shadow: 0 0 4px #fffbe5, 0 0 8px #fffbe5;
+  font-weight: 600;
+}
+
+[data-card-theme="doomsday_2026"] :is(a, button, input):focus-visible {
+  outline: 2px solid #2e6b51;
+  outline-offset: 4px;
+}
+
+body[data-card-theme="doomsday_2026"] .private-card-field-wrap input {
+  background: #fffdf5;
+  color: #162f28;
+}
+
+body[data-card-theme="doomsday_2026"] .private-card-field-wrap input::placeholder {
+  color: #596758;
+}
+
+@keyframes doomsday-sun {
+  from { opacity: .4; transform: translate3d(-4%, 3%, 0); }
+  to { opacity: 1; transform: translate3d(6%, -4%, 0); }
+}
+
+@keyframes doomsday-float {
+  0% { opacity: 0; transform: translate3d(-3%, 25%, 0); }
+  25%, 65% { opacity: .95; }
+  100% { opacity: 0; transform: translate3d(3%, -37%, 0); }
+}
+
+@keyframes doomsday-glint {
+  0%, 65%, 100% { opacity: 0; transform: scale(.3) rotate(-16deg); }
+  80% { opacity: 1; transform: scale(1) rotate(0); }
+  95% { opacity: 0; transform: scale(.45) rotate(14deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body[data-card-theme="doomsday_2026"] main::before {
+    content: "";
+    position: fixed;
+    inset: -8%;
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(127deg, transparent 13%, #fffadb80 21%, transparent 24%, #fffde8ba 27%, transparent 36%);
+    animation: doomsday-sun 9s ease-in-out infinite alternate;
+  }
+
+  .doomsday-light {
+    animation: doomsday-sun 5.5s ease-in-out infinite alternate;
+  }
+
+  .doomsday-portrait::after {
+    animation: doomsday-sun 3.6s ease-in-out infinite alternate;
+  }
+
+  .doomsday-panel::after,
+  .doomsday-portrait::before {
+    content: "";
+    position: absolute;
+    width: 5%;
+    aspect-ratio: 3 / 4;
+    left: 71%;
+    top: 61%;
+    background: #fffde2;
+    clip-path: polygon(50% 0, 59% 42%, 100% 50%, 59% 58%, 50% 100%, 41% 58%, 0 50%, 41% 42%);
+    animation: doomsday-glint 6s ease-in-out -4s infinite;
+  }
+
+  .doomsday-portrait::before {
+    left: 22%;
+    top: 48%;
+    width: 3.6%;
+    animation-delay: -1s;
+  }
+
+  .doomsday-motes::before {
+    animation: doomsday-float 8s ease-in-out -3s infinite;
+  }
+
+  .doomsday-motes::after {
+    animation: doomsday-float 11s ease-in-out -8s infinite;
+  }
+
+  .doomsday-motion-paused body[data-card-theme="doomsday_2026"] main::before,
+  .doomsday-motion-paused .doomsday-light,
+  .doomsday-motion-paused .doomsday-panel::after,
+  .doomsday-motion-paused .doomsday-portrait::before,
+  .doomsday-motion-paused .doomsday-portrait::after,
+  .doomsday-motion-paused .doomsday-motes::before,
+  .doomsday-motion-paused .doomsday-motes::after {
+    animation-play-state: paused;
+  }
+
+  [data-card-theme="doomsday_2026"] :is(.unq-ref-action-btn, .unq-ref-social-link, .unq-ref-follow-toggle, .unq-wall-tab) {
+    transition: transform .32s cubic-bezier(.22,.8,.28,1), background-color .24s, color .24s, box-shadow .24s, border-color .24s;
+  }
+
+  [data-card-theme="doomsday_2026"] .unq-wall-panel.is-active {
+    animation: unqx-panel-in .32s cubic-bezier(.22,.8,.28,1);
+  }
+
+  @media (hover: hover) {
+    [data-card-theme="doomsday_2026"] :is(.unq-ref-action-btn, .unq-ref-social-link):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px var(--ink);
+      filter: none;
+    }
+  }
+
+  [data-card-theme="doomsday_2026"] :is(.unq-ref-action-btn, .unq-ref-follow-toggle):active {
+    transform: translateY(2px);
+    box-shadow: 0 1px var(--ink);
+    transition-duration: .1s;
+  }
+}

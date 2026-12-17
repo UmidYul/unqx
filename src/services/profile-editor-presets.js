@@ -81,6 +81,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "doomsday_2026",
+    label: "Doomsday 2026",
+    description: "Доктор Дум в стиле комиксов Marvel, тёплый витраж и изумрудный плащ",
+    swatchStyle: "border-color:#274f40;background:url(/assets/themes/doomsday-2026/doom.svg) center/cover,#f6dfa6 url(/assets/themes/doomsday-2026/glass-small.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "chess_fairytale",
     label: "Шахматная сказка",
     description: "Бежево-коричневая доска и белый ферзь",

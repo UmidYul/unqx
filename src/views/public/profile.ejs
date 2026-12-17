@@ -20,6 +20,8 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "doomsday_2026", label: "Doomsday 2026", description: "Доктор Дум в стиле комиксов Marvel, тёплый витраж и изумрудный плащ",
+  swatchStyle: "border-color:#274f40;background:url(/assets/themes/doomsday-2026/doom.svg) center/cover,#f6dfa6 url(/assets/themes/doomsday-2026/glass-small.webp) center/cover;", premiumRequired: true, },
   { id: "chess_fairytale", label: "Шахматная сказка", description: "Бежево-коричневая доска и белый ферзь",
   swatchStyle: "border-color:#b98d6b;background:#f0d9b5 url(/assets/themes/chess-fairytale/cover.png) center/cover;", premiumRequired: true, },
   { id: "greek_olympus_2d" , label: "Greek Olympus 2D" , description: "Antique marble, olive wreath and Zeus lightning" ,
@@ -311,7 +313,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["doomsday_2026", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {
