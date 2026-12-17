@@ -86,6 +86,20 @@ test("keeps the intro credit above mobile browser controls while the video plays
   expect(await page.evaluate(() => window.introVideoEnded)).toBe(true);
 });
 
+test("highlights scxr against the dark intro background", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await openHome(page);
+
+  const loader = page.locator(".unqx-site-loader");
+  const credit = loader.locator(".unqx-site-loader__credit");
+  await expect(credit).toHaveCSS("opacity", "1");
+  await expect(loader).toHaveCSS("background-color", "rgb(17, 21, 28)");
+  await expect(credit).toHaveCSS("color", "rgb(180, 192, 208)");
+  await expect(credit.locator("strong")).toHaveText("scxr");
+  await expect(credit.locator("strong")).toHaveCSS("color", "rgb(237, 242, 248)");
+});
+
 test("keeps a single uploaded banner clickable without carousel controls", async ({ page }) => {
   await openHome(page, { banners: [promoBanners[0]] });
   const section = page.getByRole("region", { name: "Промо-баннеры" });

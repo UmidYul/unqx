@@ -235,6 +235,8 @@ html[data-site-appearance="dark"] :is(img[src^="/brand/logojjs.svg"],img[src^="/
 html[data-site-appearance="dark"] :is(.site-appearance-dialog,.posts-write-dialog)::backdrop { background-color: #05080dba; }
 html[data-site-appearance="dark"] .unqx-site-loader { background: var(--site-canvas); }
 html[data-site-appearance="dark"] .unqx-site-loader__video { filter: invert(1); mix-blend-mode: screen; }
+html[data-site-appearance="dark"] .unqx-site-loader__credit { color: var(--site-muted); }
+html[data-site-appearance="dark"] .unqx-site-loader__credit strong { color: var(--site-ink); }
 
 /* Public site. Author-selected card palettes are applied by browser-theme.js. */
 html[data-site-appearance="dark"] .public-refresh {
