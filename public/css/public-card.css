@@ -20193,3 +20193,213 @@ body[data-card-theme="chess_fairytale"] .private-card-field-wrap input::placehol
     --chess-emblem-size: 36px;
   }
 }
+
+/* Cherry Pop — keep the standard card flow and draw the print behind it. */
+body[data-card-theme="cherry_pop"] {
+  --theme-page-bg: #65b5a7;
+  --theme-screen-pattern: url("/assets/themes/cherry-pop/print.svg");
+  --theme-screen-opacity: 1;
+  --unqx-nav-bg: #17132b;
+}
+
+body[data-card-theme="cherry_pop"] main::after {
+  z-index: -1;
+  background-size: max(100%, 920px) 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+body[data-card-theme="cherry_pop"] #public-card-layout {
+  --public-card-nav-background: #fff9dd;
+  --public-card-nav-text: #17132b;
+  --public-card-nav-border: #17132b;
+  --public-card-nav-hover: #a6f3d6;
+}
+
+body[data-card-theme="cherry_pop"] #public-card-layout .unq-ref-top .unq-ref-slug-chip.is-active {
+  --public-card-nav-background: #17132b;
+  --public-card-nav-hover: #312243;
+  --public-card-nav-text: #fff9dd;
+}
+
+/* The editor omits the public navigation stylesheet. */
+body[data-card-theme="cherry_pop"][data-card-editor-preview] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
+  color: var(--public-card-nav-text);
+  background: var(--public-card-nav-background);
+  border-color: var(--public-card-nav-border);
+  border-radius: 11px;
+}
+
+[data-card-view][data-card-theme="cherry_pop"] {
+  --cherry-ink: #17132b;
+  --cherry-pink: #ff1053;
+  --cherry-mint: #91f2d6;
+  --cherry-dots: radial-gradient(circle, #d91b5566 1px, transparent 1.2px) 0 0 / 5px 5px;
+}
+
+[data-card-view][data-card-theme="cherry_pop"] .unq-ref-card-overlay {
+  background:
+    linear-gradient(140deg, var(--cherry-ink) 0 12%, transparent 12.3%) 0 0 / 145px 125px no-repeat,
+    linear-gradient(140deg, var(--cherry-mint) 0 17%, var(--cherry-ink) 17.2% 18%, transparent 18.3%) 0 0 / 145px 125px no-repeat,
+    linear-gradient(140deg, transparent 80%, var(--cherry-ink) 80.3% 81%, var(--cherry-pink) 81.3% 92%, var(--cherry-ink) 92.3%) 100% 100% / 155px 138px no-repeat;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-card-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cherry-dots);
+  mask-image: radial-gradient(ellipse 38% 250px at left top, #000, transparent),
+    radial-gradient(ellipse 40% 210px at right bottom, #000, transparent);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-brand h2 {
+  color: var(--cherry-ink);
+  font-style: italic;
+  text-shadow: -2px 0 var(--cherry-mint), 2px 2px var(--cherry-pink);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-profile::before,
+[data-card-theme="cherry_pop"] .unq-ref-profile::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: center / contain no-repeat;
+  transform: translateY(-100%);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-profile::before {
+  left: -25px;
+  top: 101px;
+  width: min(32%, 120px);
+  aspect-ratio: 108 / 123;
+  background-image: url("/assets/themes/cherry-pop/spark.svg");
+}
+
+/* Let the curls extend past the paper edge. The face stays outside the avatar. */
+[data-card-theme="cherry_pop"] .unq-ref-profile::after {
+  right: -48px;
+  top: 106px;
+  width: min(calc(50% - 17px), 178px);
+  aspect-ratio: 1;
+  background-image:
+    url("/assets/themes/cherry-pop/portrait.webp"),
+    conic-gradient(from 65deg at 6% 99%, var(--cherry-mint) 0 15deg, var(--cherry-ink) 15.3deg 17deg,
+      var(--cherry-pink) 17.3deg 19deg, transparent 19.3deg);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-profile.has-emoji-pack::after {
+  top: 128px;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-shell:not(:has(.unq-ref-brand)) .unq-ref-profile::before {
+  max-width: 100px;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-shell:not(:has(.unq-ref-brand)) .unq-ref-profile::after {
+  width: min(calc(50% - 35px), 120px);
+  right: -30px;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-profile:has(.unq-ref-avatar-frame)::after {
+  margin-right: -6px;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-name-wrap {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+[data-card-theme="cherry_pop"] :is(.unq-ref-avatar-img, .unq-ref-avatar-fallback) {
+  box-shadow: 0 0 0 2px var(--cherry-ink), -4px -3px 0 var(--cherry-mint), 4px 4px 0 var(--cherry-pink);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-name {
+  text-shadow: 1.5px 1.5px var(--cherry-mint);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-follow-toggle {
+  box-shadow: 1px 2px var(--cherry-ink);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-follow-toggle.is-active {
+  background: var(--cherry-ink);
+  color: #fff9dd;
+  border-color: var(--cherry-ink);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-social-value {
+  color: var(--theme-accent-color);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-tag {
+  color: #38213a;
+  background: #ffdee0;
+}
+
+[data-card-view][data-card-theme="cherry_pop"] .unq-ref-action-btn {
+  box-shadow: 2px 3px var(--cherry-ink);
+  border-color: var(--cherry-ink);
+}
+
+[data-card-view][data-card-theme="cherry_pop"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+}
+
+[data-card-view][data-card-theme="cherry_pop"] .unq-ref-action-btn:not(:first-child) {
+  background: var(--theme-button-secondary-bg) !important;
+  color: var(--theme-button-secondary-text) !important;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-social-link {
+  color: var(--theme-name-color);
+  background: var(--cherry-mint);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-footline {
+  font-weight: 600;
+  color: var(--theme-card-bg);
+}
+
+[data-card-theme="cherry_pop"] .unq-ref-footline > div:not(:empty) {
+  background: var(--cherry-ink);
+  box-shadow: 0 0 0 3px var(--cherry-ink);
+  border-radius: 4px;
+}
+
+body[data-card-theme="cherry_pop"] .private-card-field-wrap input {
+  color: #17132b;
+  background: #fffcef;
+}
+
+[data-card-theme="cherry_pop"] :is(a, button, input):focus-visible {
+  outline: 2px solid #17132b;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-theme="cherry_pop"] .unq-ref-profile::before {
+    transform-origin: 62% 54%;
+    animation: cherry-pop-flash 5.6s ease-in-out infinite;
+  }
+
+  [data-card-theme="cherry_pop"] .unq-ref-action-btn {
+    transition: transform .22s ease, box-shadow .22s ease;
+  }
+
+  [data-card-theme="cherry_pop"] .unq-ref-action-btn:active {
+    transform: translate(1px, 2px);
+    box-shadow: 1px 1px var(--cherry-ink);
+  }
+}
+
+@keyframes cherry-pop-flash {
+  0%, 44%, 75%, 100% { transform: translateY(-100%); }
+  56% { transform: translateY(-100%) scale(.93) rotate(-3deg); }
+  64% { transform: translateY(-100%) scale(1.05) rotate(2deg); }
+}

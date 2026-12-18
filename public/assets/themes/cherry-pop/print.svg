@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 1100" preserveAspectRatio="none" fill="none">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(32)">
+      <circle cx="4.5" cy="4.5" r="2.5" fill="#17132b"/>
+    </pattern>
+    <g id="flash" fill="#fffad5" stroke="#17132b" stroke-width="3.2" stroke-linejoin="round">
+      <path d="M0-48 4-5 34 0 4 5 0 48-4 5-34 0-4-5Z"/>
+    </g>
+    <g id="sweep">
+      <path fill="url(#dots)" opacity=".16" d="M-10 0H510L-10 411Z"/>
+      <path d="M-25 428Q33 351 122 389Q155 265 284 311Q306 195 440 210Q491 122 678 107L714 439L-40 672Z" fill="#fff6c7" stroke="#ed0a50" stroke-width="3"/>
+      <path d="M-24 466Q46 380 168 420M155 428Q197 324 280 335M268 343Q302 251 409 252" stroke="#ff8193" stroke-width="2.5"/>
+      <path d="M-36 692C73 451 487 127 562-32L402-40Q502 54 94 409L253 294Q82 446-28 524Z" fill="#17132b"/>
+      <path d="M-39 620C133 357 384 253 450 25C457 3 443-5 422-14H640Q425 108 425 201Q236 303-39 620Z" fill="#fe1255" stroke="#17132b" stroke-width="4"/>
+      <path d="M-10 701Q109 447 450 210Q81 512-10 701" fill="#8af7d4"/>
+      <path d="M-10 730C91 480 667 65 522 5Q645 66 110 414-10 730Z" fill="#17132b"/>
+      <path d="M48 490L256 306 231 343Z" fill="url(#dots)"/>
+      <path d="M195 411Q518 102 514 11M-10 816Q179 502 566 251" stroke="#17132b" stroke-width="2.4"/>
+      <path d="M-20 779Q125 549 535 241M205 327L372 168" stroke="#fa0c54" stroke-width="3"/>
+      <path d="M81 712Q250 509 580 337Q285 438 81 712Z" fill="#fff5c6"/>
+      <path d="M10 107Q182 216 318-37H340Q131 280 10 107Z" fill="#99f7cd"/>
+      <path d="M-34-9Q89 206 328-42Q144 174 23 89Q66 141 142 130Q18 178-34 76Z" fill="#fa1052" stroke="#17132b" stroke-width="4"/>
+      <path d="M-16 99Q50 190 190 111Q76 174-16 144" fill="#17132b"/>
+      <path d="M-40 1101L321 783 92 1010 393 822 123 1048 352 949 242 1114Z" fill="url(#dots)" opacity=".26"/>
+      <use xlink:href="#flash" transform="translate(146 243) rotate(21) scale(1.28)"/>
+      <use xlink:href="#flash" transform="translate(189 266) rotate(21) scale(.52)"/>
+      <use xlink:href="#flash" transform="translate(314 490) rotate(-21) scale(.82)"/>
+      <use xlink:href="#flash" transform="translate(178 813) rotate(-18) scale(.58)"/>
+    </g>
+  </defs>
+  <use xlink:href="#sweep"/>
+  <use xlink:href="#sweep" transform="translate(1440 1100) rotate(180)"/>
+  <path d="M-25 976Q64 857 259 938Q69 911 53 1010Q123 959 271 1004T557 1042L658 1118H-25Z" fill="#17132b"/>
+  <path d="M-23 1033Q133 916 267 1026T609 1058L656 1121H313Q109 943-29 1090Z" fill="#fc0a52"/>
+  <path d="M1130-8Q1250 195 1456 155L1463-10Z" fill="url(#dots)" opacity=".28"/>
+  <path d="M1070-24Q1172 166 1459 214Q1259 146 1198-24Z" fill="#ff1352" stroke="#17132b" stroke-width="4"/>
+  <path d="M1250-10Q1222 80 1368 199Q1248 122 1237-10Z" fill="#17132b"/>
+  <use xlink:href="#flash" transform="translate(1272 144) rotate(-15) scale(.9)"/>
+  <use xlink:href="#flash" transform="translate(220 1005) rotate(16) scale(1.12)"/>
+</svg>

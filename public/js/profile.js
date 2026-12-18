@@ -114,6 +114,7 @@
       "maftun",
       "scarlet_portrait",
       "crimson_crown_2d",
+      "cherry_pop",
       "chess_fairytale",
       "arcadia_painted",
       "ocean_2d",

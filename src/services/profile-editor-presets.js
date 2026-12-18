@@ -81,6 +81,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "cherry_pop",
+    label: "Cherry Pop",
+    description: "Вишнёвые локоны, мятные блики и растр в стиле манги",
+    swatchStyle: "border-color:#17132b;background:url(/assets/themes/cherry-pop/portrait.webp) center 40%/auto 157% no-repeat,url(/assets/themes/cherry-pop/print.svg) center/100% 100% no-repeat #65b5a7;",
+    premiumRequired: true,
+  },
+  {
     id: "chess_fairytale",
     label: "Шахматная сказка",
     description: "Бежево-коричневая доска и белый ферзь",
