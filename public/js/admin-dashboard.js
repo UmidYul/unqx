@@ -238,6 +238,8 @@
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
     crimson_crown_2d: { label: "Багряная корона · 2D", fill: "#231e20", border: "#b38446", text: "#f6d699", bg: "url(/assets/themes/crimson-crown.webp) center top / cover" },
+    street_swing: { label: "Street Swing", fill: "#fff5df", border: "#151228", text: "#151228", bg: "linear-gradient(125deg, #ff4025 9%, #fff5df 9% 91%, #304cbd 91%)" },
+    manga_rush: { label: "Manga Rush", fill: "#ffffff", border: "#090909", text: "#090909", bg: "linear-gradient(125deg, #090909 9%, #fff 9% 91%, #090909 91%)" },
     cherry_pop: { label: "Cherry Pop", fill: "#fff9dd", border: "#17132b", text: "#17132b", bg: "linear-gradient(135deg, #ff1053 9%, #fff9dd 9% 88%, #91f2d6 88%)" },
     chess_fairytale: { label: "Шахматная сказка", fill: "#f0d9b5", border: "#b98d6b", text: "#39281e", bg: "url(/assets/themes/chess-fairytale/cover.png) center / cover" },
     arcadia_painted: { label: "АРКАДИЯ · Живописный сад", fill: "#e9ddbf", border: "#a58a58", text: "#31422c", bg: "url(/assets/themes/arcadia-garden.webp) center/cover" },

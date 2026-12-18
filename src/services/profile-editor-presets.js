@@ -81,6 +81,20 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "street_swing",
+    label: "Street Swing",
+    description: "Прыжок над городом, яркие граффити и золотые линии движения",
+    swatchStyle: "border-color:#151228;background:url(/assets/themes/street-swing/jump-small.webp) center 32%/auto 132% no-repeat,#fff1d9 url(/assets/themes/street-swing/city-small.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "manga_rush",
+    label: "Manga Rush",
+    description: "Чёрно-белая манга, резкие штрихи тушью и взгляд крупным планом",
+    swatchStyle: "border-color:#090909;background:#fff url(/assets/themes/manga-rush/eyes.webp) center/cover no-repeat;",
+    premiumRequired: true,
+  },
+  {
     id: "cherry_pop",
     label: "Cherry Pop",
     description: "Вишнёвые локоны, мятные блики и растр в стиле манги",

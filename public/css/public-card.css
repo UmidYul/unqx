@@ -20403,3 +20403,616 @@ body[data-card-theme="cherry_pop"] .private-card-field-wrap input {
   56% { transform: translateY(-100%) scale(.93) rotate(-3deg); }
   64% { transform: translateY(-100%) scale(1.05) rotate(2deg); }
 }
+
+/* Manga Rush */
+body[data-card-theme="manga_rush"] {
+  --theme-page-bg: #fff;
+  --theme-screen-opacity: 1;
+  --theme-screen-pattern: radial-gradient(#09090944 .85px, transparent 1px);
+}
+
+body[data-card-theme="manga_rush"] main::after {
+  z-index: -1;
+  background-size: 4px 4px;
+}
+
+@media (max-width: 969px) {
+  body[data-card-theme="manga_rush"] main.private-card-screen::after {
+    background: url("/assets/themes/manga-rush/eyes.webp") center top / 100% auto no-repeat,
+      var(--theme-screen-pattern) 0 0 / 4px 4px;
+  }
+}
+
+@media (min-width: 970px) {
+  body[data-card-theme="manga_rush"] main::after {
+    inset: max(112px, 50vh - 24.25vw) 1.5vw auto;
+    height: min(48.5vw, 100vh - 132px);
+    border: 3px solid #090909;
+    background: #fff url("/assets/themes/manga-rush/rush.webp") center 45% / cover no-repeat;
+  }
+}
+
+body[data-card-theme="manga_rush"] #public-card-layout {
+  --public-card-nav-background: #fff;
+  --public-card-nav-text: #090909;
+  --public-card-nav-border: #090909;
+  --public-card-nav-hover: #eee;
+}
+
+body[data-card-theme="manga_rush"] #public-card-layout .unq-ref-top .unq-ref-slug-chip.is-active {
+  --public-card-nav-background: #090909;
+  --public-card-nav-hover: #090909;
+  --public-card-nav-text: #fff;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
+  color: var(--public-card-nav-text);
+  background: var(--public-card-nav-background);
+  border-color: var(--public-card-nav-border);
+  box-shadow: 0 0 0 2px white;
+  border-radius: 6px;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-sale-bubble {
+  background: #fff;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-shell {
+  --manga-bleed: -24px;
+  --manga-profile-offset: 0px;
+  --manga-lines: url("/assets/themes/manga-rush/strokes.svg");
+  border-radius: var(--theme-card-radius);
+}
+
+/* Keep both panel edges aligned with the avatar when the profile has extra padding. */
+[data-card-theme="manga_rush"] .unq-ref-shell:has(.unq-ref-profile.has-pets) {
+  --manga-profile-offset: 12px;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-shell:has(.unq-ref-profile.has-emoji-pack) {
+  --manga-profile-offset: 22px;
+}
+
+@media (max-width: 640px) {
+  [data-card-theme="manga_rush"] .unq-ref-shell { --manga-bleed: -16px; }
+}
+
+[data-card-theme="manga_rush"] .unq-ref-card-overlay {
+  background: radial-gradient(#1117 .85px, transparent 1px) 0 0 / 4px 4px;
+  mask-image: radial-gradient(ellipse 55% 220px at left top, #000, transparent),
+    radial-gradient(ellipse 44% 220px at right bottom, #000, transparent),
+    radial-gradient(ellipse 22% 190px at left bottom, #0009, transparent);
+}
+
+[data-card-theme="manga_rush"] .unq-ref-shell::before,
+[data-card-theme="manga_rush"] .unq-ref-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--manga-lines) 0 0 / 31% auto no-repeat;
+  pointer-events: none;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-shell::after {
+  transform: rotate(180deg);
+  background-size: min(27%, calc(50% - 64px)) auto;
+}
+
+[data-card-theme="manga_rush"] :is(.unq-ref-shell-meta, .unq-ref-official-unq, .unq-ref-staff-badge, .unq-ref-limited-card-badge) {
+  z-index: 2;
+}
+
+[data-card-theme="manga_rush"] :is(.unq-ref-top-badge, .unq-ref-follow-toggle) {
+  box-shadow: 0 0 0 2px #fff, 2px 3px 0 1px #090909;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-follow-toggle.is-active {
+  background: #090909;
+  color: white;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-brand h2 {
+  font-style: italic;
+  font-weight: 950;
+  letter-spacing: -.066em;
+  transform: skew(-6deg);
+  text-shadow: 1px 1px #fff, 2.5px 2.5px #111;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-brand p {
+  color: #090909;
+}
+
+/* Small screens bring the action inside the paper, either side of the original wordmark. */
+@media (max-width: 969px) {
+  [data-card-theme="manga_rush"] .unq-ref-shell:has(.unq-ref-brand)::before {
+    content: none;
+  }
+
+  [data-card-theme="manga_rush"] .unq-ref-brand::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -60px var(--manga-bleed) calc(-36px - var(--manga-profile-offset));
+    background:
+      linear-gradient(101deg, transparent calc(50% - 77px), #090909 calc(50% - 76px) calc(50% - 74px),
+        white calc(50% - 73px) calc(50% + 83px), #090909 calc(50% + 84px) calc(50% + 86px), transparent calc(50% + 87px)),
+      white url("/assets/themes/manga-rush/rush-small.webp") center 14% / cover no-repeat;
+    pointer-events: none;
+  }
+
+  [data-card-theme="manga_rush"] .unq-ref-shell-meta:has(.unq-ref-top-badge) + .unq-ref-brand::before {
+    top: -78px;
+  }
+}
+
+/* The panel is anchored to the photo and never changes the profile height. */
+[data-card-theme="manga_rush"] .unq-ref-profile::before {
+  content: "";
+  position: absolute;
+  inset-inline: var(--manga-bleed);
+  top: calc(6px + var(--manga-profile-offset));
+  height: 92px;
+  background: #fff url("/assets/themes/manga-rush/eyes.webp") center 54% / calc(100% + 56px) auto no-repeat;
+  border-block: 3px solid #090909;
+  box-shadow: 0 -5px #fff, 0 5px #fff;
+  transform: skewY(-2deg);
+  pointer-events: none;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-profile :is(.unq-ref-avatar-img, .unq-ref-avatar-fallback) {
+  box-shadow: 0 0 0 4px #fff, 0 0 0 7px #090909, 0 0 0 10px #fff;
+}
+
+body[data-card-theme="manga_rush"] .private-card-avatar-fallback {
+  font-size: 19px;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-name-wrap {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-social-value {
+  font-weight: 900;
+  font-style: italic;
+}
+
+[data-card-theme="manga_rush"] .unq-wall-tab.is-active {
+  border-bottom-color: transparent;
+  position: relative;
+}
+
+[data-card-theme="manga_rush"] .unq-wall-tab.is-active::after {
+  content: "";
+  position: absolute;
+  inset: auto -4px -2px;
+  height: 6px;
+  background: #090909;
+  clip-path: polygon(0 58%, 66% 0, 100% 15%, 86% 45%, 100% 63%, 10% 100%, 20% 70%);
+}
+
+[data-card-theme="manga_rush"] .unq-ref-tag {
+  color: #090909;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #090909;
+  border-radius: 5px;
+}
+
+[data-card-view][data-card-theme="manga_rush"] .unq-ref-action-btn {
+  box-shadow: 2px 3px #090909;
+  font-weight: 800;
+  font-style: italic;
+  padding-inline: 20px;
+  overflow-wrap: anywhere;
+}
+
+[data-card-view][data-card-theme="manga_rush"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-action-btn::after {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  background: var(--manga-lines) left top / 38px auto no-repeat;
+  animation: none;
+  pointer-events: none;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-action-btn:first-child::after {
+  filter: invert(1);
+  transform: rotate(180deg);
+}
+
+[data-card-theme="manga_rush"] .unq-ref-social-link {
+  color: white;
+  background: #090909;
+}
+
+[data-card-theme="manga_rush"] .unq-ref-footline > div:not(:empty) {
+  color: white;
+  background: #090909;
+  box-shadow: 0 0 0 3px #090909;
+  font-weight: 600;
+}
+
+body[data-card-theme="manga_rush"] .private-card-field-wrap input {
+  color: #090909;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-theme="manga_rush"] .unq-ref-profile::before {
+    animation: manga-rush-reveal .78s cubic-bezier(.2, .7, .18, 1) both;
+  }
+
+  [data-card-theme="manga_rush"] .unq-ref-action-btn {
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  [data-card-theme="manga_rush"] .unq-ref-action-btn:active {
+    transform: translate(1px, 2px);
+    box-shadow: 1px 1px #090909;
+  }
+}
+
+@keyframes manga-rush-reveal {
+  from { clip-path: inset(-6px 50%); }
+  to { clip-path: inset(-6px 0); }
+}
+
+/* Street Swing */
+body[data-card-theme="street_swing"] {
+  --theme-page-bg: #fff1d9;
+  --theme-screen-pattern: url("/assets/themes/street-swing/city-small.webp");
+  --theme-screen-opacity: 1;
+}
+
+body[data-card-theme="street_swing"] main::after {
+  inset: -2%;
+  z-index: -2;
+  background-position: 32% center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+/* Keep the leaping figure clear of the centered card. */
+@media (min-width: 940px) {
+  body[data-card-theme="street_swing"] main::after {
+    background-image: url("/assets/themes/street-swing/city.webp");
+    background-size: max(100%, 116vh) max(100%, 45vw);
+  }
+
+  body[data-card-theme="street_swing"] main::before {
+    --swing-side: calc(50vw - 230px);
+    --swing-figure: min(var(--swing-side) - 20px, 68vh);
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    z-index: -1;
+    inset: 0 auto 0 calc((var(--swing-side) + 20px - var(--swing-figure)) / 2);
+    width: var(--swing-figure);
+    aspect-ratio: 1;
+    margin-block: auto;
+    background: url("/assets/themes/street-swing/jump.webp") center/contain no-repeat;
+    filter: drop-shadow(-3px 4px #fff5dc) drop-shadow(4px 5px #ee305e);
+  }
+
+  body[data-card-theme="street_swing"] main.private-card-screen::before {
+    --swing-side: calc(50vw - 288px);
+  }
+}
+
+body[data-card-theme="street_swing"] #public-card-layout {
+  --public-card-nav-background: #fff6e6;
+  --public-card-nav-text: #151228;
+  --public-card-nav-border: #151228;
+  --public-card-nav-hover: #ffcc35;
+}
+
+body[data-card-theme="street_swing"] #public-card-layout .unq-ref-slug-chip.is-active {
+  --public-card-nav-background: #151228;
+  --public-card-nav-hover: #151228;
+  --public-card-nav-text: #fff6e6;
+}
+
+[data-card-theme="street_swing"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
+  background: var(--public-card-nav-background);
+  color: var(--public-card-nav-text);
+  border-color: var(--public-card-nav-border);
+  border-radius: 11px;
+}
+
+[data-card-theme="street_swing"] .unq-ref-sale-bubble {
+  background: #fff6e6;
+}
+
+[data-card-theme="street_swing"] .unq-ref-shell {
+  --swing-ink: #151228;
+  --swing-rose: #ff3763;
+  --swing-sky: #8cd6fc;
+  --swing-dots: radial-gradient(circle, #2b103885 .9px, transparent 1.2px) 0 0 / 5px 5px;
+}
+
+[data-card-theme="street_swing"] .unq-ref-card-overlay {
+  background:
+    linear-gradient(138deg, transparent 77%, #ff3763 77.5% 79%, transparent 79.5% 81%, #ff4621 81.5% 85%, var(--swing-ink) 85.5%) bottom right / 168px 122px no-repeat,
+    linear-gradient(159deg, transparent 77%, #2949b7 77.5% 85%, #89d6ff 85.5%) bottom right / 186px 103px no-repeat;
+}
+
+[data-card-theme="street_swing"] .unq-ref-card-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--swing-dots);
+  mask-image: radial-gradient(ellipse 48% 165px at left top, #000, transparent),
+    radial-gradient(ellipse 45% 180px at right bottom, #000, transparent);
+}
+
+[data-card-theme="street_swing"] .swing-graffiti {
+  width: 59%;
+  height: auto;
+}
+
+[data-card-theme="street_swing"] .unq-ref-brand h2 {
+  color: var(--swing-ink);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -.06em;
+  text-shadow: -2px -1px var(--swing-sky), 2px 2px var(--swing-rose);
+  transform: rotate(-3deg) skewX(-4deg);
+}
+
+[data-card-theme="street_swing"] .unq-ref-brand p {
+  color: var(--swing-ink);
+}
+
+[data-card-theme="street_swing"] :is(.unq-ref-follow-toggle, .unq-ref-top-badge) {
+  box-shadow: 1px 2px var(--swing-ink), 0 0 0 2px #fff6e6;
+}
+
+[data-card-theme="street_swing"] .unq-ref-follow-toggle.is-active {
+  background: var(--swing-ink);
+  color: #fff6e6;
+}
+
+/* The skyline follows the avatar even with frames, pets and extra badges. */
+[data-card-theme="street_swing"] .unq-ref-profile {
+  --swing-baseline: 108px;
+}
+
+[data-card-theme="street_swing"] .unq-ref-profile.has-pets {
+  --swing-baseline: 120px;
+}
+
+[data-card-theme="street_swing"] .unq-ref-profile.has-emoji-pack {
+  --swing-baseline: 130px;
+}
+
+[data-card-theme="street_swing"] .unq-ref-profile::before {
+  content: "";
+  position: absolute;
+  inset-inline: -41px;
+  top: calc(var(--swing-baseline) - 155px);
+  height: 155px;
+  pointer-events: none;
+  background: url("/assets/themes/street-swing/city-small.webp") center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent 10%, #000 61%);
+  clip-path: polygon(0 0, 100% 0, 100% 94%, 88% 95%, 80% 94%, 54% 100%, 38% 96%, 27% 97%, 0 93%);
+}
+
+@media (max-width: 939px) {
+  [data-card-theme="street_swing"] .unq-ref-profile::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: var(--swing-baseline);
+    left: -13px;
+    width: min(50% - 45px, 142px);
+    aspect-ratio: 1;
+    transform: translateY(-100%);
+    background: url("/assets/themes/street-swing/jump-small.webp") center/contain no-repeat;
+    filter: drop-shadow(1px 2px #fff6e6) drop-shadow(-1px -1px #fff6e6) drop-shadow(-2px 0 var(--swing-rose));
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-shell:not(:has(.unq-ref-brand)) .unq-ref-profile::after {
+    max-width: 118px;
+  }
+}
+
+[data-card-theme="street_swing"] .unq-ref-profile .unq-ref-avatar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(from -30deg, #ff4727 0 24%, #ffcc35 24% 35%, #2441a9 35% 68%, var(--swing-sky) 68% 76%, var(--swing-rose) 76%);
+  box-shadow: 0 0 0 2px var(--swing-ink), 0 0 0 5px #fff6e6;
+}
+
+[data-card-theme="street_swing"] .unq-ref-profile .unq-ref-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -19px;
+  left: 90%;
+  width: clamp(112px, 35vw, 158px);
+  aspect-ratio: 2;
+  pointer-events: none;
+  background: url("/assets/themes/street-swing/flight.svg") center / contain no-repeat;
+}
+
+[data-card-theme="street_swing"] .unq-ref-profile :is(.unq-ref-avatar-img, .unq-ref-avatar-fallback) {
+  box-shadow: 0 0 0 3px #fff6e6;
+}
+
+[data-card-theme="street_swing"] .unq-ref-name-wrap {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+[data-card-theme="street_swing"] .unq-ref-name {
+  text-shadow: 1px 1.5px var(--swing-sky);
+}
+
+[data-card-theme="street_swing"] .unq-ref-social-value {
+  color: var(--theme-accent-color);
+  font-style: italic;
+}
+
+[data-card-theme="street_swing"] .unq-wall-tab.is-active {
+  border-bottom-color: var(--swing-rose);
+}
+
+[data-card-theme="street_swing"] .unq-ref-tag {
+  background: #ffd3d6;
+  color: var(--swing-ink);
+  font-weight: 600;
+}
+
+[data-card-theme="street_swing"] .unq-ref-tag:nth-child(even) {
+  background: #c2e8ff;
+}
+
+[data-card-view][data-card-theme="street_swing"] .unq-ref-action-btn {
+  font-weight: 800;
+  box-shadow: 2px 3px var(--swing-ink);
+  padding-inline: 16px;
+  overflow-wrap: anywhere;
+}
+
+[data-card-view][data-card-theme="street_swing"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+}
+
+[data-card-theme="street_swing"] .unq-ref-action-btn::after {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  background: var(--swing-dots);
+  mask-image: linear-gradient(120deg, #000, transparent 15% 85%, #000);
+  animation: none;
+}
+
+[data-card-theme="street_swing"] .unq-ref-action-btn:first-child::after {
+  filter: invert(1);
+}
+
+[data-card-theme="street_swing"] .unq-ref-social-link {
+  color: var(--swing-ink);
+  background: var(--swing-sky);
+  box-shadow: 1px 2px var(--swing-ink);
+}
+
+[data-card-theme="street_swing"] .unq-ref-footline > div:not(:empty) {
+  color: #fff6e6;
+  background: #151228;
+  box-shadow: 0 0 0 3px #151228;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+body[data-card-theme="street_swing"] .private-card-field-wrap input {
+  color: #151228;
+  background: #fffdf6;
+}
+
+body[data-card-theme="street_swing"] .private-card-avatar-fallback {
+  font-size: 19px;
+}
+
+/* Camera drift and paint accents share a beat. The content layer stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  body[data-card-theme="street_swing"] main::after {
+    animation: swing-pan 16s ease-in-out infinite;
+  }
+
+  body[data-card-theme="street_swing"] main::before {
+    animation: swing-lift 8s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-profile::before {
+    animation: swing-skyline 16s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-profile::after {
+    animation: swing-hop 8s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .swing-trail {
+    stroke-dasharray: 1;
+    animation: swing-draw 8s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .swing-glint {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: swing-glint 8s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-profile .unq-ref-avatar-wrap::before {
+    animation: swing-inks 8s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-profile .unq-ref-avatar-wrap::after {
+    animation: swing-flash 8s ease-in-out infinite;
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-action-btn {
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+
+  [data-card-theme="street_swing"] .unq-ref-action-btn:active {
+    transform: translate(1px, 2px);
+    box-shadow: 1px 1px var(--swing-ink);
+  }
+}
+
+@keyframes swing-pan {
+  0%, 100% { transform: translate3d(-1%, 0, 0); }
+  50% { transform: translate3d(1%, -.8%, 0); }
+}
+
+@keyframes swing-lift {
+  0%, 100% { transform: translate3d(-3px, 10px, 0); }
+  50% { transform: translate3d(5px, -12px, 0); }
+}
+
+@keyframes swing-skyline {
+  0%, 100% { transform: translateX(10px); }
+  50% { transform: translateX(-10px); }
+}
+
+@keyframes swing-hop {
+  0%, 100% { transform: translate(-2px, -99%); }
+  50% { transform: translate(2px, calc(-100% - 6px)); }
+}
+
+@keyframes swing-draw {
+  0% { stroke-dashoffset: 1; }
+  27%, 74% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+
+@keyframes swing-glint {
+  0%, 10%, 96%, 100% { transform: scale(.22) rotate(-18deg); opacity: 0; }
+  21% { transform: scale(1.18) rotate(8deg); opacity: 1; }
+  31%, 75% { transform: scale(.88); opacity: 1; }
+}
+
+@keyframes swing-inks {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(40deg); }
+}
+
+@keyframes swing-flash {
+  0%, 19%, 84%, 100% { clip-path: inset(0 100% 0 0); transform: translate(-10px, 4px); opacity: 0; }
+  37% { clip-path: inset(0); transform: translate(0); opacity: 1; }
+  59% { clip-path: inset(0); transform: translate(4px, -2px); opacity: 1; }
+  78% { clip-path: inset(0 0 0 100%); transform: translate(12px, -5px); opacity: 0; }
+}

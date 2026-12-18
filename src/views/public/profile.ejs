@@ -20,6 +20,10 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "street_swing", label: "Street Swing", description: "Прыжок над городом, яркие граффити и золотые линии движения",
+  swatchStyle: "border-color:#151228;background:url(/assets/themes/street-swing/jump-small.webp) center 32%/auto 132% no-repeat,#fff1d9 url(/assets/themes/street-swing/city-small.webp) center/cover;", premiumRequired: true, },
+  { id: "manga_rush", label: "Manga Rush", description: "Чёрно-белая манга, резкие штрихи тушью и взгляд крупным планом",
+  swatchStyle: "border-color:#090909;background:#fff url(/assets/themes/manga-rush/eyes.webp) center/cover no-repeat;", premiumRequired: true, },
   { id: "cherry_pop", label: "Cherry Pop", description: "Вишнёвые локоны, мятные блики и растр в стиле манги",
   swatchStyle: "border-color:#17132b;background:url(/assets/themes/cherry-pop/portrait.webp) center 40%/auto 157% no-repeat,url(/assets/themes/cherry-pop/print.svg) center/100% 100% no-repeat #65b5a7;", premiumRequired: true, },
   { id: "chess_fairytale", label: "Шахматная сказка", description: "Бежево-коричневая доска и белый ферзь",
@@ -313,7 +317,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {

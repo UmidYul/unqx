@@ -27,6 +27,8 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "street_swing",
+    "manga_rush",
     "cherry_pop",
     "chess_fairytale",
     "arcadia_painted",
@@ -363,6 +365,84 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    street_swing: {
+      cardBg: "#fff6e6",
+      cardBgOverlay: "none",
+      surfaceBg: "#ffe4cb",
+      cardBorder: "1px solid #151228",
+      surfaceBorder: "1px solid #151228",
+      dividerColor: "#2513393b",
+      nameColor: "#151228",
+      roleColor: "#483244",
+      mutedColor: "#503748",
+      accentColor: "#2140a6",
+      emailColor: "#192f8b",
+      buttonPrimaryBg: "#2243ac",
+      buttonPrimaryText: "#fff9ec",
+      buttonPrimaryBorder: "#151228",
+      buttonSecondaryBg: "#ffcc35",
+      buttonSecondaryText: "#151228",
+      buttonSecondaryBorder: "#151228",
+      buttonBorderRadius: "14px",
+      badgeText: "#fff6e6",
+      badgeBg: "#151228",
+      badgeBorder: "0",
+      topLineGradient: "none",
+      avatarBg: "#151228",
+      avatarText: "#fff6e6",
+      avatarBorder: "2px solid #151228",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "italic",
+      nameFontWeight: "900",
+      roleLetterSpacing: "normal",
+      scoreLabelColor: "#503748",
+      scoreValueColor: "#151228",
+      scoreBarFill: "#2140a6",
+      scoreBarTrack: "#bad9fc",
+      scorePercentileColor: "#503748",
+      cardShadow: "0 0 0 1px #151228, 4px 5px 0 #151228, 0 18px 54px #28102547",
+      buttonShineGradient: "none",
+    },
+    manga_rush: {
+      cardBg: "#ffffff",
+      cardBgOverlay: "none",
+      surfaceBg: "#f4f4f4",
+      cardBorder: "1px solid #090909",
+      surfaceBorder: "1px solid #191919",
+      dividerColor: "#09090940",
+      nameColor: "#090909",
+      roleColor: "#393939",
+      mutedColor: "#454545",
+      accentColor: "#000000",
+      emailColor: "#090909",
+      buttonPrimaryBg: "#090909",
+      buttonPrimaryText: "#ffffff",
+      buttonPrimaryBorder: "#090909",
+      buttonSecondaryBg: "#ffffff",
+      buttonSecondaryText: "#090909",
+      buttonSecondaryBorder: "#090909",
+      buttonBorderRadius: "5px",
+      badgeText: "#ffffff",
+      badgeBg: "#090909",
+      badgeBorder: "0",
+      topLineGradient: "none",
+      avatarBg: "#090909",
+      avatarText: "#ffffff",
+      avatarBorder: "2px solid #090909",
+      cardBorderRadius: "12px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "italic",
+      nameFontWeight: "900",
+      roleLetterSpacing: "normal",
+      scoreLabelColor: "#393939",
+      scoreValueColor: "#090909",
+      scoreBarFill: "#090909",
+      scoreBarTrack: "#e4e4e4",
+      scorePercentileColor: "#454545",
+      cardShadow: "0 0 0 1px #090909, 4px 5px 0 #090909, 0 0 0 7px #fff, 0 8px 32px #0003",
       buttonShineGradient: "none",
     },
     cherry_pop: {
@@ -2799,6 +2879,19 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "street_swing") {
+      return `<svg class="swing-graffiti" viewBox="0 0 246 102" fill="none" aria-hidden="true" focusable="false">
+        <path fill="#151228" d="M0 0h139L87 22l-35-2L0 61z"/>
+        <path fill="#ff396a" d="M0 4l40-9 18 11L87-6l30 9-96 53-12 24Q1 83 6 59L0 64z"/>
+        <path fill="#2346ba" d="M-4 64 52 20 44 33 108-4h47L77 31l-19 5 7-7z"/>
+        <path fill="#ff4323" d="M-5 77 84 22 76 35 173-4h39L51 57l20-16z"/>
+        <path fill="#ff396a" d="M100 26 177 2l-19 11-25 5q-4 0-4 14t-3 5V20z"/>
+        <path fill="#2346ba" d="M-5 87 85 43 49 66q-4 2-4 19t-3 3V68L-2 94zM190 8l29-10h15z"/>
+        <path d="m12 45 22-31M26 46l13-16m-4 19 8-8" stroke="#96e0ff" stroke-width="4" stroke-linecap="round"/>
+        <path class="swing-trail" d="M-4 91 Q80 20 246 1" pathLength="1" stroke="#ffca16" stroke-linecap="round" stroke-width="2.6"/>
+        <path class="swing-glint" fill="#ffca16" d="m156 2-1 15 16 1-17 4-7 17 2-16-16-1 17-4z"/>
+      </svg>`;
+    }
     if (themeKey === "doomsday_2026") {
       return `<span class="doomsday-panel" aria-hidden="true">
         <span class="doomsday-light"></span>
