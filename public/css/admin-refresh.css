@@ -238,7 +238,7 @@ body[data-page="admin-dashboard"] .admin-status-chip { border: 0; font-weight: 6
 .admin-settings-nav .settings-subtab-btn strong { color: #293c54; }
 .admin-settings-nav .settings-subtab-btn > .admin-glyph { grid-column: -2; width: 14px; height: 14px; }
 .admin-settings-nav .settings-subtab-btn.is-active strong { color: var(--admin-blue); }
-.admin-main :is(.payment-editor, .settings-grid, .admin-theme-creator-panel, .admin-ads-panel) { min-width: 0; max-width: 100%; }
+.admin-main :is(.payment-editor, .settings-grid, .admin-themes-panel, .admin-ads-panel) { min-width: 0; max-width: 100%; }
 body[data-page="admin-dashboard"] .admin-main :is(.admin-ads-panel,.admin-event-cards-panel,#tab-music) :is(button,input,textarea,select,article) { border-color: var(--admin-line); box-shadow: none; }
 
 @media (min-width: 1050px) {

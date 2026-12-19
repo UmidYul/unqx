@@ -27,6 +27,9 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "prism_nova",
+    "sky_etching",
+    "ruby_carpet",
     "street_swing",
     "manga_rush",
     "cherry_pop",
@@ -365,6 +368,123 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    prism_nova: {
+      cardBg: "#10111c",
+      cardBgOverlay: "none",
+      surfaceBg: "#202036",
+      cardBorder: "1px solid #e3c0d385",
+      surfaceBorder: "1px solid #c3c7ee54",
+      dividerColor: "#c0b9dc40",
+      nameColor: "#fff7e9",
+      roleColor: "#ffd9a0",
+      mutedColor: "#cecbe6",
+      accentColor: "#ffe1ac",
+      emailColor: "#afdcff",
+      buttonPrimaryBg: "linear-gradient(110deg, #ffc686, #fff1cd 48%, #ffb7c7)",
+      buttonPrimaryText: "#241629",
+      buttonPrimaryBorder: "#fff1c7",
+      buttonSecondaryBg: "#23243c",
+      buttonSecondaryText: "#fff8ed",
+      buttonSecondaryBorder: "#9688ad",
+      buttonBorderRadius: "14px",
+      badgeText: "#201529",
+      badgeBg: "#ffdfac",
+      badgeBorder: "1px solid #fff0d9",
+      topLineGradient: "none",
+      avatarBg: "#191931",
+      avatarText: "#fff2d6",
+      avatarBorder: "2px solid #fff0cf",
+      cardBorderRadius: "22px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "800",
+      roleLetterSpacing: "normal",
+      scoreLabelColor: "#cecbe6",
+      scoreValueColor: "#fff7e9",
+      scoreBarFill: "#ffcc91",
+      scoreBarTrack: "#373654",
+      scorePercentileColor: "#cecbe6",
+      cardShadow: "0 1px 0 #fbc59f45, 0 20px 76px #04030cbe, 0 0 36px #5449c124",
+      buttonShineGradient: "none",
+    },
+    sky_etching: {
+      cardBg: "#fff9e9",
+      cardBgOverlay: "none",
+      surfaceBg: "#f4f1e6",
+      cardBorder: "1px solid #123d7e",
+      surfaceBorder: "1px solid #214b8e66",
+      dividerColor: "#19418049",
+      nameColor: "#092f6a",
+      roleColor: "#18498c",
+      mutedColor: "#314e77",
+      accentColor: "#164886",
+      emailColor: "#103f84",
+      buttonPrimaryBg: "#103f84",
+      buttonPrimaryText: "#fff9e9",
+      buttonPrimaryBorder: "#092e6b",
+      buttonSecondaryBg: "#fff9e9",
+      buttonSecondaryText: "#0b3270",
+      buttonSecondaryBorder: "#164886",
+      buttonBorderRadius: "12px",
+      badgeText: "#fff9e9",
+      badgeBg: "#0e3779",
+      badgeBorder: "1px solid #fff9e9",
+      topLineGradient: "none",
+      avatarBg: "#123d7e",
+      avatarText: "#fff9e9",
+      avatarBorder: "2px solid #fff9e9",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "700",
+      roleLetterSpacing: "normal",
+      scoreLabelColor: "#314e77",
+      scoreValueColor: "#092f6a",
+      scoreBarFill: "#164886",
+      scoreBarTrack: "#b6c6d9",
+      scorePercentileColor: "#314e77",
+      cardShadow: "0 0 0 3px #fcf6e5, 0 0 0 4px #0b3778, 0 18px 50px #051f524f",
+      buttonShineGradient: "none",
+    },
+    ruby_carpet: {
+      cardBg: "#540b19",
+      cardBgOverlay: "none",
+      surfaceBg: "#731423",
+      cardBorder: "1px solid #dbaf76",
+      surfaceBorder: "1px solid #ce945c99",
+      dividerColor: "#e9b87952",
+      nameColor: "#fff5de",
+      roleColor: "#ffdea8",
+      mutedColor: "#f5dab6",
+      accentColor: "#ffda92",
+      emailColor: "#ffe5b6",
+      buttonPrimaryBg: "linear-gradient(115deg,#f0cb8a,#fff0ca 48%,#f5d297)",
+      buttonPrimaryText: "#540b19",
+      buttonPrimaryBorder: "#ffecc7",
+      buttonSecondaryBg: "#801526",
+      buttonSecondaryText: "#fff3d5",
+      buttonSecondaryBorder: "#dba66c",
+      buttonBorderRadius: "14px",
+      badgeText: "#53111b",
+      badgeBg: "#ffdda1",
+      badgeBorder: "1px solid #ffeece",
+      topLineGradient: "none",
+      avatarBg: "#490b17",
+      avatarText: "#ffebc2",
+      avatarBorder: "2px solid #ffe0a5",
+      cardBorderRadius: "22px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "700",
+      roleLetterSpacing: "normal",
+      scoreLabelColor: "#ffdfa2",
+      scoreValueColor: "#fff5de",
+      scoreBarFill: "#ffdc9c",
+      scoreBarTrack: "#380612",
+      scorePercentileColor: "#f5dab6",
+      cardShadow: "0 0 0 3px #380711, 0 0 0 4px #dca972, 0 16px 50px #21020bd9",
       buttonShineGradient: "none",
     },
     street_swing: {
@@ -2879,6 +2999,36 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "prism_nova") {
+      return `<svg class="nova-stars" viewBox="0 0 440 830" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <g fill="#ffdd9d">
+          <path d="M65 62l1.2 7.8 5.8 1-5.8 1.1L65 80l-1.2-8.1-5.8-1.1 5.8-1zM373 290l1 6 5 1-5 1-1 6-1-6-5-1 5-1zM54 698l1 5 4 1-4 1-1 5-1-5-4-1 4-1z"/>
+          <circle cx="345" cy="142" r="1.4"/><circle cx="30" cy="390" r="1"/><circle cx="382" cy="729" r="1.5"/>
+        </g>
+        <g fill="#99dfff">
+          <path d="M329 87l1 6 5 1-5 1-1 6-1-6-5-1 5-1zM50 305l1.2 8 6.8 1-6.8 1.2-1.2 8-1.2-8-6.8-1.2 6.8-1zM334 760l1 5 4 1-4 1-1 5-1-5-4-1 4-1z"/>
+          <circle cx="401" cy="254" r="1.3"/><circle cx="98" cy="41" r="1.1"/><circle cx="367" cy="662" r="1.2"/>
+        </g>
+        <g fill="#ff9bcb">
+          <path d="M115 109l1 5 4 1-4 1-1 5-1-5-4-1 4-1zM395 364l1 5 5 1-5 1-1 5-1-5-5-1 5-1zM106 738l1 7 6 1-6 1-1 7-1-7-6-1 6-1z"/>
+          <circle cx="70" cy="265" r="1.4"/><circle cx="410" cy="112" r="1.2"/><circle cx="56" cy="634" r="1.3"/>
+        </g>
+      </svg>`;
+    }
+    if (themeKey === "sky_etching") {
+      // Keep the birds in the decorative layer, behind the profile and its controls.
+      const swifts = [
+        [10, 58, .72, 8], [47, 77, .94, -4], [72, 36, .55, -12],
+        [102, 57, 1.12, 4], [138, 39, .68, -8], [151, 76, .48, 10],
+      ];
+      return `<svg class="etching-flock" viewBox="0 0 420 112" aria-hidden="true" focusable="false">
+        <g class="etching-pass">${swifts.map(([x, y, size, angle], i) => `
+          <g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">
+            <path d="M-13 3l7-4-4-4 9 3Q5-3 8-1l4 1-5 1Q3 3-3 1Z"/>
+            <path class="etching-wing" style="animation-delay:-${i * .41}s" d="M-3 1Q-6-8-17-17-3-12 2-4 10-12 18-12L9-6 4 1Z"/>
+          </g>`).join("")}</g>
+      </svg>`;
+    }
     if (themeKey === "street_swing") {
       return `<svg class="swing-graffiti" viewBox="0 0 246 102" fill="none" aria-hidden="true" focusable="false">
         <path fill="#151228" d="M0 0h139L87 22l-35-2L0 61z"/>

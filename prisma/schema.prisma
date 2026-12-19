@@ -30,6 +30,9 @@ enum CardTheme {
   maftun
   scarlet_portrait
   crimson_crown_2d
+  prism_nova
+  sky_etching
+  ruby_carpet
   street_swing
   manga_rush
   cherry_pop

@@ -238,6 +238,9 @@
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
     crimson_crown_2d: { label: "Багряная корона · 2D", fill: "#231e20", border: "#b38446", text: "#f6d699", bg: "url(/assets/themes/crimson-crown.webp) center top / cover" },
+    prism_nova: { label: "Призма ночи", fill: "#10111c", border: "#bc839c", text: "#fff0cd", bg: "#10111c", swatch: "#10111c url(/assets/themes/prism-nova/swatch.webp) 50% 45%/cover" },
+    sky_etching: { label: "Небесная гравюра", fill: "#fcf6e5", border: "#194886", text: "#0b306d", bg: "#fcf6e5", swatch: "#fcf6e5 url(/assets/themes/sky-etching/swatch.webp) 30% 46%/cover" },
+    ruby_carpet: { label: "Рубиновый ковёр", fill: "#650e1a", border: "#dba963", text: "#fff1d3", bg: "#650e1a", swatch: "#650e1a url(/assets/themes/ruby-carpet/swatch.webp) center 54%/cover" },
     street_swing: { label: "Street Swing", fill: "#fff5df", border: "#151228", text: "#151228", bg: "linear-gradient(125deg, #ff4025 9%, #fff5df 9% 91%, #304cbd 91%)" },
     manga_rush: { label: "Manga Rush", fill: "#ffffff", border: "#090909", text: "#090909", bg: "linear-gradient(125deg, #090909 9%, #fff 9% 91%, #090909 91%)" },
     cherry_pop: { label: "Cherry Pop", fill: "#fff9dd", border: "#17132b", text: "#17132b", bg: "linear-gradient(135deg, #ff1053 9%, #fff9dd 9% 88%, #91f2d6 88%)" },
@@ -4245,387 +4248,76 @@
       : '<div class="admin-music-shell text-sm font-semibold text-neutral-600">Треков пока нет.</div>';
   }
 
-  const themeBuilderState = {
-    items: [],
-    activeId: null,
-  };
-
   const visualStyleState = {
     themes: [],
     frames: [],
     editing: null,
   };
 
-  const themePreviewCard = {
-    slug: "UNQ777",
-    slugs: ["UNQ777", "VIP001"],
-    name: "UNQX Premium",
-    role: "Digital identity",
-    bio: "Live-preview новой темы карточки.",
-    email: "hello@unqx.uz",
-    initials: "UN",
-    avatarUrl: "",
-    tags: ["Premium", "Creator"],
-    buttons: [
-      { type: "telegram", label: "Telegram", href: "https://t.me/unqx_uz" },
-      { type: "website", label: "Website", href: "https://unqx.uz" },
-    ],
-    theme: "default_dark",
-    showBranding: true,
-    verified: true,
-    verifiedCompany: "UNQX",
-    score: {
-      total: 92,
-      percentile: 4,
-      breakdown: [
-        { label: "Style", value: 94 },
-        { label: "Reach", value: 82 },
-      ],
-    },
-  };
+  const deletionDialog = document.getElementById("theme-deletion-dialog");
+  const deletionSubmit = document.getElementById("theme-deletion-submit");
+  const deletionCancel = document.getElementById("theme-deletion-cancel");
+  const deletionNote = document.getElementById("theme-deletion-note");
+  let deletionTarget = null;
 
-  const themeConfigKeys = [
-    "cardBg",
-    "cardBgOverlay",
-    "surfaceBg",
-    "cardBorder",
-    "surfaceBorder",
-    "dividerColor",
-    "nameColor",
-    "roleColor",
-    "mutedColor",
-    "accentColor",
-    "emailColor",
-    "buttonPrimaryBg",
-    "buttonPrimaryText",
-    "buttonPrimaryBorder",
-    "buttonSecondaryBg",
-    "buttonSecondaryText",
-    "buttonSecondaryBorder",
-    "badgeText",
-    "badgeBg",
-    "badgeBorder",
-    "topLineGradient",
-    "avatarBg",
-    "avatarText",
-    "avatarBorder",
-    "cardBorderRadius",
-    "fontFamily",
-    "nameFontStyle",
-    "nameFontWeight",
-    "roleLetterSpacing",
-    "scoreLabelColor",
-    "scoreValueColor",
-    "scoreBarFill",
-    "scoreBarTrack",
-    "scorePercentileColor",
-    "cardShadow",
-    "buttonShineGradient",
-    "pageBg",
-    "pageBgMode",
-    "cardBgOpacity",
-    "cardBgOverlayOpacity",
-    "surfaceBorderRadius",
-    "buttonBorderRadius",
-    "avatarBorderRadius",
-    "badgeBorderRadius",
-    "nameFontSize",
-    "roleFontSize",
-    "bioFontSize",
-    "emailFontSize",
-    "nameLetterSpacing",
-    "roleFontWeight",
-    "bioFontWeight",
-    "nameTextTransform",
-    "roleTextTransform",
-    "bioTextTransform",
-    "primaryIconRecolor",
-    "secondaryIconRecolor",
-    "overlaySvgRecolor",
-  ];
-
-  function normalizeThemeCreatorKey(value) {
-    return String(value || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_")
-      .replace(/^_+|_+$/g, "")
-      .slice(0, 80) || "custom_theme";
+  function deleteThemeButton(id, title) {
+    return `<button type="button" class="admin-theme-ghost-btn admin-theme-delete" data-act="theme-delete"
+      data-id="${X(id)}" aria-label="Удалить тему «${X(title)}» навсегда">Удалить навсегда</button>`;
   }
 
-  function transliterateThemeTitle(value) {
-    const map = {
-      а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y",
-      к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
-      х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
-    };
-    return normalizeThemeCreatorKey(
-      String(value || "")
-        .toLowerCase()
-        .split("")
-        .map((char) => map[char] ?? char)
-        .join(""),
-    );
-  }
-
-  function getThemeBuilderForm() {
-    const form = document.getElementById("theme-builder-form");
-    return form instanceof HTMLFormElement ? form : null;
-  }
-
-  function setThemeBuilderValue(name, value) {
-    const form = getThemeBuilderForm();
-    const field = form?.elements.namedItem(name);
-    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
-      field.value = String(value ?? "");
+  async function openThemeDeletion(button) {
+    if (!deletionDialog || deletionDialog.open || button.disabled) return;
+    const url = `/api/admin/themes/${encodeURIComponent(button.dataset.id)}`;
+    button.disabled = true;
+    try {
+      const response = await fetch(`${url}/deletion`, { headers: H() });
+      if (!response.ok) throw new Error(await E(response));
+      const { item } = await response.json();
+      if (deletionDialog.open || !button.isConnected) return;
+      deletionTarget = { url, item };
+      document.getElementById("theme-deletion-title").textContent = `Удалить «${item.title}» навсегда?`;
+      document.getElementById("theme-deletion-count").textContent = `Затронуто визиток — ${item.count.toLocaleString("ru-RU")}`;
+      deletionNote.textContent = item.shadow
+        ? "Удалится только кастомная копия. Встроенная тема останется."
+        : item.seasonal
+          ? "Сезон исчезнет из каталога. На визитках восстановится предыдущее оформление."
+          : "Тема исчезнет из каталога. Визитки с этой темой перейдут на базовое оформление. Данные владельцев сохранятся.";
+      button.disabled = false;
+      button.focus({ preventScroll: true });
+      deletionDialog.showModal();
+    } catch (error) {
+      await showAlert(error.message || "Не удалось проверить тему.");
+    } finally {
+      button.disabled = false;
     }
   }
 
-  function getThemeBuilderValue(name, fallback = "") {
-    const form = getThemeBuilderForm();
-    const field = form?.elements.namedItem(name);
-    if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) {
-      return String(field.value || fallback);
-    }
-    return String(fallback);
-  }
-
-  function sanitizeThemeSvgClient(raw, options = {}) {
-    const recolor = options.recolor !== false;
-    const source = String(raw || "").trim();
-    if (!source) return "";
-    if (!/^<svg[\s>]/i.test(source) || !/<\/svg>$/i.test(source)) {
-      throw new Error("SVG должен начинаться с <svg> и заканчиваться </svg>.");
-    }
-    if (/<script[\s>]/i.test(source) || /<foreignObject[\s>]/i.test(source) || /\son[a-z]+\s*=/i.test(source)) {
-      throw new Error("SVG содержит небезопасный код.");
-    }
-    const withoutStyle = source.replace(/\sstyle=(".*?"|'.*?'|[^\s>]+)/gi, "");
-    return (recolor
-      ? withoutStyle
-        .replace(/\s(?:fill|stroke)=(".*?"|'.*?'|[^\s>]+)/gi, "")
-        .replace(/<svg\b([^>]*)>/i, '<svg$1 fill="currentColor" stroke="currentColor">')
-      : withoutStyle
-    ).slice(0, 20000);
-  }
-
-  function syncThemeGenerators() {
-    document.querySelectorAll("[data-simple-color]").forEach((input) => {
-      if (!(input instanceof HTMLInputElement)) return;
-      const key = input.getAttribute("data-simple-color") || "";
-      if (key) setThemeBuilderValue(key, input.value);
-    });
-    const fontPreset = getThemeBuilderValue("fontPreset", "'Sora', 'Inter', 'Segoe UI', sans-serif");
-    setThemeBuilderValue("fontFamily", fontPreset);
-    const nameWeight = getThemeBuilderValue("nameWeightSlider", "800");
-    setThemeBuilderValue("nameFontWeight", nameWeight);
-    const weightLabel = document.querySelector("[data-weight-label]");
-    if (weightLabel instanceof HTMLElement) weightLabel.textContent = nameWeight;
-
-    const title = getThemeBuilderValue("themeTitle", "Моя новая тема");
-    const generatedKey = transliterateThemeTitle(title);
-    setThemeBuilderValue("themeKey", generatedKey);
-    setThemeBuilderValue("cardBgOverlay", generatedKey);
-    const autoKey = document.getElementById("theme-auto-key");
-    if (autoKey instanceof HTMLElement) autoKey.textContent = generatedKey;
-
-    const bgType = getThemeBuilderValue("cardBgType", "linear");
-    const angle = Math.max(0, Math.min(360, Number(getThemeBuilderValue("cardBgAngle", "165")) || 165));
-    const start = getThemeBuilderValue("cardBgStart", "#B6FF00");
-    const end = getThemeBuilderValue("cardBgEnd", "#E8FF5B");
-    const cardOpacity = Math.max(15, Math.min(100, Number(getThemeBuilderValue("cardBgOpacitySlider", "100")) || 100));
-    setThemeBuilderValue("cardBgOpacity", String(cardOpacity));
-    const cardOpacityLabel = document.querySelector("[data-card-opacity-label]");
-    if (cardOpacityLabel instanceof HTMLElement) cardOpacityLabel.textContent = `${cardOpacity}%`;
-    const overlayOpacity = Math.max(0, Math.min(100, Number(getThemeBuilderValue("cardOverlayOpacitySlider", "14")) || 0));
-    setThemeBuilderValue("cardBgOverlayOpacity", String(overlayOpacity));
-    const overlayOpacityLabel = document.querySelector("[data-overlay-opacity-label]");
-    if (overlayOpacityLabel instanceof HTMLElement) overlayOpacityLabel.textContent = `${overlayOpacity}%`;
-    const bg =
-      bgType === "solid"
-        ? `${start}${Math.round((cardOpacity / 100) * 255).toString(16).padStart(2, "0")}`
-        : bgType === "radial"
-          ? `radial-gradient(circle at 50% 30%, ${start}${Math.round((cardOpacity / 100) * 255).toString(16).padStart(2, "0")} 0%, ${end}${Math.round((cardOpacity / 100) * 255).toString(16).padStart(2, "0")} 100%)`
-          : `linear-gradient(${angle}deg, ${start}${Math.round((cardOpacity / 100) * 255).toString(16).padStart(2, "0")} 0%, ${end}${Math.round((cardOpacity / 100) * 255).toString(16).padStart(2, "0")} 100%)`;
-    setThemeBuilderValue("cardBg", bg);
-    const pageStart = getThemeBuilderValue("pageBgStartPicker", getThemeBuilderValue("pageBgStart", "#f8fafc"));
-    const pageEnd = getThemeBuilderValue("pageBgEndPicker", getThemeBuilderValue("pageBgEnd", "#eef2ff"));
-    setThemeBuilderValue("pageBgStart", pageStart);
-    setThemeBuilderValue("pageBgEnd", pageEnd);
-    setThemeBuilderValue("pageBg", `linear-gradient(180deg, ${pageStart} 0%, ${pageEnd} 100%)`);
-
-    const borderWidth = Math.max(0, Number(getThemeBuilderValue("cardBorderWidth", "2")) || 0);
-    const borderStyle = getThemeBuilderValue("cardBorderStyle", "solid") || "solid";
-    const borderColor = getThemeBuilderValue("cardBorderColor", "#000000") || "#000000";
-    setThemeBuilderValue("cardBorder", `${borderWidth}px ${borderStyle} ${borderColor}`);
-
-    const radius = Math.max(0, Math.min(50, Number(getThemeBuilderValue("cardBorderRadiusSlider", "28")) || 0));
-    setThemeBuilderValue("cardBorderRadius", `${radius}px`);
-    const radiusLabel = document.querySelector("[data-radius-label]");
-    if (radiusLabel instanceof HTMLElement) radiusLabel.textContent = `${radius}px`;
-    const surfaceRadius = Math.max(0, Math.min(50, Number(getThemeBuilderValue("surfaceBorderRadiusSlider", "16")) || 0));
-    setThemeBuilderValue("surfaceBorderRadius", `${surfaceRadius}px`);
-    const surfaceRadiusLabel = document.querySelector("[data-surface-radius-label]");
-    if (surfaceRadiusLabel instanceof HTMLElement) surfaceRadiusLabel.textContent = `${surfaceRadius}px`;
-    const buttonRadius = Math.max(0, Math.min(50, Number(getThemeBuilderValue("buttonBorderRadiusSlider", "50")) || 0));
-    setThemeBuilderValue("buttonBorderRadius", buttonRadius >= 50 ? "999px" : `${buttonRadius}px`);
-    const buttonRadiusLabel = document.querySelector("[data-button-radius-label]");
-    if (buttonRadiusLabel instanceof HTMLElement) buttonRadiusLabel.textContent = buttonRadius >= 50 ? "макс" : `${buttonRadius}px`;
-    const nameSize = Math.max(18, Math.min(54, Number(getThemeBuilderValue("nameFontSizeSlider", "35")) || 35));
-    setThemeBuilderValue("nameFontSize", `${nameSize}px`);
-    const nameSizeLabel = document.querySelector("[data-name-size-label]");
-    if (nameSizeLabel instanceof HTMLElement) nameSizeLabel.textContent = `${nameSize}px`;
-    const roleSize = Math.max(9, Math.min(24, Number(getThemeBuilderValue("roleFontSizeSlider", "11")) || 11));
-    setThemeBuilderValue("roleFontSize", `${roleSize}px`);
-    const roleSizeLabel = document.querySelector("[data-role-size-label]");
-    if (roleSizeLabel instanceof HTMLElement) roleSizeLabel.textContent = `${roleSize}px`;
-    const bioSize = Math.max(10, Math.min(26, Number(getThemeBuilderValue("bioFontSizeSlider", "13")) || 13));
-    setThemeBuilderValue("bioFontSize", `${bioSize}px`);
-    const bioSizeLabel = document.querySelector("[data-bio-size-label]");
-    if (bioSizeLabel instanceof HTMLElement) bioSizeLabel.textContent = `${bioSize}px`;
-
-    const shadowPreset = getThemeBuilderValue("shadowPreset", "soft");
-    const shadowValue =
-      shadowPreset === "none"
-        ? "none"
-        : shadowPreset === "deep"
-          ? "0 28px 70px rgba(0, 0, 0, 0.34)"
-          : "0 18px 44px rgba(0, 0, 0, 0.22)";
-    setThemeBuilderValue("cardShadow", shadowValue);
-
-    const nameColor = getThemeBuilderValue("nameColor", "#111111");
-    const mutedColor = getThemeBuilderValue("mutedColor", "#4b5563");
-    const primaryBg = getThemeBuilderValue("buttonPrimaryBg", "#111111");
-    const primaryText = getThemeBuilderValue("buttonPrimaryText", "#ffffff");
-    const secondaryText = getThemeBuilderValue("buttonSecondaryText", "#111111");
-    setThemeBuilderValue("accentColor", primaryBg);
-    setThemeBuilderValue("emailColor", mutedColor);
-    setThemeBuilderValue("buttonPrimaryBorder", "#000000");
-    setThemeBuilderValue("buttonSecondaryBorder", "rgba(0, 0, 0, 0.32)");
-    setThemeBuilderValue("badgeText", primaryText);
-    setThemeBuilderValue("badgeBg", primaryBg);
-    setThemeBuilderValue("badgeBorder", "1px solid #000000");
-    setThemeBuilderValue("avatarBg", `linear-gradient(135deg, ${primaryBg}, ${nameColor})`);
-    setThemeBuilderValue("avatarText", primaryText);
-    setThemeBuilderValue("avatarBorder", "2px solid #000000");
-    setThemeBuilderValue("topLineGradient", `linear-gradient(90deg, transparent, ${primaryBg}, transparent)`);
-    setThemeBuilderValue("scoreLabelColor", mutedColor);
-    setThemeBuilderValue("scoreValueColor", nameColor);
-    setThemeBuilderValue("scorePercentileColor", mutedColor);
-    setThemeBuilderValue("buttonShineGradient", `linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%)`);
-    document.querySelectorAll("[data-svg-recolor]").forEach((input) => {
-      if (!(input instanceof HTMLInputElement)) return;
-      const kind = input.getAttribute("data-svg-recolor") || "";
-      if (kind) setThemeBuilderValue(`${kind}IconRecolor`, input.checked ? "true" : "false");
-      if (kind === "overlay") setThemeBuilderValue("overlaySvgRecolor", input.checked ? "true" : "false");
-    });
-  }
-
-  function collectThemeConfig() {
-    syncThemeGenerators();
-    const config = {};
-    themeConfigKeys.forEach((key) => {
-      config[key] = getThemeBuilderValue(key, "").trim();
-    });
-    config.cardBgOverlay = config.cardBgOverlay || normalizeThemeCreatorKey(getThemeBuilderValue("themeKey"));
-    return config;
-  }
-
-  function renderThemeBuilderPreview() {
-    const form = getThemeBuilderForm();
-    const preview = document.getElementById("theme-live-preview");
-    const output = document.getElementById("theme-json-output");
-    const keyNode = document.getElementById("theme-preview-key");
-    if (!form || !(preview instanceof HTMLElement)) return;
-    const key = normalizeThemeCreatorKey(getThemeBuilderValue("themeKey"));
-    setThemeBuilderValue("themeKey", key);
-    const config = collectThemeConfig();
-    const overlaySvg = getThemeBuilderValue("overlaySvg");
-    if (keyNode instanceof HTMLElement) keyNode.textContent = key;
-    if (output instanceof HTMLTextAreaElement) {
-      output.value = JSON.stringify(config, null, 2);
-    }
-    if (window.CardView?.mountCardView) {
-      window.CardView.mountCardView(preview, { ...themePreviewCard, theme: key }, {
-        customThemeTokens: config,
-        customThemeOverlaySvg: overlaySvg,
-        shareUrl: `${window.location.origin}/${key}`,
-        viewsLabel: "777 просмотров",
+  deletionDialog?.addEventListener("cancel", (event) => {
+    if (deletionSubmit.disabled) event.preventDefault();
+  });
+  deletionDialog?.addEventListener("close", () => { deletionTarget = null; });
+  deletionSubmit?.addEventListener("click", async () => {
+    if (!deletionTarget || deletionSubmit.disabled) return;
+    const { url, item } = deletionTarget;
+    deletionSubmit.disabled = deletionCancel.disabled = true;
+    try {
+      const response = await fetch(url, {
+        method: "DELETE",
+        headers: H({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ confirmKey: item.key, expectedCount: item.count }),
       });
+      if (!response.ok) throw new Error(await E(response));
+      deletionDialog.close();
+      if (item.seasonal) await loadSeasonalThemes();
+      else await loadVisualStyles();
+      await showAlert(`Тема «${item.title}» удалена навсегда.`);
+    } catch (error) {
+      deletionDialog.close();
+      await showAlert(error.message || "Обновите список тем и проверьте результат.");
+    } finally {
+      deletionSubmit.disabled = deletionCancel.disabled = false;
     }
-  }
-
-  function openThemeBuilder(item = null) {
-    const builder = document.getElementById("theme-builder");
-    if (!(builder instanceof HTMLElement)) return;
-    const form = getThemeBuilderForm();
-    const config = item?.config && typeof item.config === "object" ? item.config : null;
-    themeBuilderState.activeId = item?.id || null;
-    if (!config && form) {
-      form.reset();
-    }
-    setThemeBuilderValue("themeTitle", item?.title || "Моя новая тема");
-    setThemeBuilderValue("themeKey", normalizeThemeCreatorKey(item?.key || transliterateThemeTitle("Моя новая тема")));
-    if (config) {
-      themeConfigKeys.forEach((key) => setThemeBuilderValue(key, config[key] || ""));
-      const radiusMatch = String(config.cardBorderRadius || "").match(/(\d+)/);
-      if (radiusMatch) setThemeBuilderValue("cardBorderRadiusSlider", radiusMatch[1]);
-      const opacity = String(config.cardBgOpacity || "100").match(/(\d+)/);
-      if (opacity) setThemeBuilderValue("cardBgOpacitySlider", opacity[1]);
-      const overlayOpacity = String(config.cardBgOverlayOpacity || "14").match(/(\d+)/);
-      if (overlayOpacity) setThemeBuilderValue("cardOverlayOpacitySlider", overlayOpacity[1]);
-      const surfaceRadius = String(config.surfaceBorderRadius || "16px").match(/(\d+)/);
-      if (surfaceRadius) setThemeBuilderValue("surfaceBorderRadiusSlider", surfaceRadius[1]);
-      const buttonRadius = String(config.buttonBorderRadius || "999px").match(/(\d+)/);
-      if (buttonRadius) setThemeBuilderValue("buttonBorderRadiusSlider", String(Math.min(50, Number(buttonRadius[1]) || 50)));
-      const nameSize = String(config.nameFontSize || "35px").match(/(\d+)/);
-      if (nameSize) setThemeBuilderValue("nameFontSizeSlider", nameSize[1]);
-      const roleSize = String(config.roleFontSize || "11px").match(/(\d+)/);
-      if (roleSize) setThemeBuilderValue("roleFontSizeSlider", roleSize[1]);
-      const bioSize = String(config.bioFontSize || "13px").match(/(\d+)/);
-      if (bioSize) setThemeBuilderValue("bioFontSizeSlider", bioSize[1]);
-      setThemeBuilderValue("fontPreset", config.fontFamily || "'Sora', 'Inter', 'Segoe UI', sans-serif");
-      setThemeBuilderValue("nameWeightSlider", config.nameFontWeight || "800");
-      document.querySelectorAll("[data-simple-color]").forEach((input) => {
-        if (!(input instanceof HTMLInputElement)) return;
-        const key = input.getAttribute("data-simple-color") || "";
-        const value = String(config[key] || "").trim();
-        if (/^#[0-9a-f]{6}$/i.test(value)) input.value = value;
-      });
-      setThemeBuilderValue("overlaySvg", item?.overlaySvg || "");
-      setThemeBuilderValue("primaryIconSvgText", item?.primaryIconSvg || "");
-      setThemeBuilderValue("secondaryIconSvgText", item?.secondaryIconSvg || "");
-    } else {
-      setThemeBuilderValue("cardBgOverlay", "custom_theme");
-      setThemeBuilderValue("overlaySvg", "");
-      setThemeBuilderValue("primaryIconSvgText", "");
-      setThemeBuilderValue("secondaryIconSvgText", "");
-    }
-    builder.classList.remove("hidden");
-    renderThemeBuilderPreview();
-    builder.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function renderThemeConfigRow(item) {
-    const id = Number(item?.id || 0);
-    const key = String(item?.key || "");
-    const title = String(item?.title || key || "Theme");
-    const config = item?.config && typeof item.config === "object" ? item.config : {};
-    const bg = String(config.cardBg || "#111827");
-    const updatedAt = item?.updatedAt ? D(item.updatedAt) : "";
-    return `<article class="admin-theme-row">
-      <span class="admin-theme-row-swatch" style="background:${X(bg)}"></span>
-      <div class="min-w-0">
-        <p class="admin-theme-row-title">${X(title)}</p>
-        <p class="admin-theme-row-meta">${X(key)}${updatedAt ? ` · ${X(updatedAt)}` : ""}</p>
-      </div>
-      <div class="admin-theme-row-actions">
-        <button type="button" class="admin-theme-ghost-btn" data-act="theme-edit" data-id="${id}">Редактировать</button>
-        <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-edit" data-kind="theme" data-key="${X(key)}" data-name="${X(title)}" data-theme-id="${id}">Имя</button>
-        <button type="button" class="admin-theme-ghost-btn" data-act="theme-delete" data-id="${id}">Удалить</button>
-      </div>
-    </article>`;
-  }
+  });
 
   function renderVisualStyleRow(item) {
     const kind = String(item?.kind || "");
@@ -4635,16 +4327,21 @@
     const isActive = item?.isActive !== false;
     const themeId = String(item?.themeId || "");
     const targetId = kind === "theme" && themeId ? themeId : key;
+    const meta = kind === "theme" && !themeId ? THEME_META[key] : null;
+    // Avoid downloading full-size backgrounds for every row of the catalog.
+    const swatch = meta?.swatch || (meta?.bg?.includes("url(") ? meta.fill : meta?.bg || meta?.fill);
+    const canDelete = kind === "theme" && targetId !== "default_dark";
     return `<article class="admin-theme-row ${isActive ? "" : "is-paused"}">
-      <span class="admin-theme-row-swatch">${kind === "frame" ? "FR" : "TH"}</span>
+      <span class="admin-theme-row-swatch" aria-hidden="true" style="background:${X(swatch || "#26314b")}">${meta ? "" : kind === "frame" ? "FR" : "TH"}</span>
       <div class="min-w-0">
         <p class="admin-theme-row-title">${X(displayName)}</p>
         <p class="admin-theme-row-meta">${X(key)}${description ? ` · ${X(description)}` : ""}</p>
-        <span class="admin-status-pill ${isActive ? "is-active" : "is-paused"}">${isActive ? "Активен" : "На паузе"}</span>
+        <span class="admin-status-pill ${isActive ? "is-active" : "is-paused"}">${isActive ? "Активна" : "На паузе"}</span>
       </div>
       <div class="admin-theme-row-actions">
-        <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-edit" data-kind="${X(kind)}" data-key="${X(key)}" data-name="${X(displayName)}">Редактировать</button>
+        <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-edit" data-kind="${X(kind)}" data-key="${X(key)}" data-name="${X(displayName)}" data-theme-id="${X(themeId)}">Переименовать</button>
         <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-toggle-active" data-kind="${X(kind)}" data-key="${X(key)}" data-target-id="${X(targetId)}" data-active="${isActive ? "0" : "1"}">${isActive ? "На паузу" : "Включить"}</button>
+        ${canDelete ? deleteThemeButton(targetId, displayName) : ""}
       </div>
     </article>`;
   }
@@ -4668,9 +4365,12 @@
           <p>Бесплатно для всех пользователей в сезон.</p>
           <span class="seasonal-badge">${theme.active ? "Сезон активен" : "Сезон завершён"}</span>
         </div>
-        <button type="button" class="admin-theme-ghost-btn" data-seasonal-admin-key="${X(theme.key)}"
-          data-seasonal-admin-title="${X(theme.title)}" data-seasonal-admin-active="${theme.active}">${theme.active ? "Завершить сезон" : "Включить сезон"}</button>
-      </article>`).join("");
+        <div class="admin-theme-row-actions">
+          <button type="button" class="admin-theme-ghost-btn" data-seasonal-admin-key="${X(theme.key)}"
+            data-seasonal-admin-title="${X(theme.title)}" data-seasonal-admin-active="${theme.active}">${theme.active ? "Завершить сезон" : "Включить сезон"}</button>
+          ${deleteThemeButton(theme.key, theme.title)}
+        </div>
+      </article>`).join("") || "<p>Сезонных тем нет.</p>";
     } catch (error) {
       if (seasonalAdminStatus) seasonalAdminStatus.textContent = error.message || "Не удалось загрузить сезонные темы.";
     }
@@ -4765,21 +4465,6 @@
     modal.setAttribute("aria-hidden", "true");
   }
 
-  async function loadThemeConfigs() {
-    const list = document.getElementById("theme-configs-list");
-    if (!(list instanceof HTMLElement)) return;
-    list.innerHTML = '<div class="admin-theme-row"><p class="admin-theme-row-title">Загружаем темы...</p></div>';
-    const r = await fetch("/api/admin/themes", { headers: H() });
-    if (!r.ok) {
-      list.innerHTML = `<div class="admin-theme-row"><p class="admin-theme-row-title text-red-300">${X(await E(r))}</p></div>`;
-      return;
-    }
-    const payload = await r.json().catch(() => ({}));
-    themeBuilderState.items = Array.isArray(payload.items) ? payload.items : [];
-    list.innerHTML = themeBuilderState.items.length
-      ? themeBuilderState.items.map(renderThemeConfigRow).join("")
-      : '<div class="admin-theme-row"><p class="admin-theme-row-title">Тем пока нет. Создайте первую.</p></div>';
-  }
   const am = document.getElementById("activation-modal");
   const af = document.getElementById("activation-form");
   const at = af instanceof HTMLFormElement ? af.elements.namedItem("tariff") : null;
@@ -4812,12 +4497,24 @@
       am.setAttribute("aria-hidden", "true");
     }
   }
-  function openA(id, tariff, theme) {
+  async function openA(id, tariff, theme) {
     if (!(am instanceof HTMLElement) || !(af instanceof HTMLFormElement)) return;
     const idField = af.elements.namedItem("orderId");
     if (idField instanceof HTMLInputElement) idField.value = id;
     if (at instanceof HTMLSelectElement) at.value = "premium";
-    if (ath instanceof HTMLSelectElement) ath.value = theme || "default_dark";
+    if (ath instanceof HTMLSelectElement) {
+      try {
+        const response = await fetch("/api/admin/visual-styles", { headers: H() });
+        if (!response.ok) throw new Error(await E(response));
+        const { themes } = await response.json();
+        const options = themes.filter((item) => !item.custom && (item.isActive || item.key === "default_dark"));
+        ath.replaceChildren(...options.map((item) => new Option(item.displayName, item.key)));
+        ath.value = options.some((item) => item.key === theme) ? theme : "default_dark";
+      } catch (error) {
+        await showAlert(error.message || "Не удалось загрузить темы.");
+        return;
+      }
+    }
     syncATheme();
     am.classList.remove("hidden");
     am.classList.add("flex");
@@ -5589,7 +5286,7 @@
       closeAllRowMenus();
       return;
     }
-    if (a === "oa") openA(n.getAttribute("data-id") || "", n.getAttribute("data-t") || "premium", n.getAttribute("data-th") || "default_dark");
+    if (a === "oa") return openA(n.getAttribute("data-id") || "", n.getAttribute("data-t") || "premium", n.getAttribute("data-th") || "default_dark");
     if (a === "od") { if (isManager) return; const id = n.getAttribute("data-id"); if (!id || !await showConfirm("Удалить заявку?")) return; const r = await fetch(`/api/admin/orders/${id}`, { method: "DELETE", headers: H() }); if (!r.ok) showAlert(await E(r)); else void loadOrders(); }
     if (a === "ope") { const id = n.getAttribute("data-id"); if (!id) return; const r = await fetch(`/api/admin/orders/${id}/extend-pending`, { method: "POST", headers: H({ "Content-Type": "application/json" }), body: JSON.stringify({}) }); if (!r.ok) showAlert(await E(r)); else void loadOrders(); }
     if (a === "credit-pay") {
@@ -6161,32 +5858,13 @@
       if (!r.ok) {
         await showAlert(await E(r));
       } else {
-        await Promise.all([loadVisualStyles(), loadThemeConfigs()]);
+        await loadVisualStyles();
       }
-      closeAllRowMenus();
-      return;
-    }
-    if (a === "theme-edit") {
-      const id = Number(n.getAttribute("data-id") || 0);
-      const item = themeBuilderState.items.find((entry) => Number(entry.id) === id);
-      if (item) openThemeBuilder(item);
       closeAllRowMenus();
       return;
     }
     if (a === "theme-delete") {
-      const id = n.getAttribute("data-id");
-      if (!id) return;
-      if (!await showConfirm("Удалить эту тему из конструктора?")) return;
-      const r = await fetch(`/api/admin/themes/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: H(),
-      });
-      if (!r.ok) {
-        await showAlert(await E(r));
-      } else {
-        await loadThemeConfigs();
-      }
-      closeAllRowMenus();
+      await openThemeDeletion(n);
       return;
     }
   });
@@ -6382,10 +6060,7 @@
     await showAlert("Трек добавлен.");
   });
 
-  document.getElementById("theme-create-open")?.addEventListener("click", () => openThemeBuilder());
-  document.getElementById("theme-list-refresh")?.addEventListener("click", () => void loadThemeConfigs());
   document.getElementById("visual-style-list-refresh")?.addEventListener("click", () => void loadVisualStyles());
-  document.getElementById("theme-builder-reset")?.addEventListener("click", () => openThemeBuilder());
   document.querySelectorAll("[data-style-name-close]").forEach((button) => {
     button.addEventListener("click", () => closeVisualStyleModal());
   });
@@ -6415,122 +6090,10 @@
       return;
     }
     closeVisualStyleModal();
-    await Promise.all([loadVisualStyles(), loadThemeConfigs()]);
+    await loadVisualStyles();
     await showAlert("Имя обновлено.");
   });
 
-  document.getElementById("theme-builder-form")?.addEventListener("input", () => {
-    renderThemeBuilderPreview();
-  });
-
-  document.getElementById("theme-builder-form")?.addEventListener("click", (event) => {
-    const target = event.target instanceof HTMLElement ? event.target : null;
-    const bgTypeBtn = target?.closest("[data-bg-type-btn]");
-    if (bgTypeBtn instanceof HTMLButtonElement) {
-      setThemeBuilderValue("cardBgType", bgTypeBtn.getAttribute("data-bg-type-btn") || "linear");
-      bgTypeBtn.parentElement?.querySelectorAll("[data-bg-type-btn]").forEach((node) => {
-        node.classList.toggle("is-active", node === bgTypeBtn);
-      });
-      renderThemeBuilderPreview();
-      return;
-    }
-    const angleBtn = target?.closest("[data-gradient-angle]");
-    if (angleBtn instanceof HTMLButtonElement) {
-      setThemeBuilderValue("cardBgAngle", angleBtn.getAttribute("data-gradient-angle") || "135");
-      angleBtn.parentElement?.querySelectorAll("[data-gradient-angle]").forEach((node) => {
-        node.classList.toggle("is-active", node === angleBtn);
-      });
-      renderThemeBuilderPreview();
-      return;
-    }
-    const shadowBtn = target?.closest("[data-shadow-choice-btn]");
-    if (shadowBtn instanceof HTMLButtonElement) {
-      setThemeBuilderValue("shadowPreset", shadowBtn.getAttribute("data-shadow-choice-btn") || "soft");
-      shadowBtn.parentElement?.querySelectorAll("[data-shadow-choice-btn]").forEach((node) => {
-        node.classList.toggle("is-active", node === shadowBtn);
-      });
-      renderThemeBuilderPreview();
-      return;
-    }
-    const colorBtn = target?.closest("[data-color]");
-    if (colorBtn instanceof HTMLButtonElement) {
-      const palette = colorBtn.closest("[data-palette-for]");
-      const fieldName = palette instanceof HTMLElement ? palette.getAttribute("data-palette-for") : "";
-      const field = fieldName ? getThemeBuilderForm()?.elements.namedItem(fieldName) : null;
-      if (field instanceof HTMLInputElement) {
-        field.value = colorBtn.getAttribute("data-color") || field.value;
-        renderThemeBuilderPreview();
-      }
-    }
-  });
-
-  document.getElementById("theme-builder-form")?.addEventListener("change", async (event) => {
-    const target = event.target instanceof HTMLElement ? event.target : null;
-    const upload = target?.closest("[data-svg-upload]");
-    if (!(upload instanceof HTMLInputElement) || !upload.files || !upload.files[0]) {
-      renderThemeBuilderPreview();
-      return;
-    }
-    const kind = upload.getAttribute("data-svg-upload") || "";
-    const file = upload.files[0];
-    if (!String(file.name || "").toLowerCase().endsWith(".svg") && file.type !== "image/svg+xml") {
-      await showAlert("Загрузите SVG-файл.");
-      upload.value = "";
-      return;
-    }
-    try {
-      const recolorBox = document.querySelector(`[data-svg-recolor="${kind}"]`);
-      const recolor = recolorBox instanceof HTMLInputElement ? recolorBox.checked : true;
-      const text = sanitizeThemeSvgClient(await file.text(), { recolor });
-      const textarea = document.querySelector(`[data-svg-text="${kind}"]`);
-      if (textarea instanceof HTMLTextAreaElement) textarea.value = text;
-      renderThemeBuilderPreview();
-    } catch (error) {
-      await showAlert(error?.message || "SVG не прошёл проверку.");
-      upload.value = "";
-    }
-  });
-
-  document.getElementById("theme-builder-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const key = normalizeThemeCreatorKey(getThemeBuilderValue("themeKey"));
-    let overlaySvg = "";
-    let primaryIconSvg = "";
-    let secondaryIconSvg = "";
-    try {
-      const overlayRecolor = getThemeBuilderValue("overlaySvgRecolor", "true") !== "false";
-      const primaryRecolor = getThemeBuilderValue("primaryIconRecolor", "true") !== "false";
-      const secondaryRecolor = getThemeBuilderValue("secondaryIconRecolor", "true") !== "false";
-      overlaySvg = sanitizeThemeSvgClient(getThemeBuilderValue("overlaySvg"), { recolor: overlayRecolor });
-      primaryIconSvg = sanitizeThemeSvgClient(getThemeBuilderValue("primaryIconSvgText"), { recolor: primaryRecolor });
-      secondaryIconSvg = sanitizeThemeSvgClient(getThemeBuilderValue("secondaryIconSvgText"), { recolor: secondaryRecolor });
-    } catch (error) {
-      await showAlert(error?.message || "SVG не прошёл проверку.");
-      return;
-    }
-    const config = collectThemeConfig();
-    const r = await fetch("/api/admin/themes", {
-      method: "POST",
-      headers: H({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        key,
-        title: getThemeBuilderValue("themeTitle", key).trim() || key,
-        config,
-        overlaySvg,
-        primaryIconSvg,
-        secondaryIconSvg,
-        overlaySvgRecolor: getThemeBuilderValue("overlaySvgRecolor", "true") !== "false",
-        primaryIconRecolor: getThemeBuilderValue("primaryIconRecolor", "true") !== "false",
-        secondaryIconRecolor: getThemeBuilderValue("secondaryIconRecolor", "true") !== "false",
-      }),
-    });
-    if (!r.ok) {
-      await showAlert(await E(r));
-      return;
-    }
-    await loadThemeConfigs();
-    await showAlert("Тема сохранена.");
-  });
   document.getElementById("pricing-settings-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -7323,9 +6886,7 @@
   if (tab === "themes") {
     dbg("load", "themes");
     void loadSeasonalThemes();
-    void loadThemeConfigs();
     void loadVisualStyles();
-    renderThemeBuilderPreview();
   }
   if (tab === "event-cards") {
     dbg("load", "event-cards");

@@ -1,5 +1,5 @@
 const { PET_PRESETS } = require("./pets");
-const { listThemeConfigs } = require("./theme-configs");
+const { listThemeConfigs, listDeletedThemeKeys } = require("./theme-configs");
 const { getVisualStyleLabelMap } = require("./visual-style-labels");
 
 const SIGNATURE_THEMES = [
@@ -78,6 +78,27 @@ const SIGNATURE_THEMES = [
     label: "Багряная корона · 2D",
     description: "Золотая корона и лавры на бордовом орнаменте",
     swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "prism_nova",
+    label: "Призма ночи",
+    description: "Золотая вспышка, радужные лучи и звёзды на тёмном холсте",
+    swatchStyle: "border-color:#966587;background:#11111b url(/assets/themes/prism-nova/swatch.webp) 50% 45%/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "sky_etching",
+    label: "Небесная гравюра",
+    description: "Кобальтовое небо, газетная печать и птицы в кремовых облаках",
+    swatchStyle: "border-color:#154684;background:#fdf6e3 url(/assets/themes/sky-etching/swatch.webp) 30% 46%/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "ruby_carpet",
+    label: "Рубиновый ковёр",
+    description: "Алый тканый орнамент, цветочная кайма и золотая нить",
+    swatchStyle: "border-color:#bd8759;background:#771620 url(/assets/themes/ruby-carpet/swatch.webp) center 54%/cover;",
     premiumRequired: true,
   },
   {
@@ -607,29 +628,40 @@ function styleIsSelectable(item, selectedKey) {
   return item?.isActive !== false || (selectedKey && key === selectedKey);
 }
 
+async function loadThemeCatalog() {
+  const [labels, customThemes, deleted] = await Promise.all([
+    getVisualStyleLabelMap(), listThemeConfigs(), listDeletedThemeKeys(),
+  ]);
+  const visible = (item) => !deleted.has(item.id);
+  return {
+    labels,
+    customThemes: customThemes.filter((item) => !deleted.has(item.key) || findStaticThemePreset(item.key)),
+    signature: SIGNATURE_THEMES.filter(visible),
+    colors: COLOR_THEMES.filter(visible),
+  };
+}
+
 async function getProfileEditorPresetsWithDisplayNames(options = {}) {
-  const selectedTheme = String(options.selectedTheme || "").trim();
+  const selectedTheme = options.selectedTheme === "royal_ivory" ? "sage_luxe" : String(options.selectedTheme || "").trim();
   const selectedFrame = String(options.selectedFrame || "").trim();
-  const labels = await getVisualStyleLabelMap();
-  const customThemes = await listThemeConfigs({ limit: 500 });
-  const existingThemeKeys = new Set([...SIGNATURE_THEMES, ...COLOR_THEMES].map((item) => item.id));
+  const { labels, customThemes, signature, colors } = await loadThemeCatalog();
   const customThemePresets = customThemes
-    .filter((item) => item?.key && !existingThemeKeys.has(item.key) && ["active", "public"].includes(String(item.status || "active")))
+    .filter((item) => item?.key && !findStaticThemePreset(item.key) && ["active", "public"].includes(String(item.status || "active")))
     .map((item) => ({
       id: item.key,
-      label: labels.get(`theme:${item.key}`)?.displayName || item.title || item.key,
+      label: item.title || item.key,
       description: "Кастомная тема",
-      swatchStyle: `border-color:#000000;background:${String(item.config?.cardBg || "#111111")};`,
+      swatchStyle: `border-color:#000000;background:${String(item.cardBg || "#111111")};`,
       premiumRequired: true,
       custom: true,
       isActive: item.isActive !== false,
     }));
 
   const signatureThemes = [
-    ...SIGNATURE_THEMES.map((item) => applyStyleLabel(item, "theme", labels)),
+    ...signature.map((item) => applyStyleLabel(item, "theme", labels)),
     ...customThemePresets,
   ].filter((item) => styleIsSelectable(item, selectedTheme));
-  const colorThemes = COLOR_THEMES
+  const colorThemes = colors
     .map((item) => applyStyleLabel(item, "theme", labels))
     .filter((item) => styleIsSelectable(item, selectedTheme));
   const avatarFrames = AVATAR_FRAMES
@@ -646,23 +678,20 @@ async function getProfileEditorPresetsWithDisplayNames(options = {}) {
 }
 
 async function listAdminVisualStyles() {
-  const labels = await getVisualStyleLabelMap();
-  const customThemes = await listThemeConfigs({ limit: 500 });
-  const existingThemeKeys = new Set([...SIGNATURE_THEMES, ...COLOR_THEMES].map((item) => item.id));
+  const { labels, customThemes, signature, colors } = await loadThemeCatalog();
   const customThemePresets = customThemes
-    .filter((item) => item?.key && !existingThemeKeys.has(item.key) && ["active", "public"].includes(String(item.status || "active")))
     .map((item) => ({
       kind: "theme",
       id: item.key,
       key: item.key,
-      displayName: labels.get(`theme:${item.key}`)?.displayName || item.title || item.key,
+      displayName: item.title || item.key,
       description: "Кастомная тема",
       custom: true,
       premiumRequired: true,
       isActive: item.isActive !== false,
       themeId: item.id,
     }));
-  const staticThemePresets = [...SIGNATURE_THEMES, ...COLOR_THEMES].map((item) => applyStyleLabel(item, "theme", labels));
+  const staticThemePresets = [...signature, ...colors].map((item) => applyStyleLabel(item, "theme", labels));
   return {
     themes: [
       ...staticThemePresets.map((item) => ({
@@ -692,7 +721,7 @@ async function listAdminVisualStyles() {
 
 function findStaticThemePreset(themeKey) {
   const key = String(themeKey || "").trim();
-  return [...SIGNATURE_THEMES, ...COLOR_THEMES].find((item) => item.id === key) || null;
+  return SIGNATURE_THEMES.find((item) => item.id === key) || COLOR_THEMES.find((item) => item.id === key) || null;
 }
 
 function findStaticFramePreset(frameKey) {

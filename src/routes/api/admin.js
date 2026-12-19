@@ -160,13 +160,12 @@ const {
   updateLibraryPet,
 } = require("../../services/profile-pets-library");
 const {
-  deleteThemeConfig,
+  listDeletedThemeKeys,
   findPublicThemeConfigByKey,
-  listThemeConfigs,
   setThemeConfigActive,
   updateThemeConfigTitle,
-  upsertThemeConfig,
 } = require("../../services/theme-configs");
+const { previewThemeDeletion, deleteThemePermanently } = require("../../services/theme-deletion");
 const {
   findStaticFramePreset,
   findStaticThemePreset,
@@ -2843,33 +2842,10 @@ router.patch("/seasonal-themes/:key", requireAdminApi, asyncHandler(async (req, 
 }));
 
 router.get(
-  "/themes",
-  asyncHandler(async (_req, res) => {
-    const items = await listThemeConfigs({ limit: 500 });
-    res.json({ items, themes: items });
-  }),
-);
-
-router.get(
   "/visual-styles",
   asyncHandler(async (_req, res) => {
     const styles = await listAdminVisualStyles();
     res.json(styles);
-  }),
-);
-
-router.post(
-  "/themes",
-  asyncHandler(async (req, res) => {
-    try {
-      const item = await upsertThemeConfig(req.body || {});
-      res.status(201).json({ ok: true, item });
-    } catch (error) {
-      const status = Number(error?.status || 500);
-      res.status(status >= 400 && status < 600 ? status : 500).json({
-        error: error?.message || "Не удалось сохранить тему.",
-      });
-    }
   }),
 );
 
@@ -2889,7 +2865,7 @@ router.put(
         return;
       }
       const staticPreset = findStaticThemePreset(rawId);
-      if (!staticPreset) {
+      if (!staticPreset || (await listDeletedThemeKeys()).has(staticPreset.id)) {
         res.status(404).json({ error: "Тема не найдена." });
         return;
       }
@@ -2942,7 +2918,7 @@ router.patch(
         return;
       }
       const staticPreset = findStaticThemePreset(rawId);
-      if (!staticPreset) {
+      if (!staticPreset || (await listDeletedThemeKeys()).has(staticPreset.id)) {
         res.status(404).json({ error: "Тема не найдена." });
         return;
       }
@@ -2989,17 +2965,24 @@ router.patch(
   }),
 );
 
-router.delete(
-  "/themes/:id",
-  asyncHandler(async (req, res) => {
-    const item = await deleteThemeConfig(req.params.id);
-    if (!item) {
-      res.status(404).json({ error: "Тема не найдена." });
-      return;
-    }
+const handleThemeDeletion = asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const item = req.method === "DELETE"
+      ? await deleteThemePermanently(req.params.id, req.body)
+      : await previewThemeDeletion(req.params.id);
     res.json({ ok: true, item });
-  }),
-);
+  } catch (error) {
+    if (error.code === "42P01" || error.meta?.code === "42P01") {
+      return res.status(503).json({ error: "Для удаления тем примените миграции базы данных." });
+    }
+    if (![400, 404, 409].includes(error.status)) throw error;
+    res.status(error.status).json({ error: error.message });
+  }
+});
+
+router.get("/themes/:id/deletion", requireAdminApi, handleThemeDeletion);
+router.delete("/themes/:id", requireAdminApi, handleThemeDeletion);
 
 router.get(
   "/event-cards",
@@ -6092,6 +6075,7 @@ router.get(
     ]);
 
     const effective = getEffectivePlan(user);
+    const deletedThemes = await listDeletedThemeKeys();
     res.json({
       user: normalizedUser,
       card: card ? parseProfileCardRow({ ...card, pets }) : null,
@@ -6102,7 +6086,7 @@ router.get(
         tags: getTagLimit(effective.plan),
         buttons: getButtonLimit(effective.plan),
       },
-      themes: Array.from(PROFILE_THEMES),
+      themes: Array.from(PROFILE_THEMES).filter((key) => !deletedThemes.has(key)),
     });
   }),
 );

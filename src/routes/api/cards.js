@@ -36,6 +36,7 @@ const {
 const {
   PROFILE_THEMES,
 } = require("../../services/profile");
+const { listDeletedThemeKeys } = require("../../services/theme-configs");
 const {
   isPublicProfileVisible,
   getSubscriptionSnapshot,
@@ -2455,7 +2456,10 @@ router.post(
       return;
     }
     const totalOneTime = (creditSchedule ? creditSchedule.downPaymentAmount : finalSlugPriceWithLucky) + planPrice;
-    const theme = normalizeTheme(payload.theme);
+    const requestedTheme = normalizeTheme(payload.theme);
+    const theme = requestedTheme && requestedTheme !== "default_dark" && (await listDeletedThemeKeys()).has(requestedTheme)
+      ? "default_dark"
+      : requestedTheme;
     const requestedOrderKind = "slug_purchase";
     const subscriptionMonths = planPrice > 0 ? (payload.subscriptionMonths || 1) : 0;
     const pendingExpiryHours = Math.max(1, Math.min(168, Number(await getSetting("pending_expiry_hours", 24)) || 24));

@@ -16,6 +16,10 @@ const SEASONAL_THEMES = new Map([
   })],
 ]);
 
+function getSeasonalTheme(key) {
+  return SEASONAL_THEMES.get(key) || null;
+}
+
 function isSeasonalTheme(key) {
   return SEASONAL_THEMES.has(key);
 }
@@ -104,6 +108,7 @@ async function setSeasonalThemeActive(key, active) {
 }
 
 module.exports = {
+  getSeasonalTheme,
   isSeasonalTheme,
   listSeasonalThemes,
   findActiveSeasonalTheme,
