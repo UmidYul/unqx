@@ -27,6 +27,10 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "pearl_leopard",
+    "halftone_sky",
+    "beyond_wall",
+    "rose_ink",
     "prism_nova",
     "sky_etching",
     "ruby_carpet",
@@ -368,6 +372,162 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    pearl_leopard: {
+      cardBg: "#700919",
+      cardBgOverlay: "none",
+      surfaceBg: "#5f0714",
+      cardBorder: "1px solid #deb07a",
+      surfaceBorder: "1px solid #e8bd887a",
+      dividerColor: "#f3cc974a",
+      nameColor: "#fff5d8",
+      roleColor: "#ffdfa0",
+      mutedColor: "#f5d6ad",
+      accentColor: "#ffe4aa",
+      emailColor: "#fff1cf",
+      buttonPrimaryBg: "linear-gradient(110deg,#ebbd79,#fff2cc 48%,#f2c982)",
+      buttonPrimaryText: "#4d0813",
+      buttonPrimaryBorder: "#ffe8b3",
+      buttonSecondaryBg: "#500714",
+      buttonSecondaryText: "#fff2ce",
+      buttonSecondaryBorder: "#dbac72",
+      buttonBorderRadius: "24px",
+      badgeText: "#4d0813",
+      badgeBg: "#ffe4aa",
+      badgeBorder: "1px solid #fff1cf",
+      topLineGradient: "none",
+      avatarBg: "#490c15",
+      avatarText: "#fff5d8",
+      avatarBorder: "2px solid #ffdf9b",
+      cardBorderRadius: "22px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "700",
+      roleLetterSpacing: ".025em",
+      scoreLabelColor: "#f5d6ad",
+      scoreValueColor: "#fff5d8",
+      scoreBarFill: "#f3cc81",
+      scoreBarTrack: "#852632",
+      scorePercentileColor: "#f5d6ad",
+      cardShadow: "0 0 0 3px #490711, 0 0 0 4px #eebd7966, 0 16px 54px #29010791",
+      buttonShineGradient: "none",
+    },
+    halftone_sky: {
+      cardBg: "#060606",
+      cardBgOverlay: "none",
+      surfaceBg: "#101010",
+      cardBorder: "1px solid #d4d4d4",
+      surfaceBorder: "1px solid #727272",
+      dividerColor: "#ffffff3d",
+      nameColor: "#fff",
+      roleColor: "#ddd",
+      mutedColor: "#ccc",
+      accentColor: "#fff",
+      emailColor: "#f6f6f6",
+      buttonPrimaryBg: "#fff",
+      buttonPrimaryText: "#060606",
+      buttonPrimaryBorder: "#fff",
+      buttonSecondaryBg: "#101010",
+      buttonSecondaryText: "#fff",
+      buttonSecondaryBorder: "#a2a2a2",
+      buttonBorderRadius: "24px",
+      badgeText: "#060606",
+      badgeBg: "#fff",
+      badgeBorder: "1px solid #060606",
+      topLineGradient: "none",
+      avatarBg: "#111",
+      avatarText: "#fff",
+      avatarBorder: "2px solid #fff",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "800",
+      roleLetterSpacing: ".025em",
+      scoreLabelColor: "#ccc",
+      scoreValueColor: "#fff",
+      scoreBarFill: "#fff",
+      scoreBarTrack: "#414141",
+      scorePercentileColor: "#ddd",
+      cardShadow: "0 0 0 3px #060606, 0 16px 44px #0009",
+      buttonShineGradient: "none",
+    },
+    beyond_wall: {
+      cardBg: "#f3dfbc",
+      cardBgOverlay: "none",
+      surfaceBg: "#f7e5c2",
+      cardBorder: "1px solid #4d3825",
+      surfaceBorder: "1px solid #775c3e",
+      dividerColor: "#5b422b66",
+      nameColor: "#2c2118",
+      roleColor: "#494b2f",
+      mutedColor: "#59412e",
+      accentColor: "#40452d",
+      emailColor: "#49321f",
+      buttonPrimaryBg: "#36402e",
+      buttonPrimaryText: "#fff1ce",
+      buttonPrimaryBorder: "#282719",
+      buttonSecondaryBg: "#f5e2bd",
+      buttonSecondaryText: "#2c2118",
+      buttonSecondaryBorder: "#503822",
+      buttonBorderRadius: "7px",
+      badgeText: "#fff1ce",
+      badgeBg: "#343b2a",
+      badgeBorder: "1px solid #332617",
+      topLineGradient: "none",
+      avatarBg: "#343b2a",
+      avatarText: "#fff1ce",
+      avatarBorder: "2px solid #302214",
+      cardBorderRadius: "12px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "750",
+      roleLetterSpacing: ".02em",
+      scoreLabelColor: "#59412e",
+      scoreValueColor: "#2c2118",
+      scoreBarFill: "#40452d",
+      scoreBarTrack: "#d6b98e",
+      scorePercentileColor: "#494b2f",
+      cardShadow: "0 0 0 3px #f2d8aa, 0 0 0 4px #44311e, 0 14px 42px #25170d63",
+      buttonShineGradient: "none",
+    },
+    rose_ink: {
+      cardBg: "#fff0dc",
+      cardBgOverlay: "none",
+      surfaceBg: "#fff2de",
+      cardBorder: "1px solid #30272a",
+      surfaceBorder: "1px solid #513539",
+      dividerColor: "#70404755",
+      nameColor: "#251f21",
+      roleColor: "#8f2636",
+      mutedColor: "#60484a",
+      accentColor: "#932837",
+      emailColor: "#80253a",
+      buttonPrimaryBg: "#a3333e",
+      buttonPrimaryText: "#fff6e6",
+      buttonPrimaryBorder: "#30272a",
+      buttonSecondaryBg: "#fff2de",
+      buttonSecondaryText: "#251f21",
+      buttonSecondaryBorder: "#30272a",
+      buttonBorderRadius: "6px",
+      badgeText: "#fff1db",
+      badgeBg: "#322a2e",
+      badgeBorder: "1px solid #241d20",
+      topLineGradient: "none",
+      avatarBg: "#322a2e",
+      avatarText: "#ffd4bf",
+      avatarBorder: "2px solid #251f21",
+      cardBorderRadius: "9px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "850",
+      roleLetterSpacing: ".02em",
+      scoreLabelColor: "#60484a",
+      scoreValueColor: "#251f21",
+      scoreBarFill: "#a3333e",
+      scoreBarTrack: "#e6c4b6",
+      scorePercentileColor: "#80253a",
+      cardShadow: "0 0 0 1px #30272a, 4px 5px 0 #30272a, 0 12px 40px #341c2433",
       buttonShineGradient: "none",
     },
     prism_nova: {
@@ -2999,6 +3159,34 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "halftone_sky") {
+      const flash = "M-106 0C-12-5-10-7-41-61C-4-10 0-10 48-86C13-9 12-6 110-3C11 4 12 8 42 65C3 11-1 13-55 91C-15 8-13 5-106 0Z";
+      return `<svg class="halftone-flares" viewBox="0 0 440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <g fill="#050505">
+          <path d="M0 183H440V184Z"/>
+          <g transform="translate(26 175) scale(1.1)"><path class="halftone-flash" d="${flash}"/></g>
+          <g transform="translate(414 125) rotate(-31) scale(1.22)"><path class="halftone-flash" d="${flash}"/></g>
+          <g transform="translate(325 135) scale(.31)"><path class="halftone-flash" d="${flash}"/></g>
+        </g>
+        <g class="halftone-glints" fill="white">
+          <g transform="translate(99 56) rotate(-10) scale(.22)"><path class="halftone-flash" d="${flash}"/></g>
+          <g transform="translate(71 34) scale(.095)"><path class="halftone-flash" d="${flash}"/></g>
+          <g transform="translate(348 215) rotate(8) scale(.23)"><path class="halftone-flash" d="${flash}"/></g>
+        </g>
+      </svg>`;
+    }
+    if (themeKey === "beyond_wall") {
+      const gull = (x, y, size, pitch, delay) => `
+        <g transform="translate(${x} ${y}) rotate(${pitch}) scale(${size})" style="--lag:${delay}s">
+          <path class="rampart-wing" d="M-4 1Q-2-9 7-14L17-24 12-14 13-14Q5-7 3 1Z"/>
+          <path d="M-16-2l9 1Q-2-3 5-2L10-4Q13-5 14-3L18-2 12-1Q7 4-3 2L-15 3l3-3Z"/>
+          <path class="rampart-wing" d="M4 0Q-1-10-10-13L-23-24-18-15-20-16-13-8-15-9Q-9-2-4 1Z"/>
+        </g>`;
+      return `<svg class="rampart-sky" viewBox="0 0 440 100" aria-hidden="true" focusable="false">
+        <g class="rampart-flock">${gull(0, 57, .66, -7, -1.4)}${gull(64, 32, 1.06, -10, -.3)}</g>
+        <g class="rampart-flock">${gull(0, 48, .44, 5, -.7)}${gull(41, 22, .65, -3, -1.2)}${gull(98, 49, .84, 9, -1.8)}</g>
+      </svg>`;
+    }
     if (themeKey === "prism_nova") {
       return `<svg class="nova-stars" viewBox="0 0 440 830" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <g fill="#ffdd9d">

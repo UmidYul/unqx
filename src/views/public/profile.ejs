@@ -20,6 +20,14 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "pearl_leopard", label: "Леопард в жемчуге", description: "Алый шёлк, леопард в жемчужном ожерелье и тени пальмовых листьев",
+  swatchStyle: "border-color:#8b3640;background:url(/assets/themes/pearl-leopard/swatch.webp) 44% 4px/66% auto no-repeat, #810815 url(/assets/themes/pearl-leopard/silk.webp) center/cover;", premiumRequired: true, },
+  { id: "halftone_sky", label: "Растровое небо", description: "Чёрно-белая печать, облака из точек и мерцающие звёзды",
+  swatchStyle: "border-color:#555;background:url(/assets/themes/halftone-sky/bursts.svg) center/cover, #060606 url(/assets/themes/halftone-sky/swatch.webp) center/cover;", premiumRequired: true, },
+  { id: "beyond_wall", label: "За стеной", description: "Атака титанов в цветах старой гравюры, солнечные лучи и чайки над стеной",
+  swatchStyle: "border-color:#553e2a;background:#d6b98e url(/assets/themes/beyond-wall/swatch.webp) 36% 45%/cover;", premiumRequired: true, },
+  { id: "rose_ink", label: "Розовая тушь", description: "Пыльно-розовая манга, блики в глазах и летящие капли туши",
+  swatchStyle: "border-color:#502e30;background:#d9948b url(/assets/themes/rose-ink/swatch.webp) center/cover;", premiumRequired: true, },
   { id: "prism_nova", label: "Призма ночи", description: "Золотая вспышка, радужные лучи и звёзды на тёмном холсте",
   swatchStyle: "border-color:#966587;background:#11111b url(/assets/themes/prism-nova/swatch.webp) 50% 45%/cover;", premiumRequired: true, },
   { id: "sky_etching", label: "Небесная гравюра", description: "Кобальтовое небо, газетная печать и птицы в кремовых облаках",
@@ -323,7 +331,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {

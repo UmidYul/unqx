@@ -30,6 +30,10 @@ enum CardTheme {
   maftun
   scarlet_portrait
   crimson_crown_2d
+  pearl_leopard
+  halftone_sky
+  beyond_wall
+  rose_ink
   prism_nova
   sky_etching
   ruby_carpet

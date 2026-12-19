@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132">
+  <defs>
+    <radialGradient id="ivory" cx=".28" cy=".22" r=".78">
+      <stop stop-color="#fff"/><stop offset=".38" stop-color="#fffbe8"/>
+      <stop offset=".75" stop-color="#dfbc8b"/><stop offset="1" stop-color="#85521f"/>
+    </radialGradient>
+    <radialGradient id="stone" cx=".35" cy=".3" r=".7">
+      <stop stop-color="#52ca8b"/><stop offset=".33" stop-color="#00744f"/>
+      <stop offset=".76" stop-color="#003325"/><stop offset="1" stop-color="#1b7253"/>
+    </radialGradient>
+    <circle id="pearl" r="2.33" fill="url(#ivory)" stroke="#ae753d" stroke-width=".35"/>
+    <g id="strand">
+      <use href="#pearl" x="69.05" y="121.32"/>
+      <use href="#pearl" x="73.90" y="120.83"/>
+      <use href="#pearl" x="78.68" y="119.93"/>
+      <use href="#pearl" x="83.37" y="118.61"/>
+      <use href="#pearl" x="87.93" y="116.87"/>
+      <use href="#pearl" x="92.32" y="114.75"/>
+      <use href="#pearl" x="96.50" y="112.25"/>
+      <use href="#pearl" x="100.45" y="109.39"/>
+      <use href="#pearl" x="104.13" y="106.19"/>
+      <use href="#pearl" x="107.51" y="102.69"/>
+      <use href="#pearl" x="110.57" y="98.90"/>
+      <use href="#pearl" x="113.29" y="94.85"/>
+      <use href="#pearl" x="115.65" y="90.58"/>
+      <use href="#pearl" x="117.61" y="86.13"/>
+      <use href="#pearl" x="119.18" y="81.51"/>
+      <use href="#pearl" x="120.34" y="76.78"/>
+      <use href="#pearl" x="121.08" y="71.96"/>
+    </g>
+  </defs>
+  <circle cx="66" cy="66" r="55.4" fill="none" stroke="#ebb46b" stroke-width=".85"/>
+  <use href="#strand"/>
+  <use href="#strand" transform="translate(132 0) scale(-1 1)"/>
+  <ellipse cx="66" cy="122" rx="5.7" ry="7" fill="#c5893b" stroke="#fff1ac" stroke-width=".85"/>
+  <ellipse cx="66" cy="122" rx="4.2" ry="5.4" fill="url(#stone)" stroke="#623605" stroke-width=".65"/>
+  <ellipse cx="64.6" cy="119.7" rx=".8" ry="1.2" fill="#edffda" opacity=".93"/>
+</svg>
