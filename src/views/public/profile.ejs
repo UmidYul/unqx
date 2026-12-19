@@ -20,6 +20,12 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "medusa_ink", label: "Медуза Горгона", description: "Лаймовая манга, змеиная чешуя и поединок взглядов на чёрном фоне",
+    swatchStyle: "border-color:#709125;background:#080a06 url(/assets/themes/medusa-ink/swatch.webp) center/cover;", premiumRequired: true },
+  { id: "jade_cat", label: "Изумрудная заводь", description: "Чёрный кот, круги на изумрудной воде и солнечные блики",
+    swatchStyle: "border-color:#428469;background:#052e29 url(/assets/themes/jade-cat/swatch.webp) 28% 46%/cover;", premiumRequired: true },
+  { id: "polar_atlas", label: "Полярный атлас", description: "Старинная карта Арктики, компас и самолёт на красной линии маршрута",
+    swatchStyle: "border-color:#67553c;background:#d3c9ab url(/assets/themes/polar-atlas/swatch.webp) center 51%/cover;", premiumRequired: true },
   { id: "pearl_leopard", label: "Леопард в жемчуге", description: "Алый шёлк, леопард в жемчужном ожерелье и тени пальмовых листьев",
   swatchStyle: "border-color:#8b3640;background:url(/assets/themes/pearl-leopard/swatch.webp) 44% 4px/66% auto no-repeat, #810815 url(/assets/themes/pearl-leopard/silk.webp) center/cover;", premiumRequired: true, },
   { id: "halftone_sky", label: "Растровое небо", description: "Чёрно-белая печать, облака из точек и мерцающие звёзды",
@@ -331,7 +337,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {

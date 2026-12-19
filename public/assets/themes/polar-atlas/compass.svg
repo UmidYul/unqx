@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" fill="none" stroke="#43371e">
+  <defs>
+    <g id="spoke" stroke-width="1.4">
+      <path d="M0 0V-64L10-10Z" fill="#43371e"/>
+      <path d="M0 0V-64L-10-10Z" fill="#fff0c8"/>
+    </g>
+    <g id="cross">
+      <use href="#spoke"/>
+      <use href="#spoke" transform="rotate(90)"/>
+      <use href="#spoke" transform="rotate(180)"/>
+      <use href="#spoke" transform="rotate(270)"/>
+    </g>
+  </defs>
+  <circle r="95" stroke-width="2"/>
+  <circle r="91"/>
+  <circle r="84" stroke-width="5" stroke-dasharray="1.2 3.198"/>
+  <circle r="86" stroke-width="10" stroke-dasharray="2 43.029"/>
+  <circle r="79"/>
+  <circle r="51" stroke-width="1.5"/>
+  <circle r="46"/>
+  <use href="#cross" transform="rotate(22.5) scale(.6)"/>
+  <use href="#cross" transform="rotate(67.5) scale(.6)"/>
+  <use href="#cross" transform="rotate(45) scale(.85)"/>
+  <use href="#cross"/>
+  <g fill="#43371e" font-family="Georgia,serif" text-anchor="middle" font-size="16" font-weight="bold" stroke="none">
+    <text y="-66">N</text><text x="71" y="6">E</text><text y="77">S</text><text x="-71" y="6">W</text>
+  </g>
+</svg>

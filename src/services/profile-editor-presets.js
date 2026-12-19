@@ -81,6 +81,27 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "medusa_ink",
+    label: "Медуза Горгона",
+    description: "Лаймовая манга, змеиная чешуя и поединок взглядов на чёрном фоне",
+    swatchStyle: "border-color:#709125;background:#080a06 url(/assets/themes/medusa-ink/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "jade_cat",
+    label: "Изумрудная заводь",
+    description: "Чёрный кот, круги на изумрудной воде и солнечные блики",
+    swatchStyle: "border-color:#428469;background:#052e29 url(/assets/themes/jade-cat/swatch.webp) 28% 46%/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "polar_atlas",
+    label: "Полярный атлас",
+    description: "Старинная карта Арктики, компас и самолёт на красной линии маршрута",
+    swatchStyle: "border-color:#67553c;background:#d3c9ab url(/assets/themes/polar-atlas/swatch.webp) center 51%/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "pearl_leopard",
     label: "Леопард в жемчуге",
     description: "Алый шёлк, леопард в жемчужном ожерелье и тени пальмовых листьев",

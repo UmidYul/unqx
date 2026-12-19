@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -70 140 140" fill="#99d921" stroke="#030501" stroke-linejoin="round">
+  <defs>
+    <g id="scale" stroke-width="1.1">
+      <path d="M-8-53Q-10-61-5-64Q2-65 7-62Q5-56 8-51Z"/>
+      <path d="M-7-61Q-1-60 0-56Q2-60 7-60L6-64Q-4-66-7-61Z" fill="#3a7e0e"/>
+      <path d="M-4-63Q0-66 4-63L0-61Z" fill="#c5f539"/>
+      <path d="M-6-55Q0-54 5-57" fill="none" stroke="#e9ff8e"/>
+    </g>
+    <g id="turn">
+      <use href="#scale"/>
+      <use href="#scale" transform="rotate(12)"/>
+      <use href="#scale" transform="rotate(24)"/>
+      <use href="#scale" transform="rotate(36)"/>
+      <use href="#scale" transform="rotate(48)"/>
+    </g>
+  </defs>
+  <circle r="57" fill="#030501" stroke-width="13"/>
+  <use href="#turn"/>
+  <use href="#turn" transform="rotate(60)"/>
+  <use href="#turn" transform="rotate(120)"/>
+  <use href="#turn" transform="rotate(180)"/>
+  <use href="#turn" transform="rotate(240)"/>
+  <use href="#turn" transform="rotate(300)"/>
+  <path d="M-47 31Q-53 50-26 60Q-5 66 10 57Q35 45 49 49Q41 44 28 45Q9 48-6 53Q-32 58-47 31Z" stroke-width="2"/>
+  <path d="M-42 45Q-31 61-11 59Q13 57 24 49Q4 54-10 55Q-32 56-42 45" fill="#437f12" stroke="none"/>
+  <path d="M-36 45Q-41 50-41 51M-30 49Q-34 53-33 56M-22 52Q-26 57-24 60M-14 53Q-17 58-14 62M-6 53Q-8 58-4 61M1 51Q2 57 6 59M10 49L13 55M18 47L21 52" stroke-width="1.5" fill="none"/>
+</svg>

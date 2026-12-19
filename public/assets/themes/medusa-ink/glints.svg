@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fffed5"/>
+      <stop offset=".32" stop-color="#ffed55" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffe21f" stop-opacity="0"/>
+    </radialGradient>
+    <g id="spark">
+      <circle r="38" fill="url(#halo)"/>
+      <path fill="#fffde6" d="M-52 2Q-3-4-4-29Q1-3 47-4Q3 0 4 31Q-1 1-52 2Z"/>
+    </g>
+  </defs>
+  <use href="#spark" transform="translate(113 549) scale(.58)"/>
+  <use href="#spark" transform="translate(379 539) scale(.75)"/>
+  <use href="#spark" transform="translate(1215 78) scale(.77)"/>
+  <use href="#spark" transform="translate(1259 714) scale(.52)"/>
+</svg>

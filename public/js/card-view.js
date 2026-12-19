@@ -27,6 +27,9 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "medusa_ink",
+    "jade_cat",
+    "polar_atlas",
     "pearl_leopard",
     "halftone_sky",
     "beyond_wall",
@@ -372,6 +375,123 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    medusa_ink: {
+      cardBg: "#090b07",
+      cardBgOverlay: "none",
+      surfaceBg: "#12180b",
+      cardBorder: "1px solid #a7e921",
+      surfaceBorder: "1px solid #728945",
+      dividerColor: "#83a54c69",
+      nameColor: "#f1f8da",
+      roleColor: "#b5f533",
+      mutedColor: "#d2dcba",
+      accentColor: "#b5f533",
+      emailColor: "#f1f8da",
+      buttonPrimaryBg: "#b5f533",
+      buttonPrimaryText: "#0b0e05",
+      buttonPrimaryBorder: "#befb4c",
+      buttonSecondaryBg: "#0a1006",
+      buttonSecondaryText: "#f1f8da",
+      buttonSecondaryBorder: "#b5f533",
+      buttonBorderRadius: "7px",
+      badgeText: "#141d0b",
+      badgeBg: "#b5f533",
+      badgeBorder: "1px solid #f1f8da",
+      topLineGradient: "none",
+      avatarBg: "#141d0b",
+      avatarText: "#f1f8da",
+      avatarBorder: "2px solid #b5f533",
+      cardBorderRadius: "16px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "italic",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".025em",
+      scoreLabelColor: "#d2dcba",
+      scoreValueColor: "#f1f8da",
+      scoreBarFill: "#b5f533",
+      scoreBarTrack: "#364321",
+      scorePercentileColor: "#d2dcba",
+      cardShadow: "0 0 0 4px #050604, 0 18px 58px #000c",
+      buttonShineGradient: "none",
+    },
+    jade_cat: {
+      cardBg: "#053c34",
+      cardBgOverlay: "none",
+      surfaceBg: "#063b32",
+      cardBorder: "1px solid #83b997",
+      surfaceBorder: "1px solid #8cc7a491",
+      dividerColor: "#a1d8ae54",
+      nameColor: "#fff4cf",
+      roleColor: "#e2f292",
+      mutedColor: "#b9e6c8",
+      accentColor: "#e2f292",
+      emailColor: "#fff4cf",
+      buttonPrimaryBg: "#fff0bb",
+      buttonPrimaryText: "#07372b",
+      buttonPrimaryBorder: "#fff6d9",
+      buttonSecondaryBg: "#07342d",
+      buttonSecondaryText: "#fff4cf",
+      buttonSecondaryBorder: "#86c8a9",
+      buttonBorderRadius: "24px",
+      badgeText: "#062a26",
+      badgeBg: "#e2f292",
+      badgeBorder: "1px solid #fff4cf",
+      topLineGradient: "none",
+      avatarBg: "#062a26",
+      avatarText: "#fff4cf",
+      avatarBorder: "2px solid #fff2bb",
+      cardBorderRadius: "25px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "600",
+      roleLetterSpacing: ".025em",
+      scoreLabelColor: "#b9e6c8",
+      scoreValueColor: "#fff4cf",
+      scoreBarFill: "#e2f292",
+      scoreBarTrack: "#24604a",
+      scorePercentileColor: "#b9e6c8",
+      cardShadow: "0 3px 8px #001e1c52, 0 18px 64px #0016138c",
+      buttonShineGradient: "none",
+    },
+    polar_atlas: {
+      cardBg: "#faefd3",
+      cardBgOverlay: "none",
+      surfaceBg: "#f8ebc9",
+      cardBorder: "1px solid #493a27",
+      surfaceBorder: "1px solid #806d4c",
+      dividerColor: "#66533863",
+      nameColor: "#29251a",
+      roleColor: "#902d19",
+      mutedColor: "#55472e",
+      accentColor: "#902d19",
+      emailColor: "#293c2e",
+      buttonPrimaryBg: "#293c2e",
+      buttonPrimaryText: "#fff4d7",
+      buttonPrimaryBorder: "#192b1c",
+      buttonSecondaryBg: "#fff4d7",
+      buttonSecondaryText: "#293c2e",
+      buttonSecondaryBorder: "#334633",
+      buttonBorderRadius: "7px",
+      badgeText: "#fff4d7",
+      badgeBg: "#942f20",
+      badgeBorder: "1px solid #752b15",
+      topLineGradient: "none",
+      avatarBg: "#293c2e",
+      avatarText: "#fff4d7",
+      avatarBorder: "2px solid #312c1e",
+      cardBorderRadius: "15px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontStyle: "normal",
+      nameFontWeight: "700",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#55472e",
+      scoreValueColor: "#29251a",
+      scoreBarFill: "#902d19",
+      scoreBarTrack: "#decaa1",
+      scorePercentileColor: "#55472e",
+      cardShadow: "0 0 0 3px #faefd3, 0 0 0 4px #433922, 0 14px 40px #2b211a66",
       buttonShineGradient: "none",
     },
     pearl_leopard: {
@@ -3156,6 +3276,71 @@
         ...customTokens,
       },
     };
+  }
+
+  function renderAtlasFlight() {
+    // Both the printed route and the aircraft use the same coordinates as the card scales.
+    const route = "M-32 148 Q34 75 104 57 C188 35 266 111 350 83 Q410 63 492 4";
+    return `<svg class="atlas-flight" viewBox="0 0 460 144" aria-hidden="true" focusable="false">
+      <g fill="none" stroke-linecap="round">
+        <path d="${route}" stroke="#fff3d2" stroke-width="4" opacity=".8"/>
+        <path d="${route}" stroke="#ae301c" stroke-width="2" stroke-dasharray="5 5"/>
+      </g>
+      <g fill="#fff3d2" stroke="#a12b17" stroke-width="2.5">
+        <circle cx="104" cy="57" r="4"/>
+        <circle cx="350" cy="83" r="4"/>
+      </g>
+      <g class="atlas-plane" style="offset-path:path('${route}')">
+        <path d="M23 0Q21-3 15-3.4L6-3.6 -5-22 -10-22 -5-3 -15-2 -20-8 -23-8 -21 0 -23 8 -20 8 -15 2 -5 3 -10 22 -5 22 6 3.6 15 3.4Q21 3 23 0Z"
+          fill="#24281c" stroke="#fff3d2" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke"/>
+        <path d="M-7-18L-5-18 -3-15 -6-15Z M-7 18L-5 18 -3 15 -6 15Z M-20 0H14" stroke="#cf4328" fill="#cf4328" stroke-width="1.4"/>
+        <path d="M14-2L16 0 14 2" fill="none" stroke="#fff3d2" stroke-width="1.5"/>
+      </g>
+    </svg>`;
+  }
+
+  function renderMedusaPanel() {
+    // The inked panel belongs below the bio, outside the avatar and frame layers.
+    return `<div class="medusa-panel" aria-hidden="true">
+      <svg viewBox="0 0 2172 724" focusable="false">
+        <g class="medusa-motion">
+          <path fill="#000" d="M909 396H1200L1350 445L1375 449V501L1310 529H908Z"/>
+          <g class="medusa-tongue">
+            <path fill="#db1024" d="M1381 453C1310 469 1287 526 1181 441Q1101 385 1026 414C965 439 956 426 918 416C960 439 973 447 1027 428Q1086 406 1132 438C1067 417 1046 489 986 485Q938 480 921 512C953 478 985 523 1047 476C1093 440 1121 430 1185 482C1277 553 1335 490 1381 480Z"/>
+            <path d="M956 431Q988 446 1035 421T1164 443M1056 466C1163 382 1198 570 1358 478" fill="none" stroke="#630511" stroke-width="5" stroke-dasharray="4 9"/>
+          </g>
+        </g>
+        <g class="medusa-flash" fill="#fffddb">
+          <path d="M1554 145Q1559 180 1605 181Q1561 187 1556 219Q1553 186 1510 184Q1552 180 1554 145Z"/>
+          <path d="M674 247Q676 269 716 271Q677 272 674 298Q671 272 635 270Q671 269 674 247Z"/>
+        </g>
+      </svg>
+    </div>`;
+  }
+
+  function renderJadeCat() {
+    // The painting and the moving details share one coordinate system at both sizes.
+    const ripple = "M-86-24Q-136-6-92 21Q-119-3-86-24ZM-80 28Q-52 46-4 44Q-55 50-80 28ZM18 44Q95 35 106 7Q98 39 18 44ZM106-5Q101-25 66-31Q102-20 106-5Z";
+    return `<div class="pond-scene" aria-hidden="true">
+      <svg viewBox="0 0 1536 1024" focusable="false" fill="#fff5bb">
+        <g transform="translate(270 582)">
+          <path class="pond-ring" d="${ripple}"/>
+          <path class="pond-ring" d="${ripple}"/>
+        </g>
+        <g class="pond-light">
+          <path d="M37 453Q53 411 99 391Q51 421 37 453ZM333 662Q405 637 419 612Q408 645 333 662ZM141 821L194 853 168 845Z"/>
+          <path d="M382 535Q433 551 420 587Q427 558 382 535ZM23 684Q58 715 99 728Q51 721 23 684Z"/>
+        </g>
+        <g class="pond-blink" fill="#21322f">
+          <path d="M246 427Q254 404 275 417Q285 425 287 437Q275 455 258 444Q249 438 246 427Z"/>
+          <path fill="#081714" d="M246 424Q261 439 285 432Q263 447 246 424Z"/>
+        </g>
+        <g class="pond-blink" fill="#233430">
+          <path d="M319 433Q315 410 332 398Q350 395 350 412Q349 439 319 433Z"/>
+          <path fill="#081714" d="M318 426Q335 425 350 405Q342 429 318 426Z"/>
+        </g>
+      </svg>
+    </div>`;
   }
 
   function renderThemeOverlay(themeKey) {
@@ -6419,6 +6604,8 @@
         : ""
       }
           <div class="unq-ref-profile${card.emojiBackgroundPack !== "none" ? " has-emoji-pack" : ""}${visiblePetCount ? ` has-pets has-pets-${visiblePetCount}` : ""}">
+            ${theme.key === "jade_cat" ? renderJadeCat() : ""}
+            ${theme.key === "polar_atlas" ? renderAtlasFlight() : ""}
             ${card.emojiBackgroundPack !== "none" ? renderEmojiBackgroundOverlay(card.emojiBackgroundPack, card.slug || card.name || "") : ""}
             ${renderPetDecorations(card)}
             <div class="unq-ref-avatar-wrap">
@@ -6434,6 +6621,7 @@
               ${companyHtml}
               ${roleHtml}
               ${card.bio ? `<p class="unq-ref-bio">${esc(card.bio)}</p>` : ""}
+              ${theme.key === "medusa_ink" ? renderMedusaPanel() : ""}
               ${followStatsHtml}
               ${card.phone ? `<a href="tel:${esc(card.phone.replace(/\s+/g, ""))}" class="unq-ref-phone">${iconSvg("phone")}<span>${esc(card.phone)}</span></a>` : ""}
             </div>
