@@ -20,6 +20,8 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "vice_city", label: "Vice City", description: "Майами 80-х, розовый неон и вертолёт над ночной бухтой",
+    swatchStyle: "border-color:#ff77be;background:#10091c url(/assets/themes/vice-city/swatch.webp) center/cover;", premiumRequired: true },
   { id: "serpent_noir", label: "Змеиное золото", description: "Полированное золото, чёрный фон и мягкий свет на чешуе",
     swatchStyle: "border-color:#cc9142;background:#000 url(/assets/themes/serpent-noir/swatch.webp) center/cover;", premiumRequired: true },
   { id: "carbon_graphite", label: "Кованый карбон · Матовый графит", description: "Прессованное углеволокно, сатиновое серебро и скользящий блик",
@@ -342,7 +344,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["vice_city", "serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {

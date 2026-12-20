@@ -81,6 +81,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "vice_city",
+    label: "Vice City",
+    description: "Майами 80-х, розовый неон и вертолёт над ночной бухтой",
+    swatchStyle: "border-color:#ff77be;background:#10091c url(/assets/themes/vice-city/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "serpent_noir",
     label: "Змеиное золото",
     description: "Полированное золото, чёрный фон и мягкий свет на чешуе",

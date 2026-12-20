@@ -24037,3 +24037,254 @@ body[data-card-theme="serpent_noir"] .private-card-shell {
   40% { opacity: .8; }
   53%, 100% { background-position: 0 0; opacity: 0; }
 }
+
+/* Vice City — Miami at dusk */
+body[data-card-theme="vice_city"],
+[data-card-view][data-card-theme="vice_city"] {
+  --vice-cover: url("/assets/themes/vice-city/cover.webp");
+  --vice-bay: url("/assets/themes/vice-city/bay.webp");
+  --theme-page-bg: #10091c;
+  --theme-screen-pattern: none;
+}
+
+body[data-card-theme="vice_city"] main::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(100%, max(48svh, 33.333vw));
+  opacity: .5;
+  z-index: -1;
+  background: var(--vice-bay) center bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 48%);
+}
+
+@media (min-width: 768px) {
+  body[data-card-theme="vice_city"] main::after {
+    position: fixed;
+    opacity: .82;
+    mask-image: linear-gradient(transparent, #000 43%, #000 85%, transparent);
+  }
+}
+
+body[data-card-theme="vice_city"] #public-card-layout {
+  --public-card-nav-background: #120c22;
+  --public-card-nav-text: #fff5ee;
+  --public-card-nav-border: #a062a3;
+  --public-card-nav-hover: #2c163a;
+}
+
+[data-card-theme="vice_city"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="vice_city"] .unq-ref-sale-bubble {
+  background: #10091c;
+  color: #94f6ff;
+  border-color: #589fac;
+}
+
+[data-card-theme="vice_city"] .unq-ref-shell {
+  --vice-gutter: 24px;
+  --vice-bottom: 24px;
+  --vice-top: 26px;
+  border: 1px solid transparent !important;
+  background: linear-gradient(#10091c, #10091c) padding-box,
+    linear-gradient(148deg, #5cecff 0%, #ff69b5 34%, #6b408a 70%, #65edff) border-box !important;
+}
+
+@media (max-width: 640px) {
+  [data-card-theme="vice_city"] .unq-ref-shell {
+    --vice-gutter: 16px;
+    --vice-bottom: 18px;
+    --vice-top: 22px;
+  }
+}
+
+[data-card-theme="vice_city"] .unq-ref-card-overlay {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 3 / 2;
+  width: calc(100% + 2 * var(--vice-gutter));
+  margin: 0 calc(-1 * var(--vice-gutter)) -126px;
+  background: var(--vice-cover) center / cover no-repeat;
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
+/* Only the follow button can sit on the hotel panel. Other badges stay above the artwork. */
+[data-card-theme="vice_city"] .unq-ref-card-overlay:first-child {
+  margin-top: calc(-1 * var(--vice-top));
+}
+
+[data-card-theme="vice_city"] .unq-ref-shell-meta.is-follow-only + .unq-ref-card-overlay {
+  margin-top: calc(-36px - var(--vice-top));
+}
+
+/* The wordmark starts one quarter of the way down the cover. */
+[data-card-theme="vice_city"] .unq-ref-card-overlay:has(+ .unq-ref-brand) {
+  margin-bottom: calc(-50% - var(--vice-gutter));
+}
+
+[data-card-theme="vice_city"] .has-reading-palette .unq-ref-details::before {
+  background: linear-gradient(transparent 72px, #10091c 118px);
+}
+
+[data-card-theme="vice_city"] .unq-ref-brand h2 {
+  font-size: clamp(36px, 11.5vw, 50px);
+  line-height: .98;
+  letter-spacing: -.055em;
+  font-weight: 1000;
+  color: #fff9ed;
+  -webkit-text-stroke: .19em #090615;
+  paint-order: stroke fill;
+  filter: drop-shadow(1px 3px 0 #090615);
+}
+
+[data-card-theme="vice_city"] .unq-ref-brand p {
+  position: relative;
+  width: fit-content;
+  margin: 3px auto 0;
+  padding: 4px 9px 5px;
+  transform: rotate(-5deg);
+  color: #ff94d8;
+  background: #090615;
+  border-radius: 5px;
+  font-size: clamp(9px, 2.65vw, 11px);
+  font-weight: 900;
+  letter-spacing: .09em;
+  font-style: italic;
+  line-height: 1.1;
+  text-shadow: 0 0 8px #ff289999;
+}
+
+[data-card-theme="vice_city"] .unq-ref-brand p::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px 6%;
+  height: 6px;
+  border-top: 2px solid #ff74c8;
+  border-radius: 50%;
+  box-shadow: 0 -2px 5px #ff43ac;
+}
+
+[data-card-theme="vice_city"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #110a1f;
+  color: #fff7eb;
+  border-color: #ff87c5;
+  box-shadow: 0 2px 0 #0a0410;
+}
+
+[data-card-theme="vice_city"] .unq-ref-avatar-wrap {
+  background: linear-gradient(138deg, #6ff6ff 25%, #ffd8ea 50%, #ff62b5 74%);
+  box-shadow: 0 0 0 4px #090615, 0 5px 16px #08030db3;
+}
+
+[data-card-theme="vice_city"] :is(.unq-ref-avatar-img, .unq-ref-avatar-fallback) {
+  transform: scale(.95);
+  border: 3px solid #090615;
+}
+
+[data-card-theme="vice_city"] .unq-ref-avatar-fallback {
+  font-style: italic;
+  font-weight: 900;
+  text-shadow: 2px 2px #dc3690;
+}
+
+[data-card-theme="vice_city"] .unq-ref-name {
+  font-weight: 900;
+  letter-spacing: -.04em;
+  text-shadow: 1px 2px #8b285c, 0 0 5px #10091c;
+}
+
+[data-card-view][data-card-theme="vice_city"] .unq-ref-action-btn:first-child {
+  color: var(--theme-button-primary-text) !important;
+  background: var(--theme-button-primary-bg) !important;
+  border-color: var(--theme-button-primary-border);
+  box-shadow: 0 3px 0 #922d78;
+}
+
+[data-card-theme="vice_city"] .unq-ref-social-link {
+  color: #71eeff;
+  background: #201233;
+  border-color: #59c6e6;
+}
+
+body[data-card-theme="vice_city"] .private-card-shell {
+  background: linear-gradient(#10091cde 49%, #10091c30), var(--vice-bay) center bottom / auto 54% no-repeat #10091c;
+}
+
+[data-card-theme="vice_city"] .private-card-avatar-fallback {
+  font-size: 17px;
+}
+
+.vice-bay {
+  margin: 0 calc(-1 * var(--vice-gutter)) calc(-1 * var(--vice-bottom));
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--vice-bay) center bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, #000 28%);
+}
+
+.vice-bay svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.vice-flight { transform: translate(259px, 60px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vice-flight {
+    animation: vice-flight 19s linear -7s infinite, vice-altitude 9.5s ease-in-out -7s infinite;
+  }
+
+  .vice-rotor {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: vice-rotor .38s ease-in-out infinite alternate;
+  }
+
+  /* A moving reflection restricted to the aviators in the left panel. */
+  [data-card-theme="vice_city"] .unq-ref-card-overlay::before {
+    content: "";
+    position: absolute;
+    left: 13.4%;
+    top: 11.7%;
+    width: 11.4%;
+    height: 9.3%;
+    clip-path: polygon(0 11%, 46% 0, 48% 34%, 58% 35%, 64% 20%, 100% 40%, 97% 100%, 65% 90%, 54% 48%, 44% 44%, 36% 80%, 13% 70%);
+    background: linear-gradient(115deg, transparent 42%, #fffbea 50%, transparent 58%) 100% 0 / 300% 100%;
+    animation: vice-reflection 7s ease-in-out infinite;
+  }
+
+  [data-card-theme="vice_city"] .unq-ref-card-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 9% 7% at 67% 80%, #fffde8, #ffed9c80 30%, transparent 90%),
+      radial-gradient(ellipse 9% 7% at 88% 76%, #fffde8, #ffed9c80 30%, transparent 90%);
+    animation: vice-lamps 7s ease-in-out infinite;
+  }
+}
+
+@keyframes vice-flight {
+  from { transform: translate(-85px, 52px); }
+  to { transform: translate(546px, 52px); }
+}
+
+@keyframes vice-altitude {
+  0%, 100% { translate: 0 -9px; }
+  50% { translate: 0 9px; }
+}
+
+@keyframes vice-rotor {
+  from { transform: scaleX(.3); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes vice-reflection {
+  0%, 8% { background-position: 100% 0; opacity: 0; }
+  25% { opacity: .78; }
+  42%, 100% { background-position: 0 0; opacity: 0; }
+}
+
+@keyframes vice-lamps {
+  0%, 24%, 92%, 100% { opacity: .05; }
+  54% { opacity: .92; }
+}

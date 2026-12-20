@@ -238,6 +238,7 @@
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
     crimson_crown_2d: { label: "Багряная корона · 2D", fill: "#231e20", border: "#b38446", text: "#f6d699", bg: "url(/assets/themes/crimson-crown.webp) center top / cover" },
+    vice_city: { label: "Vice City", fill: "#10091c", border: "#ff77be", text: "#fff7e9", bg: "#10091c", swatch: "#10091c url(/assets/themes/vice-city/swatch.webp) center/cover" },
     serpent_noir: { label: "Змеиное золото", fill: "#000000", border: "#cc9142", text: "#fff6e2", bg: "#000000", swatch: "#000 url(/assets/themes/serpent-noir/swatch.webp) center/cover" },
     carbon_graphite: { label: "Кованый карбон · Матовый графит", fill: "#171819", border: "#929496", text: "#f7f7f7", bg: "#101112", swatch: "#171819 url(/assets/themes/carbon-graphite/swatch.webp) center/cover" },
     medusa_ink: { label: "Медуза Горгона", fill: "#090b07", border: "#a7e921", text: "#f1f8da", bg: "#080a06", swatch: "#080a06 url(/assets/themes/medusa-ink/swatch.webp) center/cover" },

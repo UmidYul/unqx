@@ -24,6 +24,7 @@
     scarlet_portrait: "#610717",
     winter_2027: "#9f1e27",
     crimson_crown_2d: "#231e20",
+    vice_city: "#10091c",
     serpent_noir: "#000000",
     carbon_graphite: "#101112",
     medusa_ink: "#080a06",

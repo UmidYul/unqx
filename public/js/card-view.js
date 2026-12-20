@@ -27,6 +27,7 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "vice_city",
     "serpent_noir",
     "carbon_graphite",
     "medusa_ink",
@@ -378,6 +379,44 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    vice_city: {
+      cardBg: "#10091c",
+      cardBgOverlay: "none",
+      surfaceBg: "#221432",
+      cardBorder: "1px solid #fc70bb",
+      surfaceBorder: "1px solid #925889",
+      dividerColor: "#d695cf47",
+      nameColor: "#fff7e9",
+      roleColor: "#65edff",
+      mutedColor: "#e0cde6",
+      accentColor: "#ff85cb",
+      emailColor: "#6eecff",
+      buttonPrimaryBg: "linear-gradient(105deg, #ff6aba, #ffa2d2 62%, #ff8fae)",
+      buttonPrimaryText: "#15071c",
+      buttonPrimaryBorder: "#ffb9dd",
+      buttonSecondaryBg: "#180e29",
+      buttonSecondaryText: "#91f6ff",
+      buttonSecondaryBorder: "#68d4e5",
+      buttonBorderRadius: "12px",
+      badgeText: "#9af6ff",
+      badgeBg: "#211536",
+      badgeBorder: "1px solid #559ead",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(155deg, #25164a, #10091c)",
+      avatarText: "#fff7e9",
+      avatarBorder: "3px solid #0a0410",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "800",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#e0cde6",
+      scoreValueColor: "#fff7e9",
+      scoreBarFill: "#ff85cb",
+      scoreBarTrack: "#40264c",
+      scorePercentileColor: "#65edff",
+      cardShadow: "0 14px 46px #06021099",
       buttonShineGradient: "none",
     },
     serpent_noir: {
@@ -3380,6 +3419,32 @@
     </svg>`;
   }
 
+  function renderViceBay() {
+    return `<div class="vice-bay" aria-hidden="true">
+      <svg viewBox="0 0 480 152" focusable="false">
+        <g class="vice-flight">
+          <g transform="rotate(5 0 0)">
+            <path d="M22 9L78 68H32Z" fill="#fff3c3" opacity=".16"/>
+            <g fill="#0c071c" stroke="#07040e" stroke-width="2.2" stroke-linejoin="round">
+              <path d="M-17 1L-46-4L-51-15H-47L-40-9L-9-6Z"/>
+              <path d="M-14-4Q-12-12-4-12H9Q16-12 23-3L28 3Q31 9 21 10H-3Q-15 10-20-2Z"/>
+              <path d="M-4-12V-17H2V-12M-6 10L-9 15M13 10L16 15M-18 15H22L25 13" fill="none"/>
+              <circle cx="-45" cy="-7" r="5" fill="none"/>
+            </g>
+            <path d="M10-10Q15-9 23 0L13-1ZM8-10L11-1H2V-10Z" fill="#6be8ff"/>
+            <path d="M-8-9H-1V-1H-9Z" fill="#886cc5"/>
+            <path d="M-17 0L26 4L24 6L-10 4Z" fill="#ff599e"/>
+            <path d="M-13-16H12M-49-10L-41-4M-42-11L-48-3" stroke="#090511" stroke-width="1.6"/>
+            <ellipse cx="-1" cy="-18" rx="39" ry="1.6" fill="#080412" opacity=".48"/>
+            <path class="vice-rotor" d="M-40-18H38" stroke="#080412" stroke-width="2.3"/>
+            <circle cx="22" cy="9" r="1.9" fill="#fffada"/>
+            <circle cx="-50" cy="-15" r="1.6" fill="#ff89b5"/>
+          </g>
+        </g>
+      </svg>
+    </div>`;
+  }
+
   function renderMedusaPanel() {
     // The inked panel belongs below the bio, outside the avatar and frame layers.
     return `<div class="medusa-panel" aria-hidden="true">
@@ -5940,7 +6005,8 @@
       activeSocialLinks.length ? `<div class="unq-ref-social">${activeSocialLinks.map(renderSocialLink).join("")}</div>` : "",
       `<button type="button" class="unq-ref-save interactive-btn" data-save-contact>${iconSvg("save")}<span>Сохранить контакт (.vcf)</span></button>`,
     ].filter((section) => String(section || "").trim());
-    const cardDetailsHtml = detailSections.join('<div class="unq-ref-divider"></div>');
+    const cardDetailsHtml = detailSections.join('<div class="unq-ref-divider"></div>')
+      + (theme.key === "vice_city" ? renderViceBay() : "");
     const wallPostsHtml = wall
       ? wall.items.length > 0
         ? wall.items
@@ -6133,7 +6199,7 @@
       : "";
     const overlayHtml = normalizedCustomOverlaySvg || renderThemeOverlay(theme.key);
     const cardOverlay = `<div class="unq-ref-card-overlay">${overlayHtml}</div>`;
-    const overlayBelowBadges = theme.key === "serpent_noir";
+    const overlayBelowBadges = theme.key === "serpent_noir" || theme.key === "vice_city";
     const visiblePetCount = getVisibleCardPets(card).length;
     const selectedProfilePets = Array.isArray(card.selectedPets) && card.selectedPets.length
       ? card.selectedPets

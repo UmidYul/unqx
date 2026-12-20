@@ -47,7 +47,7 @@ describe("Card theme management", () => {
   });
 
   test.each([
-    ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"],
+    ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"], ["vice_city", "#10091c"],
   ])("%s renders as a standard Premium card, including draft and password views", async (theme, color) => {
     const card = { theme, slug: "AMR124", name: "Амир", tariff: "premium" };
     expect(CardUpsertSchema.shape.theme.parse(theme)).toBe(theme);

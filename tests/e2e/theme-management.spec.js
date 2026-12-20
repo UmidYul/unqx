@@ -78,6 +78,47 @@ test("Serpent Noir and Golden Viper can be selected and animated independently",
   }
 });
 
+test("Vice City keeps the comic panels proportional and the flight outside the reading area", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Тимур", theme: "vice_city", tariff: "premium" },
+    topBadge: { rank: 3 },
+    wall: { enabled: true, items: [{ id: "post", content: "Летний сет" }] },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".unq-ref-card-overlay");
+  const bay = page.locator(".vice-bay");
+  const effects = () => page.evaluate(() => document.getAnimations().map(a => a.animationName)
+    .filter(name => name?.startsWith("vice-")));
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(effects).toContain("vice-flight");
+    const panel = await cover.boundingBox();
+    const badge = await page.locator(".unq-ref-top-badge").boundingBox();
+    expect(panel.width / panel.height).toBeCloseTo(1.5, 2);
+    expect(panel.y).toBeGreaterThanOrEqual(badge.y + badge.height);
+    const [first, second] = await bay.evaluate(el => {
+      const flight = document.getAnimations().find(a => a.animationName === "vice-flight");
+      return [0, 3000].map(ms => {
+        flight.currentTime = ms;
+        const x = el.querySelector(".vice-flight").getBoundingClientRect().x;
+        const layout = [".unq-ref-name", ".unq-ref-avatar-wrap", ".unq-ref-save"]
+          .map(s => document.querySelector(s).getBoundingClientRect().toJSON());
+        return { x, layout };
+      });
+    });
+    expect(second.x).toBeGreaterThan(first.x);
+    expect(second.layout).toEqual(first.layout);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(effects).toEqual([]);
+    await expect(cover).toHaveCSS("background-image", /vice-city\/cover\.webp/);
+    await expect(bay).toHaveCSS("background-image", /vice-city\/bay\.webp/);
+  }
+  await page.getByRole("tab", { name: "Посты" }).click();
+  await expect(bay).toBeHidden();
+  await expect(page.getByText("Летний сет")).toBeVisible();
+});
+
 test("admin keeps checked themes across filters and confirms the full selection once", async ({ page }) => {
   const items = [
     { id: "winter_2027", key: "winter_2027", title: "Зима 2027", seasonal: true, count: 5 },
