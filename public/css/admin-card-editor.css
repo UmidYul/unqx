@@ -575,6 +575,15 @@
   background: #fff;
 }
 
+.admin-card-editor-page .admin-card-frame-swatch--golden-viper {
+  border: 0;
+  background: #000;
+}
+
+.admin-card-editor-page .admin-card-frame-swatch--golden-viper .admin-card-frame-swatch-deco {
+  background: url("/assets/frames/golden-viper.webp") center / contain no-repeat;
+}
+
 .admin-card-editor-page .admin-card-frame-swatch--chrome-ring {
   background: linear-gradient(135deg, #a0a9b8 0%, #eef2f7 45%, #738199 100%);
 }

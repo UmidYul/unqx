@@ -206,7 +206,7 @@ body[data-card-theme="doomsday_2026"] #public-card-layout .unq-ref-slug-chip.is-
   margin-bottom: 18px;
 }
 
-[data-card-theme="doomsday_2026"] [role="status"] ~ .unq-ref-profile {
+[data-card-theme="doomsday_2026"] [role="status"] ~ .unq-ref-details .unq-ref-profile {
   margin-top: 6px;
 }
 

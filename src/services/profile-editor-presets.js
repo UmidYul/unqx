@@ -81,6 +81,20 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "serpent_noir",
+    label: "Змеиное золото",
+    description: "Полированное золото, чёрный фон и мягкий свет на чешуе",
+    swatchStyle: "border-color:#cc9142;background:#000 url(/assets/themes/serpent-noir/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "carbon_graphite",
+    label: "Кованый карбон · Матовый графит",
+    description: "Прессованное углеволокно, сатиновое серебро и скользящий блик",
+    swatchStyle: "border-color:#87898b;background:#171819 url(/assets/themes/carbon-graphite/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "medusa_ink",
     label: "Медуза Горгона",
     description: "Лаймовая манга, змеиная чешуя и поединок взглядов на чёрном фоне",
@@ -570,6 +584,7 @@ const COLOR_THEMES = [
 
 const AVATAR_FRAMES = [
   { id: "none", label: "Без рамки", description: "Чистый круглый аватар", premiumRequired: false },
+  { id: "golden_viper", label: "Золотая змея", description: "Золотая змея с чёрным глазом вокруг аватара", premiumRequired: true },
   { id: "chrome_ring", label: "Chrome Ring", description: "Металлическое кольцо", premiumRequired: true },
   { id: "neon_spray", label: "Neon Spray", description: "Неоновый spray glow", premiumRequired: true },
   { id: "sticker_bubble", label: "Sticker Bubble", description: "Виниловый стикер", premiumRequired: true },

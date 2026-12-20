@@ -27,6 +27,8 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "serpent_noir",
+    "carbon_graphite",
     "medusa_ink",
     "jade_cat",
     "polar_atlas",
@@ -87,6 +89,7 @@
   ];
   const AVATAR_FRAME_KEYS = [
     "none",
+    "golden_viper",
     "chrome_ring",
     "neon_spray",
     "sticker_bubble",
@@ -375,6 +378,82 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    serpent_noir: {
+      cardBg: "#000000",
+      cardBgOverlay: "none",
+      surfaceBg: "#0b0b0b",
+      cardBorder: "1px solid #a27337",
+      surfaceBorder: "1px solid #674826",
+      dividerColor: "#dbad5f54",
+      nameColor: "#fff8e8",
+      roleColor: "#ffda8f",
+      mutedColor: "#d3c5af",
+      accentColor: "#ffda8f",
+      emailColor: "#ffe3ac",
+      buttonPrimaryBg: "linear-gradient(112deg, #c88c38, #ffe4a0 22%, #fff0c5 35%, #dba450 67%, #ffe2a0 89%, #d5a555)",
+      buttonPrimaryText: "#100900",
+      buttonPrimaryBorder: "#ffe1a1",
+      buttonSecondaryBg: "#000000",
+      buttonSecondaryText: "#ffe1a1",
+      buttonSecondaryBorder: "#966a32",
+      buttonBorderRadius: "12px",
+      badgeText: "#ffe1a1",
+      badgeBg: "#000000",
+      badgeBorder: "1px solid #926729",
+      topLineGradient: "none",
+      avatarBg: "#000000",
+      avatarText: "#ffe4a5",
+      avatarBorder: "1px solid #bc914c",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "760",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#d3c5af",
+      scoreValueColor: "#fff8e8",
+      scoreBarFill: "#ffda8f",
+      scoreBarTrack: "#3c2b17",
+      scorePercentileColor: "#ffda8f",
+      cardShadow: "0 12px 46px #0009",
+      buttonShineGradient: "none",
+    },
+    carbon_graphite: {
+      cardBg: "#101112",
+      cardBgOverlay: "none",
+      surfaceBg: "#202123",
+      cardBorder: "1px solid #929496",
+      surfaceBorder: "1px solid #535658",
+      dividerColor: "#bfc4ca40",
+      nameColor: "#f7f7f7",
+      roleColor: "#d5d7da",
+      mutedColor: "#c6c8ca",
+      accentColor: "#eceeef",
+      emailColor: "#dadde1",
+      buttonPrimaryBg: "linear-gradient(109deg, #bfc2c6, #f5f6f7 38%, #c6c9cd 77%, #e3e4e5)",
+      buttonPrimaryText: "#101112",
+      buttonPrimaryBorder: "#f0f1f2",
+      buttonSecondaryBg: "#18191bef",
+      buttonSecondaryText: "#f7f7f7",
+      buttonSecondaryBorder: "#7a7e82",
+      buttonBorderRadius: "12px",
+      badgeText: "#e9eaeb",
+      badgeBg: "#202123",
+      badgeBorder: "1px solid #65686a",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(145deg,#393b3d,#101112 72%)",
+      avatarText: "#ffffff",
+      avatarBorder: "2px solid #101112",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "760",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#c6c8ca",
+      scoreValueColor: "#ffffff",
+      scoreBarFill: "#e5e7ec",
+      scoreBarTrack: "#35373a",
+      scorePercentileColor: "#d5d7da",
+      cardShadow: "0 20px 68px #000b, 0 2px 8px #0008",
       buttonShineGradient: "none",
     },
     medusa_ink: {
@@ -976,7 +1055,7 @@
       buttonPrimaryText: "#f2ede6",
       buttonPrimaryBorder: "#3a2e24",
       buttonSecondaryBg: "transparent",
-      buttonSecondaryText: "#8a7060",
+      buttonSecondaryText: "#705342",
       buttonSecondaryBorder: "#d4c4b0",
       badgeText: "#b09070",
       badgeBg: "transparent",
@@ -1523,6 +1602,7 @@
         "linear-gradient(90deg, rgba(255,225,150,0) 0%, rgba(255,225,150,0.15) 45%, rgba(255,246,194,0.34) 50%, rgba(255,225,150,0.15) 55%, rgba(255,225,150,0) 100%)",
     },
     ocean_2d: {
+      readingBg: "#064465",
       pageBg: "linear-gradient(180deg, #dff7ff 0%, #aee7fb 44%, #d8f8ff 100%)",
       cardBg: "linear-gradient(180deg, #effdff 0%, #b9efff 34%, #45badf 66%, #0b6f95 100%)",
       cardBgOverlay: "ocean_2d",
@@ -2373,10 +2453,10 @@
       accentColor: "#FF6B8B",
       emailColor: "#1E1E1E",
       buttonPrimaryBg: "#FFF0F2",
-      buttonPrimaryText: "#FF6B8B",
+      buttonPrimaryText: "#b52450",
       buttonPrimaryBorder: "#1E1E1E",
       buttonSecondaryBg: "#FFFFFF",
-      buttonSecondaryText: "#FF6B8B",
+      buttonSecondaryText: "#b52450",
       buttonSecondaryBorder: "#1E1E1E",
       badgeText: "#1E1E1E",
       badgeBg: "#FFB2BF",
@@ -2791,6 +2871,7 @@
       role: "#ffefb7",
       muted: "#e5ce6e",
       buttonText: "#332500",
+      buttonSecondaryText: "#332500",
       badgeText: "#fff7c5",
       border: "#b18f12",
       isLight: true,
@@ -4694,6 +4775,7 @@
     )}" data-avatar-frame-theme="${esc(themeLabel)}" aria-hidden="true">`;
     const end = "</span>";
 
+    if (key === "golden_viper") return start + end;
     if (key === "chrome_ring") {
       return `${start}
         <svg class="unq-ref-avatar-frame-svg" viewBox="0 0 140 140" preserveAspectRatio="none">
@@ -5781,7 +5863,9 @@
       theme.tokens.topLineGradient === "none"
         ? theme.tokens.topLineSolid || theme.tokens.accentColor
         : theme.tokens.topLineGradient;
+    const reading = window.UNQBrowserTheme?.readingPalette?.(theme.tokens);
     const styleTokens = [
+      ...Object.entries(reading || {}).map(([key, value]) => `--reading-${key}:${esc(value)}`),
       `--theme-card-bg:${esc(theme.tokens.cardBg)}`,
       `--theme-surface-bg:${esc(theme.tokens.surfaceBg)}`,
       `--theme-card-border:${esc(theme.tokens.cardBorder)}`,
@@ -6048,6 +6132,8 @@
       ? customOverlaySvg.replace(/<svg\b(?![^>]*\bclass=)/i, '<svg class="unq-ref-overlay-svg"')
       : "";
     const overlayHtml = normalizedCustomOverlaySvg || renderThemeOverlay(theme.key);
+    const cardOverlay = `<div class="unq-ref-card-overlay">${overlayHtml}</div>`;
+    const overlayBelowBadges = theme.key === "serpent_noir";
     const visiblePetCount = getVisibleCardPets(card).length;
     const selectedProfilePets = Array.isArray(card.selectedPets) && card.selectedPets.length
       ? card.selectedPets
@@ -6587,8 +6673,8 @@
             </button>
           </div>
         </div>
-        <div class="public-card-shell unq-ref-shell">
-          <div class="unq-ref-card-overlay">${overlayHtml}</div>
+        <div class="public-card-shell unq-ref-shell${reading ? " has-reading-palette" : ""}">
+          ${overlayBelowBadges ? "" : cardOverlay}
           ${graffitiCardDripsHtml}
           ${shinobiWayCardGlowHtml}
           ${samarkandCardGlowHtml}
@@ -6596,6 +6682,7 @@
           ${officialUnqHtml}
           ${staffBadgeHtml}
           ${limitedCardBadgeHtml}
+          ${overlayBelowBadges ? cardOverlay : ""}
           ${card.showBranding
         ? `<div class="unq-ref-brand">
             <h2>UNQX</h2>
@@ -6603,30 +6690,32 @@
           </div>`
         : ""
       }
-          <div class="unq-ref-profile${card.emojiBackgroundPack !== "none" ? " has-emoji-pack" : ""}${visiblePetCount ? ` has-pets has-pets-${visiblePetCount}` : ""}">
-            ${theme.key === "jade_cat" ? renderJadeCat() : ""}
-            ${theme.key === "polar_atlas" ? renderAtlasFlight() : ""}
-            ${card.emojiBackgroundPack !== "none" ? renderEmojiBackgroundOverlay(card.emojiBackgroundPack, card.slug || card.name || "") : ""}
-            ${renderPetDecorations(card)}
-            <div class="unq-ref-avatar-wrap">
-              ${card.avatarUrl ? `<img src="${esc(card.avatarUrl)}" alt="${esc(card.name)}" class="unq-ref-avatar-img" data-avatar-image />` : ""}
-              <div class="unq-ref-avatar-fallback ${card.avatarUrl ? "hidden" : ""}" data-avatar-fallback aria-hidden="${card.avatarUrl ? "true" : "false"}" ${card.avatarUrl ? "hidden" : ""} style="${card.avatarUrl ? "display:none;" : ""}">${esc(card.initials)}</div>
-              ${renderAvatarFrame(card.avatarFrame, theme.key)}
-            </div>
-            <div class="unq-ref-name-wrap${selectedPetsHtml ? " has-profile-pets" : ""}">
-              <div class="unq-ref-name-row">
-                <h1 class="unq-ref-name">${esc(card.name)}</h1>
-                ${selectedPetsHtml}
+          <div class="unq-ref-details">
+            <div class="unq-ref-profile${card.emojiBackgroundPack !== "none" ? " has-emoji-pack" : ""}${visiblePetCount ? ` has-pets has-pets-${visiblePetCount}` : ""}">
+              ${theme.key === "jade_cat" ? renderJadeCat() : ""}
+              ${theme.key === "polar_atlas" ? renderAtlasFlight() : ""}
+              ${card.emojiBackgroundPack !== "none" ? renderEmojiBackgroundOverlay(card.emojiBackgroundPack, card.slug || card.name || "") : ""}
+              ${renderPetDecorations(card)}
+              <div class="unq-ref-avatar-wrap">
+                ${card.avatarUrl ? `<img src="${esc(card.avatarUrl)}" alt="${esc(card.name)}" class="unq-ref-avatar-img" data-avatar-image />` : ""}
+                <div class="unq-ref-avatar-fallback ${card.avatarUrl ? "hidden" : ""}" data-avatar-fallback aria-hidden="${card.avatarUrl ? "true" : "false"}" ${card.avatarUrl ? "hidden" : ""} style="${card.avatarUrl ? "display:none;" : ""}">${esc(card.initials)}</div>
+                ${renderAvatarFrame(card.avatarFrame, theme.key)}
               </div>
-              ${companyHtml}
-              ${roleHtml}
-              ${card.bio ? `<p class="unq-ref-bio">${esc(card.bio)}</p>` : ""}
-              ${theme.key === "medusa_ink" ? renderMedusaPanel() : ""}
-              ${followStatsHtml}
-              ${card.phone ? `<a href="tel:${esc(card.phone.replace(/\s+/g, ""))}" class="unq-ref-phone">${iconSvg("phone")}<span>${esc(card.phone)}</span></a>` : ""}
+              <div class="unq-ref-name-wrap${selectedPetsHtml ? " has-profile-pets" : ""}">
+                <div class="unq-ref-name-row">
+                  <h1 class="unq-ref-name">${esc(card.name)}</h1>
+                  ${selectedPetsHtml}
+                </div>
+                ${companyHtml}
+                ${roleHtml}
+                ${card.bio ? `<p class="unq-ref-bio">${esc(card.bio)}</p>` : ""}
+                ${theme.key === "medusa_ink" ? renderMedusaPanel() : ""}
+                ${followStatsHtml}
+                ${card.phone ? `<a href="tel:${esc(card.phone.replace(/\s+/g, ""))}" class="unq-ref-phone">${iconSvg("phone")}<span>${esc(card.phone)}</span></a>` : ""}
+              </div>
             </div>
+            ${wallTabsHtml}
           </div>
-          ${wallTabsHtml}
           ${egyptNileWaterHtml}
           ${theme.key === "maftun" ? '<div class="maftun-leaves" data-maftun-leaves aria-hidden="true"></div>' : ""}
         </div>

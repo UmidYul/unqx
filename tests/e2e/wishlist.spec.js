@@ -1,6 +1,7 @@
 const { test, expect } = require("@playwright/test");
 const ejs = require("ejs");
 const path = require("node:path");
+const sharp = require("sharp");
 
 const origin = "http://unqx.test";
 const wishes = [
@@ -58,6 +59,52 @@ test("shows compact themed wishes and switches public tabs without remounting th
   await expect(liked).toBeFocused();
   expect(await cardNode.evaluate((node) => node.isConnected)).toBe(true);
 });
+
+for (const [theme, paint] of [["halftone_sky", "white"], ["beyond_wall", "black"]]) {
+  test("keeps posts readable over contrasting artwork in " + theme, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 1100 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await renderPage(page, "card", "/ABC123", {
+      card: { slug: "ABC123", name: "UNQX", wallAuthorLabel: "@" + "M".repeat(32), theme, tariff: "premium" },
+      wall: { enabled: true, items: [{
+        id: "p1", content: "Как вам профиль?", createdAt: "2026-12-18T13:02:00Z",
+        likesCount: 1, viewerHasLiked: true, viewerCanLike: true,
+      }] },
+      wishlist: wishes,
+    }, (route) => route.fulfill({ json: {} }));
+    await page.goto(origin + "/ABC123#wishlist");
+    await page.getByRole("tab", { name: "Посты" }).click();
+    const post = page.locator(".unq-wall-post");
+    await expect(post).toBeVisible();
+    expect(await post.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+
+    // Simulate the brightest cloud / darkest ink, then sample the actual paint behind each label.
+    await page.addStyleTag({ content: `
+      .unq-ref-card-overlay { background: ${paint} !important; opacity: 1 !important }
+      .unq-ref-card-overlay::before, .unq-ref-card-overlay::after, .unq-ref-card-overlay > * { display: none !important }
+    ` });
+    const samples = await post.locator(".unq-wall-post-name, .unq-wall-post-content, .unq-wall-post-date, .unq-wall-like-btn, .unq-wall-share-btn")
+      .evaluateAll((elements) => elements.map((el) => {
+        const rect = el.getBoundingClientRect();
+        const color = getComputedStyle(el).color.match(/[\d.]+/g).map(Number);
+        el.style.visibility = "hidden";
+        return { label: el.className, x: Math.floor(rect.x + rect.width / 2), y: Math.floor(rect.y + rect.height / 2), color };
+      }));
+    expect(samples).toHaveLength(5);
+    const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const luminance = (rgb) => [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+      const c = rgb[i] / 255;
+      return sum + weight * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    }, 0.05);
+    for (const { label, x, y, color } of samples) {
+      const offset = (y * info.width + x) * 3;
+      const bg = data.subarray(offset, offset + 3);
+      const fg = bg.map((v, i) => v + (color[i] - v) * (color[3] ?? 1));
+      const ratio = luminance(fg) / luminance(bg);
+      expect(Math.max(ratio, 1 / ratio), label).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+}
 
 for (const viewport of [{ width: 390, height: 850 }, { width: 1366, height: 900 }]) {
   test("edits and saves wishlist drafts at " + viewport.width + "px without an eager wishlist request", async ({ page }) => {

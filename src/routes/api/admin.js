@@ -165,7 +165,9 @@ const {
   setThemeConfigActive,
   updateThemeConfigTitle,
 } = require("../../services/theme-configs");
-const { previewThemeDeletion, deleteThemePermanently } = require("../../services/theme-deletion");
+const {
+  previewThemeDeletion, deleteThemePermanently, previewThemeDeletions, deleteThemesPermanently,
+} = require("../../services/theme-deletion");
 const {
   findStaticFramePreset,
   findStaticThemePreset,
@@ -2968,6 +2970,12 @@ router.patch(
 const handleThemeDeletion = asyncHandler(async (req, res) => {
   res.set("Cache-Control", "no-store");
   try {
+    if (req.params.id === undefined) {
+      const items = req.method === "DELETE"
+        ? await deleteThemesPermanently(req.body?.items)
+        : await previewThemeDeletions(req.body?.ids);
+      return res.json({ ok: true, items });
+    }
     const item = req.method === "DELETE"
       ? await deleteThemePermanently(req.params.id, req.body)
       : await previewThemeDeletion(req.params.id);
@@ -2981,6 +2989,8 @@ const handleThemeDeletion = asyncHandler(async (req, res) => {
   }
 });
 
+router.post("/themes/deletion-preview", requireAdminApi, handleThemeDeletion);
+router.delete("/themes", requireAdminApi, handleThemeDeletion);
 router.get("/themes/:id/deletion", requireAdminApi, handleThemeDeletion);
 router.delete("/themes/:id", requireAdminApi, handleThemeDeletion);
 

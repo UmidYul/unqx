@@ -9,13 +9,13 @@
   canonicalUrl==="string" && canonicalUrl ? canonicalUrl : `${pageBaseUrl}/${pageCardRaw.slug || "unknown" }`; const
   pageShareUrl=pageCanonicalUrl.includes("?") ? `${pageCanonicalUrl}&src=share` : `${pageCanonicalUrl}?src=share`; const
   pageCardThemes = [
-  "default_dark", "arctic", "linen", "marble", "forest", "sage_luxe", "midnight_obsidian", "golden_noir", "black_gold_leaf", "jade_luxe", "comic_fire", "forged_carbon", "maftun", "scarlet_portrait", "crimson_crown_2d", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "arcadia_painted", "ocean_2d", "greek_olympus_2d",
+  "default_dark", "arctic", "linen", "marble", "forest", "sage_luxe", "midnight_obsidian", "golden_noir", "black_gold_leaf", "jade_luxe", "comic_fire", "forged_carbon", "maftun", "scarlet_portrait", "crimson_crown_2d", "serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "arcadia_painted", "ocean_2d", "greek_olympus_2d",
   "aurora_codex", "codex_da_vinci", "nebula_glass", "galaxy", "volt_sport", "minion_yellow", "casino_royale", "soviet_carpet", "vintage_mickey", "looney_tunes", "rick_morty_portal", "gravity_falls", "venom_symbiote", "snow_leopard", "shinobi_path", "shinobi_way", "samarkand_heritage", "uzbekistan_35", "uzbekistan_2d", "turtle_power", "egypt_nile", "kawaii_kitty", "sakura_blossom", "starry_night", "velours", "graffiti", "graffiti_neon", "color_red", "color_orange", "color_yellow",
   "color_green", "color_teal", "color_blue", "color_purple", "color_pink", "heritage_crest", "ivory_tennis",
   "grand_slam_clay", "racing_green", "polo_navy", "alpine_ski", "boxing_legend", "basketball_court",
   "football_pitch", "olympic_gold", "anime_blush", "cheetah_spots", "serpent_scale",
   ]; const pageAvatarFrames = [
-  "none", "chrome_ring", "neon_spray", "sticker_bubble", "chain_link", "pixel_glow", "starburst", "drip_outline",
+  "none", "golden_viper", "chrome_ring", "neon_spray", "sticker_bubble", "chain_link", "pixel_glow", "starburst", "drip_outline",
   "tape_collage", "orbit_dots", "laurel_wreath", "trophy_gold", "tennis_lines", "racing_stripes", "varsity_patch",
   "boxing_rope", "basketball_arc", "football_stitch", "stopwatch_ring", "medal_ribbon",
   "dragon_orbit", ]; const pageEmojiBackgroundPacks = [
@@ -390,8 +390,8 @@
     trackViaPageRequest: true,
     editorPreview: pageEditorPreview,
   }).replace(/</g, "\\u003c") %></script>
-      <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=9"></script>
-      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1&search=2"></script>
+      <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=9" defer></script>
+      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1&search=2" defer></script>
       <% if (!pageEditorPreview) { %>
         <script nonce="<%= cspNonce %>" src="/js/public-private-access-session.js"></script>
       <% } %>

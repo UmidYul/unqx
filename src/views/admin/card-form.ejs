@@ -2,6 +2,7 @@
   const pageTitle = typeof title === "string" && title ? title : "Редактор визитки";
   const pageMode = typeof mode === "string" && mode ? mode : "select-owner";
   const pageCardId = typeof cardId === "string" && cardId ? cardId : "";
+  const cardAssetVersion = encodeURIComponent(typeof assetVersion === "string" ? assetVersion : "");
   const pageDashboardBasePath =
     typeof dashboardBasePath === "string" && dashboardBasePath ? dashboardBasePath : "/admin/dashboard";
 
@@ -598,7 +599,8 @@
   <script nonce="<%= cspNonce %>" src="/js/admin-layout.js"></script>
   <script nonce="<%= cspNonce %>" src="/vendor/cropperjs/cropper.min.js"></script>
   <script nonce="<%= cspNonce %>" src="/vendor/sortablejs/Sortable.min.js"></script>
-  <script nonce="<%= cspNonce %>" src="/js/card-view.js"></script>
+  <script nonce="<%= cspNonce %>" src="/js/browser-theme.js?v=<%= cardAssetVersion %>"></script>
+  <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= cardAssetVersion %>"></script>
   <script nonce="<%= cspNonce %>" src="/js/admin-card-editor.js"></script>
 </body>
 </html>

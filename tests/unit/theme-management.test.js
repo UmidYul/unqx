@@ -1,9 +1,11 @@
 const ejs = require("ejs");
 const { prisma } = require("../../src/db/prisma");
 const { CardUpsertSchema } = require("../../src/validation/card");
-const { normalizeThemeByPlan } = require("../../src/services/profile");
+const { normalizeThemeByPlan, normalizeAvatarFrameByPlan } = require("../../src/services/profile");
 const { getProfileEditorPresetsWithDisplayNames, listAdminVisualStyles } = require("../../src/services/profile-editor-presets");
-const { previewThemeDeletion, deleteThemePermanently } = require("../../src/services/theme-deletion");
+const {
+  previewThemeDeletion, deleteThemePermanently, previewThemeDeletions, deleteThemesPermanently,
+} = require("../../src/services/theme-deletion");
 const { resolveBrowserTheme } = require("../../public/js/browser-theme");
 
 const base = {
@@ -44,8 +46,9 @@ describe("Card theme management", () => {
     prisma.$transaction = originalTransaction;
   });
 
-  test("Ruby Carpet renders as a standard Premium card, including draft and password views", async () => {
-    const theme = "ruby_carpet";
+  test.each([
+    ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"],
+  ])("%s renders as a standard Premium card, including draft and password views", async (theme, color) => {
     const card = { theme, slug: "AMR124", name: "Амир", tariff: "premium" };
     expect(CardUpsertSchema.shape.theme.parse(theme)).toBe(theme);
     expect(normalizeThemeByPlan(theme, "premium")).toBe(theme);
@@ -54,9 +57,26 @@ describe("Card theme management", () => {
       const html = await ejs.renderFile(`src/views/public/${view}.ejs`, {
         ...base, card, theme, slug: card.slug, ownerName: card.name, editorPreview: "draft",
       });
-      expect(html).toContain('data-card-theme="ruby_carpet"');
-      expect(html).toContain('name="theme-color" content="#650e1a"');
+      expect(html).toContain(`data-card-theme="${theme}"`);
+      expect(html).toContain(`name="theme-color" content="${color}"`);
     }
+  });
+
+  test("the golden snake is a separate Premium frame, even if the theme is removed", async () => {
+    const avatarFrame = "golden_viper";
+    expect(normalizeAvatarFrameByPlan(avatarFrame, "premium")).toBe(avatarFrame);
+    expect(normalizeAvatarFrameByPlan(avatarFrame, "none")).toBe("none");
+    deleted.push("serpent_noir");
+    const editor = await getProfileEditorPresetsWithDisplayNames();
+    expect(editor.signatureThemes.some(t => t.id === "serpent_noir")).toBe(false);
+    expect(editor.avatarFrames.find(f => f.id === avatarFrame)).toMatchObject({ label: "Золотая змея", premiumRequired: true });
+    const catalog = await listAdminVisualStyles();
+    expect(catalog.frames.find(f => f.key === avatarFrame)?.kind).toBe("frame");
+    await expect(previewThemeDeletion(avatarFrame)).rejects.toMatchObject({ status: 404 });
+    const html = await ejs.renderFile("src/views/public/slug-private.ejs", {
+      ...base, theme: "arctic", avatarFrame, slug: "ABC123", ownerName: "Алия",
+    });
+    expect(html).toContain('data-avatar-frame="golden_viper"');
   });
 
   test("the admin page keeps the catalog and confirmation but drops the builder and its renderer", async () => {
@@ -65,6 +85,7 @@ describe("Card theme management", () => {
     });
     expect(html).toContain('id="visual-style-labels-list"');
     expect(html).toContain('id="theme-deletion-dialog"');
+    expect(html).toContain('id="theme-selection-dialog"');
     expect(html).not.toMatch(/theme-builder|theme-create-open|theme-configs-list|\/js\/card-view\.js|\/css\/public-card\.css/);
   });
 
@@ -132,5 +153,32 @@ describe("Card theme management", () => {
     expect(changes.join(" ")).toContain("DELETE FROM seasonal_themes");
     expect(changes.join(" ")).toContain("DELETE FROM profile_seasonal_themes");
     expect(changes.join(" ")).not.toContain("UPDATE profile_cards");
+  });
+
+  test("a mixed selection previews without writes and commits in one transaction", async () => {
+    const ids = ["winter_2027", "carbon_graphite", "10"];
+    const preview = await previewThemeDeletions(ids);
+    expect(preview.map(({ id }) => id)).toEqual(ids);
+    expect(preview.map(({ key }) => key)).toEqual(["winter_2027", "carbon_graphite", "custom_1"]);
+    expect(changes).toHaveLength(0);
+    prisma.$transaction = vi.fn(prisma.$transaction);
+    const request = preview.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count }));
+    await expect(deleteThemesPermanently(request)).resolves.toHaveLength(3);
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(changes.filter((q) => q.includes("UPDATE profile_cards"))).toHaveLength(2);
+    expect(changes.join(" ")).toContain("DELETE FROM seasonal_themes");
+    expect(changes.join(" ")).toContain("DELETE FROM unqx_theme_configs");
+  });
+
+  test("a selection cannot bypass protection or per-theme confirmation", async () => {
+    const regular = { id: "carbon_graphite", confirmKey: "carbon_graphite", expectedCount: 2 };
+    for (const invalid of [[], [regular, regular], [regular, { id: "default_dark" }], [null]]) {
+      await expect(deleteThemesPermanently(invalid)).rejects.toMatchObject({ status: 400 });
+    }
+    await expect(previewThemeDeletions(["chrome_ring"])).rejects.toMatchObject({ status: 404 });
+    await expect(deleteThemesPermanently([{ ...regular, confirmKey: "linen" }])).rejects.toMatchObject({ status: 400 });
+    expect(changes).toHaveLength(0);
+    await expect(deleteThemesPermanently([regular, { id: "linen", confirmKey: "linen", expectedCount: 1 }]))
+      .rejects.toMatchObject({ status: 409 });
   });
 });

@@ -84,7 +84,7 @@ body[data-admin-layout="1"] {
 .admin-dock { display: none; }
 
 .admin-main-inner { padding: 24px 24px 42px; }
-.admin-main :is(.admin-page-heading,h1) { color: var(--admin-ink); }
+.admin-main :is(.admin-page-heading,h1):where(:not(.unq-ref-name)) { color: var(--admin-ink); }
 .admin-page-heading { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin-bottom: 17px; }
 .admin-page-heading h1 { font-size: clamp(28px, 4.2vw, 43px); font-weight: 700; letter-spacing: -.05em; line-height: 1.09; }
 .admin-page-heading p { margin-top: 5px; color: var(--admin-muted); font-size: 14px; }

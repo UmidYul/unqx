@@ -102,6 +102,7 @@
     const PROFILE_THEMES = ["default_dark"];
     const PROFILE_AVATAR_FRAMES = [
       "none",
+      "golden_viper",
       "chrome_ring",
       "neon_spray",
       "sticker_bubble",

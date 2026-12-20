@@ -20,6 +20,10 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "serpent_noir", label: "Змеиное золото", description: "Полированное золото, чёрный фон и мягкий свет на чешуе",
+    swatchStyle: "border-color:#cc9142;background:#000 url(/assets/themes/serpent-noir/swatch.webp) center/cover;", premiumRequired: true },
+  { id: "carbon_graphite", label: "Кованый карбон · Матовый графит", description: "Прессованное углеволокно, сатиновое серебро и скользящий блик",
+    swatchStyle: "border-color:#87898b;background:#171819 url(/assets/themes/carbon-graphite/swatch.webp) center/cover;", premiumRequired: true },
   { id: "medusa_ink", label: "Медуза Горгона", description: "Лаймовая манга, змеиная чешуя и поединок взглядов на чёрном фоне",
     swatchStyle: "border-color:#709125;background:#080a06 url(/assets/themes/medusa-ink/swatch.webp) center/cover;", premiumRequired: true },
   { id: "jade_cat", label: "Изумрудная заводь", description: "Чёрный кот, круги на изумрудной воде и солнечные блики",
@@ -142,7 +146,8 @@
   true }, { id: "color_pink" , label: "Pink" , description: "Soft pink" ,
   swatchStyle: "border-color:#ffb6dc;background:linear-gradient(145deg,#57163b 0%,#d53c84 100%);" , premiumRequired:
   true }, ]; const avatarFrames=[ { id: "none" , label: "Без рамки" , description: "Чистый круглый аватар" ,
-  premiumRequired: false }, { id: "chrome_ring" , label: "Chrome Ring" , description: "Металлическое кольцо" ,
+  premiumRequired: false }, { id: "golden_viper", label: "Золотая змея", description: "Золотая змея с чёрным глазом вокруг аватара", premiumRequired: true },
+  { id: "chrome_ring" , label: "Chrome Ring" , description: "Металлическое кольцо" ,
   premiumRequired: true }, { id: "neon_spray" , label: "Neon Spray" , description: "Неоновый spray glow" ,
   premiumRequired: true }, { id: "sticker_bubble" , label: "Sticker Bubble" , description: "Виниловый стикер" ,
   premiumRequired: true }, { id: "chain_link" , label: "Chain Link" , description: "Цепной контур" , premiumRequired:
@@ -337,7 +342,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {

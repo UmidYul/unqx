@@ -9,6 +9,7 @@
   const pageTheme = rawTheme === "royal_ivory" ? "sage_luxe" : rawTheme;
   const privateAvatarFrameKeys = [
     "none",
+    "golden_viper",
     "chrome_ring",
     "neon_spray",
     "sticker_bubble",
@@ -94,6 +95,7 @@
     const frameLabel = String(frame).replace(/_/g, "-");
     const start = `<span class="unq-ref-avatar-frame unq-ref-avatar-frame--${frameLabel}" data-avatar-frame="${frame}" aria-hidden="true">`;
     const end = "</span>";
+    if (frame === "golden_viper") return start + end;
     if (frame === "chrome_ring") {
       return `${start}<svg class="unq-ref-avatar-frame-svg" viewBox="0 0 140 140" preserveAspectRatio="none"><circle cx="70" cy="70" r="61" class="frame-fill-subtle"></circle><circle cx="70" cy="70" r="58" class="frame-stroke-thick frame-stroke-metal"></circle><circle cx="70" cy="70" r="48" class="frame-stroke-thin frame-stroke-glow"></circle><path d="M28 42c16-12 34-18 54-18" class="frame-stroke-thin frame-stroke-white"></path></svg>${end}`;
     }
@@ -149,6 +151,32 @@
       avatarBg: "#275529",
       avatarText: "#fff0b8",
       radius: "22px",
+    },
+    serpent_noir: {
+      cardBg: "#000000",
+      cardBorder: "#a27337",
+      buttonPrimaryBg: "#f6d48d",
+      buttonPrimaryText: "#100900",
+      buttonSecondaryBg: "#000000",
+      nameColor: "#fff8e8",
+      mutedColor: "#d3c5af",
+      accentColor: "#ffda8f",
+      avatarBg: "#000000",
+      avatarText: "#ffe4a5",
+      radius: "20px",
+    },
+    carbon_graphite: {
+      cardBg: "#141516",
+      cardBorder: "#929496",
+      buttonPrimaryBg: "#e1e2e3",
+      buttonPrimaryText: "#101112",
+      buttonSecondaryBg: "#242527",
+      nameColor: "#f7f7f7",
+      mutedColor: "#c6c8ca",
+      accentColor: "#eceeef",
+      avatarBg: "#202123",
+      avatarText: "#ffffff",
+      radius: "20px",
     },
     medusa_ink: {
       cardBg: "#090b07",

@@ -210,6 +210,7 @@ body[data-card-theme="looney_tunes"] #card-slug-search-form button svg {
 
 [data-card-theme="looney_tunes"] .unq-ref-name,
 [data-card-theme="looney_tunes"] .unq-ref-name-text {
+  paint-order: stroke fill;
   color: #fcd116 !important;
   font-family: "Boogaloo", "Fredoka One", "Fredoka", cursive !important;
   font-size: clamp(2rem, 9vw, 2.55rem) !important;
@@ -235,7 +236,7 @@ body[data-card-theme="looney_tunes"] #card-slug-search-form button svg {
   border: 3px solid #111111 !important;
   border-radius: 16px !important;
   background: #ff6600 !important;
-  color: #ffffff !important;
+  color: #111111 !important;
   box-shadow: 0 5px 0 #111111 !important;
   font-family: "Fredoka One", "Fredoka", "Boogaloo", cursive !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease !important;
@@ -2628,7 +2629,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 [data-card-theme="graffiti"] .unq-ref-action-btn,
 [data-card-theme="graffiti"] .unq-ref-follow-toggle,
 [data-card-theme="graffiti"] .unq-follow-action-btn {
-  background: transparent !important;
+  background: #0c0c0e !important;
   border: 3px dashed #FFE600 !important;
   color: #EC4899 !important;
   border-radius: 10px !important;
@@ -2904,7 +2905,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 [data-card-theme="samarkand_heritage"] .unq-ref-action-btn,
 [data-card-theme="samarkand_heritage"] .unq-ref-follow-toggle,
 [data-card-theme="samarkand_heritage"] .unq-follow-action-btn {
-  background: rgba(32, 138, 133, 0.9) !important;
+  background: #176f6b !important;
   border: 2px solid #A87E43 !important;
   color: #FFFFFF !important;
   transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.3s ease, box-shadow 0.3s ease !important;
@@ -3227,7 +3228,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 [data-card-theme="egypt_nile"] .unq-ref-action-btn,
 [data-card-theme="egypt_nile"] .unq-ref-follow-toggle,
 [data-card-theme="egypt_nile"] .unq-follow-action-btn {
-  background: linear-gradient(135deg, #E6A141 0%, #b3741b 100%) !important;
+  background: linear-gradient(135deg, #f9cc83 0%, #e6a141 100%) !important;
   border: 2px solid #1A365D !important;
   border-radius: 4px !important;
   color: #1A365D !important;
@@ -3307,7 +3308,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 
 [data-card-theme="kawaii_kitty"] .unq-ref-name,
 [data-card-theme="kawaii_kitty"] .unq-ref-name-text {
-  color: #FF6B8B !important;
+  color: #c92a59 !important;
   font-family: "Fredoka", "Sora", sans-serif !important;
   font-size: clamp(2rem, 9vw, 2.55rem) !important;
   font-weight: 700 !important;
@@ -3330,7 +3331,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
   background: #FFF0F2 !important;
   border: 3px solid #1E1E1E !important;
   border-radius: 20px !important;
-  color: #FF6B8B !important;
+  color: #b52450 !important;
   font-family: "Fredoka", "Sora", sans-serif !important;
   font-weight: 700 !important;
   box-shadow: 4px 4px 0 #1E1E1E !important;
@@ -3340,7 +3341,7 @@ body[data-card-theme="casino_royale"] #public-card-layout > div:first-child > .i
 [data-card-theme="kawaii_kitty"] .unq-ref-action-btn:hover,
 [data-card-theme="kawaii_kitty"] .unq-ref-follow-toggle:hover,
 [data-card-theme="kawaii_kitty"] .unq-follow-action-btn:hover {
-  background: #FF6B8B !important;
+  background: #b52450 !important;
   color: #FFFFFF !important;
   transform: scale(1.05) translateY(-2px) !important;
   box-shadow: 2px 2px 0 #1E1E1E !important;
@@ -8350,7 +8351,8 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   content: none;
 }
 
-.unq-ref-shell>* {
+.unq-ref-shell>*,
+.unq-ref-details>* {
   position: relative;
   z-index: 1;
 }
@@ -8502,14 +8504,21 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   animation: ocean-2d-card-light 9s ease-in-out infinite;
 }
 
-[data-card-theme="ocean_2d"] .unq-ref-brand h2,
+[data-card-theme="ocean_2d"] .unq-ref-brand,
+[data-card-theme="ocean_2d"] .unq-ref-follow-toggle {
+  --theme-accent-color: #064465;
+  --theme-muted-color: #075985;
+  --theme-button-secondary-bg: #edfcff;
+  --theme-button-secondary-text: #064465;
+  --theme-button-secondary-border: #075985;
+}
+
 [data-card-theme="ocean_2d"] .unq-ref-name,
 [data-card-theme="ocean_2d"] .unq-ref-name-text {
   color: #ffffff !important;
   text-shadow: 0 3px 0 rgba(7, 89, 133, 0.18), 0 14px 24px rgba(6, 95, 126, 0.22);
 }
 
-[data-card-theme="ocean_2d"] .unq-ref-brand p,
 [data-card-theme="ocean_2d"] .unq-ref-role,
 [data-card-theme="ocean_2d"] .unq-ref-company,
 [data-card-theme="ocean_2d"] .unq-ref-bio {
@@ -10249,6 +10258,8 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 
 .unq-ref-name-wrap {
   margin-top: 14px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -11267,12 +11278,95 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-ref-footline {
+  position: relative;
+  z-index: 1;
   margin-top: 10px;
   display: flex;
   justify-content: space-between;
   color: var(--theme-muted-color, #9b9b9b);
   font-size: 12px;
   padding: 0 6px;
+}
+
+/* Fade from the illustration into a stable reading area below the avatar.
+   The single layer follows the content when tabs change or threads expand. */
+.has-reading-palette .unq-ref-details::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 -24px -24px;
+  background: linear-gradient(transparent 22px, var(--reading-tint) 124px);
+  opacity: var(--reading-opacity);
+}
+
+/* Keep the lower illustration visible around the contact button on the card tab. */
+.has-reading-palette .unq-ref-details:where(:has(> .unq-ref-save, [data-card-tab-panel="card"].is-active))::before {
+  mask-image: linear-gradient(#000 calc(100% - 108px), transparent);
+}
+
+.has-reading-palette {
+  --theme-muted-color: var(--reading-muted);
+  --theme-accent-color: var(--reading-accent);
+}
+
+:where(.has-reading-palette) .unq-ref-brand {
+  --theme-muted-color: var(--reading-text);
+}
+
+/* Keep small lettering clear of the highlights in these covers. */
+:is(
+  [data-card-theme="cheetah_spots"], [data-card-theme="color_yellow"],
+  [data-card-theme="football_pitch"], [data-card-theme="olympic_gold"],
+  [data-card-theme="graffiti"], [data-card-theme="turtle_power"],
+  [data-card-theme="samarkand_heritage"], [data-card-theme="uzbekistan_35"],
+  [data-card-theme="jade_cat"], [data-card-theme="sky_etching"]
+) .has-reading-palette .unq-ref-brand::before {
+  content: "";
+  position: absolute;
+  inset: -24px 0 -28px;
+  z-index: -1;
+  background: radial-gradient(ellipse 132px 64px, var(--brand-shade, var(--reading-tint)) 10%, transparent);
+  pointer-events: none;
+}
+
+.has-reading-palette .unq-ref-details {
+  --theme-name-color: var(--reading-text);
+  --theme-text-primary: var(--reading-text);
+  --theme-role-color: var(--reading-role);
+  --theme-email-color: var(--reading-icon);
+  color: var(--reading-text);
+}
+
+:where(.has-reading-palette + .unq-ref-footline) > div:not(:empty) {
+  background: var(--reading-tint);
+  color: var(--reading-muted);
+  box-shadow: 0 0 0 4px var(--reading-tint);
+  text-shadow: none;
+  border-radius: 4px;
+}
+
+[data-card-theme="uzbekistan_35"] .unq-ref-shell > .unq-ref-card-overlay {
+  position: absolute;
+}
+
+[data-card-theme="uzbekistan_35"] .unq-ref-details {
+  width: 100%;
+  order: 3;
+}
+
+[data-card-theme="codex_da_vinci"] .unq-ref-details::before {
+  inset: 0 -12px -14px;
+}
+
+[data-card-theme="cheetah_spots"] .unq-ref-details::before {
+  mask-image: none;
+}
+
+.has-reading-palette :is(.unq-wishlist-item, .unq-wall-empty, .unq-wall-comments-compose, .unq-wall-more-btn) {
+  --theme-surface-bg: color-mix(in srgb, var(--reading-tint) 94%, var(--reading-text));
+  --theme-button-secondary-bg: var(--theme-surface-bg);
+  --theme-button-secondary-text: var(--reading-text);
 }
 
 .unq-wall-tabs {
@@ -11500,6 +11594,7 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   min-width: 0;
   flex: 1 1 auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .unq-wall-post-top {
@@ -11544,6 +11639,8 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 
 .unq-wall-author-link {
   display: inline-flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 6px;
   color: inherit;
@@ -13627,7 +13724,7 @@ body[data-card-theme="samarkand_heritage"] {
   --unqx-nav-bg: rgba(197, 160, 122, 0.95);
   --unqx-nav-border: #A87E43;
   --unqx-nav-border-width: 1.5px;
-  --unqx-nav-text: #1E4D9C;
+  --unqx-nav-text: #102e61;
   --unqx-nav-icon: #208A85;
   --unqx-nav-input: #1E4D9C;
   --unqx-nav-placeholder: rgba(30, 77, 156, 0.5);
@@ -13708,12 +13805,12 @@ body[data-card-theme="kawaii_kitty"] {
   --unqx-nav-bg: rgba(255, 255, 255, 0.96);
   --unqx-nav-border: #1E1E1E;
   --unqx-nav-border-width: 3px;
-  --unqx-nav-text: #FF6B8B;
-  --unqx-nav-icon: #FF6B8B;
+  --unqx-nav-text: #b52450;
+  --unqx-nav-icon: #b52450;
   --unqx-nav-input: #1E1E1E;
   --unqx-nav-placeholder: rgba(30, 30, 30, 0.42);
   --unqx-nav-chip: rgba(255, 107, 139, 0.78);
-  --unqx-nav-hover-bg: #FF6B8B;
+  --unqx-nav-hover-bg: #b52450;
   --unqx-nav-hover-text: #FFFFFF;
   --unqx-nav-hover-border: #1E1E1E;
   --unqx-nav-shadow: 3px 3px 0 #1E1E1E, 0 8px 20px rgba(255, 107, 139, 0.16);
@@ -19408,7 +19505,7 @@ body[data-card-theme="arcadia_painted"] #card-view-root {
   text-shadow: 0 1px 0 #fff5df;
 }
 [data-card-theme="arcadia_painted"] .unq-ref-brand p {
-  color: #79613e;
+  color: #55432c;
   font-size: 9px;
   letter-spacing: .2em;
 }
@@ -20367,6 +20464,7 @@ body[data-card-theme="cherry_pop"][data-card-editor-preview] .unq-ref-top :is(.u
 }
 
 [data-card-theme="cherry_pop"] .unq-ref-footline > div:not(:empty) {
+  color: var(--theme-card-bg);
   background: var(--cherry-ink);
   box-shadow: 0 0 0 3px var(--cherry-ink);
   border-radius: 4px;
@@ -21245,6 +21343,10 @@ body[data-card-theme="sky_etching"] #public-card-layout {
 [data-card-theme="sky_etching"] .unq-ref-brand :is(h2, p) {
   color: #fff9e9;
   text-shadow: 0 1px 3px #002664, 0 0 13px #022968;
+}
+
+[data-card-theme="sky_etching"] .unq-ref-brand {
+  --brand-shade: #063074;
 }
 
 [data-card-theme="sky_etching"] .unq-ref-brand h2 {
@@ -23223,6 +23325,10 @@ body[data-card-theme="jade_cat"] #card-view-root.animate-card-enter {
   text-shadow: 0 1px 4px #001413;
 }
 
+[data-card-theme="jade_cat"] .unq-ref-brand {
+  --brand-shade: #042e28;
+}
+
 [data-card-theme="jade_cat"] .unq-ref-follow-toggle.is-active {
   background: #e2f292;
   color: #07372b;
@@ -23629,4 +23735,305 @@ body[data-card-theme="medusa_ink"] .private-card-avatar-fallback {
   0%, 48%, 80%, 100% { opacity: 0; }
   60% { opacity: .95; }
   69% { opacity: .32; }
+}
+
+/* Carbon Graphite — matte composite under a satin edge. */
+body[data-card-theme="carbon_graphite"],
+[data-card-view][data-card-theme="carbon_graphite"] {
+  --graphite-fibre: url("/assets/themes/carbon-graphite/graphite.webp");
+  --graphite-satin: linear-gradient(122deg, #9b9da1, #f8f9fa 22%, #808286 45%, #e4e5e8 71%, #74777a);
+  --theme-page-bg: #101112;
+  --theme-screen-pattern: var(--graphite-fibre);
+  --theme-screen-opacity: 1;
+}
+
+body[data-card-theme="carbon_graphite"] main::after {
+  position: absolute;
+  z-index: -2;
+  background: radial-gradient(ellipse at 45% 20%, #090a0b30, #08090aac),
+    var(--graphite-fibre) center / cover;
+}
+
+body[data-card-theme="carbon_graphite"] #public-card-layout {
+  --public-card-nav-background: #171819;
+  --public-card-nav-text: #f4f5f6;
+  --public-card-nav-border: #797c80;
+  --public-card-nav-hover: #292b2d;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="carbon_graphite"] .unq-ref-sale-bubble {
+  color: #efefef;
+  background: #141516;
+  border-color: #929496;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-shell {
+  border: 1px solid transparent !important;
+  background:
+    linear-gradient(#101112, #101112) padding-box,
+    var(--graphite-satin) border-box !important;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-card-overlay {
+  background:
+    radial-gradient(ellipse 55% 112px at center 82px, #050607cd 5%, transparent),
+    linear-gradient(176deg, #04050704, #04050760 440px, #04050796),
+    var(--graphite-fibre) 52% top / max(100%, 390px) auto;
+  overflow: hidden;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-brand h2 {
+  font-size: clamp(34px, 10vw, 44px);
+  font-weight: 900;
+  letter-spacing: -.045em;
+  font-style: italic;
+  color: #f2f3f4;
+  filter: drop-shadow(0 2px 1px #050506);
+}
+
+@supports (background-clip: text) {
+  [data-card-theme="carbon_graphite"] .unq-ref-brand h2 {
+    background: linear-gradient(#f6f6f6 20%, #bcbec2 57%, #fff 81%) text;
+    color: transparent;
+  }
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-brand p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10px;
+  letter-spacing: .2em;
+  color: #e0e2e4;
+  text-shadow: 0 1px 4px #050505;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-brand p::before,
+[data-card-theme="carbon_graphite"] .unq-ref-brand p::after {
+  content: "";
+  width: clamp(22px, 10%, 44px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ebedf0);
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-brand p::after {
+  transform: scaleX(-1);
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-avatar-wrap {
+  border-radius: 50%;
+  background: var(--graphite-satin);
+  box-shadow: 0 0 0 1px #0a0a0b, 0 0 0 2px #b5b7b961, 0 7px 22px #000a;
+}
+
+[data-card-theme="carbon_graphite"] :is(.unq-ref-avatar-img, .unq-ref-avatar-fallback) {
+  border: 2px solid #101112;
+  transform: scale(.94);
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-avatar-fallback {
+  font-weight: 800;
+  font-style: italic;
+  background: linear-gradient(140deg, #07070855, #080909dd), var(--graphite-fibre) center / 210px;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-name {
+  letter-spacing: -.04em;
+  text-shadow: 0 2px 5px #08090a;
+}
+
+[data-card-view][data-card-theme="carbon_graphite"] .unq-ref-action-btn:first-child {
+  color: var(--theme-button-primary-text) !important;
+  background: var(--theme-button-primary-bg) !important;
+  border-color: var(--theme-button-primary-border);
+  box-shadow: inset 0 1px #ffffff8c, 0 3px 8px #0004;
+}
+
+[data-card-theme="carbon_graphite"] .unq-ref-social-link {
+  color: #f1f3f5;
+  background: #141516;
+  border-color: #737679;
+}
+
+body[data-card-theme="carbon_graphite"] .private-card-shell {
+  background: linear-gradient(#101113ab, #101113e6), var(--graphite-fibre) center / cover;
+}
+
+[data-card-theme="carbon_graphite"] .private-card-avatar-fallback {
+  font-size: 17px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-theme="carbon_graphite"] .unq-ref-card-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 70%;
+    height: 360px;
+    background: linear-gradient(90deg, transparent, #ebf1ff10 40%, #ffffff30 53%, #f0f3ff08 65%, transparent);
+    mask-image: linear-gradient(#000 20%, transparent);
+    mix-blend-mode: screen;
+    animation: graphite-reflection 10s ease-in-out infinite;
+  }
+}
+
+@keyframes graphite-reflection {
+  0%, 12% { opacity: 0; transform: translateX(-130%) skewX(-26deg); }
+  39% { opacity: 1; }
+  70%, 100% { opacity: 0; transform: translateX(195%) skewX(-26deg); }
+}
+
+/* Serpent Noir */
+body[data-card-theme="serpent_noir"],
+[data-card-view][data-card-theme="serpent_noir"] {
+  --serpent-coils: url("/assets/themes/serpent-noir/coils.webp");
+  --serpent-gold: linear-gradient(115deg, #9c6524, #ffe4ac 24%, #925412 44%, #f6d081 76%, #774116);
+  --theme-page-bg: #000;
+  --theme-screen-pattern: none;
+}
+
+body[data-card-theme="serpent_noir"] #public-card-layout {
+  --public-card-nav-background: #000;
+  --public-card-nav-text: #fff6de;
+  --public-card-nav-border: #926b34;
+  --public-card-nav-hover: #181108;
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="serpent_noir"] .unq-ref-sale-bubble,
+[data-card-theme="serpent_noir"] .unq-ref-social-link {
+  background: #000;
+  color: #ffdf9f;
+  border-color: #956a32;
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-shell {
+  border: 1px solid transparent !important;
+  background: linear-gradient(#000, #000) padding-box, var(--serpent-gold) border-box !important;
+}
+
+/* The static vertical position follows the badges, including wrapped titles. */
+[data-card-theme="serpent_noir"] .unq-ref-card-overlay {
+  inset: auto 0;
+  margin-top: -37px;
+  height: clamp(285px, 80vw, 326px);
+  isolation: isolate;
+  overflow: hidden;
+  background: #000 var(--serpent-coils) center top / 100% 100% no-repeat;
+  mask-image: linear-gradient(#000 55%, #000b 64%, transparent 83%);
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-shell:not(:has(.unq-ref-brand)) .unq-ref-card-overlay {
+  margin-top: -24px;
+  height: 232px;
+  mask-image: linear-gradient(#000 44%, transparent 79%);
+}
+
+[data-card-theme="serpent_noir"] .has-reading-palette .unq-ref-details::before {
+  background: linear-gradient(transparent 65px, var(--reading-tint) 120px);
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-shell:has(.unq-ref-details > .unq-ref-save, [data-card-tab-panel="card"].is-active)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 90px;
+  pointer-events: none;
+  background: var(--serpent-coils) center bottom / 115% auto no-repeat;
+  mask-image: radial-gradient(ellipse 74% 120% at 50% 0, transparent 76%, #000a);
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-brand h2 {
+  color: #ffda8f;
+  font-size: clamp(34px, 10vw, 44px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.045em;
+}
+
+@supports (background-clip: text) {
+  [data-card-theme="serpent_noir"] .unq-ref-brand h2 {
+    background: linear-gradient(175deg, #fff3c5 18%, #efad49 43%, #ffedb5 58%, #b57723 90%) text;
+    color: transparent;
+  }
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-brand p {
+  color: #f6daac;
+  font-size: clamp(9px, 2.55vw, 11px);
+  letter-spacing: .15em;
+  text-shadow: 0 1px 4px #000, 0 0 10px #000;
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-avatar-wrap {
+  background: #000;
+  box-shadow: 0 0 0 3px #000, 0 5px 16px #000;
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-avatar-fallback {
+  border: 1px solid #ac7831;
+  font-weight: 700;
+}
+
+[data-card-theme="serpent_noir"] .unq-ref-name {
+  letter-spacing: -.035em;
+  text-shadow: 0 1px 6px #000;
+}
+
+[data-card-view][data-card-theme="serpent_noir"] .unq-ref-action-btn:first-child {
+  color: var(--theme-button-primary-text) !important;
+  background: var(--theme-button-primary-bg) !important;
+  border-color: var(--theme-button-primary-border);
+  box-shadow: inset 0 1px #fff3cd99;
+}
+
+body[data-card-theme="serpent_noir"] .private-card-shell {
+  background: linear-gradient(#0009, #000 72%), var(--serpent-coils) center top / 100% auto no-repeat #000;
+}
+
+[data-card-theme="serpent_noir"] .private-card-avatar-fallback {
+  font-size: 17px;
+}
+
+/* Golden Viper is an independent frame, sized against the actual avatar. */
+.unq-ref-avatar-wrap .unq-ref-avatar-frame--golden-viper {
+  --viper-skin: url("/assets/frames/golden-viper.webp");
+  inset: -6.5%;
+  background: var(--viper-skin) center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #130700bb);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-card-theme="serpent_noir"] .unq-ref-card-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 60%;
+    background: linear-gradient(90deg, transparent, #ffeabd36 40%, #fffae49c 52%, #ffda8620 64%, transparent);
+    mix-blend-mode: overlay;
+    animation: serpent-light 9s ease-in-out infinite;
+  }
+
+  .unq-ref-avatar-frame--golden-viper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 43%, #fff8d1de 50%, transparent 57%) 100% 0 / 300% 100%;
+    mask: var(--viper-skin) center / contain no-repeat;
+    animation: viper-gleam 9s ease-in-out infinite;
+  }
+}
+
+@keyframes serpent-light {
+  0%, 10% { transform: translateX(-150%) skewX(-24deg); opacity: 0; }
+  25%, 55% { opacity: .86; }
+  70%, 100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+
+@keyframes viper-gleam {
+  0%, 27% { background-position: 100% 0; opacity: 0; }
+  40% { opacity: .8; }
+  53%, 100% { background-position: 0 0; opacity: 0; }
 }

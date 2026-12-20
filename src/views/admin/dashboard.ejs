@@ -1602,14 +1602,31 @@
                     <h3>Темы и рамки</h3>
                     <p>На паузе тема остаётся у тех, кто её выбрал. При удалении она исчезает из каталога и со всех визиток.</p>
                   </div>
-                  <button type="button" id="visual-style-list-refresh" class="admin-theme-ghost-btn">Обновить</button>
+                  <div class="theme-catalog-actions">
+                    <button type="button" id="visual-style-list-refresh" class="admin-theme-ghost-btn">Обновить</button>
+                    <button type="button" id="theme-selection-open" class="admin-theme-ghost-btn admin-theme-delete" aria-haspopup="dialog">Удалить несколько</button>
+                  </div>
                 </div>
                 <div id="visual-style-labels-list" class="admin-theme-list"></div>
               </section>
 
+              <dialog id="theme-selection-dialog" class="seasonal-admin-dialog" aria-labelledby="theme-selection-title">
+                <h3 id="theme-selection-title">Выберите темы для удаления</h3>
+                <input type="search" id="theme-selection-search" placeholder="Поиск по названию или коду" aria-label="Поиск тем" autocomplete="off">
+                <div id="theme-selection-list"></div>
+                <p id="theme-selection-empty" hidden>Темы не найдены.</p>
+                <p id="theme-selection-error" role="alert"></p>
+                <form method="dialog">
+                  <span id="theme-selection-count" role="status"></span>
+                  <button type="submit" class="admin-theme-ghost-btn">Отмена</button>
+                  <button type="button" id="theme-selection-next" class="admin-theme-primary-btn" disabled>Далее</button>
+                </form>
+              </dialog>
+
               <dialog id="theme-deletion-dialog" class="seasonal-admin-dialog" aria-labelledby="theme-deletion-title" aria-describedby="theme-deletion-count theme-deletion-note theme-deletion-warning">
                 <h3 id="theme-deletion-title"></h3>
                 <p id="theme-deletion-count"></p>
+                <ul id="theme-deletion-list" hidden></ul>
                 <p id="theme-deletion-note"></p>
                 <p id="theme-deletion-warning">Это действие нельзя отменить.</p>
                 <form method="dialog">

@@ -506,6 +506,17 @@
   border-radius: 9999px;
 }
 
+.profile-dashboard .profile-frame-swatch--golden-viper {
+  border: 0;
+  background: #000;
+  overflow: visible;
+}
+
+.profile-dashboard .profile-frame-swatch--golden-viper .profile-frame-swatch-deco {
+  inset: -2px;
+  background: url("/assets/frames/golden-viper.webp") center / contain no-repeat;
+}
+
 .profile-dashboard .profile-frame-swatch--dragon-orbit {
   background: radial-gradient(circle, #16120a 0%, #2a1a10 100%);
 }

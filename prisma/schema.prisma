@@ -30,6 +30,8 @@ enum CardTheme {
   maftun
   scarlet_portrait
   crimson_crown_2d
+  serpent_noir
+  carbon_graphite
   medusa_ink
   jade_cat
   polar_atlas

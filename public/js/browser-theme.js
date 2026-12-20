@@ -24,6 +24,8 @@
     scarlet_portrait: "#610717",
     winter_2027: "#9f1e27",
     crimson_crown_2d: "#231e20",
+    serpent_noir: "#000000",
+    carbon_graphite: "#101112",
     medusa_ink: "#080a06",
     jade_cat: "#052e29",
     polar_atlas: "#d3c9ab",
@@ -109,14 +111,57 @@
     return "";
   }
 
-  function resolveBrowserTheme(key, background = "") {
-    const color = opaqueColor(background) || (Object.prototype.hasOwnProperty.call(THEME_CANVAS, key) ? THEME_CANVAS[key] : "#111111");
+  function luminance(color) {
     const rgb = [1, 3, 5].map((i) => {
       const c = Number.parseInt(color.slice(i, i + 2), 16) / 255;
       return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
     });
-    const luminance = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-    return { color, scheme: luminance > 0.179 ? "light" : "dark" };
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+
+  function resolveBrowserTheme(key, background = "") {
+    const color = opaqueColor(background) || (Object.prototype.hasOwnProperty.call(THEME_CANVAS, key) ? THEME_CANVAS[key] : "#111111");
+    return { color, scheme: luminance(color) > 0.179 ? "light" : "dark" };
+  }
+
+  function mix(from, to, weight) {
+    return "#" + [1, 3, 5].map((i) => {
+      const a = Number.parseInt(from.slice(i, i + 2), 16);
+      const b = Number.parseInt(to.slice(i, i + 2), 16);
+      return Math.round(a + (b - a) * weight).toString(16).padStart(2, "0");
+    }).join("");
+  }
+
+  function readingPalette(tokens) {
+    const base = opaqueColor(tokens.readingBg || tokens.cardBg, 0.5) || "#ffffff";
+    const light = luminance(base) > 0.179;
+    const ink = light ? "#000000" : "#ffffff";
+    const paper = light ? "#ffffff" : "#000000";
+    const opacity = 0.82;
+    // Test against the most disruptive possible pixel of the illustration under the tint.
+    const backdrop = (tint) => luminance(mix(ink, tint, opacity)) + 0.05;
+    const contrast = (color, bg) => light ? bg / (luminance(color) + 0.05) : (luminance(color) + 0.05) / bg;
+    let tint = base;
+    for (let i = 1; i <= 10 && contrast(ink, backdrop(tint)) < 8; i++) {
+      tint = mix(base, paper, i / 10);
+    }
+    const bg = backdrop(tint);
+    const readable = (value, target) => {
+      const original = opaqueColor(value, 0) || ink;
+      let color = original;
+      for (let i = 1; i <= 20 && contrast(color, bg) < target; i++) {
+        color = mix(original, ink, i / 20);
+      }
+      return color;
+    };
+    return {
+      tint, opacity,
+      text: readable(tokens.nameColor, 7),
+      muted: readable(tokens.mutedColor, 4.8),
+      accent: readable(tokens.accentColor, 5.5),
+      role: readable(tokens.roleColor, 4.8),
+      icon: readable(tokens.emailColor, 4.8),
+    };
   }
 
   function mount(doc) {
@@ -145,5 +190,5 @@
     doc.defaultView.addEventListener("pageshow", sync);
   }
 
-  return { THEME_CANVAS, opaqueColor, resolveBrowserTheme, mount };
+  return { THEME_CANVAS, opaqueColor, resolveBrowserTheme, readingPalette, mount };
 });

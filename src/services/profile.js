@@ -19,6 +19,8 @@ const PROFILE_THEME_KEYS = [
   "maftun",
   "scarlet_portrait",
   "crimson_crown_2d",
+  "serpent_noir",
+  "carbon_graphite",
   "medusa_ink",
   "jade_cat",
   "polar_atlas",
@@ -88,6 +90,7 @@ const PROFILE_THEME_KEYS = [
 const PROFILE_THEMES = new Set(PROFILE_THEME_KEYS);
 const PROFILE_AVATAR_FRAME_KEYS = [
   "none",
+  "golden_viper",
   "chrome_ring",
   "neon_spray",
   "sticker_bubble",
