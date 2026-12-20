@@ -4126,17 +4126,22 @@
       cumulus: "cumulus-cover",
       pony_magic: "pony-magic-cover",
     }[theme.key];
-    const overlayBelowBadges = Boolean(coverClass) || ["serpent_noir", "vice_city"].includes(theme.key);
+    const overlayBelowBadges = ["serpent_noir", "vice_city"].includes(theme.key);
     const brandHtml = card.showBranding
       ? `<div class="unq-ref-brand">
           <h2>UNQX</h2>
           <p>POWERED BY SCXR</p>
         </div>`
       : "";
-    // A portrait is a separate row below the controls and optional wordmark.
-    const coverHtml = coverClass
-      ? `${brandHtml}<div class="unq-portrait-cover ${coverClass}">${cardOverlay}</div>`
-      : (overlayBelowBadges ? cardOverlay : "") + brandHtml;
+    const badgesHtml = shellMetaHtml + officialUnqHtml + staffBadgeHtml + limitedCardBadgeHtml;
+    const headerHtml = coverClass
+      ? `<div class="unq-portrait-header">
+          <div class="unq-portrait-cover ${coverClass}" aria-hidden="true">
+            <div class="unq-portrait-print">${cardOverlay}</div>
+          </div>
+          ${badgesHtml}${brandHtml}
+        </div>`
+      : (overlayBelowBadges ? badgesHtml + cardOverlay : cardOverlay + badgesHtml) + brandHtml;
     const visiblePetCount = getVisibleCardPets(card).length;
     const selectedProfilePets = Array.isArray(card.selectedPets) && card.selectedPets.length
       ? card.selectedPets
@@ -4313,12 +4318,7 @@
           </div>
         </div>
         <div class="public-card-shell unq-ref-shell${reading ? " has-reading-palette" : ""}">
-          ${overlayBelowBadges ? "" : cardOverlay}
-          ${shellMetaHtml}
-          ${officialUnqHtml}
-          ${staffBadgeHtml}
-          ${limitedCardBadgeHtml}
-          ${coverHtml}
+          ${headerHtml}
           <div class="unq-ref-details">
             <div class="unq-ref-profile${card.emojiBackgroundPack !== "none" ? " has-emoji-pack" : ""}${visiblePetCount ? ` has-pets has-pets-${visiblePetCount}` : ""}">
               ${theme.key === "jade_cat" ? renderJadeCat() : ""}

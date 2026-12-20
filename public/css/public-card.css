@@ -3526,12 +3526,14 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-ref-shell {
+  --shell-top: 26px;
+  --shell-side: 24px;
   position: relative;
   border: var(--theme-card-border, 1px solid #d8d8d8) !important;
   border-radius: var(--theme-card-radius, 20px);
   background: var(--theme-card-bg, #fff) !important;
   box-shadow: var(--theme-card-shadow, none);
-  padding: 26px 24px 24px;
+  padding: var(--shell-top) var(--shell-side) 24px;
   overflow: hidden;
 }
 
@@ -6430,8 +6432,10 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   }
 
   .unq-ref-shell {
+    --shell-top: 22px;
+    --shell-side: 16px;
     border-radius: 18px;
-    padding: 22px 16px 18px;
+    padding-bottom: 18px;
   }
 
   .unq-ref-brand h2 {
@@ -14214,20 +14218,39 @@ body[data-card-theme="vice_city"] .private-card-shell {
   54% { opacity: .92; }
 }
 
-/* Portrait cards reserve separate rows for controls, branding and artwork. */
-.unq-ref-brand:has(+ .unq-portrait-cover) {
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto 14px;
+/* Only the controls and wordmark set the height. The print extends behind the avatar. */
+.unq-portrait-header {
+  display: flow-root;
 }
 
-.unq-ref-shell:has(> .unq-portrait-cover) > .unq-ref-shell-meta {
+.unq-portrait-header > :last-child {
+  margin-bottom: 0;
+}
+
+.unq-portrait-header .unq-ref-brand {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.unq-portrait-header .unq-ref-brand::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -24px -48px;
+  background: radial-gradient(ellipse closest-side, var(--brand-halo, transparent) 52%, transparent);
+  pointer-events: none;
+}
+
+.unq-portrait-header .unq-ref-shell-meta {
   flex-wrap: wrap;
   gap: 8px;
 }
 
 @media (max-width: 380px) {
-  .unq-ref-shell:has(> .unq-portrait-cover) .unq-ref-shell-meta :is(.unq-ref-top-badge, .unq-ref-follow-toggle) {
+  .unq-portrait-header .unq-ref-shell-meta :is(.unq-ref-top-badge, .unq-ref-follow-toggle) {
     padding-inline: 8px;
     font-size: 11px;
     letter-spacing: normal;
@@ -14235,24 +14258,32 @@ body[data-card-theme="vice_city"] .private-card-shell {
 }
 
 .unq-portrait-cover {
-  --cover-gutter: 24px;
-  --cover-top: 26px;
-  position: relative;
-  aspect-ratio: 3 / 2;
-  margin: 0 calc(-1 * var(--cover-gutter)) -46px;
-  isolation: isolate;
+  position: absolute;
+  inset: calc(-1 * var(--shell-top)) calc(-1 * var(--shell-side)) -86px;
+  z-index: -1;
   pointer-events: none;
 }
 
-@media (max-width: 640px) {
-  .unq-portrait-cover {
-    --cover-gutter: 16px;
-    --cover-top: 22px;
-  }
+/* Crop the print and its highlights together so they stay registered at any height. */
+.street-lens-cover,
+.pony-magic-cover {
+  container-type: size;
+  overflow: hidden;
 }
 
-.unq-portrait-cover:first-child {
-  margin-top: calc(-1 * var(--cover-top));
+.street-lens-cover .unq-portrait-print,
+.pony-magic-cover .unq-portrait-print {
+  position: absolute;
+  width: var(--print-width, 100%);
+  width: max(var(--print-width, 100%), 150cqh);
+  aspect-ratio: 3 / 2;
+  left: calc(var(--print-width, 100%) / 2);
+  top: var(--print-focus, 0%);
+  transform: translate(-50%, calc(-1 * var(--print-focus, 0%)));
+}
+
+.unq-portrait-header:not(:has(.unq-ref-brand)) {
+  --print-focus: 50%;
 }
 
 /* Street Lens — Отражение */
@@ -14290,8 +14321,21 @@ body[data-card-theme="street_lens"] #public-card-layout {
 }
 
 .street-lens-cover {
-  background: var(--lens-art) center / cover no-repeat;
+  /* Keep the reflection to the right of the centered wordmark. */
+  --print-width: 116%;
   clip-path: polygon(0 0, 100% 0, 100% 89%, 0 100%);
+}
+
+.street-lens-cover .unq-portrait-print {
+  background: var(--lens-art) center / cover no-repeat;
+}
+
+:where([data-card-theme="street_lens"]) .unq-portrait-header {
+  --print-focus: 25%;
+}
+
+[data-card-theme="street_lens"] .unq-ref-brand {
+  --brand-halo: #080d0cdb;
 }
 
 [data-card-theme="street_lens"] .unq-ref-shell-meta .unq-ref-follow-toggle {
@@ -14311,7 +14355,7 @@ body[data-card-theme="street_lens"] #public-card-layout {
 
 [data-card-theme="street_lens"] .unq-ref-brand h2 {
   color: #fff2c8;
-  font-size: clamp(28px, 8vw, 36px);
+  font-size: clamp(30px, 9vw, 40px);
   font-weight: 1000;
   font-style: italic;
   letter-spacing: -.055em;
@@ -14319,11 +14363,12 @@ body[data-card-theme="street_lens"] #public-card-layout {
 }
 
 [data-card-theme="street_lens"] .unq-ref-brand p {
-  margin-top: 4px;
+  margin-top: 6px;
   color: #ffb745;
-  font-size: clamp(9px, 2.4vw, 10px);
+  font-size: clamp(9px, 2.55vw, 11px);
   font-weight: 800;
   letter-spacing: .09em;
+  text-shadow: 0 1px 2px #080d0c, 0 0 4px #080d0c;
 }
 
 [data-card-theme="street_lens"] .unq-ref-avatar-wrap {
@@ -14400,7 +14445,7 @@ body[data-card-theme="street_lens"] .private-card-shell {
     animation: street-lens-sweep 8s ease-in-out infinite;
   }
 
-  .street-lens-cover::before {
+  .street-lens-cover .unq-portrait-print::before {
     content: "";
     position: absolute;
     left: 70.5%;
@@ -14469,8 +14514,12 @@ body[data-card-theme="intaglio"] #public-card-layout {
 }
 
 .intaglio-cover {
-  margin-bottom: -58px;
-  background: var(--intaglio-art) center / cover no-repeat;
+  bottom: -54px;
+  background: var(--intaglio-art) center top / cover no-repeat;
+}
+
+[data-card-theme="intaglio"] .unq-ref-brand {
+  --brand-halo: #faf8f1f2;
 }
 
 [data-card-theme="intaglio"] .unq-ref-shell-meta .unq-ref-follow-toggle {
@@ -14606,7 +14655,6 @@ body[data-card-theme="cumulus"] #public-card-layout {
 
 .cumulus-cover {
   overflow: hidden;
-  margin-bottom: -69px;
   background: #205478;
   border: 6px solid var(--cumulus-paper);
   border-radius: 21px 21px 12px 12px;
@@ -14638,8 +14686,12 @@ body[data-card-theme="cumulus"] #public-card-layout {
   to { transform: translateX(1%); }
 }
 
+[data-card-theme="cumulus"] .unq-ref-brand {
+  --brand-halo: #153b53cc;
+}
+
 [data-card-theme="cumulus"] .unq-ref-brand h2 {
-  color: var(--cumulus-ink);
+  color: var(--cumulus-paper);
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
   font-size: clamp(34px, 10.5vw, 48px);
@@ -14647,7 +14699,7 @@ body[data-card-theme="cumulus"] #public-card-layout {
 }
 
 [data-card-theme="cumulus"] .unq-ref-brand p {
-  color: var(--cumulus-ink);
+  color: var(--cumulus-paper);
   margin-top: 5px;
   font-size: clamp(8px, 2.25vw, 10px);
   font-weight: 700;
@@ -14732,12 +14784,15 @@ body[data-card-theme="pony_magic"] #public-card-layout {
 }
 
 .pony-magic-cover {
-  background: var(--pony-art) center / cover no-repeat #ffdfed;
   box-shadow: 0 2px 0 var(--pony-ink);
 }
 
+.pony-magic-cover .unq-portrait-print {
+  background: var(--pony-art) center / cover no-repeat #ffdfed;
+}
+
 [data-card-theme="pony_magic"] .unq-ref-brand h2 {
-  font-size: clamp(27px, 8vw, 36px);
+  font-size: clamp(30px, 9vw, 40px);
   font-weight: 1000;
   font-style: italic;
   letter-spacing: -.06em;

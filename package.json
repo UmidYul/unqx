@@ -21,7 +21,8 @@
     "test:visual": "node scripts/visual-compare.mjs",
     "test:visual:seed": "npm run seed:visual && npm run test:visual",
     "cron:alerts": "node scripts/check-payment-alerts.js",
-    "postinstall": "npm run prisma:generate && npm run build:vendor && npm run build:css",
+    "build:app": "npm run prisma:generate && npm run build:vendor && npm run build:css",
+    "postinstall": "node -e \"const dir = process.cwd(); if (dir.includes('/nodevenv/') && dir.endsWith('/lib') && !require('node:fs').existsSync('scripts')) console.log('[nodevenv] Run node scripts/prisma-generate.cjs from the app directory.'); else require('node:child_process').execSync('npm run build:app', {stdio:'inherit'})\"",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "themes:prune": "node scripts/prune-deleted-themes.cjs"

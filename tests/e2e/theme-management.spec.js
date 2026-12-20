@@ -134,7 +134,7 @@ for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop
       if (rank) await expect(badge).toHaveText("Топ #1 этой недели");
       else await expect(badge).toHaveCount(0);
       await expect(page.locator(".unq-ref-brand p")).toHaveText("POWERED BY SCXR");
-      for (const width of [320, 1366]) {
+      for (const width of [320, 393, 1366]) {
         await page.setViewportSize({ width, height: 900 });
         const shell = await page.locator(".unq-ref-shell").boundingBox();
         const follow = await page.locator(".unq-ref-follow-toggle--hero").boundingBox();
@@ -148,14 +148,75 @@ for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop
         expect(Math.abs(brand.x + brand.width / 2 - shell.x - shell.width / 2)).toBeLessThan(1);
         if (portraitThemes.includes(theme)) {
           const cover = await page.locator(".unq-portrait-cover").boundingBox();
-          expect(brand.y + brand.height).toBeLessThan(cover.y);
+          const avatar = await page.locator(".unq-ref-avatar-wrap").boundingBox();
+          expect(Math.abs(cover.y - shell.y)).toBeLessThanOrEqual(2);
+          expect(cover.y).toBeLessThan(follow.y);
+          expect(avatar.y - brand.y - brand.height).toBeGreaterThan(0);
+          expect(avatar.y - brand.y - brand.height).toBeLessThanOrEqual(24);
+          expect(cover.y + cover.height).toBeGreaterThan(avatar.y);
+          expect(cover.y + cover.height).toBeLessThan(avatar.y + avatar.height);
+          await expect(page.locator(".unq-portrait-cover")).toHaveCSS("pointer-events", "none");
+          await page.locator(".unq-ref-follow-toggle--hero").click({ trial: true });
         }
       }
     }
   });
 }
 
-test("Street Lens keeps artwork, branding and avatar separate from posts", async ({ page }) => {
+test("portrait themes keep the avatar and posts as high as Serpent Noir on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let reference;
+  for (const theme of ["serpent_noir", ...portraitThemes]) {
+    const card = {
+      slug: "ABC123", name: "Амина", tariff: "premium", avatarFrame: "golden_viper", theme,
+      selectedTrack: { title: "Трек", audioUrl: "/track.mp3" },
+    };
+    await render(page, "public/card", "/ABC123", {
+      card, followSummary: { viewer: { canFollow: true } },
+      wall: { enabled: true, items: [{ id: "post", content: "Как вам профиль?" }] },
+    }, route => route.fulfill({ json: {} }));
+    await page.goto(origin + "/ABC123");
+    await page.getByRole("tab", { name: "Посты" }).click();
+    await page.evaluate(() => document.fonts.ready);
+    const shell = await page.locator(".unq-ref-shell").boundingBox();
+    const avatar = await page.locator(".unq-ref-avatar-wrap").boundingBox();
+    const post = await page.getByText("Как вам профиль?").boundingBox();
+    const music = await page.locator("[data-profile-music-player]").boundingBox();
+    const follow = await page.locator(".unq-ref-follow-toggle--hero").boundingBox();
+    expect(music.y + music.height).toBeLessThanOrEqual(follow.y);
+    reference ??= { avatar: avatar.y - shell.y, post: post.y - shell.y };
+    expect(Math.abs(avatar.y - shell.y - reference.avatar), theme).toBeLessThan(12);
+    expect(Math.abs(post.y - shell.y - reference.post), theme).toBeLessThan(12);
+  }
+});
+
+test("portrait headers reserve no rows when branding and controls are hidden", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const theme of portraitThemes) {
+    await render(page, "public/card", "/ABC123", {
+      card: { slug: "ABC123", name: "Амина", theme, tariff: "premium", showBranding: false },
+    }, route => route.fulfill({ json: {} }));
+    await page.goto(origin + "/ABC123");
+    await expect(page.locator(".unq-ref-brand, .unq-ref-shell-meta")).toHaveCount(0);
+    const cover = await page.locator(".unq-portrait-cover").boundingBox();
+    const avatar = await page.locator(".unq-ref-avatar-wrap").boundingBox();
+    expect(avatar.y - cover.y).toBeLessThan(50);
+    expect(avatar.y).toBeLessThan(cover.y + cover.height);
+  }
+});
+
+// The page entrance scales the whole card. Measure the theme animations on their own.
+async function enablePortraitMotion(page) {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator("#card-view-root").evaluate(el => {
+    for (const animation of el.getAnimations()) {
+      if (animation.animationName === "card-enter") animation.finish();
+    }
+  });
+}
+
+test("Street Lens keeps the reflection aligned behind the compact header", async ({ page }) => {
   const card = { slug: "ABC123", name: "Тимур", theme: "street_lens", tariff: "premium", avatarFrame: "golden_viper" };
   await render(page, "public/card", "/ABC123", {
     card, wall: { enabled: true, items: [{ id: "post", content: "Новый постер" }] },
@@ -163,20 +224,21 @@ test("Street Lens keeps artwork, branding and avatar separate from posts", async
   await page.goto(origin + "/ABC123");
   const cover = page.locator(".street-lens-cover");
   const lens = cover.locator(".unq-ref-card-overlay");
-  await expect(page.locator(".unq-ref-shell > .unq-ref-brand")).toContainText("POWERED BY SCXR");
+  await expect(page.locator(".unq-portrait-header .unq-ref-brand")).toContainText("POWERED BY SCXR");
   await expect(page.locator('[data-avatar-frame="golden_viper"]')).toBeVisible();
   const sweep = () => lens.evaluate(el => getComputedStyle(el, "::before").animationName);
   for (const width of [320, 1366]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await enablePortraitMotion(page);
     await expect.poll(sweep).toBe("street-lens-sweep");
-    const art = await cover.boundingBox();
-    const avatar = await page.locator(".unq-ref-avatar-wrap").boundingBox();
+    const print = cover.locator(".unq-portrait-print");
+    const [art, highlight] = await print.evaluate(el => [el, el.querySelector(".unq-ref-card-overlay")]
+      .map(node => node.getBoundingClientRect().toJSON()));
     expect(art.width / art.height).toBeCloseTo(1.5, 2);
-    expect(avatar.y).toBeGreaterThan(art.y + art.height * 0.81);
+    expect(highlight).toEqual(art);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(sweep).toBe("none");
-    await expect(cover).toHaveCSS("background-image", /street-lens\/cover\.webp/);
+    await expect(print).toHaveCSS("background-image", /street-lens\/cover\.webp/);
   }
   await page.getByRole("tab", { name: "Посты" }).click();
   await expect(page.getByText("Новый постер")).toBeVisible();
@@ -196,7 +258,7 @@ test("Intaglio moves the ribbons independently of the portrait and profile", asy
     .map(pseudo => getComputedStyle(el, pseudo).animationName));
   for (const width of [320, 1366]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await enablePortraitMotion(page);
     await expect.poll(motion).toEqual(["intaglio-wave", "intaglio-wave"]);
     const [start, later] = await ribbon.evaluate(async el => {
       await document.fonts.ready;
@@ -211,7 +273,7 @@ test("Intaglio moves the ribbons independently of the portrait and profile", asy
     expect(start.offset).not.toEqual(later.offset);
     expect(start.layout).toEqual(later.layout);
     const [art, , name, follow] = start.layout;
-    expect(follow.bottom).toBeLessThan(art.y);
+    expect(follow.top).toBeGreaterThan(art.y);
     const band = await ribbon.boundingBox();
     expect(band.y + band.height).toBeLessThan(name.y);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -235,7 +297,7 @@ test("Cumulus drifts behind the meadow without moving the profile or covering po
   const motion = () => sky.evaluate(el => getComputedStyle(el, "::before").animationName);
   for (const width of [320, 1366]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await enablePortraitMotion(page);
     await expect.poll(motion).toBe("cumulus-drift");
     const [start, end] = await sky.evaluate(async el => {
       await document.fonts.ready;
@@ -244,7 +306,7 @@ test("Cumulus drifts behind the meadow without moving the profile or covering po
         drift.currentTime = time;
         const layout = [".unq-ref-brand", ".unq-ref-follow-toggle", ".unq-ref-avatar-wrap", ".unq-ref-name"]
           .map(s => document.querySelector(s).getBoundingClientRect().toJSON());
-        const hill = getComputedStyle(el.parentElement, "::after");
+        const hill = getComputedStyle(el.closest(".cumulus-cover"), "::after");
         return { layout, hill: hill.transform, sky: getComputedStyle(el, "::before").transform };
       });
     });
@@ -277,7 +339,7 @@ test("Pony Magic keeps the group portrait clear and animates only the stars", as
     .map(a => a.animationName).filter(n => n?.startsWith("pony-magic-")).sort());
   for (const width of [320, 390, 1366]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await enablePortraitMotion(page);
     await expect.poll(effects).toEqual([
       "pony-magic-float", "pony-magic-float", "pony-magic-glint", "pony-magic-glint",
     ]);
@@ -294,11 +356,11 @@ test("Pony Magic keeps the group portrait clear and animates only the stars", as
     expect(middle.glint).not.toBe(start.glint);
     expect(middle.layout).toEqual(start.layout);
     const [art, follow, avatar] = start.layout;
-    expect(follow.bottom).toBeLessThan(art.y);
-    expect(avatar.top).toBeGreaterThan(art.y + art.height * 0.85);
+    expect(follow.top).toBeGreaterThan(art.y);
+    expect(avatar.top).toBeLessThan(art.bottom);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(effects).toEqual([]);
-    await expect(cover).toHaveCSS("background-image", /pony-magic\/cover\.webp/);
+    await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", /pony-magic\/cover\.webp/);
   }
   await page.getByRole("tab", { name: "Посты" }).click();
   await expect(page.getByText("Новые открытки")).toBeVisible();

@@ -19,6 +19,14 @@ npm run dev
 
 `npm install` runs `postinstall` and generates Prisma Client automatically.
 
+On a host that installs dependencies under `nodevenv/<app>/<version>/lib`, npm can run the hook there with only a copy of `package.json`. The hook skips the app build in this directory. With the virtual environment activated, run these commands from the application directory containing `scripts/` and `prisma/`.
+
+```bash
+npm install && node scripts/prisma-generate.cjs && node scripts/migrate.js
+```
+
+Restart the application after `[migrate] done`. The vendor files and generated CSS are checked in. Run `npm run build:app` with development dependencies installed to regenerate them after frontend changes.
+
 Production:
 
 ```bash
