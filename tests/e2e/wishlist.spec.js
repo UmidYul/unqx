@@ -30,7 +30,7 @@ async function renderPage(page, view, pathname, extra, routeApi) {
 test("shows compact themed wishes and switches public tabs without remounting the card", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 768 });
   await renderPage(page, "card", "/ABC123", {
-    card: { slug: "ABC123", name: "UNQX", buttons: [], theme: "crimson_crown_2d", tariff: "premium" },
+    card: { slug: "ABC123", name: "UNQX", buttons: [], theme: "scarlet_portrait", tariff: "premium" },
     wishlist: wishes,
   }, (route, url) => route.fulfill({ json: url.pathname.endsWith("/first/like")
     ? { item: { ...wishes[0], viewerHasLiked: true, likesCount: 13 } }

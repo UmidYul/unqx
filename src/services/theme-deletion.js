@@ -61,6 +61,7 @@ async function deleteTarget(tx, id, confirmation, deleted) {
   }
   let count = 0;
   if (seasonal) {
+    await tx.$executeRaw`INSERT INTO unqx_deleted_themes (theme_key) VALUES (${key}) ON CONFLICT DO NOTHING`;
     count = await tx.$executeRaw`DELETE FROM profile_seasonal_themes WHERE theme_key = ${key}`;
     await tx.$executeRaw`DELETE FROM seasonal_themes WHERE theme_key = ${key}`;
   } else if (!shadow) {

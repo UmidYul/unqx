@@ -29,6 +29,20 @@ npm run start
 
 Default URL: `http://127.0.0.1:3100`
 
+## Removing retired card themes
+
+Express reads `unqx_deleted_themes` at startup and rebuilds its in-memory assets after an admin deletion. Serve theme CSS, JS and images through Express for this filtering to work. Pausing a theme leaves its assets intact. If you run several instances, restart the others after a deletion to refresh their bundles.
+
+To remove the same built-ins from a source checkout, connect it to the database containing the deletions. The command reads only the retired keys. It leaves historical migrations, database enum values, Git history and backups intact.
+
+```bash
+npm run themes:prune -- --list
+npm run themes:prune
+npm run themes:prune -- --apply
+```
+
+Only the last command writes files. Review the changes and update any tests specific to retired themes before publishing. Keep the retired keys in the database so old clients cannot select them again.
+
 ## P2P number market
 
 Checkout opens `@unqx_uz` by default. Set `P2P_TELEGRAM_USERNAME` to change the official buyer support

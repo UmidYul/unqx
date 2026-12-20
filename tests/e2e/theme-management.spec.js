@@ -120,7 +120,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
 });
 
 const portraitThemes = ["pony_magic", "cumulus", "intaglio", "street_lens"];
-for (const theme of [...portraitThemes, "vice_city", "casino_royale", "looney_tunes"]) {
+for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const followSummary = { viewer: { canFollow: true } };

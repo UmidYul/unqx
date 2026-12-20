@@ -12,6 +12,7 @@ require("./scripts/ensure-prisma-client.cjs").ensurePrismaClient(__dirname);
 const { createApp } = require("./src/app");
 const { env } = require("./src/config/env");
 const { prisma } = require("./src/db/prisma");
+const { listDeletedThemeKeys } = require("./src/services/theme-configs");
 const { stopPendingExpiryJob } = require("./src/services/pending-expiry");
 
 const app = createApp();
@@ -19,8 +20,9 @@ const app = createApp();
 async function bootstrap() {
   try {
     await prisma.$connect();
+    await app.locals.themeAssets.retire(await listDeletedThemeKeys());
   } catch (error) {
-    console.error("[express-app] prisma connection failed during startup", error);
+    console.error("[express-app] startup failed", error);
     process.exit(1);
   }
 

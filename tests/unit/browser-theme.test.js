@@ -11,12 +11,12 @@ describe("browser canvas colors", () => {
     }
   });
 
-  test.each(["midnight_obsidian", "golden_noir", "jade_luxe", "forged_carbon", "galaxy"])("keeps %s dark regardless of OS appearance", (key) => {
+  test.each(["midnight_obsidian", "golden_noir", "jade_cat", "carbon_graphite", "prism_nova", "cumulus"])("keeps %s dark regardless of OS appearance", (key) => {
     expect(resolveBrowserTheme(key).scheme).toBe("dark");
     expect(resolveBrowserTheme(key).color).not.toBe("#ffffff");
   });
 
-  test.each(["arctic", "linen", "sage_luxe", "ocean_2d", "sakura_blossom"])("uses the matching light canvas for %s", (key) => {
+  test.each(["arctic", "linen", "sage_luxe", "intaglio", "sakura_blossom"])("uses the matching light canvas for %s", (key) => {
     expect(resolveBrowserTheme(key).scheme).toBe("light");
     expect(resolveBrowserTheme(key).color).toBe(THEME_CANVAS[key]);
   });

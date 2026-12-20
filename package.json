@@ -23,12 +23,14 @@
     "cron:alerts": "node scripts/check-payment-alerts.js",
     "postinstall": "npm run prisma:generate && npm run build:vendor && npm run build:css",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "themes:prune": "node scripts/prune-deleted-themes.cjs"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.17.2",
     "@prisma/adapter-pg": "^6.19.3",
     "@prisma/client": "^6.19.3",
+    "acorn": "^8.16.0",
     "bcryptjs": "^3.0.3",
     "chart.js": "^4.5.0",
     "compression": "^1.8.1",
@@ -47,6 +49,8 @@
     "multer": "^2.1.1",
     "nodemailer": "^8.0.5",
     "pg": "^8.19.0",
+    "postcss": "^8.5.8",
+    "postcss-selector-parser": "^6.1.2",
     "prisma": "^6.19.3",
     "qrcode": "^1.5.4",
     "rclone": "^1.4.0",

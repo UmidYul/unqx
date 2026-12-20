@@ -82,16 +82,16 @@ describe("slug page (:slug) templates", () => {
         slug: "ABC123",
         name: "Alex",
         tariff: "premium",
-        theme: "graffiti_neon",
+        theme: "vice_city",
         emojiBackgroundPack: "ghosts",
         avatarFrame: "orbit_dots",
         buttons: [],
       },
     });
-    expect(html).toContain('"theme":"graffiti_neon"');
+    expect(html).toContain('"theme":"vice_city"');
     expect(html).toContain('"emojiBackgroundPack":"ghosts"');
     expect(html).toContain('"avatarFrame":"orbit_dots"');
-    expect(html).toContain('data-card-theme="graffiti_neon"');
+    expect(html).toContain('data-card-theme="vice_city"');
   });
 
   test("renders slug-state with primary CTA and back navigation", async () => {
@@ -138,12 +138,12 @@ describe("slug page (:slug) templates", () => {
       slug: "ABC123",
       ownerName: "Owner",
       ownerAvatar: "https://example.com/avatar.png",
-      theme: "graffiti_neon",
+      theme: "vice_city",
       avatarFrame: "chrome_ring",
     });
-    expect(html).toContain('data-card-theme="graffiti_neon"');
+    expect(html).toContain('data-card-theme="vice_city"');
     expect(html).toContain('data-avatar-frame="chrome_ring"');
-    expect(html).toContain("--theme-accent-color:#9bff62");
+    expect(html).toContain("--theme-accent-color:#6eecff");
   });
 
   test("public page source uses login for public handle and telegramUsername for telegram fallback", () => {
@@ -180,7 +180,7 @@ describe("slug page (:slug) templates", () => {
     const source = fs.readFileSync(path.join(process.cwd(), "public", "js", "card-view.js"), "utf-8");
     expect(source.includes("Coming soon")).toBe(false);
     expect(source.includes("ABOUT INFO")).toBe(false);
-    expect(source).toContain("graffiti_neon");
+    expect(source).toContain("vice_city");
     expect(source).toContain("color_blue");
     expect(source).toContain("AVATAR_FRAME_KEYS");
     expect(source).toContain("EMOJI_BACKGROUND_PACK_KEYS");

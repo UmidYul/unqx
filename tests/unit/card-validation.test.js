@@ -40,7 +40,7 @@ describe("card validation phone", () => {
   });
 
   test("accepts newly added premium card themes", () => {
-    const parsed = CardUpsertSchema.parse(basePayload({ theme: "graffiti_neon" }));
-    expect(parsed.theme).toBe("graffiti_neon");
+    const parsed = CardUpsertSchema.parse(basePayload({ theme: "vice_city" }));
+    expect(parsed.theme).toBe("vice_city");
   });
 });

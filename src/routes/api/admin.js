@@ -2970,16 +2970,19 @@ router.patch(
 const handleThemeDeletion = asyncHandler(async (req, res) => {
   res.set("Cache-Control", "no-store");
   try {
-    if (req.params.id === undefined) {
-      const items = req.method === "DELETE"
-        ? await deleteThemesPermanently(req.body?.items)
-        : await previewThemeDeletions(req.body?.ids);
-      return res.json({ ok: true, items });
+    const batch = req.params.id === undefined;
+    const deleting = req.method === "DELETE";
+    const items = batch
+      ? (deleting ? await deleteThemesPermanently(req.body?.items) : await previewThemeDeletions(req.body?.ids))
+      : [deleting ? await deleteThemePermanently(req.params.id, req.body) : await previewThemeDeletion(req.params.id)];
+    if (deleting) {
+      // The transaction has committed. A failed rebuild must not invite a second DELETE.
+      const keys = items.filter((item) => !item.shadow).map((item) => item.key);
+      await req.app.locals.themeAssets.retire(keys).catch((error) => {
+        console.error("[themes] failed to refresh assets after deletion", error);
+      });
     }
-    const item = req.method === "DELETE"
-      ? await deleteThemePermanently(req.params.id, req.body)
-      : await previewThemeDeletion(req.params.id);
-    res.json({ ok: true, item });
+    res.json(batch ? { ok: true, items } : { ok: true, item: items[0] });
   } catch (error) {
     if (error.code === "42P01" || error.meta?.code === "42P01") {
       return res.status(503).json({ error: "Для удаления тем примените миграции базы данных." });

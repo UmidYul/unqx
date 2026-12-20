@@ -50,9 +50,9 @@ describe("Winter 2027 profile theme", () => {
   });
 
   test("restores the saved Premium theme and removes winter assets once the season is cleared", async () => {
-    const html = await renderCard({ tariff: "premium", theme: "jade_luxe", seasonalTheme: null });
+    const html = await renderCard({ tariff: "premium", theme: "jade_cat", seasonalTheme: null });
 
-    expect(html).toContain('data-card-theme="jade_luxe"');
+    expect(html).toContain('data-card-theme="jade_cat"');
     expect(html).not.toContain("data-seasonal-card-snow");
     expect(html).not.toContain("/css/winter-2027.css");
     expect(html).not.toContain("/js/site-snow.js");

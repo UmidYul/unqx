@@ -13,6 +13,7 @@ const { env } = require("./config/env");
 const { errorHandler } = require("./middleware/error");
 const { getAdminSession } = require("./middleware/auth");
 const { getStaffNavigation } = require("./services/admin-navigation");
+const { createThemeAssets } = require("./services/theme-assets");
 const { getUserSession } = require("./middleware/auth");
 const { adminApiRouter } = require("./routes/api/admin");
 const { authApiRouter } = require("./routes/api/auth");
@@ -179,6 +180,8 @@ function createApp() {
   const disableHttpsEnforcement = env.DISABLE_HTTPS_ENFORCEMENT === true;
   const staticAssetVersion = String(env.ASSET_VERSION || Date.now());
   const staticAssetMaxAge = env.NODE_ENV === "development" ? 0 : "7d";
+  const themeAssets = createThemeAssets(expressPublicDir);
+  app.locals.themeAssets = themeAssets;
 
   app.set("trust proxy", env.TRUST_PROXY);
   app.set("view engine", "ejs");
@@ -192,7 +195,7 @@ function createApp() {
   app.use(compression());
   app.use((req, res, next) => {
     res.locals.cspNonce = randomBytes(16).toString("base64");
-    res.locals.assetVersion = staticAssetVersion;
+    res.locals.assetVersion = staticAssetVersion + themeAssets.version;
     next();
   });
 
@@ -301,6 +304,7 @@ function createApp() {
     }),
   );
 
+  app.use(themeAssets.serve);
   app.use(
     express.static(expressPublicDir, {
       etag: true,

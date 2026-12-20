@@ -26,7 +26,7 @@ test("omits the original purchase amount while keeping the owner's current sale 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openCard(page, (route) => route.fulfill({ json: { items: [] } }), {
     tariff: "premium",
-    theme: "crimson_crown_2d",
+    theme: "scarlet_portrait",
     slugs: ["ABC123", "DEF456"],
     slugPrice: 320540000,
     slugSaleListings: { DEF456: { salePrice: 500000 } },
@@ -43,7 +43,7 @@ test("omits the original purchase amount while keeping the owner's current sale 
   await expect(sale).toBeVisible();
 });
 
-for (const theme of ["crimson_crown_2d", "arctic", "default_dark", "looney_tunes", "codex_da_vinci"]) {
+for (const theme of ["scarlet_portrait", "arctic", "default_dark", "cherry_pop", "arcadia_painted"]) {
   test(`shows compact, borderless follow rows in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -229,7 +229,7 @@ test("offers to buy only after a confirmed free result and ignores stale search 
     if (slug === "CCC002") return route.fulfill({ json: { items: [], available: false } });
     if (slug === "DDD003") return route.fulfill({ status: 503, json: { error: "Unavailable" } });
     return route.fulfill({ json: { items: [], available: true } });
-  }, { tariff: "premium", theme: "kawaii_kitty" });
+  }, { tariff: "premium", theme: "sakura_blossom" });
   const input = page.getByRole("textbox", { name: "Поиск UNQ" });
   await expect(input).toHaveCSS("font-weight", "400");
   const results = page.locator("#card-slug-search-results");

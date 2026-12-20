@@ -24,12 +24,9 @@ enum CardTheme {
   midnight_obsidian
   golden_noir
   black_gold_leaf
-  jade_luxe
   comic_fire
-  forged_carbon
   maftun
   scarlet_portrait
-  crimson_crown_2d
   pony_magic
   cumulus
   intaglio
@@ -53,27 +50,8 @@ enum CardTheme {
   chess_fairytale
   doomsday_2026
   arcadia_painted
-  ocean_2d
-  aurora_codex
-  nebula_glass
-  galaxy
   velours
-  graffiti_neon
-  heritage_crest
-  ivory_tennis
   grand_slam_clay
-  racing_green
-  polo_navy
-  alpine_ski
-  boxing_legend
-  basketball_court
-  football_pitch
-  olympic_gold
-  anime_blush
-  cheetah_spots
-  serpent_scale
-  uzbekistan_35
-  uzbekistan_2d
   color_red
   color_orange
   color_yellow

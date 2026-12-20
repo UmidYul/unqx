@@ -106,7 +106,7 @@ describe("Card theme management", () => {
       expect(editor).not.toContain(key);
       expect(admin.themes.some((item) => item.key === key)).toBe(false);
     }
-    expect(editor).toEqual(expect.arrayContaining(["default_dark", "soviet_carpet", "custom_1"]));
+    expect(editor).toEqual(expect.arrayContaining(["default_dark", "street_swing", "custom_1"]));
     expect(admin.frames.length).toBeGreaterThan(0);
   });
 
@@ -152,6 +152,7 @@ describe("Card theme management", () => {
 
   test("removing a season leaves the owner's base card untouched", async () => {
     await deleteThemePermanently("winter_2027", { confirmKey: "winter_2027", expectedCount: 2 });
+    expect(changes.join(" ")).toContain("INSERT INTO unqx_deleted_themes");
     expect(changes.join(" ")).toContain("DELETE FROM seasonal_themes");
     expect(changes.join(" ")).toContain("DELETE FROM profile_seasonal_themes");
     expect(changes.join(" ")).not.toContain("UPDATE profile_cards");

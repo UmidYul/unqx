@@ -1,10 +1,12 @@
 const path = require("node:path");
 const fs = require("node:fs");
 const ejs = require("ejs");
+const { getProfileEditorPresets } = require("../../src/services/profile-editor-presets");
 
-async function renderProfileTemplate() {
+async function renderProfileTemplate(themePresets = getProfileEditorPresets()) {
   const file = path.join(process.cwd(), "src", "views", "public", "profile.ejs");
   return ejs.renderFile(file, {
+    themePresets,
     title: "Мой профиль | UNQX",
     telegramBotUsername: "unqx_bot",
     reactivationWindowDays: 30,
@@ -19,6 +21,14 @@ async function renderProfileTemplate() {
 }
 
 describe("profile page", () => {
+  test("a missing or partial catalog never brings back built-in themes", async () => {
+    for (const presets of [null, { signatureThemes: [] }, { colorThemes: [] }]) {
+      const html = await renderProfileTemplate(presets);
+      expect(html).not.toContain('data-theme="vice_city"');
+      expect(html).not.toContain('data-theme="color_blue"');
+    }
+  });
+
   test("renders profile page without crash", async () => {
     const html = await renderProfileTemplate();
     expect(html).toContain("<!doctype html>");
@@ -79,13 +89,13 @@ describe("profile page", () => {
     expect(html).toContain("Цветовые пресеты");
     expect(html).toContain("Фоновые эмодзи");
     expect(html).toMatch(/Рамка\s+аватара/);
-    expect(html).toContain('data-theme="graffiti_neon"');
+    expect(html).toContain('data-theme="vice_city"');
     expect(html).toContain('data-theme="color_blue"');
-    expect(html).toContain('data-theme="heritage_crest"');
-    expect(html).toContain('data-theme="football_pitch"');
-    expect(html).toContain('data-theme="anime_blush"');
-    expect(html).toContain('data-theme="cheetah_spots"');
-    expect(html).toContain('data-theme="serpent_scale"');
+    expect(html).toContain('data-theme="grand_slam_clay"');
+    expect(html).toContain('data-theme="polar_atlas"');
+    expect(html).toContain('data-theme="rose_ink"');
+    expect(html).toContain('data-theme="pearl_leopard"');
+    expect(html).toContain('data-theme="serpent_noir"');
     expect(html).toContain('data-emoji-background-pack="ghosts"');
     expect(html).toContain('data-emoji-background-pack="hearts"');
     expect(html).toContain('data-avatar-frame="chrome_ring"');
@@ -93,7 +103,7 @@ describe("profile page", () => {
     expect(html).toContain('data-avatar-frame="laurel_wreath"');
     expect(html).toContain('data-avatar-frame="medal_ribbon"');
     expect(html).not.toContain('data-avatar-frame="comic_boom"');
-    expect(html).not.toContain(">Graffiti Neon</p>");
+    expect(html).not.toContain(">Vice City</p>");
     expect(html).not.toContain("Comic Boom");
   });
 

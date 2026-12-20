@@ -67,6 +67,9 @@ async function findPublicThemeConfigByKey(themeKey) {
       FROM unqx_theme_configs
       WHERE theme_key = ${key}
         AND status IN ('active', 'public')
+        AND NOT EXISTS (
+          SELECT 1 FROM unqx_deleted_themes deleted WHERE deleted.theme_key = unqx_theme_configs.theme_key
+        )
       LIMIT 1
     `;
     return mapThemeRow(Array.isArray(rows) ? rows[0] : null);
@@ -86,6 +89,9 @@ async function updateThemeConfigTitle(id, displayName) {
         cache_version = cache_version + 1,
         updated_at = now()
     WHERE id = ${numericId}
+      AND NOT EXISTS (
+        SELECT 1 FROM unqx_deleted_themes deleted WHERE deleted.theme_key = unqx_theme_configs.theme_key
+      )
     RETURNING id, theme_key AS key, title, is_active AS "isActive"
   `;
   return rows[0] || null;
@@ -100,6 +106,9 @@ async function setThemeConfigActive(id, isActive) {
         cache_version = cache_version + 1,
         updated_at = now()
     WHERE id = ${numericId}
+      AND NOT EXISTS (
+        SELECT 1 FROM unqx_deleted_themes deleted WHERE deleted.theme_key = unqx_theme_configs.theme_key
+      )
     RETURNING id, theme_key AS key, title, is_active AS "isActive"
   `;
   return rows[0] || null;

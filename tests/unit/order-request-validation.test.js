@@ -21,7 +21,7 @@ describe("order request validation", () => {
     const result = OrderRequestSchema.safeParse({
       ...validPayload,
       tariff: "premium",
-      theme: "graffiti_neon",
+      theme: "vice_city",
       products: {
         digitalCard: true,
         bracelet: true,
