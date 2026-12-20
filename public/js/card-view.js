@@ -27,6 +27,10 @@
     "maftun",
     "scarlet_portrait",
     "crimson_crown_2d",
+    "pony_magic",
+    "cumulus",
+    "intaglio",
+    "street_lens",
     "vice_city",
     "serpent_noir",
     "carbon_graphite",
@@ -379,6 +383,158 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    pony_magic: {
+      cardBg: "#fff9f8",
+      cardBgOverlay: "none",
+      surfaceBg: "#fff0f6",
+      cardBorder: "2px solid #422641",
+      surfaceBorder: "1px solid #dcaece",
+      dividerColor: "#6e345d36",
+      nameColor: "#37203e",
+      roleColor: "#763663",
+      mutedColor: "#674961",
+      accentColor: "#77365f",
+      emailColor: "#674086",
+      buttonPrimaryBg: "#ffa7d1",
+      buttonPrimaryText: "#37203e",
+      buttonPrimaryBorder: "#422641",
+      buttonSecondaryBg: "#fff9f8",
+      buttonSecondaryText: "#37203e",
+      buttonSecondaryBorder: "#553357",
+      buttonBorderRadius: "999px",
+      badgeText: "#37203e",
+      badgeBg: "#fff0f6",
+      badgeBorder: "1px solid #cf9bc1",
+      topLineGradient: "none",
+      avatarBg: "#e5c6fc",
+      avatarText: "#442356",
+      avatarBorder: "3px solid #fff9f8",
+      cardBorderRadius: "24px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "800",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#674961",
+      scoreValueColor: "#37203e",
+      scoreBarFill: "#77365f",
+      scoreBarTrack: "#f3d9ed",
+      scorePercentileColor: "#763663",
+      cardShadow: "0 4px 0 #422641, 0 14px 40px #4f26542e",
+      buttonShineGradient: "none",
+    },
+    cumulus: {
+      cardBg: "#fbf6e9",
+      cardBgOverlay: "none",
+      surfaceBg: "#f4eedc",
+      cardBorder: "1px solid #e9e4cf",
+      surfaceBorder: "1px solid #bfcbba",
+      dividerColor: "#33566b40",
+      nameColor: "#153b53",
+      roleColor: "#44572f",
+      mutedColor: "#485c61",
+      accentColor: "#204e71",
+      emailColor: "#1c5071",
+      buttonPrimaryBg: "#40542b",
+      buttonPrimaryText: "#fbf6e9",
+      buttonPrimaryBorder: "#40542b",
+      buttonSecondaryBg: "#fbf6e9",
+      buttonSecondaryText: "#204e71",
+      buttonSecondaryBorder: "#345d71",
+      buttonBorderRadius: "999px",
+      badgeText: "#153b53",
+      badgeBg: "#f4eedc",
+      badgeBorder: "1px solid #becbb4",
+      topLineGradient: "none",
+      avatarBg: "#235779",
+      avatarText: "#fbf6e9",
+      avatarBorder: "3px solid #fbf6e9",
+      cardBorderRadius: "22px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "700",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#485c61",
+      scoreValueColor: "#153b53",
+      scoreBarFill: "#204e71",
+      scoreBarTrack: "#d7dfce",
+      scorePercentileColor: "#44572f",
+      cardShadow: "0 14px 46px #0d253b47",
+      buttonShineGradient: "none",
+    },
+    intaglio: {
+      cardBg: "#faf8f1",
+      cardBgOverlay: "none",
+      surfaceBg: "#f5f2e9",
+      cardBorder: "1px solid #24241e",
+      surfaceBorder: "1px solid #a9a495",
+      dividerColor: "#22201542",
+      nameColor: "#151513",
+      roleColor: "#35342e",
+      mutedColor: "#504e47",
+      accentColor: "#181816",
+      emailColor: "#24241e",
+      buttonPrimaryBg: "#171715",
+      buttonPrimaryText: "#faf8f1",
+      buttonPrimaryBorder: "#151513",
+      buttonSecondaryBg: "#faf8f1",
+      buttonSecondaryText: "#171715",
+      buttonSecondaryBorder: "#393832",
+      buttonBorderRadius: "10px",
+      badgeText: "#171715",
+      badgeBg: "#f5f2e9",
+      badgeBorder: "1px solid #928e81",
+      topLineGradient: "none",
+      avatarBg: "#171715",
+      avatarText: "#faf8f1",
+      avatarBorder: "3px solid #faf8f1",
+      cardBorderRadius: "16px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "700",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#504e47",
+      scoreValueColor: "#151513",
+      scoreBarFill: "#181816",
+      scoreBarTrack: "#d7d4ca",
+      scorePercentileColor: "#35342e",
+      cardShadow: "0 14px 46px #2a211226",
+      buttonShineGradient: "none",
+    },
+    street_lens: {
+      cardBg: "#080d0c",
+      cardBgOverlay: "none",
+      surfaceBg: "#111d1e",
+      cardBorder: "1px solid #cc8531",
+      surfaceBorder: "1px solid #546456",
+      dividerColor: "#ead09545",
+      nameColor: "#fff0ce",
+      roleColor: "#8cdbec",
+      mutedColor: "#d3c6ac",
+      accentColor: "#ffb249",
+      emailColor: "#92d8e4",
+      buttonPrimaryBg: "linear-gradient(105deg, #ff980e, #ffb537 62%, #ffd06b)",
+      buttonPrimaryText: "#100e08",
+      buttonPrimaryBorder: "#ffcd69",
+      buttonSecondaryBg: "#0b1c21",
+      buttonSecondaryText: "#a3e0ed",
+      buttonSecondaryBorder: "#43869d",
+      buttonBorderRadius: "12px",
+      badgeText: "#d8e77e",
+      badgeBg: "#19210e",
+      badgeBorder: "1px solid #83943c",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(155deg, #135473, #080d0c)",
+      avatarText: "#fff0ce",
+      avatarBorder: "3px solid #060b08",
+      cardBorderRadius: "20px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "800",
+      roleLetterSpacing: ".035em",
+      scoreLabelColor: "#d3c6ac",
+      scoreValueColor: "#fff0ce",
+      scoreBarFill: "#ffb249",
+      scoreBarTrack: "#34433b",
+      scorePercentileColor: "#8cdbec",
+      cardShadow: "0 14px 46px #01040294",
       buttonShineGradient: "none",
     },
     vice_city: {
@@ -6199,7 +6355,23 @@
       : "";
     const overlayHtml = normalizedCustomOverlaySvg || renderThemeOverlay(theme.key);
     const cardOverlay = `<div class="unq-ref-card-overlay">${overlayHtml}</div>`;
-    const overlayBelowBadges = theme.key === "serpent_noir" || theme.key === "vice_city";
+    const coverClass = {
+      street_lens: "street-lens-cover",
+      intaglio: "intaglio-cover",
+      cumulus: "cumulus-cover",
+      pony_magic: "pony-magic-cover",
+    }[theme.key];
+    const overlayBelowBadges = Boolean(coverClass) || ["serpent_noir", "vice_city"].includes(theme.key);
+    const brandHtml = card.showBranding
+      ? `<div class="unq-ref-brand">
+          <h2>UNQX</h2>
+          <p>POWERED BY SCXR</p>
+        </div>`
+      : "";
+    // A portrait is a separate row below the controls and optional wordmark.
+    const coverHtml = coverClass
+      ? `${brandHtml}<div class="unq-portrait-cover ${coverClass}">${cardOverlay}</div>`
+      : (overlayBelowBadges ? cardOverlay : "") + brandHtml;
     const visiblePetCount = getVisibleCardPets(card).length;
     const selectedProfilePets = Array.isArray(card.selectedPets) && card.selectedPets.length
       ? card.selectedPets
@@ -6748,14 +6920,7 @@
           ${officialUnqHtml}
           ${staffBadgeHtml}
           ${limitedCardBadgeHtml}
-          ${overlayBelowBadges ? cardOverlay : ""}
-          ${card.showBranding
-        ? `<div class="unq-ref-brand">
-            <h2>UNQX</h2>
-            <p>POWERED BY SCXR</p>
-          </div>`
-        : ""
-      }
+          ${coverHtml}
           <div class="unq-ref-details">
             <div class="unq-ref-profile${card.emojiBackgroundPack !== "none" ? " has-emoji-pack" : ""}${visiblePetCount ? ` has-pets has-pets-${visiblePetCount}` : ""}">
               ${theme.key === "jade_cat" ? renderJadeCat() : ""}

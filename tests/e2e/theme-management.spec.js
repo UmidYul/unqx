@@ -119,6 +119,191 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
+const portraitThemes = ["pony_magic", "cumulus", "intaglio", "street_lens"];
+for (const theme of [...portraitThemes, "vice_city", "casino_royale", "looney_tunes"]) {
+  test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const followSummary = { viewer: { canFollow: true } };
+    for (const rank of [1, null]) {
+      const card = { slug: rank ? "ABC123" : "ABC124", name: "Амина", tariff: "premium", theme };
+      await render(page, "public/card", "/" + card.slug, {
+        card, followSummary, topBadge: rank ? { rank } : null,
+      }, route => route.fulfill({ json: {} }));
+      await page.goto(origin + "/" + card.slug);
+      const badge = page.locator(".unq-ref-top-badge");
+      if (rank) await expect(badge).toHaveText("Топ #1 этой недели");
+      else await expect(badge).toHaveCount(0);
+      await expect(page.locator(".unq-ref-brand p")).toHaveText("POWERED BY SCXR");
+      for (const width of [320, 1366]) {
+        await page.setViewportSize({ width, height: 900 });
+        const shell = await page.locator(".unq-ref-shell").boundingBox();
+        const follow = await page.locator(".unq-ref-follow-toggle--hero").boundingBox();
+        const brand = await page.locator(".unq-ref-brand").boundingBox();
+        if (rank) {
+          const top = await badge.boundingBox();
+          expect(top.x + top.width).toBeLessThanOrEqual(follow.x);
+          expect(top.y + top.height).toBeLessThan(brand.y);
+        }
+        expect(follow.y + follow.height).toBeLessThan(brand.y);
+        expect(Math.abs(brand.x + brand.width / 2 - shell.x - shell.width / 2)).toBeLessThan(1);
+        if (portraitThemes.includes(theme)) {
+          const cover = await page.locator(".unq-portrait-cover").boundingBox();
+          expect(brand.y + brand.height).toBeLessThan(cover.y);
+        }
+      }
+    }
+  });
+}
+
+test("Street Lens keeps artwork, branding and avatar separate from posts", async ({ page }) => {
+  const card = { slug: "ABC123", name: "Тимур", theme: "street_lens", tariff: "premium", avatarFrame: "golden_viper" };
+  await render(page, "public/card", "/ABC123", {
+    card, wall: { enabled: true, items: [{ id: "post", content: "Новый постер" }] },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".street-lens-cover");
+  const lens = cover.locator(".unq-ref-card-overlay");
+  await expect(page.locator(".unq-ref-shell > .unq-ref-brand")).toContainText("POWERED BY SCXR");
+  await expect(page.locator('[data-avatar-frame="golden_viper"]')).toBeVisible();
+  const sweep = () => lens.evaluate(el => getComputedStyle(el, "::before").animationName);
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(sweep).toBe("street-lens-sweep");
+    const art = await cover.boundingBox();
+    const avatar = await page.locator(".unq-ref-avatar-wrap").boundingBox();
+    expect(art.width / art.height).toBeCloseTo(1.5, 2);
+    expect(avatar.y).toBeGreaterThan(art.y + art.height * 0.81);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(sweep).toBe("none");
+    await expect(cover).toHaveCSS("background-image", /street-lens\/cover\.webp/);
+  }
+  await page.getByRole("tab", { name: "Посты" }).click();
+  await expect(page.getByText("Новый постер")).toBeVisible();
+  await expect(cover).toBeVisible();
+});
+
+test("Intaglio moves the ribbons independently of the portrait and profile", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Тимур Саидов", tariff: "premium", theme: "intaglio" },
+    followSummary: { viewer: { canFollow: true } },
+    wall: { enabled: true, items: [{ id: "post", content: "Новая гравюра" }] },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".intaglio-cover");
+  const ribbon = cover.locator(".unq-ref-card-overlay");
+  const motion = () => ribbon.evaluate(el => ["::before", "::after"]
+    .map(pseudo => getComputedStyle(el, pseudo).animationName));
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(motion).toEqual(["intaglio-wave", "intaglio-wave"]);
+    const [start, later] = await ribbon.evaluate(async el => {
+      await document.fonts.ready;
+      const waves = el.getAnimations({ subtree: true });
+      return [0, 3000].map(time => {
+        waves.forEach(a => { a.currentTime = time; });
+        const layout = [".intaglio-cover", ".unq-ref-avatar-wrap", ".unq-ref-name", ".unq-ref-follow-toggle"]
+          .map(s => document.querySelector(s).getBoundingClientRect().toJSON());
+        return { layout, offset: getComputedStyle(el, "::before").transform };
+      });
+    });
+    expect(start.offset).not.toEqual(later.offset);
+    expect(start.layout).toEqual(later.layout);
+    const [art, , name, follow] = start.layout;
+    expect(follow.bottom).toBeLessThan(art.y);
+    const band = await ribbon.boundingBox();
+    expect(band.y + band.height).toBeLessThan(name.y);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(motion).toEqual(["none", "none"]);
+    await expect(cover).toHaveCSS("background-image", /intaglio\/cover\.webp/);
+    await expect(ribbon).toBeVisible();
+  }
+  await page.getByRole("tab", { name: "Посты" }).click();
+  await expect(page.getByText("Новая гравюра")).toBeVisible();
+});
+
+test("Cumulus drifts behind the meadow without moving the profile or covering posts", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Лейла Каримова", tariff: "premium", theme: "cumulus" },
+    followSummary: { viewer: { canFollow: true } },
+    wall: { enabled: true, items: [{ id: "post", content: "Облака над Чимганом" }] },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".cumulus-cover");
+  const sky = cover.locator(".unq-ref-card-overlay");
+  const motion = () => sky.evaluate(el => getComputedStyle(el, "::before").animationName);
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(motion).toBe("cumulus-drift");
+    const [start, end] = await sky.evaluate(async el => {
+      await document.fonts.ready;
+      const drift = document.getAnimations().find(a => a.animationName === "cumulus-drift");
+      return [0, drift.effect.getTiming().duration].map(time => {
+        drift.currentTime = time;
+        const layout = [".unq-ref-brand", ".unq-ref-follow-toggle", ".unq-ref-avatar-wrap", ".unq-ref-name"]
+          .map(s => document.querySelector(s).getBoundingClientRect().toJSON());
+        const hill = getComputedStyle(el.parentElement, "::after");
+        return { layout, hill: hill.transform, sky: getComputedStyle(el, "::before").transform };
+      });
+    });
+    expect(start.sky).not.toBe(end.sky);
+    expect(start.hill).toBe("none");
+    expect(end.hill).toBe("none");
+    expect(end.layout).toEqual(start.layout);
+    expect(start.layout[0].top).toBeGreaterThan(start.layout[1].bottom);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(motion).toBe("none");
+    await expect(sky.evaluate(el => getComputedStyle(el, "::before").backgroundImage)).resolves.toMatch(/cumulus\/sky\.webp/);
+    await expect(cover.evaluate(el => getComputedStyle(el, "::after").backgroundImage)).resolves.toMatch(/cumulus\/hill\.webp/);
+  }
+  await page.getByRole("tab", { name: "Посты" }).click();
+  const post = page.getByText("Облака над Чимганом");
+  await expect(post).toBeVisible();
+  const art = await cover.boundingBox();
+  expect((await post.boundingBox()).y).toBeGreaterThan(art.y + art.height);
+});
+
+test("Pony Magic keeps the group portrait clear and animates only the stars", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина Юсупова", tariff: "premium", theme: "pony_magic" },
+    followSummary: { viewer: { canFollow: true } },
+    wall: { enabled: true, items: [{ id: "post", content: "Новые открытки" }] },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".pony-magic-cover");
+  const effects = () => page.evaluate(() => document.getAnimations()
+    .map(a => a.animationName).filter(n => n?.startsWith("pony-magic-")).sort());
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(effects).toEqual([
+      "pony-magic-float", "pony-magic-float", "pony-magic-glint", "pony-magic-glint",
+    ]);
+    const [start, middle] = await cover.evaluate(async el => {
+      await document.fonts.ready;
+      const stars = document.getAnimations().filter(a => a.animationName?.startsWith("pony-magic-"));
+      return [0, 1500].map(time => {
+        stars.forEach(a => { a.currentTime = time; });
+        const layout = [el, ...document.querySelectorAll(".unq-ref-follow-toggle, .unq-ref-avatar-wrap, .unq-ref-name")]
+          .map(node => node.getBoundingClientRect().toJSON());
+        return { layout, glint: getComputedStyle(el.querySelector(".unq-ref-card-overlay"), "::before").opacity };
+      });
+    });
+    expect(middle.glint).not.toBe(start.glint);
+    expect(middle.layout).toEqual(start.layout);
+    const [art, follow, avatar] = start.layout;
+    expect(follow.bottom).toBeLessThan(art.y);
+    expect(avatar.top).toBeGreaterThan(art.y + art.height * 0.85);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(effects).toEqual([]);
+    await expect(cover).toHaveCSS("background-image", /pony-magic\/cover\.webp/);
+  }
+  await page.getByRole("tab", { name: "Посты" }).click();
+  await expect(page.getByText("Новые открытки")).toBeVisible();
+});
+
 test("admin keeps checked themes across filters and confirms the full selection once", async ({ page }) => {
   const items = [
     { id: "winter_2027", key: "winter_2027", title: "Зима 2027", seasonal: true, count: 5 },

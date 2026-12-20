@@ -20,6 +20,14 @@
   swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;", premiumRequired: true, },
   { id: "crimson_crown_2d", label: "Багряная корона · 2D", description: "Золотая корона и лавры на бордовом орнаменте",
   swatchStyle: "border-color:#b38446;background:#231e20 url(/assets/themes/crimson-crown.webp) center top/cover;", premiumRequired: true, },
+  { id: "pony_magic", label: "Магия дружбы", description: "Пони и Спайк на фоне пастельной радуги с мерцающими звёздами",
+    swatchStyle: "border-color:#693865;background:#ffdfed url(/assets/themes/pony-magic/swatch.webp) center 62%/cover;", premiumRequired: true },
+  { id: "cumulus", label: "Облачный луг", description: "Летнее небо, плывущие облака и зелёный склон в стиле старой открытки",
+    swatchStyle: "border-color:#cfddc2;background:#205478 url(/assets/themes/cumulus/swatch.webp) center/cover;", premiumRequired: true },
+  { id: "intaglio", label: "Гравюра", description: "Портрет Франклина, чёрная тушь и тонкий узор на бумаге",
+    swatchStyle: "border-color:#524f47;background:#faf8f1 url(/assets/themes/intaglio/swatch.webp) center/cover;", premiumRequired: true },
+  { id: "street_lens", label: "Отражение", description: "Уличная манга, чёрная оправа и блик на стекле",
+    swatchStyle: "border-color:#c68739;background:#080d0c url(/assets/themes/street-lens/swatch.webp) center/cover;", premiumRequired: true },
   { id: "vice_city", label: "Vice City", description: "Майами 80-х, розовый неон и вертолёт над ночной бухтой",
     swatchStyle: "border-color:#ff77be;background:#10091c url(/assets/themes/vice-city/swatch.webp) center/cover;", premiumRequired: true },
   { id: "serpent_noir", label: "Змеиное золото", description: "Полированное золото, чёрный фон и мягкий свет на чешуе",
@@ -344,7 +352,7 @@
           ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
         ["Аккаунт", [["settings", "Настройки", "settings"]]],
       ];
-      const featuredThemeKeys = ["vice_city", "serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
+      const featuredThemeKeys = ["pony_magic", "cumulus", "intaglio", "street_lens", "vice_city", "serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "default_dark", "crimson_crown_2d", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
       const pages = {

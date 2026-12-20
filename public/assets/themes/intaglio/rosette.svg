@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-300 -300 600 600" fill="none" stroke="#25241c" stroke-width=".8">
+  <defs>
+    <g id="petal">
+      <ellipse rx="80" ry="291"/>
+      <ellipse rx="84" ry="285"/>
+      <ellipse rx="88" ry="279"/>
+    </g>
+    <g id="fan">
+      <use href="#petal"/>
+      <use href="#petal" transform="rotate(5)"/>
+      <use href="#petal" transform="rotate(10)"/>
+      <use href="#petal" transform="rotate(15)"/>
+      <use href="#petal" transform="rotate(20)"/>
+      <use href="#petal" transform="rotate(25)"/>
+    </g>
+    <g id="rose">
+      <use href="#fan"/>
+      <use href="#fan" transform="rotate(30)"/>
+      <use href="#fan" transform="rotate(60)"/>
+      <use href="#fan" transform="rotate(90)"/>
+      <use href="#fan" transform="rotate(120)"/>
+      <use href="#fan" transform="rotate(150)"/>
+    </g>
+  </defs>
+  <use href="#rose"/>
+  <use href="#rose" transform="scale(.65) rotate(2.5)"/>
+  <circle r="270"/>
+  <circle r="266" stroke-width="2"/>
+  <circle r="210"/>
+  <circle r="206"/>
+  <circle r="112" stroke-width="3" stroke-dasharray="1 3"/>
+  <circle r="38"/>
+  <circle r="34"/>
+</svg>
