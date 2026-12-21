@@ -124,6 +124,17 @@ function normalizeTelegramBotUsername(value) {
   return withoutUrl.replace(/^@+/, "").trim();
 }
 
+const DEV_SESSION_SECRET = "change-me-dev-secret";
+// Fallback and example values are for local use only; production needs its own secret.
+const PLACEHOLDER_SESSION_SECRETS = new Set([
+  DEV_SESSION_SECRET,
+  // .env.example
+  "change-me-session-secret",
+  "change-me-nextauth-secret",
+  // README.md
+  "change-me-better",
+]);
+
 const rootDirDefault = path.resolve(__dirname, "../../..");
 const expressAppDirDefault = path.resolve(__dirname, "../..");
 
@@ -253,7 +264,13 @@ const ROOT_DIR = parsed.ROOT_DIR ? path.resolve(parsed.ROOT_DIR) : rootDirDefaul
 const EXPRESS_APP_DIR = expressAppDirDefault;
 const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 const APP_URL = (parsed.APP_URL ?? parsed.NEXT_PUBLIC_APP_URL ?? parsed.NEXTAUTH_URL ?? `http://127.0.0.1:${parsed.PORT}`).replace(/\/$/, "");
-const SESSION_SECRET = parsed.SESSION_SECRET ?? parsed.NEXTAUTH_SECRET ?? "change-me-dev-secret";
+const SESSION_SECRET = parsed.SESSION_SECRET ?? parsed.NEXTAUTH_SECRET ?? DEV_SESSION_SECRET;
+if (parsed.NODE_ENV === "production" && PLACEHOLDER_SESSION_SECRETS.has(SESSION_SECRET)) {
+  throw new Error(
+    "SESSION_SECRET is missing or is a placeholder. " +
+      "Set SESSION_SECRET to a private random value before starting with NODE_ENV=production.",
+  );
+}
 const TRUST_PROXY = parseTrustProxy(parsed.TRUST_PROXY);
 const SESSION_COOKIE_SECURE = parseSessionCookieSecure(parsed.SESSION_COOKIE_SECURE, parsed.NODE_ENV);
 const SESSION_COOKIE_DOMAIN = parseSessionCookieDomain(parsed.SESSION_COOKIE_DOMAIN, APP_URL);
