@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -461,6 +461,43 @@ test("admin keeps checked themes across filters and confirms the full selection 
   await expect(page.locator("#theme-selection-dialog")).toBeHidden();
   await expect(page.locator("[data-act=theme-delete]")).toHaveCount(0);
   expect(requests).toEqual([{ items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }]);
+});
+
+test("Mr Krabs loops the banknotes without moving the profile and keeps the illustration in reduced motion", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина", theme: "mr_krabs", tariff: "premium" },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const print = page.locator(".krabs-cover .unq-portrait-print");
+  const animations = () => print.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+  await page.addStyleTag({ content: ".krabs-cover i { animation-play-state: paused; }" });
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(animations).toEqual(expect.arrayContaining(["krabs-fall", "krabs-sway"]));
+    const [start, middle, end] = await print.evaluate(async el => {
+      await document.fonts.ready;
+      const motion = el.getAnimations({ subtree: true });
+      return [0, 2000, 8000].map(time => {
+        motion.forEach(a => { a.currentTime = time; });
+        const layout = [...document.querySelectorAll(".unq-ref-follow-toggle, .unq-ref-brand, .unq-ref-avatar-wrap, .unq-ref-name")]
+          .map(node => node.getBoundingClientRect().toJSON());
+        const notes = [...el.querySelectorAll("i")].map(note => {
+          const { translate, transform, opacity } = getComputedStyle(note);
+          return { translate, transform, opacity };
+        });
+        return { layout, notes };
+      });
+    });
+    expect(middle.layout).toEqual(start.layout);
+    expect(middle.notes).not.toEqual(start.notes);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(animations).toEqual([]);
+    await expect(print).toHaveCSS("background-image", /mr-krabs\/cover.webp/);
+    expect(await print.evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("mr-krabs/cover.webp");
+  }
 });
 
 test("Phantom Garden keeps the petals and lantern behind a stationary profile", async ({ page }) => {

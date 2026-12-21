@@ -15286,3 +15286,161 @@ body[data-card-theme="phantom_garden"] .private-card-shell {
   0%, 100% { translate: 0; }
   50% { translate: 16px; }
 }
+
+/* Мистер Крабс */
+body[data-card-theme="mr_krabs"],
+[data-card-view][data-card-theme="mr_krabs"] {
+  --krabs-art: url("/assets/themes/mr-krabs/cover.webp");
+  --theme-page-bg: #10132b;
+  --theme-screen-pattern: none;
+  --brand-halo: #17194c83;
+}
+
+body[data-card-theme="mr_krabs"] main::after {
+  z-index: -1;
+  opacity: 1;
+  background: linear-gradient(#0b123384, #0c1030a6 58%, #10132b),
+    var(--krabs-art) left top / max(100%, 164vh) auto no-repeat;
+}
+
+body[data-card-theme="mr_krabs"] #public-card-layout {
+  --public-card-nav-background: #141735;
+  --public-card-nav-text: #f8faff;
+  --public-card-nav-border: #909add;
+  --public-card-nav-hover: #272e59;
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="mr_krabs"] .unq-ref-sale-bubble,
+[data-card-theme="mr_krabs"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #141735;
+  border-color: #adf8b4;
+  color: #f8faff;
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #9af49e;
+  color: #0a2818;
+}
+
+.krabs-cover {
+  bottom: -100px;
+  container-type: size;
+  overflow: hidden;
+  background: #535f9f;
+  mask-image: linear-gradient(black 71%, transparent);
+}
+
+/* Use the upper part of the portrait for the vault wall and its middle for the character. */
+.krabs-cover .unq-portrait-print {
+  position: absolute;
+  inset: 0;
+  background: var(--krabs-art) 65% top / max(117%, 170cqh) auto no-repeat;
+}
+
+/* Anchor the eyes below all badges, even if a staff label adds another row. */
+.krabs-cover .unq-portrait-print::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100px - 47.5cqw);
+  left: -6%;
+  width: 52%;
+  aspect-ratio: 736 / 1308;
+  background: var(--krabs-art) center / cover;
+  mask-image: linear-gradient(to right, black 77%, transparent 84%),
+    linear-gradient(transparent, black 12%);
+  mask-composite: intersect;
+}
+
+.unq-portrait-header:not(:has(.unq-ref-brand)) .krabs-cover .unq-portrait-print::before {
+  left: -2%;
+  width: 40%;
+  bottom: calc(94px - 46cqw);
+}
+
+/* The bottom of the same image continues the pile behind the avatar. */
+.krabs-cover .unq-portrait-print::after {
+  content: "";
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 736 / 428;
+  bottom: 0;
+  right: -7%;
+  transform: translateY(49%) rotate(-12deg);
+  background: var(--krabs-art) center bottom / 100% auto no-repeat;
+  clip-path: polygon(0 0, 21% 0, 24% 5%, 30% 2%, 34% 6%, 36% 1%, 44% 8%, 47% 6%,
+    55% 9%, 59% 4%, 69% 6%, 69.5% 0, 83% 1.5%, 83% 7%, 87% 5%, 100% 3%, 100% 100%, 0 100%);
+}
+
+.krabs-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0f113860, transparent 36%);
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-brand h2 {
+  color: #f8faff;
+  font-weight: 1000;
+  font-style: italic;
+  font-size: clamp(29px, 9.3vw, 43px);
+  letter-spacing: -.06em;
+  text-shadow: 0 2px #1d6139, 0 3px 8px #111739;
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-brand p {
+  font-size: clamp(8px, 2.3vw, 10px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #b9ffbb;
+  text-shadow: 0 1px 4px #10132b;
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #adf8b4, 0 0 20px #0b193679;
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+}
+
+[data-card-theme="mr_krabs"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="mr_krabs"] .private-card-shell {
+  background: linear-gradient(#10132b99, #10132bfa 75%), var(--krabs-art) center / cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The curved note at (181,168) in the 736 × 1308 artwork. */
+  .krabs-cover i {
+    position: absolute;
+    left: -2%;
+    top: 0;
+    width: 8%;
+    aspect-ratio: 101 / 90;
+    background: var(--krabs-art) 28.5% 13.8% / 728.7% auto no-repeat;
+    clip-path: polygon(25% 0, 38% 16%, 55% 30%, 75% 44%, 100% 55%, 91% 100%, 66% 91%, 40% 77%, 17% 57%, 0 39%);
+    animation: krabs-fall 8s linear infinite, krabs-sway 4s ease-in-out infinite;
+  }
+
+  .krabs-cover i:nth-child(2) { left: 32%; width: 6%; animation-delay: -5.5s; }
+  .krabs-cover i:nth-child(3) { left: 67%; width: 7%; animation-delay: -2.7s; }
+  .krabs-cover i:nth-child(4) { left: 77%; width: 10%; animation-delay: -6.4s; }
+  .krabs-cover i:nth-child(5) { left: 88%; animation-delay: -4s; }
+}
+
+@keyframes krabs-fall {
+  0% { opacity: 0; translate: 0 -10cqh; }
+  16%, 74% { opacity: 1; }
+  100% { opacity: 0; translate: 0 91cqh; }
+}
+
+@keyframes krabs-sway {
+  0%, 100% { transform: translateX(-35%) rotate(-55deg) scaleY(.86); }
+  50% { transform: translateX(31%) rotate(8deg) scaleY(1); }
+}

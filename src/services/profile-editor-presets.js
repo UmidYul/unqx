@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "mr_krabs",
+    label: "Мистер Крабс",
+    description: "Мистер Крабс отдыхает на горе денег под дождём из купюр",
+    swatchStyle: "border-color:#90eb99;background:#10132b url(/assets/themes/mr-krabs/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "phantom_garden",
     label: "Призрачный сад",
     description: "Лунный кот, цветущая сакура и свет фонаря у ночного пруда",

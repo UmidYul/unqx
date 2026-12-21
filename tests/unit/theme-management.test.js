@@ -53,6 +53,7 @@ describe("Card theme management", () => {
   test.each([
     ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"], ["vice_city", "#10091c"],
     ["street_lens", "#080d0c"], ["intaglio", "#faf8f1"], ["cumulus", "#205478"],
+    ["mr_krabs", "#10132b"],
     ["phantom_garden", "#050a11"],
     ["suzuka_26", "#0e0c0d"],
     ["pony_magic", "#ffdfed"],

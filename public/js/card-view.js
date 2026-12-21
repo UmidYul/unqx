@@ -24,6 +24,7 @@
     "comic_fire",
     "maftun",
     "scarlet_portrait",
+    "mr_krabs",
     "phantom_garden",
     "suzuka_26",
     "pony_magic",
@@ -304,6 +305,44 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    mr_krabs: {
+      cardBg: "#10132b",
+      cardBgOverlay: "none",
+      surfaceBg: "#1b2041",
+      cardBorder: "1px solid #767fc4",
+      surfaceBorder: "1px solid #464f84",
+      dividerColor: "#bbc3ff45",
+      nameColor: "#f8faff",
+      roleColor: "#c2cbff",
+      mutedColor: "#c8d0ee",
+      accentColor: "#97f6a4",
+      emailColor: "#e8ffeb",
+      buttonPrimaryBg: "#9af49e",
+      buttonPrimaryText: "#0a2818",
+      buttonPrimaryBorder: "#cbffcc",
+      buttonSecondaryBg: "#21284f",
+      buttonSecondaryText: "#f8faff",
+      buttonSecondaryBorder: "#616ca4",
+      buttonBorderRadius: "10px",
+      badgeText: "#0f2e1c",
+      badgeBg: "#adf8b4",
+      badgeBorder: "1px solid #adf8b4",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(150deg, #ff6350, #bd2e29 70%)",
+      avatarText: "#f8faff",
+      avatarBorder: "3px solid #10132b",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#c8d0ee",
+      scoreValueColor: "#f8faff",
+      scoreBarFill: "#8ee997",
+      scoreBarTrack: "#303a60",
+      scorePercentileColor: "#c2cbff",
+      cardShadow: "0 16px 46px #05062085",
       buttonShineGradient: "none",
     },
     phantom_garden: {
@@ -2373,6 +2412,9 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "mr_krabs") {
+      return '<i></i>'.repeat(5);
+    }
     if (themeKey === "phantom_garden") {
       return '<i></i>'.repeat(6);
     }
@@ -4206,6 +4248,7 @@
       street_lens: "street-lens-cover",
       intaglio: "intaglio-cover",
       cumulus: "cumulus-cover",
+      mr_krabs: "krabs-cover",
       phantom_garden: "phantom-cover",
       suzuka_26: "suzuka-cover",
       pony_magic: "pony-magic-cover",
