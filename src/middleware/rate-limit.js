@@ -72,6 +72,15 @@ const authRegisterRateLimit = rateLimit({
   message: { error: "Too many requests", code: "RATE_LIMITED" },
 });
 
+// Browser navigations, so answer with a page instead of JSON. Two requests per sign-in.
+const authGoogleRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => res.redirect("/login?google_error=rate_limited"),
+});
+
 const authCheckAvailabilityRateLimit = rateLimit({
   windowMs: 60 * 1000,
   max: 60,
@@ -113,6 +122,7 @@ module.exports = {
   publicOrderRateLimit,
   publicGameSpinRateLimit,
   authLoginRateLimit,
+  authGoogleRateLimit,
   authRegisterRateLimit,
   authCheckAvailabilityRateLimit,
   authSendOtpRateLimit,

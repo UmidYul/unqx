@@ -13,6 +13,8 @@ const {
   PROFILE_EMOJI_BACKGROUNDS,
 } = require("../../services/profile");
 const { absoluteUrl } = require("../../utils/url");
+const { normalizeSafeNextPath } = require("../../utils/safe-next-path");
+const { getGoogleAuthErrorMessage } = require("../../services/google-auth");
 const { buildLeaderboard, normalizePeriod, normalizeLeaderboardType, getSlugTopBadge, getUserLeaderboardSummary } = require("../../services/leaderboard");
 const { listDonationLeaders } = require("../../services/donation-leaders");
 const { getActiveLimitedCardBadgeForUser } = require("../../services/limited-card-badges");
@@ -161,23 +163,6 @@ async function resolvePublicCustomTheme(card) {
   if (!theme || CARD_THEMES.has(theme)) return null;
   if (card?.tariff !== "premium") return null;
   return findPublicThemeConfigByKey(theme);
-}
-
-function normalizeSafeNextPath(value, fallback = "/profile") {
-  const raw = String(value || "").trim();
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) {
-    return fallback;
-  }
-
-  try {
-    const parsed = new URL(raw, "http://local.unqx");
-    if (parsed.origin !== "http://local.unqx" || !parsed.pathname.startsWith("/")) {
-      return fallback;
-    }
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-  } catch {
-    return fallback;
-  }
 }
 
 function buildPathWithoutQueryKeys(basePath, query, keysToOmit = []) {
@@ -1794,6 +1779,7 @@ router.get(
       description: "UNQX personal dashboard: card settings, UNQ, analytics, requests and profile settings.",
       image: defaultSocialImage,
       next: normalizeSafeNextPath(req.query.next, "/profile"),
+      googleError: getGoogleAuthErrorMessage(req.query.google_error),
       adminSession: getAdminSession(req),
     });
   }),

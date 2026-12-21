@@ -140,6 +140,7 @@ async function finalizeDeletedAccount(user) {
         login: null,
         pendingEmail: null,
         passwordHash: null,
+        googleId: null,
         otpCode: null,
         otpExpiresAt: null,
         otpAttempts: 0,

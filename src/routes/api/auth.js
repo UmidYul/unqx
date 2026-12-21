@@ -1444,4 +1444,10 @@ router.post(
 module.exports = {
   authApiRouter: router,
   userToClientPayload,
+  // Shared with the Google sign-in pages router.
+  USER_AUTH_SELECT,
+  generateUniqueRefCode,
+  resolveReactivationDeadline,
+  setOwnerSlugsCookie,
+  userToSessionPayload,
 };

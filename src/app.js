@@ -22,6 +22,8 @@ const { profileApiRouter } = require("./routes/api/profile");
 const { mobileApiRouter } = require("./routes/api/mobile");
 const { adminPagesRouter } = require("./routes/pages/admin");
 const { publicPagesRouter } = require("./routes/pages/public");
+const { googleAuthRouter } = require("./routes/pages/google-auth");
+const { isGoogleAuthEnabled } = require("./services/google-auth");
 const { p2pPagesRouter } = require("./routes/pages/p2p-market");
 const { isMarketReady, prepareMarket } = require("./services/p2p-market");
 const { featuresApiRouter } = require("./routes/api/features");
@@ -465,6 +467,7 @@ function createApp() {
     res.locals.noindex = req.path.startsWith("/admin") || req.path.startsWith("/manager");
     res.locals.csrfToken = csrfToken;
     res.locals.p2pMarketEnabled = isMarketReady();
+    res.locals.googleAuthEnabled = isGoogleAuthEnabled();
 
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -544,6 +547,7 @@ function createApp() {
   app.use(systemRouter);
   app.use(adminPagesRouter);
   app.use(p2pPagesRouter);
+  app.use(googleAuthRouter);
   app.use(publicPagesRouter);
 
   app.use((req, res) => {

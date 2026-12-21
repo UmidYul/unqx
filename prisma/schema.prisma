@@ -338,6 +338,7 @@ model User {
   login                  String?               @unique @db.VarChar(190)
   pendingEmail           String?               @map("pending_email") @db.VarChar(190)
   passwordHash           String?               @map("password_hash")
+  googleId               String?               @unique @map("google_id") @db.VarChar(64)
   emailVerified          Boolean               @default(false) @map("email_verified")
   otpCode                String?               @map("otp_code")
   otpExpiresAt           DateTime?             @map("otp_expires_at")

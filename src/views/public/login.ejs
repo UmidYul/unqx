@@ -77,7 +77,8 @@
         </span>
       </label>
 
-      <p id="login-error" class="mt-3 hidden text-sm text-red-700"></p>
+      <% const googleErrorText = typeof googleError === 'string' ? googleError : ''; %>
+      <p id="login-error" role="alert" class="mt-3 <%= googleErrorText ? '' : 'hidden' %> text-sm text-red-700"><%= googleErrorText %></p>
       <button type="submit"
         class="interactive-btn mt-4 min-h-11 w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Войти</button>
 
