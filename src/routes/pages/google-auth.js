@@ -128,7 +128,8 @@ async function resolveGoogleUser(profile, refCode) {
     throw new GoogleAuthError("account_exists", "email_taken_not_linkable");
   }
   return prisma.user.update({
-    where: { id: existing.id, googleId: null, emailVerified: true },
+    // Inside AND: Prisma rejects null for a unique field at the top level of a unique filter.
+    where: { id: existing.id, emailVerified: true, AND: [{ googleId: null }] },
     data: { googleId: profile.googleId },
     select: USER_AUTH_SELECT,
   });

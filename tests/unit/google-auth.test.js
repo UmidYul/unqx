@@ -12,11 +12,25 @@ process.env.GOOGLE_CLIENT_SECRET = "";
 process.env.GOOGLE_REDIRECT_URI = "";
 
 let users = [];
-const matches = (user, where) => Object.entries(where).every(([key, value]) => user[key] === value);
+const matches = (user, where) =>
+  Object.entries(where).every(([key, value]) =>
+    key === "AND" ? value.every((condition) => matches(user, condition)) : user[key] === value);
+// The @id and @unique fields of the User model in prisma/schema.prisma.
+const UNIQUE_USER_FIELDS = ["id", "telegramChatId", "email", "login", "googleId", "freeProfileCode", "refCode"];
+// Like the real client: a unique field cannot be null at the top level of a unique filter.
+function assertUniqueWhere(where) {
+  const field = UNIQUE_USER_FIELDS.find((name) => where[name] === null);
+  if (field) {
+    throw Object.assign(new Error(`Argument \`${field}\` must not be null.`), { name: "PrismaClientValidationError" });
+  }
+}
 const fakePrisma = {
   $transaction: (fn) => fn(fakePrisma),
   user: {
-    findUnique: async ({ where }) => users.find((user) => matches(user, where)) || null,
+    findUnique: async ({ where }) => {
+      assertUniqueWhere(where);
+      return users.find((user) => matches(user, where)) || null;
+    },
     findFirst: async ({ where }) => users.find((user) => matches(user, where)) || null,
     create: async ({ data }) => {
       const user = { id: `id-${users.length + 1}`, ...data };
@@ -24,6 +38,7 @@ const fakePrisma = {
       return user;
     },
     update: async ({ where, data }) => {
+      assertUniqueWhere(where);
       const user = users.find((item) => matches(item, where));
       if (!user) throw Object.assign(new Error("Record not found"), { code: "P2025" });
       return Object.assign(user, data);
