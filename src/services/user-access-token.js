@@ -24,7 +24,7 @@ function fromBase64Url(value) {
 
 function signPayload(payloadText) {
   return toBase64Url(
-    crypto.createHmac("sha256", String(env.SESSION_SECRET || "unqx-session-token")).update(payloadText).digest(),
+    crypto.createHmac("sha256", env.SESSION_SECRET).update(payloadText).digest(),
   );
 }
 

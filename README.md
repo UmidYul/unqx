@@ -174,6 +174,11 @@ TELEGRAM_CHAT_ID="-1001234567890"
 TELEGRAM_WEBHOOK_SECRET="replace_with_random_secret"
 ```
 
+With `NODE_ENV=production` the app refuses to start unless `SESSION_SECRET` (or `NEXTAUTH_SECRET`)
+is set to a private value; the placeholders from this README and `.env.example` are rejected. Keep an
+existing private value unchanged: replacing it signs users out and can make saved P2P payout cards
+unreadable.
+
 Semi-automatic payments (current mode):
 
 - `payment_provider` in `platform_settings` should be `manual_tg`.
