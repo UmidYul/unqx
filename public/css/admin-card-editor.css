@@ -1006,3 +1006,18 @@
     width: 100%;
   }
 }
+
+.admin-card-editor-page .admin-card-frame-swatch:has(.admin-card-frame-swatch-art) {
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+}
+
+.admin-card-editor-page .admin-card-frame-swatch-art {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  max-width: none;
+  height: 106%;
+  pointer-events: none;
+}

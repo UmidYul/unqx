@@ -116,3 +116,23 @@ test("local cleanup removes the preset, private tokens and owned artwork without
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("frame retirement removes artwork, styles and SVG renderers independently of the theme", async () => {
+  const assets = createThemeAssets(path.resolve("public"));
+  const app = express();
+  app.use(assets.serve, express.static("public"));
+  await assets.retire([], ["none", "spirit_cat", "dragon_orbit", "golden_viper", "chrome_ring"]);
+  await request(app).get("/assets/frames/spirit-cat.webp?v=old").expect(404);
+  await request(app).get("/assets/frames/golden-viper.webp").expect(404);
+  await request(app).get("/assets/frames/twin-koi.webp").expect(200);
+  await request(app).get("/assets/themes/phantom-garden/garden.webp").expect(200);
+  for (const file of ["/js/card-view.js", "/css/public-card.css", "/css/admin-card-editor.css", "/css/profile-dashboard.css"]) {
+    const { text } = await request(app).get(file).expect(200);
+    expect(text).not.toMatch(/spirit[-_]cat|golden[-_]viper|dragon[-_]orbit|chrome[-_]ring/);
+    if (file.includes("card-view")) {
+      expect(text).toContain("phantom_garden");
+      expect(text).toContain("twin_koi");
+      expect(() => new vm.Script(text)).not.toThrow();
+    }
+  }
+}, 15000);

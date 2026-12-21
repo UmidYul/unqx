@@ -27,6 +27,8 @@ enum CardTheme {
   comic_fire
   maftun
   scarlet_portrait
+  phantom_garden
+  suzuka_26
   pony_magic
   cumulus
   intaglio

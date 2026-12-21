@@ -3,14 +3,14 @@ const { Worker, parentPort, workerData, isMainThread } = require("node:worker_th
 
 if (!isMainThread && workerData?.compileThemeAssets) {
   const { buildThemeBundle } = require("./theme-bundle");
-  parentPort.postMessage(buildThemeBundle(workerData.publicDir, workerData.deleted));
+  parentPort.postMessage(buildThemeBundle(workerData.publicDir, workerData.deleted, workerData.deletedFrames));
 }
 
 // Run the parsers outside the request loop, once per change. The web process
 // never writes to a Git checkout, and the original assets aren't served as a fallback.
-function compile(publicDir, deleted) {
+function compile(publicDir, deleted, deletedFrames) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(__filename, { workerData: { compileThemeAssets: true, publicDir, deleted } });
+    const worker = new Worker(__filename, { workerData: { compileThemeAssets: true, publicDir, deleted, deletedFrames } });
     worker.once("message", resolve);
     worker.once("error", reject);
     worker.once("exit", (code) => { if (code) reject(new Error("Theme compiler exited with " + code)); });
@@ -18,27 +18,32 @@ function compile(publicDir, deleted) {
 }
 
 function createThemeAssets(publicDir) {
-  const { findStaticThemePreset } = require("./profile-editor-presets");
+  const { findStaticThemePreset, findStaticFramePreset } = require("./profile-editor-presets");
   const { isSeasonalTheme } = require("./seasonal-themes");
   const { createHash } = require("node:crypto");
   const deleted = new Set();
+  const deletedFrames = new Set();
+  const retiredCount = () => deleted.size + deletedFrames.size;
   let compiledCount = 0;
   let files = new Map();
   let blocked = new Set();
   let version = "";
   let pending;
 
-  async function retire(keys) {
+  async function retire(keys, frameKeys = []) {
     for (const key of keys) {
       if (key !== "default_dark" && (findStaticThemePreset(key) || isSeasonalTheme(key))) deleted.add(key);
     }
-    if (deleted.size === compiledCount) return;
+    for (const key of frameKeys) {
+      if (key !== "none" && findStaticFramePreset(key)) deletedFrames.add(key);
+    }
+    if (retiredCount() === compiledCount) return;
     if (pending) return pending;
     pending = (async () => {
       // A second deletion may commit while the worker is busy.
-      while (compiledCount < deleted.size) {
-        const count = deleted.size;
-        const bundle = await compile(publicDir, deleted);
+      while (compiledCount < retiredCount()) {
+        const count = retiredCount();
+        const bundle = await compile(publicDir, deleted, deletedFrames);
         files = new Map();
         const hash = createHash("sha256");
         for (const [file, body] of bundle.files) {

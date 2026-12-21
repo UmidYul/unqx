@@ -237,6 +237,8 @@
     golden_noir: { label: "Noir Aureate", fill: "#161b28", border: "#c9ad6a", text: "#dfc98e" },
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
+    phantom_garden: { label: "Призрачный сад", fill: "#050a11", border: "#ba92ff", text: "#fff6fe", bg: "#050a11", swatch: "#050a11 url(/assets/themes/phantom-garden/swatch.webp) 87% center/cover" },
+    suzuka_26: { label: "Сузука ’26", fill: "#0e0c0d", border: "#e23b34", text: "#fff7e8", bg: "#0e0c0d", swatch: "#0e0c0d url(/assets/themes/suzuka-26/swatch.webp) center/cover" },
     pony_magic: { label: "Магия дружбы", fill: "#fff9f8", border: "#693865", text: "#37203e", bg: "#ffdfed", swatch: "#ffdfed url(/assets/themes/pony-magic/swatch.webp) center 62%/cover" },
     cumulus: { label: "Облачный луг", fill: "#fbf6e9", border: "#cfddc2", text: "#153b53", bg: "#205478", swatch: "#205478 url(/assets/themes/cumulus/swatch.webp) center/cover" },
     intaglio: { label: "Гравюра", fill: "#faf8f1", border: "#524f47", text: "#151513", bg: "#faf8f1", swatch: "#faf8f1 url(/assets/themes/intaglio/swatch.webp) center/cover" },
@@ -4243,6 +4245,8 @@
   let deletionTarget = null;
 
   const selectionOpen = document.getElementById("theme-selection-open");
+  const frameSelectionOpen = document.getElementById("frame-selection-open");
+  const frameDeletionNote = "Выбранные рамки исчезнут из каталога и со всех визиток. Аватары и темы сохранятся.";
   const selectionDialog = document.getElementById("theme-selection-dialog");
   const selectionList = document.getElementById("theme-selection-list");
   const selectionSearch = document.getElementById("theme-selection-search");
@@ -4250,12 +4254,12 @@
   const selectionError = document.getElementById("theme-selection-error");
   const deletionList = document.getElementById("theme-deletion-list");
 
-  function selectedThemeIds() {
+  function selectedStyleIds() {
     return Array.from(selectionList.querySelectorAll("input:checked"), (input) => input.value);
   }
 
-  function updateThemeSelection() {
-    const count = selectedThemeIds().length;
+  function updateStyleSelection() {
+    const count = selectedStyleIds().length;
     document.getElementById("theme-selection-count").textContent = `Выбрано — ${count}`;
     selectionNext.disabled = count === 0;
     selectionError.textContent = "";
@@ -4266,8 +4270,19 @@
     return meta?.swatch || (meta?.bg?.includes("url(") ? meta.fill : meta?.bg || meta?.fill) || "#26314b";
   }
 
-  selectionOpen?.addEventListener("click", () => {
-    const options = [
+  selectionOpen?.addEventListener("click", () => openStyleSelection("theme"));
+  frameSelectionOpen?.addEventListener("click", () => openStyleSelection("frame"));
+
+  function openStyleSelection(kind) {
+    const frames = kind === "frame";
+    selectionDialog.dataset.kind = kind;
+    document.getElementById("theme-selection-title").textContent = frames ? "Выберите рамки для удаления" : "Выберите темы для удаления";
+    document.getElementById("theme-selection-empty").textContent = frames ? "Рамки не найдены." : "Темы не найдены.";
+    selectionSearch.setAttribute("aria-label", frames ? "Поиск рамок" : "Поиск тем");
+    const options = frames ? visualStyleState.frames.filter((frame) => frame.key !== "none").map((frame) => ({
+      id: frame.key, key: frame.key, title: frame.displayName, cover: frame.image,
+      category: frame.isActive === false ? "На паузе" : "Рамка",
+    })) : [
       ...visualStyleState.seasons.map((theme) => ({
         id: theme.key, key: theme.key, title: theme.title, category: "Сезонная", cover: theme.coverUrl,
       })),
@@ -4286,11 +4301,11 @@
     selectionSearch.value = "";
     selectionList.scrollTop = 0;
     document.getElementById("theme-selection-empty").hidden = options.length > 0;
-    updateThemeSelection();
+    updateStyleSelection();
     selectionDialog.showModal();
-  });
+  }
 
-  selectionList?.addEventListener("change", updateThemeSelection);
+  selectionList?.addEventListener("change", updateStyleSelection);
   selectionSearch?.addEventListener("input", () => {
     const query = selectionSearch.value.trim().toLowerCase();
     let matches = 0;
@@ -4303,25 +4318,27 @@
   });
 
   selectionNext?.addEventListener("click", async () => {
-    const ids = selectedThemeIds();
+    const ids = selectedStyleIds();
     if (!ids.length || selectionNext.disabled) return;
-    selectionOpen.disabled = selectionNext.disabled = selectionList.inert = true;
+    const frames = selectionDialog.dataset.kind === "frame";
+    const url = frames ? "/api/admin/frames" : "/api/admin/themes";
+    selectionOpen.disabled = frameSelectionOpen.disabled = selectionNext.disabled = selectionList.inert = true;
     selectionError.textContent = "";
     try {
-      const response = await fetch("/api/admin/themes/deletion-preview", {
+      const response = await fetch(`${url}/deletion-preview`, {
         method: "POST", headers: H({ "Content-Type": "application/json" }), body: JSON.stringify({ ids }),
       });
       if (!response.ok) throw new Error(await E(response));
       const { items } = await response.json();
       if (!selectionDialog.open) return;
-      deletionTarget = { url: "/api/admin/themes", items };
-      document.getElementById("theme-deletion-title").textContent = "Удалить выбранные темы навсегда?";
-      document.getElementById("theme-deletion-count").textContent = `Выбрано тем — ${items.length}. Справа указано количество визиток.`;
+      deletionTarget = { url, items, frames };
+      document.getElementById("theme-deletion-title").textContent = frames ? "Удалить выбранные рамки навсегда?" : "Удалить выбранные темы навсегда?";
+      document.getElementById("theme-deletion-count").textContent = `Выбрано ${frames ? "рамок" : "тем"} — ${items.length}. Справа указано количество визиток.`;
       deletionList.innerHTML = items.map((item) => `<li>
         <span>${X(item.title)}${item.seasonal ? " · сезонная" : item.customId ? " · кастомная" : ""}</span>
         <strong>${item.count.toLocaleString("ru-RU")}</strong></li>`).join("");
       deletionList.hidden = false;
-      deletionNote.textContent = [
+      deletionNote.textContent = frames ? frameDeletionNote : [
         items.some((item) => !item.seasonal && !item.shadow) && "Визитки с удалёнными темами перейдут на базовое оформление.",
         items.some((item) => item.seasonal) && "После удаления сезонных тем вернётся предыдущее доступное оформление.",
         items.some((item) => item.shadow) && "Удаление кастомной копии не затронет встроенный оригинал.",
@@ -4330,32 +4347,33 @@
       deletionDialog.showModal();
       deletionList.scrollTop = 0;
     } catch (error) {
-      selectionError.textContent = error.message || "Не удалось проверить выбранные темы.";
+      selectionError.textContent = error.message || "Не удалось проверить выбор.";
     } finally {
-      selectionOpen.disabled = selectionNext.disabled = selectionList.inert = false;
+      selectionOpen.disabled = frameSelectionOpen.disabled = selectionNext.disabled = selectionList.inert = false;
     }
   });
 
-  function deleteThemeButton(id, title) {
-    return `<button type="button" class="admin-theme-ghost-btn admin-theme-delete" data-act="theme-delete"
-      data-id="${X(id)}" aria-label="Удалить тему «${X(title)}» навсегда">Удалить навсегда</button>`;
+  function deleteStyleButton(id, title, kind = "theme") {
+    return `<button type="button" class="admin-theme-ghost-btn admin-theme-delete" data-act="${kind}-delete"
+      data-id="${X(id)}" aria-label="Удалить ${kind === "frame" ? "рамку" : "тему"} «${X(title)}» навсегда">Удалить навсегда</button>`;
   }
 
-  async function openThemeDeletion(button) {
+  async function openStyleDeletion(button) {
     if (!deletionDialog || deletionDialog.open || button.disabled) return;
-    const url = `/api/admin/themes/${encodeURIComponent(button.dataset.id)}`;
+    const frames = button.dataset.act === "frame-delete";
+    const url = `/api/admin/${frames ? "frames" : "themes"}/${encodeURIComponent(button.dataset.id)}`;
     button.disabled = true;
     try {
       const response = await fetch(`${url}/deletion`, { headers: H() });
       if (!response.ok) throw new Error(await E(response));
       const { item } = await response.json();
       if (deletionDialog.open || selectionDialog?.open || !button.isConnected) return;
-      deletionTarget = { url, item };
+      deletionTarget = { url, item, frames };
       deletionList.hidden = true;
       deletionCancel.textContent = "Отмена";
       document.getElementById("theme-deletion-title").textContent = `Удалить «${item.title}» навсегда?`;
       document.getElementById("theme-deletion-count").textContent = `Затронуто визиток — ${item.count.toLocaleString("ru-RU")}`;
-      deletionNote.textContent = item.shadow
+      deletionNote.textContent = frames ? "Рамка исчезнет из каталога и со всех визиток. Аватары и темы сохранятся." : item.shadow
         ? "Удалится только кастомная копия. Встроенная тема останется."
         : item.seasonal
           ? "Сезон исчезнет из каталога. На визитках восстановится предыдущее оформление."
@@ -4364,7 +4382,7 @@
       button.focus({ preventScroll: true });
       deletionDialog.showModal();
     } catch (error) {
-      await showAlert(error.message || "Не удалось проверить тему.");
+      await showAlert(error.message || "Не удалось проверить выбор.");
     } finally {
       button.disabled = false;
     }
@@ -4376,7 +4394,7 @@
   deletionDialog?.addEventListener("close", () => { deletionTarget = null; });
   deletionSubmit?.addEventListener("click", async () => {
     if (!deletionTarget || deletionSubmit.disabled) return;
-    const { url, item, items } = deletionTarget;
+    const { url, item, items, frames } = deletionTarget;
     const confirmation = items
       ? { items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }
       : { confirmKey: item.key, expectedCount: item.count };
@@ -4395,11 +4413,13 @@
         removed.some((entry) => entry.seasonal) && loadSeasonalThemes(),
         removed.some((entry) => !entry.seasonal) && loadVisualStyles(),
       ]);
-      const message = items ? `Удалено тем навсегда — ${items.length}.` : `Тема «${item.title}» удалена навсегда.`;
-      await showAlert(refresh.some((r) => r.status === "rejected") ? message + " Обновите список тем." : message);
+      const message = items
+        ? `Удалено ${frames ? "рамок" : "тем"} навсегда — ${items.length}.`
+        : `${frames ? "Рамка" : "Тема"} «${item.title}» удалена навсегда.`;
+      await showAlert(refresh.some((r) => r.status === "rejected") ? message + " Обновите список." : message);
     } catch (error) {
       deletionDialog.close();
-      const message = error.message || "Обновите список тем и проверьте результат.";
+      const message = error.message || "Обновите список и проверьте результат.";
       if (items) selectionError.textContent = message;
       else await showAlert(message);
     } finally {
@@ -4416,9 +4436,12 @@
     const themeId = String(item?.themeId || "");
     const targetId = kind === "theme" && themeId ? themeId : key;
     const meta = kind === "theme" && !themeId ? THEME_META[key] : null;
-    const canDelete = kind === "theme" && targetId !== "default_dark";
+    const canDelete = kind === "frame" ? key !== "none" : kind === "theme" && targetId !== "default_dark";
+    const preview = kind === "frame" && item.image
+      ? `<img loading="lazy" src="${X(item.image)}" width="48" height="48" alt="">`
+      : meta ? "" : kind === "frame" ? "FR" : "TH";
     return `<article class="admin-theme-row ${isActive ? "" : "is-paused"}">
-      <span class="admin-theme-row-swatch" aria-hidden="true" style="background:${X(themeSwatch(meta))}">${meta ? "" : kind === "frame" ? "FR" : "TH"}</span>
+      <span class="admin-theme-row-swatch" aria-hidden="true" style="background:${X(themeSwatch(meta))}">${preview}</span>
       <div class="min-w-0">
         <p class="admin-theme-row-title">${X(displayName)}</p>
         <p class="admin-theme-row-meta">${X(key)}${description ? ` · ${X(description)}` : ""}</p>
@@ -4427,7 +4450,7 @@
       <div class="admin-theme-row-actions">
         <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-edit" data-kind="${X(kind)}" data-key="${X(key)}" data-name="${X(displayName)}" data-theme-id="${X(themeId)}">Переименовать</button>
         <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-toggle-active" data-kind="${X(kind)}" data-key="${X(key)}" data-target-id="${X(targetId)}" data-active="${isActive ? "0" : "1"}">${isActive ? "На паузу" : "Включить"}</button>
-        ${canDelete ? deleteThemeButton(targetId, displayName) : ""}
+        ${canDelete ? deleteStyleButton(targetId, displayName, kind) : ""}
       </div>
     </article>`;
   }
@@ -4455,7 +4478,7 @@
         <div class="admin-theme-row-actions">
           <button type="button" class="admin-theme-ghost-btn" data-seasonal-admin-key="${X(theme.key)}"
             data-seasonal-admin-title="${X(theme.title)}" data-seasonal-admin-active="${theme.active}">${theme.active ? "Завершить сезон" : "Включить сезон"}</button>
-          ${deleteThemeButton(theme.key, theme.title)}
+          ${deleteStyleButton(theme.key, theme.title)}
         </div>
       </article>`).join("") || "<p>Сезонных тем нет.</p>";
     } catch (error) {
@@ -5950,8 +5973,8 @@
       closeAllRowMenus();
       return;
     }
-    if (a === "theme-delete") {
-      await openThemeDeletion(n);
+    if (a === "theme-delete" || a === "frame-delete") {
+      await openStyleDeletion(n);
       return;
     }
   });

@@ -14926,3 +14926,363 @@ body[data-card-theme="pony_magic"] .private-card-shell {
 [data-card-theme="pony_magic"] .private-card-avatar-fallback {
   font-size: 17px;
 }
+
+/* Сузука ’26 — печатная афиша Гран-при */
+body[data-card-theme="suzuka_26"],
+[data-card-view][data-card-theme="suzuka_26"] {
+  --suzuka-pit: url("/assets/themes/suzuka-26/pit.webp");
+  --suzuka-print: url("/assets/themes/suzuka-26/print.webp");
+  --theme-page-bg: #0e0c0d;
+  --theme-screen-pattern: none;
+  --brand-halo: #0a111d91;
+}
+
+body[data-card-theme="suzuka_26"] main::after {
+  z-index: -1;
+  opacity: 1;
+  background: linear-gradient(#13050961, #080608a3 65%, #090709d9),
+    var(--suzuka-print) center 39% / cover no-repeat;
+}
+
+body[data-card-theme="suzuka_26"] #public-card-layout {
+  --public-card-nav-background: #100d0e;
+  --public-card-nav-text: #fff7e8;
+  --public-card-nav-border: #bf5d54;
+  --public-card-nav-hover: #351317;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="suzuka_26"] .unq-ref-sale-bubble {
+  background: #100d0e;
+  border-color: #d26558;
+  color: #fff7e8;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-shell {
+  background: linear-gradient(#0e0c0d 65%, #0e0c0de6),
+    var(--suzuka-print) center bottom / 100% auto no-repeat #0e0c0d !important;
+}
+
+.suzuka-cover {
+  bottom: -96px;
+  overflow: hidden;
+  container-type: inline-size;
+  background: linear-gradient(110deg, #0d0b0d 20%, #131e2e 56%, #304f6f);
+}
+
+/* Keep the sun on the helmet at 70.7% × 30.5% of the original print.
+   Anchor to the wordmark so extra badges above it never obscure the driver. */
+.suzuka-cover .unq-portrait-print {
+  position: absolute;
+  left: 50%;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  bottom: 0;
+  bottom: min(0px, 78px - 39cqw);
+  transform: translateX(-50%);
+  background: var(--suzuka-pit) center / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 13%, black 95%, transparent);
+}
+
+.unq-portrait-header:has(.unq-ref-brand) .suzuka-cover .unq-portrait-print {
+  width: clamp(100%, 338px, 116%);
+  bottom: min(0px, 140px - 39cqw);
+}
+
+/* The collectible sits in the free space to the left of the avatar. */
+.suzuka-cover::after {
+  content: "";
+  position: absolute;
+  width: min(17%, 50px);
+  aspect-ratio: 2 / 3;
+  left: 7%;
+  bottom: 11px;
+  background: url("/assets/themes/suzuka-26/stamp.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 1px #1506047a) drop-shadow(0 6px 7px #14030069);
+  transform: rotate(-9deg);
+}
+
+.unq-portrait-header:has(.unq-ref-brand) .suzuka-cover::after {
+  width: min(21%, 86px, 50% - 88px);
+  bottom: clamp(18px, 12%, 27px);
+}
+
+.suzuka-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 4px;
+  background: repeating-linear-gradient(110deg, #f33932 0 19px, #fff6e6 19px 33px);
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  color: #fffcf4;
+  background: #c81120;
+  border-color: #ff8a76;
+  box-shadow: 0 2px 8px #1c050854;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #120e10;
+  border-color: #ffeada;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-brand h2 {
+  color: #fff8e9;
+  font-size: clamp(30px, 9.7vw, 44px);
+  letter-spacing: -.06em;
+  font-weight: 1000;
+  font-style: italic;
+  text-shadow: 0 2px 0 #bf1422, 0 3px 4px #0807099c;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-brand p {
+  font-weight: 800;
+  font-size: clamp(8px, 2.35vw, 10px);
+  letter-spacing: .115em;
+  color: #fff8ed;
+  text-shadow: 0 1px 4px #07090f, 0 0 6px #07090f;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #f4ebdc, 0 0 0 5px #be151e, 0 6px 14px #0b03068c;
+}
+
+[data-card-theme="suzuka_26"] :is(.unq-ref-avatar-fallback, .unq-ref-name) {
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -.04em;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+  font-style: italic;
+  box-shadow: inset 0 -3px #880b14;
+}
+
+[data-card-theme="suzuka_26"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="suzuka_26"] .private-card-shell {
+  background: linear-gradient(#0e0c0db0, #0e0c0df7 72%), var(--suzuka-pit) right top / cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .suzuka-cover .unq-portrait-print::before,
+  .suzuka-cover .unq-portrait-print::after {
+    content: "";
+    position: absolute;
+    left: 70.7%;
+    top: 30.5%;
+    width: 22%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, #fff9d9d4, #ffb68c47 43%, transparent);
+    animation: suzuka-sun 6.8s ease-in-out infinite;
+  }
+
+  .suzuka-cover .unq-portrait-print::after {
+    background: #fffbed;
+    clip-path: polygon(50% 0, 52% 45%, 77% 23%, 55% 48%, 100% 50%, 55% 52%,
+      77% 77%, 52% 55%, 50% 100%, 48% 55%, 23% 77%, 45% 52%, 0 50%, 45% 48%, 23% 23%, 48% 45%);
+  }
+
+  .suzuka-cover .unq-ref-card-overlay {
+    clip-path: polygon(68.6% 47.5%, 75% 44%, 83% 38.5%, 87.2% 34%, 89% 44%,
+      86.4% 55%, 81% 62%, 75.5% 64%, 72.5% 61%, 70.2% 55%);
+  }
+
+  .suzuka-cover .unq-ref-card-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 30% auto 32% 68%;
+    width: 10%;
+    background: linear-gradient(90deg, transparent, #99cfff61 38%, #fff8dfac 44%,
+      #f4e9d942 49%, transparent 52% 57%, #c9e5ff4d 58%, transparent 90%);
+    animation: suzuka-visor 6.8s ease-in-out infinite;
+  }
+}
+
+@keyframes suzuka-sun {
+  0%, 62%, 100% { transform: rotate(-18deg) scale(.4); opacity: 0; }
+  29% { transform: rotate(12deg) scale(1); opacity: .9; }
+}
+
+@keyframes suzuka-visor {
+  0%, 22% { transform: translateX(-140%) skewX(28deg); opacity: 0; }
+  36%, 48% { opacity: .63; }
+  64%, 100% { transform: translateX(250%) skewX(28deg); opacity: 0; }
+}
+
+.unq-ref-avatar-wrap .unq-ref-avatar-frame--sakura-bloom {
+  inset: -11% -14% -11% -10%;
+  background: url("/assets/frames/sakura-bloom.webp") center / contain no-repeat;
+}
+
+.unq-ref-avatar-wrap .unq-ref-avatar-frame--spirit-cat {
+  inset: -17% -13% -9% -12%;
+  background: url("/assets/frames/spirit-cat.webp") center / contain no-repeat;
+}
+
+.unq-ref-avatar-wrap .unq-ref-avatar-frame--twin-koi {
+  inset: -14% -15% -14% -14%;
+  background: url("/assets/frames/twin-koi.webp") center / contain no-repeat;
+}
+
+.unq-ref-avatar-wrap .unq-ref-avatar-frame--star-compass {
+  inset: -12% -14% -12% -11%;
+  background: url("/assets/frames/star-compass.webp") center / contain no-repeat;
+}
+
+.unq-ref-avatar-wrap .unq-ref-avatar-frame--race-bolt {
+  inset: -15% -16% -15% -14%;
+  background: url("/assets/frames/race-bolt.webp") center / contain no-repeat;
+}
+
+/* Призрачный сад */
+body[data-card-theme="phantom_garden"],
+[data-card-view][data-card-theme="phantom_garden"] {
+  --garden-print: url("/assets/themes/phantom-garden/garden.webp");
+  --theme-page-bg: #050a11;
+  --theme-screen-pattern: none;
+  --brand-halo: #040a16a6;
+}
+
+body[data-card-theme="phantom_garden"] main::after {
+  z-index: -1;
+  opacity: 1;
+  background: linear-gradient(#07051794, #050a11ba 56%, #050a11ed),
+    var(--garden-print) 12% center / max(165%, 178vh) auto no-repeat;
+}
+
+body[data-card-theme="phantom_garden"] #public-card-layout {
+  --public-card-nav-background: #090a19;
+  --public-card-nav-text: #fff6fe;
+  --public-card-nav-border: #a488d9;
+  --public-card-nav-hover: #25193b;
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="phantom_garden"] .unq-ref-sale-bubble,
+[data-card-theme="phantom_garden"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #0c0c1f;
+  border-color: #e9aff5;
+  color: #fff4ff;
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #ffc0e2;
+  color: #210e28;
+}
+
+.phantom-cover {
+  bottom: -100px;
+  overflow: hidden;
+  container-type: size;
+  background: #050a11;
+  mask-image: linear-gradient(black 72%, transparent);
+}
+
+/* The lantern, wordmark and cat occupy separate columns even on narrow cards. */
+.phantom-cover .unq-portrait-print {
+  position: absolute;
+  bottom: 0;
+  bottom: min(0px, 56cqh - 31.5cqw);
+  width: 100%;
+  height: 100%;
+  height: clamp(56.25cqw, 100%, 62cqw);
+  background: var(--garden-print) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black clamp(0px, 100cqh - 62cqw, 48px));
+}
+
+.phantom-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#06041b61, transparent 39%);
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-brand h2 {
+  color: #fff5fd;
+  font-weight: 1000;
+  font-style: italic;
+  font-size: clamp(29px, 9.3vw, 43px);
+  letter-spacing: -.06em;
+  text-shadow: 0 2px #8c4ac8, 0 0 15px #a875ff7d;
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-brand p {
+  font-size: clamp(8px, 2.3vw, 10px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #ffc8e7;
+  text-shadow: 0 1px 4px #01020c;
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #cca0ff, 0 0 20px #744dca7a;
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+}
+
+[data-card-theme="phantom_garden"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="phantom_garden"] .private-card-shell {
+  background: linear-gradient(#050a11ad, #050a11fa 72%), var(--garden-print) right top / cover;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phantom-cover .unq-portrait-print::before {
+    content: "";
+    position: absolute;
+    inset: 40% 74% 29% 9%;
+    background: radial-gradient(ellipse closest-side, #fff7bbdb, #ffb32c77 32%, transparent);
+    animation: phantom-lantern 6.8s ease-in-out infinite;
+  }
+
+  .phantom-cover i {
+    position: absolute;
+    left: 7%;
+    top: 19%;
+    width: 6px;
+    height: 4px;
+    background: linear-gradient(135deg, #ffedef, #ff79bc);
+    border-radius: 90% 10% 85% 20%;
+    animation: phantom-petal 6.8s linear infinite, phantom-drift 3.4s ease-in-out infinite;
+  }
+
+  .phantom-cover i:nth-child(2) { left: 19%; animation-delay: -3.2s; }
+  .phantom-cover i:nth-child(3) { left: 24%; animation-delay: -5.3s; }
+  .phantom-cover i:nth-child(4) { left: 63%; animation-delay: -2.1s; }
+  .phantom-cover i:nth-child(5) { left: 69%; animation-delay: -4.5s; }
+  .phantom-cover i:nth-child(6) { left: 90%; animation-delay: -1s; }
+  .phantom-cover i:nth-child(even) { width: 4px; height: 3px; }
+}
+
+@keyframes phantom-lantern {
+  0%, 100% { opacity: .2; }
+  50% { opacity: .86; }
+}
+
+@keyframes phantom-petal {
+  0% { opacity: 0; transform: translateY(0) rotate(-30deg); }
+  15%, 68% { opacity: .94; }
+  100% { opacity: 0; transform: translateY(135px) rotate(365deg); }
+}
+
+@keyframes phantom-drift {
+  0%, 100% { translate: 0; }
+  50% { translate: 16px; }
+}

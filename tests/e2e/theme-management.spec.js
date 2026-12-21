@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -215,6 +215,56 @@ async function enablePortraitMotion(page) {
     }
   });
 }
+
+test("Suzuka keeps the glint on the helmet and the racing stamp clear of the controls", async ({ page }) => {
+  const loaded = new Set();
+  page.on("response", response => {
+    if (response.ok() && response.url().includes("/assets/themes/suzuka-26/")) {
+      loaded.add(new URL(response.url()).pathname.split("/").pop());
+    }
+  });
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина", theme: "suzuka_26", tariff: "premium" },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+    wall: { enabled: true, items: [{ id: "post", content: "На старт!" }] },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".suzuka-cover");
+  const motion = () => cover.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName).sort());
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(motion).toEqual(["suzuka-sun", "suzuka-sun", "suzuka-visor"]);
+    const [start, peak, finish] = await cover.evaluate(async el => {
+      await document.fonts.ready;
+      const print = el.querySelector(".unq-portrait-print");
+      const visor = print.querySelector(".unq-ref-card-overlay");
+      const animations = el.getAnimations({ subtree: true });
+      const duration = animations[0].effect.getTiming().duration;
+      return [0, .42, 1].map(t => {
+        animations.forEach(a => { a.pause(); a.currentTime = duration * t; });
+        const layout = [".unq-ref-shell-meta", ".unq-ref-brand", ".unq-ref-avatar-wrap", ".unq-ref-name"]
+          .map(s => document.querySelector(s).getBoundingClientRect().toJSON());
+        const stamp = getComputedStyle(el, "::after");
+        const stampTop = el.getBoundingClientRect().bottom - parseFloat(stamp.bottom) - parseFloat(stamp.height);
+        return { layout, stampTop, sun: getComputedStyle(print, "::after").opacity,
+          reflection: getComputedStyle(visor, "::before").opacity };
+      });
+    });
+    expect(start.stampTop).toBeGreaterThan(start.layout[0].bottom);
+    expect(peak.layout).toEqual(start.layout);
+    expect(peak.sun).not.toBe(start.sun);
+    expect(peak.reflection).not.toBe(start.reflection);
+    expect(finish).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(motion).toEqual([]);
+    await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", /suzuka-26\/pit\.webp/);
+    expect(await cover.evaluate(el => getComputedStyle(el, "::after").backgroundImage)).toContain("stamp.webp");
+  }
+  expect([...loaded].sort()).toEqual(["pit.webp", "print.webp", "stamp.webp"]);
+  await page.getByRole("tab", { name: "Посты" }).click();
+  await expect(page.getByText("На старт!")).toBeVisible();
+});
 
 test("Street Lens keeps the reflection aligned behind the compact header", async ({ page }) => {
   const card = { slug: "ABC123", name: "Тимур", theme: "street_lens", tariff: "premium", avatarFrame: "golden_viper" };
@@ -412,3 +462,91 @@ test("admin keeps checked themes across filters and confirms the full selection 
   await expect(page.locator("[data-act=theme-delete]")).toHaveCount(0);
   expect(requests).toEqual([{ items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }]);
 });
+
+test("Phantom Garden keeps the petals and lantern behind a stationary profile", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина", theme: "phantom_garden", tariff: "premium", avatarFrame: "spirit_cat" },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const print = page.locator(".phantom-cover .unq-portrait-print");
+  const animations = () => print.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+  // Freeze both clocks while sampling the seam without overriding CSS playback via pause().
+  await page.addStyleTag({ content: ".phantom-cover i, .phantom-cover .unq-portrait-print::before { animation-play-state: paused; }" });
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(animations).toEqual(expect.arrayContaining(["phantom-lantern", "phantom-petal", "phantom-drift"]));
+    const [start, middle, end] = await print.evaluate(async el => {
+      await document.fonts.ready;
+      const motion = el.getAnimations({ subtree: true });
+      return [0, 3400, 6800].map(time => {
+        motion.forEach(a => { a.currentTime = time; });
+        const layout = [...document.querySelectorAll(".unq-ref-follow-toggle, .unq-ref-brand, .unq-ref-avatar-wrap, .unq-ref-name")]
+          .map(node => node.getBoundingClientRect().toJSON());
+        return { layout, petal: getComputedStyle(el.querySelector("i")).transform, light: getComputedStyle(el, "::before").opacity };
+      });
+    });
+    expect(start.layout).toEqual(middle.layout);
+    expect(start.petal).not.toEqual(middle.petal);
+    expect(start.light).not.toEqual(middle.light);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(animations).toEqual([]);
+    await expect(print).toHaveCSS("background-image", /phantom-garden\/garden.webp/);
+    await expect(page.locator('[data-avatar-frame="spirit_cat"]')).toHaveCSS("background-image", /spirit-cat.webp/);
+  }
+});
+
+for (const batch of [false, true]) {
+  test(`admin confirms ${batch ? "several frames" : "one frame"} without touching themes`, async ({ page }) => {
+    const items = [
+      { id: "spirit_cat", key: "spirit_cat", title: "Лунный кот", count: 7 },
+      { id: "twin_koi", key: "twin_koi", title: "Два карпа кои", count: 0 },
+    ];
+    const requests = [];
+    await page.setViewportSize({ width: 390, height: 844 });
+    await render(page, "admin/dashboard", "/admin", {
+      adminSession: { role: "admin", name: "Админ" }, activeTab: "themes", query: {},
+    }, (route, url) => {
+      const active = requests.length ? items.slice(batch ? 2 : 1) : items;
+      if (url === "/api/admin/visual-styles") return route.fulfill({ json: {
+        frames: [
+          { kind: "frame", key: "none", displayName: "Без рамки" },
+          ...active.map(t => ({ kind: "frame", key: t.key, displayName: t.title, isActive: t.count > 0 })),
+        ],
+        themes: [{ kind: "theme", key: "phantom_garden", displayName: "Призрачный сад" }],
+      } });
+      if (url === "/api/admin/frames/deletion-preview") {
+        expect(route.request().postDataJSON()).toEqual({ ids: items.map(t => t.id) });
+        return route.fulfill({ json: { items } });
+      }
+      if (url === "/api/admin/frames/spirit_cat/deletion") return route.fulfill({ json: { item: items[0] } });
+      if (route.request().method() === "DELETE") requests.push({ url, body: route.request().postDataJSON() });
+      return route.fulfill({ json: { ok: true, items: [] } });
+    });
+    await page.goto(origin + "/admin?tab=themes");
+    const buttons = page.locator("[data-act=frame-delete]");
+    await expect(buttons).toHaveCount(2);
+    if (batch) {
+      await page.locator("#frame-selection-open").click();
+      const choices = page.locator("#theme-selection-list input");
+      await expect(choices).toHaveCount(2);
+      await choices.first().check();
+      await choices.last().check();
+      await page.locator("#theme-selection-next").click();
+      await expect(page.locator("#theme-deletion-list strong")).toHaveText(["7", "0"]);
+    } else {
+      await buttons.first().click();
+      await expect(page.locator("#theme-deletion-count")).toContainText("7");
+    }
+    await expect(page.locator("#theme-deletion-note")).toContainText("Аватары и темы сохранятся");
+    expect(requests).toEqual([]);
+    await page.locator("#theme-deletion-submit").click();
+    await expect(buttons).toHaveCount(batch ? 0 : 1);
+    await expect(page.locator("[data-act=theme-delete]")).toHaveCount(1);
+    expect(requests).toEqual([batch
+      ? { url: "/api/admin/frames", body: { items: items.map(t => ({ id: t.id, confirmKey: t.key, expectedCount: t.count })) } }
+      : { url: "/api/admin/frames/spirit_cat", body: { confirmKey: "spirit_cat", expectedCount: 7 } }]);
+  });
+}

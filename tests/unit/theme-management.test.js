@@ -6,6 +6,7 @@ const { getProfileEditorPresetsWithDisplayNames, listAdminVisualStyles } = requi
 const {
   previewThemeDeletion, deleteThemePermanently, previewThemeDeletions, deleteThemesPermanently,
 } = require("../../src/services/theme-deletion");
+const { previewFrameDeletions, deleteFramesPermanently } = require("../../src/services/frame-deletion");
 const { resolveBrowserTheme } = require("../../public/js/browser-theme");
 
 const base = {
@@ -18,12 +19,15 @@ describe("Card theme management", () => {
   const originalTransaction = prisma.$transaction;
   let changes;
   let deleted;
+  let deletedFrames;
 
   beforeEach(() => {
     changes = [];
     deleted = [];
+    deletedFrames = [];
     prisma.$queryRaw = async (strings) => {
       const sql = strings.join(" ");
+      if (sql.includes("SELECT frame_key AS key")) return deletedFrames.map((key) => ({ key }));
       if (sql.includes("unqx_deleted_themes")) return deleted.map((key) => ({ key }));
       if (sql.includes("count(*)")) return [{ count: 2 }];
       if (sql.includes("FROM seasonal_themes")) return [{ theme_key: "winter_2027" }];
@@ -49,6 +53,8 @@ describe("Card theme management", () => {
   test.each([
     ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"], ["vice_city", "#10091c"],
     ["street_lens", "#080d0c"], ["intaglio", "#faf8f1"], ["cumulus", "#205478"],
+    ["phantom_garden", "#050a11"],
+    ["suzuka_26", "#0e0c0d"],
     ["pony_magic", "#ffdfed"],
   ])("%s renders as a standard Premium card, including draft and password views", async (theme, color) => {
     const card = { theme, slug: "AMR124", name: "Амир", tariff: "premium" };
@@ -62,6 +68,43 @@ describe("Card theme management", () => {
       expect(html).toContain(`data-card-theme="${theme}"`);
       expect(html).toContain(`name="theme-color" content="${color}"`);
     }
+  });
+
+  test.each(["spirit_cat", "sakura_bloom", "twin_koi", "star_compass", "race_bolt"])(
+    "%s works with another theme and cannot be reselected once retired", async (avatarFrame) => {
+      expect(normalizeAvatarFrameByPlan(avatarFrame, "premium")).toBe(avatarFrame);
+      expect(normalizeAvatarFrameByPlan(avatarFrame, "none")).toBe("none");
+      const html = await ejs.renderFile("src/views/public/slug-private.ejs", {
+        ...base, theme: "arctic", avatarFrame, slug: "ABC123", ownerName: "Алия",
+      });
+      expect(html).toContain(`data-avatar-frame="${avatarFrame}"`);
+      const editor = () => getProfileEditorPresetsWithDisplayNames({ selectedFrame: avatarFrame });
+      const frame = (await editor()).avatarFrames.find(f => f.id === avatarFrame);
+      expect(frame).toMatchObject({ premiumRequired: true, image: "/assets/frames/" + avatarFrame.replaceAll("_", "-") + ".webp" });
+      deletedFrames.push(avatarFrame);
+      expect((await editor()).avatarFrames.some(f => f.id === avatarFrame)).toBe(false);
+      const admin = await listAdminVisualStyles();
+      expect(admin.frames.some(f => f.key === avatarFrame)).toBe(false);
+      expect(admin.themes.some(t => t.key === "phantom_garden")).toBe(true);
+    },
+  );
+
+  test("only confirmed frames can be removed and the blank choice is protected", async () => {
+    for (const ids of [[], ["none"], ["twin_koi", "twin_koi"]]) {
+      await expect(previewFrameDeletions(ids)).rejects.toMatchObject({ status: 400 });
+    }
+    await expect(previewFrameDeletions(["phantom_garden"])).rejects.toMatchObject({ status: 404 });
+    const frame = { id: "spirit_cat", confirmKey: "spirit_cat", expectedCount: 2 };
+    await expect(deleteFramesPermanently([{ ...frame, id: "none", confirmKey: "none" }])).rejects.toMatchObject({ status: 400 });
+    await expect(deleteFramesPermanently([{ ...frame, confirmKey: "twin_koi" }])).rejects.toMatchObject({ status: 400 });
+    await expect(deleteFramesPermanently([{ ...frame, expectedCount: -1 }])).rejects.toMatchObject({ status: 400 });
+    expect(changes).toHaveLength(0);
+    await expect(deleteFramesPermanently([{ ...frame, expectedCount: 1 }])).rejects.toMatchObject({ status: 409 });
+    expect(changes.join(" ")).not.toContain("DELETE FROM unqx_visual_style_labels");
+    await expect(deleteFramesPermanently([frame])).resolves.toEqual([{ key: "spirit_cat", count: 2 }]);
+    expect(changes.join(" ")).toContain("UPDATE profile_cards SET avatar_frame = 'none'");
+    expect(changes.join(" ")).toContain("DELETE FROM unqx_visual_style_labels WHERE style_kind = 'frame'");
+    expect(changes.join(" ")).not.toMatch(/avatar_url|SET theme|DELETE FROM profile_cards/);
   });
 
   test("the golden snake is a separate Premium frame, even if the theme is removed", async () => {

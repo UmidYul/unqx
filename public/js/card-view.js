@@ -24,6 +24,8 @@
     "comic_fire",
     "maftun",
     "scarlet_portrait",
+    "phantom_garden",
+    "suzuka_26",
     "pony_magic",
     "cumulus",
     "intaglio",
@@ -53,6 +55,7 @@
   ];
   const AVATAR_FRAME_KEYS = [
     "none",
+    "sakura_bloom", "spirit_cat", "twin_koi", "star_compass", "race_bolt",
     "golden_viper",
     "chrome_ring",
     "neon_spray",
@@ -301,6 +304,82 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    phantom_garden: {
+      cardBg: "#050a11",
+      cardBgOverlay: "none",
+      surfaceBg: "#131625",
+      cardBorder: "1px solid #9173c8",
+      surfaceBorder: "1px solid #564874",
+      dividerColor: "#d2b3ff42",
+      nameColor: "#fff6fe",
+      roleColor: "#a3edf5",
+      mutedColor: "#d5ccea",
+      accentColor: "#ffacd9",
+      emailColor: "#ffedff",
+      buttonPrimaryBg: "#ffc0e2",
+      buttonPrimaryText: "#210e28",
+      buttonPrimaryBorder: "#ffe1f1",
+      buttonSecondaryBg: "#18182d",
+      buttonSecondaryText: "#fff6fe",
+      buttonSecondaryBorder: "#75619b",
+      buttonBorderRadius: "10px",
+      badgeText: "#180e26",
+      badgeBg: "#f6ccff",
+      badgeBorder: "1px solid #f6ccff",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(150deg, #9044ba, #362573 70%)",
+      avatarText: "#fff6fe",
+      avatarBorder: "3px solid #050a11",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#d5ccea",
+      scoreValueColor: "#fff6fe",
+      scoreBarFill: "#e7a3ff",
+      scoreBarTrack: "#2a2442",
+      scorePercentileColor: "#a3edf5",
+      cardShadow: "0 16px 46px #00051099",
+      buttonShineGradient: "none",
+    },
+    suzuka_26: {
+      cardBg: "#0e0c0d",
+      cardBgOverlay: "none",
+      surfaceBg: "#1e191a",
+      cardBorder: "1px solid #b63131",
+      surfaceBorder: "1px solid #59403e",
+      dividerColor: "#edc8b53d",
+      nameColor: "#fff7e8",
+      roleColor: "#c6d8ea",
+      mutedColor: "#d6cbc3",
+      accentColor: "#ff7066",
+      emailColor: "#fcf2df",
+      buttonPrimaryBg: "#cb1724",
+      buttonPrimaryText: "#fffaf0",
+      buttonPrimaryBorder: "#f44740",
+      buttonSecondaryBg: "#211d1e",
+      buttonSecondaryText: "#fff7e8",
+      buttonSecondaryBorder: "#704340",
+      buttonBorderRadius: "10px",
+      badgeText: "#160e0c",
+      badgeBg: "#fff6e6",
+      badgeBorder: "1px solid #fff6e6",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(150deg, #ed342b, #ad0b19 70%)",
+      avatarText: "#fff7e8",
+      avatarBorder: "3px solid #0e0c0d",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#d6cbc3",
+      scoreValueColor: "#fff7e8",
+      scoreBarFill: "#ee3935",
+      scoreBarTrack: "#3c292b",
+      scorePercentileColor: "#c6d8ea",
+      cardShadow: "0 16px 46px #05040591",
       buttonShineGradient: "none",
     },
     pony_magic: {
@@ -2294,6 +2373,9 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "phantom_garden") {
+      return '<i></i>'.repeat(6);
+    }
     if (themeKey === "halftone_sky") {
       const flash = "M-106 0C-12-5-10-7-41-61C-4-10 0-10 48-86C13-9 12-6 110-3C11 4 12 8 42 65C3 11-1 13-55 91C-15 8-13 5-106 0Z";
       return `<svg class="halftone-flares" viewBox="0 0 440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -2761,7 +2843,6 @@
     )}" data-avatar-frame-theme="${esc(themeLabel)}" aria-hidden="true">`;
     const end = "</span>";
 
-    if (key === "golden_viper") return start + end;
     if (key === "chrome_ring") {
       return `${start}
         <svg class="unq-ref-avatar-frame-svg" viewBox="0 0 140 140" preserveAspectRatio="none">
@@ -2967,7 +3048,8 @@
       ${end}`;
     }
 
-    return "";
+    // Image-based frames only need their CSS background.
+    return start + end;
   }
 
   function normalizeHexColor(value) {
@@ -4124,6 +4206,8 @@
       street_lens: "street-lens-cover",
       intaglio: "intaglio-cover",
       cumulus: "cumulus-cover",
+      phantom_garden: "phantom-cover",
+      suzuka_26: "suzuka-cover",
       pony_magic: "pony-magic-cover",
     }[theme.key];
     const overlayBelowBadges = ["serpent_noir", "vice_city"].includes(theme.key);

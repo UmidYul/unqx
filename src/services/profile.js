@@ -16,6 +16,8 @@ const PROFILE_THEME_KEYS = [
   "comic_fire",
   "maftun",
   "scarlet_portrait",
+  "phantom_garden",
+  "suzuka_26",
   "pony_magic",
   "cumulus",
   "intaglio",
@@ -53,6 +55,7 @@ const PROFILE_THEME_KEYS = [
 const PROFILE_THEMES = new Set(PROFILE_THEME_KEYS);
 const PROFILE_AVATAR_FRAME_KEYS = [
   "none",
+  "sakura_bloom", "spirit_cat", "twin_koi", "star_compass", "race_bolt",
   "golden_viper",
   "chrome_ring",
   "neon_spray",

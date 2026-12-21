@@ -100,30 +100,7 @@
     };
     // The server includes the current paused theme, but never a permanently removed one.
     const PROFILE_THEMES = ["default_dark"];
-    const PROFILE_AVATAR_FRAMES = [
-      "none",
-      "golden_viper",
-      "chrome_ring",
-      "neon_spray",
-      "sticker_bubble",
-      "chain_link",
-      "pixel_glow",
-      "starburst",
-      "drip_outline",
-      "tape_collage",
-      "orbit_dots",
-      "laurel_wreath",
-      "trophy_gold",
-      "tennis_lines",
-      "racing_stripes",
-      "varsity_patch",
-      "boxing_rope",
-      "basketball_arc",
-      "football_stitch",
-      "stopwatch_ring",
-      "medal_ribbon",
-  "dragon_orbit",
-    ];
+    const PROFILE_AVATAR_FRAMES = ["none"];
     try {
       const presetNode = document.getElementById("profile-style-presets-data");
       const presetPayload = presetNode instanceof HTMLScriptElement ? JSON.parse(presetNode.textContent || "{}") : {};

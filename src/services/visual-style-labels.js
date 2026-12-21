@@ -108,7 +108,19 @@ async function setVisualStyleActive({ kind, key, isActive, displayName }) {
   return mapLabelRow(Array.isArray(rows) ? rows[0] : null);
 }
 
+async function listDeletedFrameKeys() {
+  try {
+    const rows = await prisma.$queryRaw`SELECT frame_key AS key FROM unqx_deleted_frames`;
+    return new Set(rows.map(({ key }) => key));
+  } catch (error) {
+    // Catalog reads remain available during rollout. Deletion always requires the table.
+    if (error.code === "42P01" || error.meta?.code === "42P01") return new Set();
+    throw error;
+  }
+}
+
 module.exports = {
+  listDeletedFrameKeys,
   getVisualStyleLabelMap,
   listVisualStyleLabels,
   normalizeDisplayName,

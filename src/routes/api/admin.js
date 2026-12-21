@@ -168,6 +168,7 @@ const {
 const {
   previewThemeDeletion, deleteThemePermanently, previewThemeDeletions, deleteThemesPermanently,
 } = require("../../services/theme-deletion");
+const { previewFrameDeletions, deleteFramesPermanently } = require("../../services/frame-deletion");
 const {
   findStaticFramePreset,
   findStaticThemePreset,
@@ -2894,6 +2895,7 @@ router.put(
         return;
       }
       const item = await upsertVisualStyleLabel({ kind: "frame", key: frameKey, displayName });
+      if (!item) return res.status(404).json({ error: "Рамка уже удалена." });
       res.json({ ok: true, item });
     } catch (error) {
       const status = Number(error?.status || 500);
@@ -2957,6 +2959,7 @@ router.patch(
         isActive,
         displayName: staticPreset.label,
       });
+      if (!item) return res.status(404).json({ error: "Рамка уже удалена." });
       res.json({ ok: true, item });
     } catch (error) {
       const status = Number(error?.status || 500);
@@ -2966,6 +2969,35 @@ router.patch(
     }
   }),
 );
+
+const handleFrameDeletion = asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { id } = req.params;
+  const batch = id === undefined;
+  try {
+    let items;
+    if (req.method === "DELETE") {
+      items = await deleteFramesPermanently(batch ? req.body?.items : [{ ...req.body, id }]);
+      await req.app.locals.themeAssets.retire([], items.map((item) => item.key)).catch((error) => {
+        console.error("[frames] failed to refresh assets after deletion", error);
+      });
+    } else {
+      items = await previewFrameDeletions(batch ? req.body?.ids : [id]);
+    }
+    res.json(batch ? { ok: true, items } : { ok: true, item: items[0] });
+  } catch (error) {
+    if (error.code === "42P01" || error.meta?.code === "42P01") {
+      return res.status(503).json({ error: "Для удаления рамок примените миграции базы данных." });
+    }
+    if (![400, 404, 409].includes(error.status)) throw error;
+    res.status(error.status).json({ error: error.message });
+  }
+});
+
+router.post("/frames/deletion-preview", requireAdminApi, handleFrameDeletion);
+router.delete("/frames", requireAdminApi, handleFrameDeletion);
+router.get("/frames/:id/deletion", requireAdminApi, handleFrameDeletion);
+router.delete("/frames/:id", requireAdminApi, handleFrameDeletion);
 
 const handleThemeDeletion = asyncHandler(async (req, res) => {
   res.set("Cache-Control", "no-store");

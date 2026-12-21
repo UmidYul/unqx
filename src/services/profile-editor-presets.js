@@ -1,6 +1,6 @@
 const { PET_PRESETS } = require("./pets");
 const { listThemeConfigs, listDeletedThemeKeys } = require("./theme-configs");
-const { getVisualStyleLabelMap } = require("./visual-style-labels");
+const { getVisualStyleLabelMap, listDeletedFrameKeys } = require("./visual-style-labels");
 
 const SIGNATURE_THEMES = [
   {
@@ -71,6 +71,20 @@ const SIGNATURE_THEMES = [
     label: "Алый портрет",
     description: "Граффити-портрет в бордовом свете с золотым контуром",
     swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "phantom_garden",
+    label: "Призрачный сад",
+    description: "Лунный кот, цветущая сакура и свет фонаря у ночного пруда",
+    swatchStyle: "border-color:#ba92ff;background:#050a11 url(/assets/themes/phantom-garden/swatch.webp) 87% center/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "suzuka_26",
+    label: "Сузука ’26",
+    description: "Алый болид, коллекционная марка и солнечный блик на шлеме пилота",
+    swatchStyle: "border-color:#e23b34;background:#0e0c0d url(/assets/themes/suzuka-26/swatch.webp) center/cover;",
     premiumRequired: true,
   },
   {
@@ -325,6 +339,11 @@ const COLOR_THEMES = [
 
 const AVATAR_FRAMES = [
   { id: "none", label: "Без рамки", description: "Чистый круглый аватар", premiumRequired: false },
+  { id: "sakura_bloom", label: "Ветка сакуры", description: "Розовая сакура на тонких переплетённых ветвях", image: "/assets/frames/sakura-bloom.webp", premiumRequired: true },
+  { id: "spirit_cat", label: "Лунный кот", description: "Фиолетовые ушки, золотой месяц и язычки голубого пламени", image: "/assets/frames/spirit-cat.webp", premiumRequired: true },
+  { id: "twin_koi", label: "Два карпа кои", description: "Алый и золотой карпы среди бирюзовых волн", image: "/assets/frames/twin-koi.webp", premiumRequired: true },
+  { id: "star_compass", label: "Звёздный компас", description: "Золотая путеводная звезда и полумесяц на синей эмали", image: "/assets/frames/star-compass.webp", premiumRequired: true },
+  { id: "race_bolt", label: "Поул-позиция", description: "Алый карбон, серебряный кант и клетчатый флаг", image: "/assets/frames/race-bolt.webp", premiumRequired: true },
   { id: "golden_viper", label: "Золотая змея", description: "Золотая змея с чёрным глазом вокруг аватара", premiumRequired: true },
   { id: "chrome_ring", label: "Chrome Ring", description: "Металлическое кольцо", premiumRequired: true },
   { id: "neon_spray", label: "Neon Spray", description: "Неоновый spray glow", premiumRequired: true },
@@ -433,9 +452,9 @@ function styleIsSelectable(item, selectedKey) {
   return item?.isActive !== false || (selectedKey && key === selectedKey);
 }
 
-async function loadThemeCatalog() {
-  const [labels, customThemes, deleted] = await Promise.all([
-    getVisualStyleLabelMap(), listThemeConfigs(), listDeletedThemeKeys(),
+async function loadStyleCatalog() {
+  const [labels, customThemes, deleted, deletedFrames] = await Promise.all([
+    getVisualStyleLabelMap(), listThemeConfigs(), listDeletedThemeKeys(), listDeletedFrameKeys(),
   ]);
   const visible = (item) => !deleted.has(item.id);
   return {
@@ -443,13 +462,14 @@ async function loadThemeCatalog() {
     customThemes: customThemes.filter((item) => !deleted.has(item.key)),
     signature: SIGNATURE_THEMES.filter(visible),
     colors: COLOR_THEMES.filter(visible),
+    frames: AVATAR_FRAMES.filter((item) => !deletedFrames.has(item.id)),
   };
 }
 
 async function getProfileEditorPresetsWithDisplayNames(options = {}) {
   const selectedTheme = options.selectedTheme === "royal_ivory" ? "sage_luxe" : String(options.selectedTheme || "").trim();
   const selectedFrame = String(options.selectedFrame || "").trim();
-  const { labels, customThemes, signature, colors } = await loadThemeCatalog();
+  const { labels, customThemes, signature, colors, frames } = await loadStyleCatalog();
   const customThemePresets = customThemes
     .filter((item) => item?.key && !findStaticThemePreset(item.key) && ["active", "public"].includes(String(item.status || "active")))
     .map((item) => ({
@@ -469,7 +489,7 @@ async function getProfileEditorPresetsWithDisplayNames(options = {}) {
   const colorThemes = colors
     .map((item) => applyStyleLabel(item, "theme", labels))
     .filter((item) => styleIsSelectable(item, selectedTheme));
-  const avatarFrames = AVATAR_FRAMES
+  const avatarFrames = frames
     .map((item) => applyStyleLabel(item, "frame", labels))
     .filter((item) => styleIsSelectable(item, selectedFrame));
 
@@ -483,7 +503,7 @@ async function getProfileEditorPresetsWithDisplayNames(options = {}) {
 }
 
 async function listAdminVisualStyles() {
-  const { labels, customThemes, signature, colors } = await loadThemeCatalog();
+  const { labels, customThemes, signature, colors, frames } = await loadStyleCatalog();
   const customThemePresets = customThemes
     .map((item) => ({
       kind: "theme",
@@ -512,8 +532,9 @@ async function listAdminVisualStyles() {
       })),
       ...customThemePresets,
     ],
-    frames: AVATAR_FRAMES.map((item) => applyStyleLabel(item, "frame", labels)).map((item) => ({
+    frames: frames.map((item) => applyStyleLabel(item, "frame", labels)).map((item) => ({
       kind: "frame",
+      image: item.image || (item.id === "golden_viper" ? "/assets/frames/golden-viper.webp" : undefined),
       id: item.id,
       key: item.id,
       displayName: item.label,

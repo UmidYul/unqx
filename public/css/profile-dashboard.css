@@ -2406,3 +2406,18 @@
     width: calc(100vw - 24px);
   }
 }
+
+.profile-dashboard .profile-frame-swatch:has(.profile-frame-swatch-art) {
+  overflow: visible;
+  background: transparent;
+  border-color: transparent;
+}
+
+.profile-dashboard .profile-frame-swatch-art {
+  position: absolute;
+  inset: -3%;
+  width: 106%;
+  max-width: none;
+  height: 106%;
+  pointer-events: none;
+}

@@ -113,7 +113,7 @@
       <span class="admin-card-style-btn-main">
         <span class="admin-card-frame-swatch admin-card-frame-swatch--${frameClassName(item.id)}">
           <span class="admin-card-frame-swatch-core"></span>
-          <span class="admin-card-frame-swatch-deco"></span>
+          ${item.image ? `<img class="admin-card-frame-swatch-art" src="${item.image}" loading="lazy" alt="">` : '<span class="admin-card-frame-swatch-deco"></span>'}
         </span>
         <span class="admin-card-style-copy">
           <span class="admin-card-style-title">${item.label}</span>

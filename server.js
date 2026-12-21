@@ -13,6 +13,7 @@ const { createApp } = require("./src/app");
 const { env } = require("./src/config/env");
 const { prisma } = require("./src/db/prisma");
 const { listDeletedThemeKeys } = require("./src/services/theme-configs");
+const { listDeletedFrameKeys } = require("./src/services/visual-style-labels");
 const { stopPendingExpiryJob } = require("./src/services/pending-expiry");
 
 const app = createApp();
@@ -20,7 +21,8 @@ const app = createApp();
 async function bootstrap() {
   try {
     await prisma.$connect();
-    await app.locals.themeAssets.retire(await listDeletedThemeKeys());
+    const [themes, frames] = await Promise.all([listDeletedThemeKeys(), listDeletedFrameKeys()]);
+    await app.locals.themeAssets.retire(themes, frames);
   } catch (error) {
     console.error("[express-app] startup failed", error);
     process.exit(1);
