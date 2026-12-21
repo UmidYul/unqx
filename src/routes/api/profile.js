@@ -120,6 +120,7 @@ const {
 } = require("../../services/public-handle");
 const { mapCreditForClient } = require("../../services/credits");
 const { MAX_WISHLIST_ITEMS, normalizeWishlistItem, listWishlistItems } = require("../../services/profile-wishlist");
+const { normalizePaymentCardMethods } = require("../../services/payment-cards");
 
 const { applySubscriptionAppearance, isSubscriptionActive } = require("../../services/subscription");
 const { lockSubscriptionOwner } = require("../../services/admin-subscriptions");
@@ -3462,25 +3463,39 @@ router.post(
 
 /* ─── Payment Cards (user-facing) ─── */
 
+// The owner edits the point name, address and requisites. The link and visibility stay with staff.
+const PAYMENT_CARD_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function mapOwnPaymentCard(card) {
+  return {
+    id: card.id,
+    publicSlug: card.publicSlug,
+    title: card.title,
+    address: card.address || "",
+    postcode: card.postcode || "",
+    methods: normalizePaymentCardMethods(card.methods),
+    isPublished: card.isPublished,
+    updatedAt: card.updatedAt,
+  };
+}
+
+async function findOwnPaymentCard(user, rawId) {
+  const id = String(rawId || "").trim();
+  if (!PAYMENT_CARD_ID_PATTERN.test(id)) return null;
+  return prisma.paymentCard.findFirst({ where: { id, ownerId: user.id } });
+}
+
 router.get(
   "/payment-cards",
   asyncHandler(async (req, res) => {
     const user = await getCurrentUser(req);
     if (!assertUserActive(user, res)) return;
 
-    const rows = await prisma.$queryRaw`
-      SELECT
-        id, number, owner_id AS "ownerId", name, role, bio, hashtag,
-        address, postcode, email, extra_phone AS "extraPhone",
-        avatar_url AS "avatarUrl", tags, buttons, theme,
-        custom_color AS "customColor", show_branding AS "showBranding",
-        views_count AS "viewsCount",
-        created_at AS "createdAt", updated_at AS "updatedAt"
-      FROM payment_cards
-      WHERE owner_id = ${user.id}
-      ORDER BY number ASC
-    `;
-    res.json({ ok: true, paymentCards: Array.isArray(rows) ? rows : [] });
+    const cards = await prisma.paymentCard.findMany({
+      where: { ownerId: user.id },
+      orderBy: { createdAt: "asc" },
+    });
+    res.json({ ok: true, paymentCards: cards.map(mapOwnPaymentCard) });
   }),
 );
 
@@ -3490,30 +3505,12 @@ router.get(
     const user = await getCurrentUser(req);
     if (!assertUserActive(user, res)) return;
 
-    const cardId = String(req.params.id || "").trim();
-    if (!cardId) {
-      res.status(400).json({ error: "Card id is required" });
-      return;
-    }
-
-    const rows = await prisma.$queryRaw`
-      SELECT
-        id, number, owner_id AS "ownerId", name, role, bio, hashtag,
-        address, postcode, email, extra_phone AS "extraPhone",
-        avatar_url AS "avatarUrl", tags, buttons, theme,
-        custom_color AS "customColor", show_branding AS "showBranding",
-        views_count AS "viewsCount",
-        created_at AS "createdAt", updated_at AS "updatedAt"
-      FROM payment_cards
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-      LIMIT 1
-    `;
-    const card = Array.isArray(rows) ? rows[0] || null : null;
+    const card = await findOwnPaymentCard(user, req.params.id);
     if (!card) {
       res.status(404).json({ error: "Payment card not found" });
       return;
     }
-    res.json({ ok: true, paymentCard: card });
+    res.json({ ok: true, paymentCard: mapOwnPaymentCard(card) });
   }),
 );
 
@@ -3524,157 +3521,34 @@ router.put(
     if (!assertUserActive(user, res)) return;
     if (!assertPlanAllowsCard(user, res)) return;
 
-    const cardId = String(req.params.id || "").trim();
-    if (!cardId) {
-      res.status(400).json({ error: "Card id is required" });
-      return;
-    }
-
-    const cardRows = await prisma.$queryRaw`
-      SELECT id, owner_id AS "ownerId" FROM payment_cards
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-      LIMIT 1
-    `;
-    const card = Array.isArray(cardRows) ? cardRows[0] || null : null;
+    const card = await findOwnPaymentCard(user, req.params.id);
     if (!card) {
       res.status(404).json({ error: "Payment card not found" });
       return;
     }
 
     const body = req.body && typeof req.body === "object" ? req.body : {};
-    const name = String(body.name || "").trim().slice(0, 120);
-    if (!name) {
-      res.status(400).json({ error: "Name is required" });
+    const title = String(body.title || "").trim().slice(0, 140);
+    if (!title) {
+      res.status(400).json({ error: "Укажите название" });
+      return;
+    }
+    // A missing list must not wipe the saved requisites.
+    if (!Array.isArray(body.methods)) {
+      res.status(400).json({ error: "Обновите страницу и повторите сохранение" });
       return;
     }
 
-    const role = String(body.role || "").trim().slice(0, 120) || null;
-    const bio = String(body.bio || "").trim().slice(0, 120) || null;
-    const hashtag = String(body.hashtag || "").trim().slice(0, 50) || null;
-    const address = String(body.address || "").trim() || null;
-    const postcode = String(body.postcode || "").trim().slice(0, 20) || null;
-    const email = String(body.email || "").trim().slice(0, 100) || null;
-    const extraPhone = String(body.extraPhone || "").trim().slice(0, 30) || null;
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      res.status(400).json({ error: "Invalid email" });
-      return;
-    }
-
-    const tags = normalizeTags(body.tags, "premium");
-    const buttons = normalizeButtons(body.buttons, "premium");
-
-    await prisma.$executeRaw`
-      UPDATE payment_cards
-      SET name = ${name}, role = ${role}, bio = ${bio}, hashtag = ${hashtag},
-          address = ${address}, postcode = ${postcode}, email = ${email},
-          extra_phone = ${extraPhone},
-          tags = ${JSON.stringify(tags)}::jsonb, buttons = ${JSON.stringify(buttons)}::jsonb,
-          theme = 'marble', updated_at = now()
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-    `;
-
-    const rows = await prisma.$queryRaw`
-      SELECT
-        id, number, owner_id AS "ownerId", name, role, bio, hashtag,
-        address, postcode, email, extra_phone AS "extraPhone",
-        avatar_url AS "avatarUrl", tags, buttons, theme,
-        custom_color AS "customColor", show_branding AS "showBranding",
-        views_count AS "viewsCount",
-        created_at AS "createdAt", updated_at AS "updatedAt"
-      FROM payment_cards WHERE id = ${cardId}::uuid LIMIT 1
-    `;
-    res.json({ ok: true, paymentCard: rows[0] || null });
-  }),
-);
-
-router.post(
-  "/payment-cards/:id/avatar",
-  upload.single("file"),
-  asyncHandler(async (req, res) => {
-    const user = await getCurrentUser(req);
-    if (!assertUserActive(user, res)) return;
-    if (!assertPlanAllowsCard(user, res)) return;
-
-    const cardId = String(req.params.id || "").trim();
-    if (!cardId) {
-      res.status(400).json({ error: "Card id is required" });
-      return;
-    }
-
-    const cardRows = await prisma.$queryRaw`
-      SELECT id, owner_id AS "ownerId", avatar_url AS "avatarUrl"
-      FROM payment_cards
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-      LIMIT 1
-    `;
-    const card = Array.isArray(cardRows) ? cardRows[0] || null : null;
-    if (!card) {
-      res.status(404).json({ error: "Payment card not found" });
-      return;
-    }
-
-    if (!req.file || !ALLOWED_MIME.has(req.file.mimetype)) {
-      res.status(400).json({ error: "Unsupported file type" });
-      return;
-    }
-
-    const okBuffer = await isSupportedAvatarBuffer(req.file.buffer);
-    if (!okBuffer) {
-      res.status(400).json({ error: "Invalid image payload" });
-      return;
-    }
-
-    const avatarSlug = buildAvatarSlug(`paycard_${cardId}`);
-    const avatarUrl = await saveAvatarFromBuffer(avatarSlug, req.file.buffer);
-    if (card.avatarUrl && card.avatarUrl !== avatarUrl) {
-      try { await deleteAvatarByPublicPath(card.avatarUrl); } catch { }
-    }
-
-    await prisma.$executeRaw`
-      UPDATE payment_cards SET avatar_url = ${avatarUrl}, updated_at = now()
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-    `;
-
-    res.json({ ok: true, avatarUrl });
-  }),
-);
-
-router.delete(
-  "/payment-cards/:id/avatar",
-  asyncHandler(async (req, res) => {
-    const user = await getCurrentUser(req);
-    if (!assertUserActive(user, res)) return;
-    if (!assertPlanAllowsCard(user, res)) return;
-
-    const cardId = String(req.params.id || "").trim();
-    if (!cardId) {
-      res.status(400).json({ error: "Card id is required" });
-      return;
-    }
-
-    const cardRows = await prisma.$queryRaw`
-      SELECT id, owner_id AS "ownerId", avatar_url AS "avatarUrl"
-      FROM payment_cards
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-      LIMIT 1
-    `;
-    const card = Array.isArray(cardRows) ? cardRows[0] || null : null;
-    if (!card) {
-      res.status(404).json({ error: "Payment card not found" });
-      return;
-    }
-
-    if (card.avatarUrl) {
-      try { await deleteAvatarByPublicPath(card.avatarUrl); } catch { }
-    }
-
-    await prisma.$executeRaw`
-      UPDATE payment_cards SET avatar_url = NULL, updated_at = now()
-      WHERE id = ${cardId}::uuid AND owner_id = ${user.id}
-    `;
-
-    res.json({ ok: true, avatarUrl: null });
+    const updated = await prisma.paymentCard.update({
+      where: { id: card.id },
+      data: {
+        title,
+        address: String(body.address || "").trim().slice(0, 1000) || null,
+        postcode: String(body.postcode || "").trim().slice(0, 20) || null,
+        methods: normalizePaymentCardMethods(body.methods),
+      },
+    });
+    res.json({ ok: true, paymentCard: mapOwnPaymentCard(updated) });
   }),
 );
 

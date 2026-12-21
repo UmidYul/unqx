@@ -78,8 +78,7 @@ describe("profile page", () => {
 
   test("contains required indicator and inline error for card name", async () => {
     const html = await renderProfileTemplate();
-    expect(html).toContain(">Имя <span");
-    expect(html).toContain('class="text-red-600">*</span>');
+    expect(html).toMatch(/<label for="profile-card-name"[^>]*>Имя\s+<span class="text-red-600">\*<\/span><\/label>/);
     expect(html).toContain('id="profile-card-name-error"');
   });
 
