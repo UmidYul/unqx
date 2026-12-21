@@ -41,12 +41,13 @@ If you choose "Continue with Google", UNQX requests only basic sign-in informati
 - your Google account identifier;
 - your name;
 - your email address and whether it is verified;
-- your profile picture (Google includes it in basic profile information; UNQX does not save it).
+- your profile picture (Google includes it in basic profile information; UNQX does not save it);
+- for Google Workspace accounts, your organisation's domain (checked during sign-in, not saved).
 
 UNQX does not request access to Gmail, Google Drive, Google Calendar, Google Contacts or other content in your Google account. We never receive your Google password.
 
 ### 3.2 How we use it
-We use this data only to create your UNQX account, sign you in, fill in your name (you can change it), send messages about your account and protect it from abuse.
+We use this data only to create your UNQX account or connect Google sign-in to your existing account with the same verified email address, sign you in, fill in your name (you can change it), send messages about your account and protect it from abuse.
 
 ### 3.3 How we store and protect it
 The data is stored with your UNQX account and protected as described in section 9. We do not keep Google access or refresh tokens after sign-in is complete.
@@ -95,12 +96,12 @@ We use cookies to keep you signed in, to protect forms, to remember your UNQ add
 We keep account and profile data while your account exists. Analytics, security, order and payment records are kept as long as they are needed for the purposes above, for accounting, or as the law requires.
 
 ### 8.2 Deleting your account
-You can deactivate your account in your profile settings. Your public pages stop being available, and you can restore the account within 30 days. After that the account is permanently deleted: your name, email, login, city, password, Telegram connection and profile card are removed and your UNQ addresses are released. Some records, such as order and payment history, security logs, statistics and content you posted, may remain.
+You can deactivate your account in your profile settings. Your public pages stop being available, and you can restore the account within 30 days. After that the account is permanently deleted: your name, email, login, city, password, Google account identifier, Telegram connection and profile card are removed and your UNQ addresses are released. Some records, such as order and payment history, security logs, statistics and content you posted, may remain.
 
 To have the remaining personal data erased, write to privacy@unqx.uz. We will delete or anonymise it unless we must keep it for legal, accounting or fraud prevention reasons.
 
 ### 8.3 Your choices
-You can view and correct your data in your account, turn notifications off, disconnect Telegram or Google, and ask us for access to, correction of or deletion of your data.
+You can view and correct your data in your account, turn notifications off and disconnect Telegram. You can withdraw UNQX's access to your Google account at https://myaccount.google.com/connections, and ask us at privacy@unqx.uz to remove the link between your Google and UNQX accounts. You can also ask us for access to, correction of or deletion of your data.
 
 ## 9. How we protect data
 - encrypted connections (HTTPS/TLS);
