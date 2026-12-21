@@ -7,11 +7,11 @@ const describeIntegration = runIntegration ? describe : describe.skip;
 
 function extractSessionSid(setCookieHeader) {
   const cookies = Array.isArray(setCookieHeader) ? setCookieHeader : [];
-  const sessionCookie = cookies.find((item) => typeof item === "string" && item.startsWith("unqx.sid="));
+  const sessionCookie = cookies.find((item) => typeof item === "string" && item.startsWith("unqx.sid.v2="));
   if (!sessionCookie) return "";
 
   const firstChunk = sessionCookie.split(";")[0] || "";
-  const encoded = firstChunk.slice("unqx.sid=".length);
+  const encoded = firstChunk.slice("unqx.sid.v2=".length);
   const decoded = decodeURIComponent(encoded);
   if (decoded.startsWith("s:")) {
     const dotIndex = decoded.lastIndexOf(".");
