@@ -330,6 +330,7 @@ function escapeHtml(value) {
 
 function applyInlineMarkdown(value) {
   return escapeHtml(value)
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, "<a href=\"$2\" class=\"underline\">$1</a>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
 }
@@ -2196,7 +2197,7 @@ router.get(
     const effectiveDate = extractMarkdownMeta(privacyMd, "Effective date") || "";
     const canonical = absoluteUrl("/policy");
     const combinedMarkdown = [
-      "# UNQX Policy",
+      "# UNQX Privacy Policy",
       "",
       stripFirstHeading(privacyMd),
       "",
@@ -2211,8 +2212,8 @@ router.get(
       {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        name: "UNQX Privacy and Refund Policy",
-        description: "UNQX personal dashboard: card settings, UNQ, analytics, requests and profile settings.",
+        name: "UNQX Privacy Policy",
+        description: "How UNQX collects, uses, shares, protects and deletes personal data, including Google user data.",
         url: canonical,
         dateModified: updatedAt,
       },
@@ -2223,10 +2224,10 @@ router.get(
     ];
 
     res.render("public/legal-page", {
-      title: "UNQX Privacy and Refund Policy",
-      description: "UNQX personal dashboard: card settings, UNQ, analytics, requests and profile settings.",
-      heading: "UNQX Policy",
-      lead: "This page includes UNQX Privacy Policy and Refund Policy.",
+      title: "UNQX Privacy Policy",
+      description: "How UNQX collects, uses, shares, protects and deletes personal data, including Google user data.",
+      heading: "UNQX Privacy Policy",
+      lead: "How UNQX collects, uses, shares and protects your data, including data received from Google. The Refund Policy follows at the end of this page.",
       updatedAt,
       effectiveDate,
       readingMinutes: estimateReadingMinutes(combinedMarkdown),
