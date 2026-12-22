@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "thunderstrike",
+    label: "Громовержец",
+    description: "Воин в алом плаще обрушивает молнии на строй копейщиков",
+    swatchStyle: "border-color:#79edff;background:#041727 url(/assets/themes/thunderstrike/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "mr_krabs",
     label: "Мистер Крабс",
     description: "Мистер Крабс отдыхает на горе денег под дождём из купюр",

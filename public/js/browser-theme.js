@@ -21,6 +21,7 @@
     maftun: "#301d17",
     scarlet_portrait: "#610717",
     winter_2027: "#9f1e27",
+    thunderstrike: "#041727",
     mr_krabs: "#10132b",
     phantom_garden: "#050a11",
     suzuka_26: "#0e0c0d",

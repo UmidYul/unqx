@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -461,6 +461,54 @@ test("admin keeps checked themes across filters and confirms the full selection 
   await expect(page.locator("#theme-selection-dialog")).toBeHidden();
   await expect(page.locator("[data-act=theme-delete]")).toHaveCount(0);
   expect(requests).toEqual([{ items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }]);
+});
+
+test("thunderstrike alternates three bolts behind a stationary profile and keeps a static arc with reduced motion", async ({ page }) => {
+  const loaded = new Set();
+  page.on("response", response => {
+    if (response.ok() && response.url().includes("/assets/themes/thunderstrike/")) {
+      loaded.add(new URL(response.url()).pathname.split("/").pop());
+    }
+  });
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина", theme: "thunderstrike", tariff: "premium" },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".thunderstrike-cover");
+  await page.addStyleTag({ content: ".thunderstrike-cover i { animation-play-state: paused; }" });
+  const motion = () => page.evaluate(() => document.getAnimations()
+    .filter(a => a.animationName?.startsWith("thunderstrike-")).length);
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(motion).toBe(width === 1366 ? 6 : 3);
+    const frames = await cover.evaluate(async el => {
+      await document.fonts.ready;
+      const animations = el.getAnimations({ subtree: true });
+      const controls = document.querySelectorAll(".unq-ref-follow-toggle, .unq-ref-brand, .unq-ref-avatar-wrap, .unq-ref-name");
+      return [0, 80, 200, 1450, 2900, 4000].map(time => {
+        animations.forEach(a => { a.currentTime = time; });
+        return {
+          layout: Array.from(controls, node => node.getBoundingClientRect().toJSON()),
+          bolts: Array.from(el.querySelectorAll("i"), node => Number(getComputedStyle(node).opacity)),
+          reveal: getComputedStyle(el.querySelector(".thunderstrike-arc")).clipPath,
+        };
+      });
+    });
+    const [start, rising, arc, fork, surge, end] = frames;
+    frames.forEach(frame => expect(frame.layout).toEqual(start.layout));
+    expect(rising.reveal).not.toEqual(arc.reveal);
+    expect(arc.bolts).toEqual([1, 0, 0]);
+    expect(fork.bolts).toEqual([0, 1, 0]);
+    expect(surge.bolts).toEqual([0, 0, 1]);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(motion).toBe(0);
+    await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", /thunderstrike\/cover.webp/);
+    await expect(cover.locator(".thunderstrike-arc")).toHaveCSS("opacity", "0.9");
+  }
+  expect([...loaded].sort()).toEqual(["arc.webp", "cover.webp", "fork.webp", "surge.webp"]);
 });
 
 test("Mr Krabs loops the banknotes without moving the profile and keeps the illustration in reduced motion", async ({ page }) => {

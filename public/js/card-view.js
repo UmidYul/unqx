@@ -24,6 +24,7 @@
     "comic_fire",
     "maftun",
     "scarlet_portrait",
+    "thunderstrike",
     "mr_krabs",
     "phantom_garden",
     "suzuka_26",
@@ -305,6 +306,44 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    thunderstrike: {
+      cardBg: "#041727",
+      cardBgOverlay: "none",
+      surfaceBg: "#0a263a",
+      cardBorder: "1px solid #39869a",
+      surfaceBorder: "1px solid #215268",
+      dividerColor: "#73dbee38",
+      nameColor: "#f4fdff",
+      roleColor: "#c0e8f3",
+      mutedColor: "#a9cad9",
+      accentColor: "#79edff",
+      emailColor: "#b0f6ff",
+      buttonPrimaryBg: "#79edff",
+      buttonPrimaryText: "#032134",
+      buttonPrimaryBorder: "#c4faff",
+      buttonSecondaryBg: "#0e3248",
+      buttonSecondaryText: "#f4fdff",
+      buttonSecondaryBorder: "#347086",
+      buttonBorderRadius: "10px",
+      badgeText: "#032134",
+      badgeBg: "#a2f8ff",
+      badgeBorder: "1px solid #c4faff",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(135deg, #db253e, #890f27 72%)",
+      avatarText: "#f4fdff",
+      avatarBorder: "3px solid #041727",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#a9cad9",
+      scoreValueColor: "#f4fdff",
+      scoreBarFill: "#79edff",
+      scoreBarTrack: "#143f55",
+      scorePercentileColor: "#c0e8f3",
+      cardShadow: "0 18px 55px #010c1db3",
       buttonShineGradient: "none",
     },
     mr_krabs: {
@@ -2412,6 +2451,9 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "thunderstrike") {
+      return '<i class="thunderstrike-arc"></i><i class="thunderstrike-fork"></i><i class="thunderstrike-surge"></i>';
+    }
     if (themeKey === "mr_krabs") {
       return '<i></i>'.repeat(5);
     }
@@ -4248,6 +4290,7 @@
       street_lens: "street-lens-cover",
       intaglio: "intaglio-cover",
       cumulus: "cumulus-cover",
+      thunderstrike: "thunderstrike-cover",
       mr_krabs: "krabs-cover",
       phantom_garden: "phantom-cover",
       suzuka_26: "suzuka-cover",

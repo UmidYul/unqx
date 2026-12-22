@@ -237,6 +237,7 @@
     golden_noir: { label: "Noir Aureate", fill: "#161b28", border: "#c9ad6a", text: "#dfc98e" },
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
+    thunderstrike: { label: "Громовержец", fill: "#041727", border: "#79edff", text: "#f4fdff", bg: "#041727", swatch: "#041727 url(/assets/themes/thunderstrike/swatch.webp) center/cover" },
     mr_krabs: { label: "Мистер Крабс", fill: "#10132b", border: "#90eb99", text: "#f8faff", bg: "#10132b", swatch: "#10132b url(/assets/themes/mr-krabs/swatch.webp) center/cover" },
     phantom_garden: { label: "Призрачный сад", fill: "#050a11", border: "#ba92ff", text: "#fff6fe", bg: "#050a11", swatch: "#050a11 url(/assets/themes/phantom-garden/swatch.webp) 87% center/cover" },
     suzuka_26: { label: "Сузука ’26", fill: "#0e0c0d", border: "#e23b34", text: "#fff7e8", bg: "#0e0c0d", swatch: "#0e0c0d url(/assets/themes/suzuka-26/swatch.webp) center/cover" },

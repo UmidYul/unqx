@@ -15444,3 +15444,196 @@ body[data-card-theme="mr_krabs"] .private-card-shell {
   0%, 100% { transform: translateX(-35%) rotate(-55deg) scaleY(.86); }
   50% { transform: translateX(31%) rotate(8deg) scaleY(1); }
 }
+
+/* Громовержец */
+body[data-card-theme="thunderstrike"],
+[data-card-view][data-card-theme="thunderstrike"] {
+  --storm-art: url("/assets/themes/thunderstrike/cover.webp");
+  --storm-arc: url("/assets/themes/thunderstrike/arc.webp");
+  --storm-fork: url("/assets/themes/thunderstrike/fork.webp");
+  --storm-surge: url("/assets/themes/thunderstrike/surge.webp");
+  --theme-page-bg: #041727;
+  --theme-screen-pattern: none;
+  --brand-halo: #021729a6;
+}
+
+body[data-card-theme="thunderstrike"] {
+  isolation: isolate;
+}
+
+body[data-card-theme="thunderstrike"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background: linear-gradient(#020e2052, #03162558 53%, #041727cd),
+    var(--storm-art) center / cover no-repeat;
+}
+
+body[data-card-theme="thunderstrike"] #public-card-layout {
+  --public-card-nav-background: #072338;
+  --public-card-nav-text: #f4fdff;
+  --public-card-nav-border: #39869a;
+  --public-card-nav-hover: #10354c;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="thunderstrike"] .unq-ref-sale-bubble,
+[data-card-theme="thunderstrike"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #051d2f;
+  border-color: #79edff;
+  color: #f4fdff;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #79edff;
+  color: #032134;
+}
+
+.thunderstrike-cover {
+  bottom: -100px;
+  overflow: hidden;
+  container-type: size;
+  background: #021929;
+  mask-image: linear-gradient(black 74%, transparent);
+}
+
+/* Keep the warrior, spears and arcs in the same coordinate space. */
+.thunderstrike-cover .unq-portrait-print {
+  position: absolute;
+  width: 100%;
+  height: clamp(184px, 66.667cqw, 270px);
+  top: calc(100% - 92px);
+  transform: translateY(-50%);
+  background: var(--storm-art) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 17%);
+}
+
+.unq-portrait-header:not(:has(.unq-ref-brand)) .thunderstrike-cover .unq-portrait-print {
+  top: calc(100% - 62px);
+  max-height: 226px;
+}
+
+.unq-portrait-header:not(:has(.unq-ref-brand)):has(.unq-ref-follow-toggle) .thunderstrike-cover .unq-portrait-print {
+  top: calc(100% - 45px);
+}
+
+.thunderstrike-cover i {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+}
+
+.thunderstrike-cover .thunderstrike-arc {
+  background-image: var(--storm-arc);
+  opacity: .9;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-brand h2 {
+  color: #f4fdff;
+  font-weight: 1000;
+  font-style: italic;
+  font-size: clamp(29px, 9.3vw, 43px);
+  letter-spacing: -.06em;
+  text-shadow: 0 2px #007193, 0 0 12px #2ae2f48c;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-brand p {
+  font-size: clamp(8px, 2.3vw, 10px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #b0f6ff;
+  text-shadow: 0 1px 4px #041727;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #a1faff, 0 0 20px #3be8ff70;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+}
+
+[data-card-theme="thunderstrike"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="thunderstrike"] .private-card-shell {
+  background: linear-gradient(#04172799, #04172759 34%, #041727eb 57%, #041727 72%),
+    var(--storm-art) 76% top / auto 74% no-repeat, #041727;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thunderstrike-arc {
+    animation: thunderstrike-arc 4s linear infinite;
+  }
+
+  .thunderstrike-fork {
+    background-image: var(--storm-fork);
+    animation: thunderstrike-fork 4s linear -2.75s infinite;
+  }
+
+  .thunderstrike-surge {
+    background-image: var(--storm-surge);
+    animation: thunderstrike-arc 4s linear -1.3s infinite;
+  }
+}
+
+/* Match the cover crop on wide screens. Keep the storm behind the card. */
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  body[data-card-theme="thunderstrike"]::after,
+  body[data-card-theme="thunderstrike"] main::before,
+  body[data-card-theme="thunderstrike"] main::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  body[data-card-theme="thunderstrike"]::after {
+    background-image: var(--storm-arc);
+    animation: thunderstrike-arc 4s linear infinite;
+  }
+
+  body[data-card-theme="thunderstrike"] main::before {
+    background-image: var(--storm-fork);
+    animation: thunderstrike-fork 4s linear -2.75s infinite;
+  }
+
+  body[data-card-theme="thunderstrike"] main::after {
+    background-image: var(--storm-surge);
+    animation: thunderstrike-arc 4s linear -1.3s infinite;
+  }
+}
+
+/* The leader runs from the raised fist to the spears. A softer return stroke
+   follows the same channel, then the light decays before the next strike. */
+@keyframes thunderstrike-arc {
+  0% { opacity: 0; clip-path: inset(0 0 0 100%); }
+  2% { opacity: .65; clip-path: inset(0 0 0 67%); }
+  5% { opacity: 1; clip-path: inset(0); }
+  8% { opacity: .48; }
+  11% { opacity: .96; }
+  17% { opacity: .42; }
+  29%, 100% { opacity: 0; clip-path: inset(0); }
+}
+
+@keyframes thunderstrike-fork {
+  0% { opacity: 0; clip-path: inset(0 0 100%); }
+  3% { opacity: .78; clip-path: inset(0 0 58%); }
+  5% { opacity: 1; clip-path: inset(0); }
+  10% { opacity: .31; }
+  14% { opacity: .81; }
+  19% { opacity: .39; }
+  31%, 100% { opacity: 0; clip-path: inset(0); }
+}
