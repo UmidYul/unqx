@@ -76,7 +76,9 @@ test("keeps the intro credit above mobile browser controls while the video plays
   await expect(credit).toHaveText("powered by scxr");
   await expect(credit.locator("strong")).toHaveCSS("color", "rgb(103, 109, 118)");
   await expect(credit).toHaveCSS("opacity", "1");
-  expect(await loader.locator("video").evaluate((video) => video.currentTime)).toBeGreaterThanOrEqual(0.56);
+  const video = loader.locator("video");
+  expect(await video.evaluate((el) => el.currentTime)).toBeGreaterThanOrEqual(0.56);
+  expect(await video.evaluate((el) => el.duration / el.playbackRate)).toBeCloseTo(2.025, 3);
   const creditBottom = () => credit.evaluate((el) => el.getBoundingClientRect().bottom);
   expect(await creditBottom()).toBeCloseTo(748, 0);
 

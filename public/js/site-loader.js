@@ -4,6 +4,8 @@
   const root = document.documentElement;
   const shownKey = "unqx-site-loader-last-shown-at";
   const replayIntervalMs = 60 * 60 * 1000;
+  const introDurationMs = 2025;
+  const fadeDurationMs = 220;
 
   const revealPage = () => {
     root.classList.remove("unqx-site-loading");
@@ -29,6 +31,7 @@
 
     const loader = document.createElement("div");
     loader.className = "unqx-site-loader";
+    loader.style.setProperty("--unqx-loader-fade", `${fadeDurationMs}ms`);
     loader.setAttribute("role", "status");
     loader.setAttribute("aria-label", "Загрузка страницы");
 
@@ -77,29 +80,36 @@
     else video.addEventListener("timeupdate", revealCredit);
 
     let completed = false;
-    let fallbackTimer = 0;
+    let fadeTimer = 0;
 
     const finish = () => {
       if (completed) return;
       completed = true;
       window.clearTimeout(fallbackTimer);
+      window.clearTimeout(fadeTimer);
       viewport?.removeEventListener("resize", positionCredit);
       viewport?.removeEventListener("scroll", positionCredit);
       video.removeEventListener("timeupdate", revealCredit);
       if (creditFrame !== undefined) video.cancelVideoFrameCallback(creditFrame);
       loader.classList.add("is-leaving");
       revealPage();
-      window.setTimeout(() => loader.remove(), 260);
+      window.setTimeout(() => loader.remove(), fadeDurationMs + 40);
     };
 
     video.addEventListener("ended", finish, { once: true });
     video.addEventListener("error", finish, { once: true });
     video.addEventListener("loadeddata", () => {
+      if (completed) return;
+      video.playbackRate = video.duration * 1000 / introDurationMs;
       video.play().catch(finish);
     }, { once: true });
 
-    // The normal path is always the full video; this only prevents a stuck screen if media cannot play.
-    fallbackTimer = window.setTimeout(finish, 12000);
+    // Include the fade in the animation and cap the wait if playback starts late or stalls.
+    const fallbackTimer = window.setTimeout(finish, introDurationMs);
+    video.addEventListener("playing", () => {
+      if (completed) return;
+      fadeTimer = window.setTimeout(finish, introDurationMs - fadeDurationMs);
+    }, { once: true });
     window.requestAnimationFrame(() => loader.classList.add("is-visible"));
   };
 

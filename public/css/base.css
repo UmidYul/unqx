@@ -1032,7 +1032,7 @@ html.unqx-site-loading body > .unqx-site-loader {
   padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
   background: #ffffff;
   opacity: 1;
-  transition: opacity 220ms ease-out;
+  transition: opacity var(--unqx-loader-fade) ease-out;
 }
 
 .unqx-site-loader.is-visible {
