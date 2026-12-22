@@ -24,6 +24,7 @@
     "comic_fire",
     "maftun",
     "scarlet_portrait",
+    "spider_verse",
     "thunderstrike",
     "mr_krabs",
     "phantom_garden",
@@ -306,6 +307,44 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    spider_verse: {
+      cardBg: "#100f19",
+      cardBgOverlay: "none",
+      surfaceBg: "#201f2d",
+      cardBorder: "1px solid #b85348",
+      surfaceBorder: "1px solid #50404a",
+      dividerColor: "#ffe2bb38",
+      nameColor: "#fff8e7",
+      roleColor: "#f9dcc0",
+      mutedColor: "#cdc5c7",
+      accentColor: "#ffda47",
+      emailColor: "#ffe781",
+      buttonPrimaryBg: "#ffda47",
+      buttonPrimaryText: "#191118",
+      buttonPrimaryBorder: "#fff3a5",
+      buttonSecondaryBg: "#262338",
+      buttonSecondaryText: "#fff8e7",
+      buttonSecondaryBorder: "#76606a",
+      buttonBorderRadius: "10px",
+      badgeText: "#191118",
+      badgeBg: "#ffda47",
+      badgeBorder: "1px solid #fff3a5",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(135deg, #ec3334, #9f0d23 72%)",
+      avatarText: "#fff8e7",
+      avatarBorder: "3px solid #100f19",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#cdc5c7",
+      scoreValueColor: "#fff8e7",
+      scoreBarFill: "#ffda47",
+      scoreBarTrack: "#39313e",
+      scorePercentileColor: "#f9dcc0",
+      cardShadow: "0 18px 55px #03020db3",
       buttonShineGradient: "none",
     },
     thunderstrike: {
@@ -2451,6 +2490,20 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "spider_verse") {
+      const web = `
+        <path stroke-opacity=".54" d="M-4 252L25 118M-4 252L90 147M-4 252L151 171M-4 252L206 215
+          M4 215Q11 220 22 223Q24 233 39 230Q39 242 54 242
+          M10 186Q22 196 42 201Q48 217 72 212Q79 235 98 234
+          M16 157Q30 179 63 177Q73 198 108 194Q118 222 148 225
+          M22 130Q43 154 85 153Q103 178 144 175Q163 211 197 217"/>
+        <path class="spider-verse-thread" pathLength="1" d="M-4 252L151 171"/>
+        <path class="spider-verse-glint" fill="#fff9d7" stroke="none"
+          d="M108 180Q109 193 123 194Q109 195 108 208Q107 195 93 194Q107 193 108 180Z"/>`;
+      return `<svg viewBox="0 0 450 300" preserveAspectRatio="none" fill="none" stroke="#fff8dd" focusable="false">
+        <g>${web}</g><g transform="translate(450 0) scale(-1 1)">${web}</g>
+      </svg>`;
+    }
     if (themeKey === "thunderstrike") {
       return '<i class="thunderstrike-arc"></i><i class="thunderstrike-fork"></i><i class="thunderstrike-surge"></i>';
     }
@@ -4290,6 +4343,7 @@
       street_lens: "street-lens-cover",
       intaglio: "intaglio-cover",
       cumulus: "cumulus-cover",
+      spider_verse: "spider-verse-cover",
       thunderstrike: "thunderstrike-cover",
       mr_krabs: "krabs-cover",
       phantom_garden: "phantom-cover",

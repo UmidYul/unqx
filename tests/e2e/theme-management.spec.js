@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -461,6 +461,43 @@ test("admin keeps checked themes across filters and confirms the full selection 
   await expect(page.locator("#theme-selection-dialog")).toBeHidden();
   await expect(page.locator("[data-act=theme-delete]")).toHaveCount(0);
   expect(requests).toEqual([{ items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }]);
+});
+
+test("spider_verse alternates web highlights without moving the card and retains the static print", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина", theme: "spider_verse", tariff: "premium" },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".spider-verse-cover");
+  await page.addStyleTag({ content: ".spider-verse-cover path { animation-play-state: paused; }" });
+  const count = () => cover.evaluate(el => el.getAnimations({ subtree: true }).length);
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(count).toBe(4);
+    const [start, left, right, end] = await cover.evaluate(async el => {
+      await document.fonts.ready;
+      const motion = el.getAnimations({ subtree: true });
+      return [0, 1200, 3200, 4000].map(time => {
+        motion.forEach(a => { a.currentTime = time; });
+        return {
+          glints: Array.from(el.querySelectorAll(".spider-verse-glint"), node => Number(getComputedStyle(node).opacity)),
+          layout: Array.from(document.querySelectorAll(".unq-ref-brand, .unq-ref-follow-toggle, .unq-ref-avatar-wrap, .unq-ref-name"),
+            node => node.getBoundingClientRect().toJSON()),
+        };
+      });
+    });
+    expect(left.glints).toEqual([1, 0]);
+    expect(right.glints).toEqual([0, 1]);
+    expect(left.layout).toEqual(start.layout);
+    expect(right.layout).toEqual(start.layout);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(count).toBe(0);
+    await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", /spider-verse\/cover.webp/);
+    await expect(cover.locator(".spider-verse-glint").first()).toHaveCSS("opacity", "1");
+  }
 });
 
 test("thunderstrike alternates three bolts behind a stationary profile and keeps a static arc with reduced motion", async ({ page }) => {

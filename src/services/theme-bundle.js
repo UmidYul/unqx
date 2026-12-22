@@ -108,6 +108,7 @@ const effects = {
   arcadia_painted: "arcadia", maftun: "maftun", scarlet_portrait: "scarlet-wreath",
   sky_etching: "etching", prism_nova: "nova", beyond_wall: "rampart", halftone_sky: "halftone",
   polar_atlas: "atlas", jade_cat: "pond", medusa_ink: "medusa", vice_city: "vice",
+  spider_verse: "spider-verse",
   thunderstrike: "thunderstrike",
   mr_krabs: "krabs-cover",
   phantom_garden: "phantom-cover",

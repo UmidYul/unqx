@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "spider_verse",
+    label: "Паучья вселенная",
+    description: "Два Человека-паука на страницах ретрокомикса с мерцающей паутиной",
+    swatchStyle: "border-color:#ffda47;background:#100f19 url(/assets/themes/spider-verse/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "thunderstrike",
     label: "Громовержец",
     description: "Воин в алом плаще обрушивает молнии на строй копейщиков",

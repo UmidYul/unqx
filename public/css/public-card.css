@@ -15637,3 +15637,154 @@ body[data-card-theme="thunderstrike"] .private-card-shell {
   19% { opacity: .39; }
   31%, 100% { opacity: 0; clip-path: inset(0); }
 }
+
+/* Паучья вселенная */
+body[data-card-theme="spider_verse"],
+[data-card-view][data-card-theme="spider_verse"] {
+  --spider-art: url("/assets/themes/spider-verse/cover.webp");
+  --theme-page-bg: #100f19;
+  --theme-screen-pattern: none;
+  --brand-halo: #090811dc;
+}
+
+body[data-card-theme="spider_verse"] {
+  isolation: isolate;
+}
+
+body[data-card-theme="spider_verse"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background: linear-gradient(#08061355, #100c1b50 53%, #100f19c9),
+    var(--spider-art) center / cover no-repeat;
+}
+
+body[data-card-theme="spider_verse"] #public-card-layout {
+  --public-card-nav-background: #191722;
+  --public-card-nav-text: #fff8e7;
+  --public-card-nav-border: #b85348;
+  --public-card-nav-hover: #312434;
+}
+
+[data-card-theme="spider_verse"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="spider_verse"] .unq-ref-sale-bubble,
+[data-card-theme="spider_verse"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #12101b;
+  border-color: #ffda47;
+  color: #fff8e7;
+}
+
+[data-card-theme="spider_verse"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #ffda47;
+  color: #191118;
+}
+
+.spider-verse-cover {
+  bottom: -100px;
+  overflow: hidden;
+  container-type: size;
+  background: #100f19;
+  mask-image: linear-gradient(black 69%, transparent);
+}
+
+/* Anchor the two masks to the avatar, even with extra rows of badges. */
+.spider-verse-cover .unq-portrait-print {
+  position: absolute;
+  width: 100%;
+  height: clamp(184px, 66.667cqw, 270px);
+  top: calc(100% - 92px);
+  transform: translateY(-50%);
+  background: var(--spider-art) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 17%);
+}
+
+.unq-portrait-header:not(:has(.unq-ref-brand)) .spider-verse-cover .unq-portrait-print {
+  top: calc(100% - 62px);
+  max-height: 226px;
+}
+
+.unq-portrait-header:not(:has(.unq-ref-brand)):has(.unq-ref-follow-toggle) .spider-verse-cover .unq-portrait-print {
+  top: calc(100% - 45px);
+}
+
+[data-card-theme="spider_verse"] .unq-ref-brand h2 {
+  color: #ffda47;
+  font-weight: 1000;
+  font-style: italic;
+  font-size: clamp(29px, 9.3vw, 43px);
+  letter-spacing: -.06em;
+  text-shadow: -2px 3px #d92231, -3px 5px #090810, 0 0 8px #090810;
+}
+
+[data-card-theme="spider_verse"] .unq-ref-brand p {
+  font-size: clamp(8px, 2.3vw, 10px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #fff8e7;
+  text-shadow: 0 1px 4px #100f19;
+}
+
+[data-card-theme="spider_verse"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #ffda47, 0 0 20px #0b040c96;
+}
+
+[data-card-theme="spider_verse"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+}
+
+[data-card-theme="spider_verse"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="spider_verse"] .private-card-shell {
+  background: linear-gradient(#100f19bb, #100f19a3 34%, #100f19f5 57%, #100f19 72%),
+    var(--spider-art) 76% top / auto 74% no-repeat, #100f19;
+}
+
+.spider-verse-cover svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 1px 1px #0c0917);
+}
+
+.spider-verse-thread {
+  stroke-width: 2;
+}
+
+.spider-verse-glint {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spider-verse-cover g:last-child {
+    --silk-delay: -2s;
+  }
+
+  .spider-verse-thread {
+    stroke-dasharray: .26 1;
+    animation: spider-verse-silk 4s ease-in-out var(--silk-delay, 0s) infinite;
+  }
+
+  .spider-verse-glint {
+    animation: spider-verse-spark 4s ease-in-out var(--silk-delay, 0s) infinite;
+  }
+}
+
+@keyframes spider-verse-silk {
+  0% { opacity: 0; stroke-dashoffset: .26; }
+  13%, 30% { opacity: 1; }
+  44%, 100% { opacity: 0; stroke-dashoffset: -1; }
+}
+
+@keyframes spider-verse-spark {
+  0%, 20%, 50%, 100% { transform: scale(.2) rotate(-25deg); opacity: 0; }
+  30% { transform: scale(1) rotate(0deg); opacity: 1; }
+  42% { transform: scale(.42) rotate(25deg); opacity: .5; }
+}
