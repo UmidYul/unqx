@@ -24,6 +24,7 @@
     "comic_fire",
     "maftun",
     "scarlet_portrait",
+    "crimson_script",
     "spider_verse",
     "thunderstrike",
     "mr_krabs",
@@ -307,6 +308,44 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    crimson_script: {
+      cardBg: "#0b0809",
+      cardBgOverlay: "none",
+      surfaceBg: "#1c1114",
+      cardBorder: "1px solid #a33544",
+      surfaceBorder: "1px solid #55242c",
+      dividerColor: "#ed8a943d",
+      nameColor: "#fff8f4",
+      roleColor: "#ffd6ce",
+      mutedColor: "#cfbdbe",
+      accentColor: "#ff727e",
+      emailColor: "#ffc7c7",
+      buttonPrimaryBg: "#c81934",
+      buttonPrimaryText: "#fff9f5",
+      buttonPrimaryBorder: "#f65363",
+      buttonSecondaryBg: "#241215",
+      buttonSecondaryText: "#fff8f4",
+      buttonSecondaryBorder: "#84313a",
+      buttonBorderRadius: "10px",
+      badgeText: "#fff9f5",
+      badgeBg: "#b9142c",
+      badgeBorder: "1px solid #f65363",
+      topLineGradient: "none",
+      avatarBg: "linear-gradient(135deg, #ea344c, #8c091d 72%)",
+      avatarText: "#fff8f4",
+      avatarBorder: "3px solid #0b0809",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#cfbdbe",
+      scoreValueColor: "#fff8f4",
+      scoreBarFill: "#ff727e",
+      scoreBarTrack: "#471b25",
+      scorePercentileColor: "#ffd6ce",
+      cardShadow: "0 18px 55px #020001d9",
       buttonShineGradient: "none",
     },
     spider_verse: {
@@ -2490,6 +2529,19 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "crimson_script") {
+      // Follow the painted strokes in the original portrait's coordinate system.
+      return `<svg viewBox="0 0 600 1200" fill="none" stroke="#f1ddd1" stroke-width="4" stroke-linecap="round" focusable="false">
+        <path pathLength="1" d="M255 380C229 359 192 414 162 390Q125 365 125 329"/>
+        <path pathLength="1" d="M339 365C319 368 330 321 291 322C246 322 259 400 291 399C327 398 326 339 302 333"/>
+        <path pathLength="1" d="M394 310Q370 305 354 278Q422 219 461 148"/>
+        <path pathLength="1" d="M205 307L172 295C205 275 188 155 154 2"/>
+        <path pathLength="1" d="M427 700L401 779Q441 785 456 781Q482 777 496 801"/>
+        <path pathLength="1" d="M198 652C153 643 132 707 187 704Q217 703 221 668Q201 763 167 852"/>
+        <path pathLength="1" d="M327 781C385 854 372 951 316 916"/>
+        <path pathLength="1" d="M342 946Q417 939 455 1001Q516 1102 566 1195"/>
+      </svg>`;
+    }
     if (themeKey === "spider_verse") {
       const web = `
         <path stroke-opacity=".54" d="M-4 252L25 118M-4 252L90 147M-4 252L151 171M-4 252L206 215
@@ -4343,6 +4395,7 @@
       street_lens: "street-lens-cover",
       intaglio: "intaglio-cover",
       cumulus: "cumulus-cover",
+      crimson_script: "crimson-script-cover",
       spider_verse: "spider-verse-cover",
       thunderstrike: "thunderstrike-cover",
       mr_krabs: "krabs-cover",

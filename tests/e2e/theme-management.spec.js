@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -461,6 +461,50 @@ test("admin keeps checked themes across filters and confirms the full selection 
   await expect(page.locator("#theme-selection-dialog")).toBeHidden();
   await expect(page.locator("[data-act=theme-delete]")).toHaveCount(0);
   expect(requests).toEqual([{ items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }]);
+});
+
+test("crimson_script follows the ink, loops cleanly and keeps the static cover", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: {
+      slug: "ABC123", name: "Амина", theme: "crimson_script", tariff: "premium",
+      buttons: [{ type: "website", label: "Портфолио", url: "https://example.com", isActive: true }],
+    },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const print = page.locator(".crimson-script-cover .unq-portrait-print");
+  await expect(page.getByText("Портфолио")).toBeVisible();
+  const animations = () => print.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+  await page.addStyleTag({ content: `
+    .crimson-script-cover path, .crimson-script-cover .unq-ref-card-overlay::before { animation-play-state: paused; }
+  ` });
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(animations).toEqual(expect.arrayContaining(["crimson-script-light", "crimson-script-trace"]));
+    const [start, left, right, end] = await print.evaluate(async el => {
+      await document.fonts.ready;
+      const motion = el.getAnimations({ subtree: true });
+      return [0, 1300, 4900, 7200].map(time => {
+        motion.forEach(a => { a.currentTime = time; });
+        return {
+          strokes: Array.from(el.querySelectorAll("path"), p => getComputedStyle(p).strokeDashoffset),
+          light: getComputedStyle(el.querySelector(".unq-ref-card-overlay"), "::before").transform,
+          layout: Array.from(document.querySelectorAll(".unq-ref-brand, .unq-ref-follow-toggle, .unq-ref-avatar-wrap, .unq-ref-name, .unq-ref-action-btn"),
+            node => node.getBoundingClientRect().toJSON()),
+        };
+      });
+    });
+    expect(left.strokes).not.toEqual(right.strokes);
+    expect(left.light).not.toEqual(start.light);
+    expect(left.layout).toEqual(start.layout);
+    expect(right.layout).toEqual(start.layout);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(animations).toEqual([]);
+    await expect(print).toHaveCSS("background-image", /crimson-script\/cover.webp/);
+    await expect(print.locator("svg")).toBeHidden();
+  }
 });
 
 test("spider_verse alternates web highlights without moving the card and retains the static print", async ({ page }) => {

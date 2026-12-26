@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "crimson_script",
+    label: "Алая вязь",
+    description: "Тонкие блики бегут по алым мазкам на чёрном фоне",
+    swatchStyle: "border-color:#dc4857;background:#0b0809 url(/assets/themes/crimson-script/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "spider_verse",
     label: "Паучья вселенная",
     description: "Два Человека-паука на страницах ретрокомикса с мерцающей паутиной",

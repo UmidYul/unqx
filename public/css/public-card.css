@@ -15788,3 +15788,170 @@ body[data-card-theme="spider_verse"] .private-card-shell {
   30% { transform: scale(1) rotate(0deg); opacity: 1; }
   42% { transform: scale(.42) rotate(25deg); opacity: .5; }
 }
+
+/* Алая вязь */
+body[data-card-theme="crimson_script"],
+[data-card-view][data-card-theme="crimson_script"] {
+  --crimson-art: url("/assets/themes/crimson-script/cover.webp");
+  --theme-page-bg: #0b0809;
+  --theme-screen-pattern: none;
+  --brand-halo: #080304ed;
+}
+
+body[data-card-theme="crimson_script"] {
+  isolation: isolate;
+}
+
+body[data-card-theme="crimson_script"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background: radial-gradient(ellipse, #080405a6, #09040666 72%, #0a040584),
+    var(--crimson-art) center / cover no-repeat;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  body[data-card-theme="crimson_script"]::before {
+    width: 100vh;
+    height: 100vw;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+}
+
+body[data-card-theme="crimson_script"] #public-card-layout {
+  --public-card-nav-background: #10090b;
+  --public-card-nav-text: #fff8f4;
+  --public-card-nav-border: #ae3947;
+  --public-card-nav-hover: #321217;
+}
+
+[data-card-theme="crimson_script"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="crimson_script"] .unq-ref-sale-bubble,
+[data-card-theme="crimson_script"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #11090c;
+  border-color: #ff6675;
+  color: #fff8f4;
+}
+
+[data-card-theme="crimson_script"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #c81934;
+  color: #fff9f5;
+}
+
+.crimson-script-cover {
+  bottom: -100px;
+  container-type: size;
+  overflow: hidden;
+  background: #0b0809;
+  mask-image: linear-gradient(black 65%, transparent);
+}
+
+/* Turn the portrait and its highlights together, keeping the vanishing point centered. */
+.crimson-script-cover .unq-portrait-print {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(50cqw, 100cqh);
+  aspect-ratio: 1 / 2;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  background: var(--crimson-art) center / cover no-repeat;
+}
+
+.crimson-script-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0b02056b, transparent 34%);
+}
+
+[data-card-theme="crimson_script"] .unq-ref-brand h2 {
+  color: #fff8f4;
+  font-weight: 1000;
+  font-style: italic;
+  font-size: clamp(29px, 9.3vw, 43px);
+  letter-spacing: -.06em;
+  text-shadow: -1px 3px #a50c22, 0 4px 9px #080203;
+}
+
+[data-card-theme="crimson_script"] .unq-ref-brand p {
+  font-size: clamp(8px, 2.3vw, 10px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #ffe1df;
+  text-shadow: 0 1px 4px #090103;
+}
+
+[data-card-theme="crimson_script"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #ff7782, 0 0 22px #71061894;
+}
+
+[data-card-theme="crimson_script"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+}
+
+[data-card-theme="crimson_script"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="crimson_script"] .private-card-shell {
+  background: linear-gradient(#0b080950, #0b0809b8 35%, #0b0809 71%),
+    var(--crimson-art) center / cover no-repeat;
+}
+
+.crimson-script-cover svg {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crimson-script-cover .unq-ref-card-overlay {
+    z-index: auto;
+  }
+
+  .crimson-script-cover .unq-ref-card-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse closest-side, transparent 44%, #ffe4dcb3 69%, transparent);
+    mix-blend-mode: overlay;
+    animation: crimson-script-light 3.6s ease-in-out infinite;
+  }
+
+  .crimson-script-cover svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .crimson-script-cover path {
+    stroke-dasharray: .22 1;
+    animation: crimson-script-trace 7.2s ease-in-out infinite;
+  }
+
+  .crimson-script-cover path:nth-child(2) { animation-delay: -.7s; }
+  .crimson-script-cover path:nth-child(3) { animation-delay: -6.7s; }
+  .crimson-script-cover path:nth-child(4) { animation-delay: -6.2s; }
+  .crimson-script-cover path:nth-child(5) { animation-delay: -4.3s; }
+  .crimson-script-cover path:nth-child(6) { animation-delay: -3.6s; }
+  .crimson-script-cover path:nth-child(7) { animation-delay: -3.1s; }
+  .crimson-script-cover path:nth-child(8) { animation-delay: -2.6s; }
+}
+
+@keyframes crimson-script-light {
+  0% { transform: scale(.3); opacity: 0; }
+  45% { opacity: .85; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+@keyframes crimson-script-trace {
+  0% { stroke-dashoffset: .22; opacity: 0; }
+  12%, 23% { opacity: .8; }
+  36%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
