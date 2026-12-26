@@ -472,22 +472,30 @@ test("celestial_fresco lights the vault, loops cleanly and keeps the static cove
     followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
   }, route => route.fulfill({ json: {} }));
   await page.goto(origin + "/ABC123");
-  const print = page.locator(".celestial-fresco-cover .unq-portrait-print");
+  const cover = page.locator(".celestial-fresco-cover");
+  const print = cover.locator(".unq-portrait-print");
   await expect(page.getByText("Портфолио")).toBeVisible();
-  const animations = () => print.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+  const animations = () => cover.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
   await page.addStyleTag({ content: `
-    .celestial-fresco-cover .unq-portrait-print::before, .celestial-fresco-cover .unq-portrait-print::after, .celestial-fresco-cover .unq-ref-card-overlay { animation-play-state: paused; }
+    .celestial-fresco-cover::before, .celestial-fresco-cover::after,
+    .celestial-fresco-cover .unq-portrait-print, .celestial-fresco-cover .unq-portrait-print::before,
+    .celestial-fresco-cover .unq-portrait-print::after, .celestial-fresco-cover .unq-ref-card-overlay { animation-play-state: paused; }
   ` });
   for (const width of [320, 393, 1366]) {
     await page.setViewportSize({ width, height: 900 });
     await enablePortraitMotion(page);
-    await expect.poll(animations).toEqual(expect.arrayContaining(["celestial-fresco-rays", "celestial-fresco-dust"]));
-    const [start, middle, end] = await print.evaluate(async el => {
+    await expect.poll(animations).toEqual(expect.arrayContaining([
+      "celestial-fresco-vault", "celestial-fresco-glint", "celestial-fresco-rays", "celestial-fresco-dust",
+    ]));
+    const [start, sparkle, middle, end] = await cover.evaluate(async root => {
       await document.fonts.ready;
-      const motion = el.getAnimations({ subtree: true });
-      return [0, 4000, 8000].map(time => {
+      const el = root.querySelector(".unq-portrait-print");
+      const motion = root.getAnimations({ subtree: true });
+      return [0, 1280, 4000, 8000].map(time => {
         motion.forEach(a => { a.currentTime = time; });
         return {
+          vault: getComputedStyle(el).transform,
+          glint: getComputedStyle(root, "::before").opacity,
           dust: ["::before", "::after"].map(part => getComputedStyle(el, part).opacity),
           light: getComputedStyle(el.querySelector(".unq-ref-card-overlay")).transform,
           layout: Array.from(document.querySelectorAll(".unq-ref-brand, .unq-ref-follow-toggle, .unq-ref-avatar-wrap, .unq-ref-name, .unq-ref-action-btn"),
@@ -495,6 +503,8 @@ test("celestial_fresco lights the vault, loops cleanly and keeps the static cove
         };
       });
     });
+    expect(sparkle.glint).not.toEqual(start.glint);
+    expect(middle.vault).not.toEqual(start.vault);
     expect(middle.dust).toEqual([...start.dust].reverse());
     expect(middle.dust).not.toEqual(start.dust);
     expect(middle.light).not.toEqual(start.light);

@@ -15960,9 +15960,9 @@ body[data-card-theme="crimson_script"] .private-card-shell {
 body[data-card-theme="celestial_fresco"],
 [data-card-view][data-card-theme="celestial_fresco"] {
   --fresco-art: url("/assets/themes/celestial-fresco/cover.webp");
-  --theme-page-bg: #19130f;
+  --theme-page-bg: #fffaf0;
   --theme-screen-pattern: none;
-  --brand-halo: #241407ed;
+  --brand-halo: #fff9eaf5;
 }
 
 body[data-card-theme="celestial_fresco"] {
@@ -15975,7 +15975,7 @@ body[data-card-theme="celestial_fresco"]::before {
   inset: 0;
   pointer-events: none;
   z-index: -2;
-  background: radial-gradient(ellipse, #221407b8, #190e056b 72%, #25120877),
+  background: radial-gradient(ellipse, #fff9e9b8, #fff7e543 70%, #fff3db21),
     var(--fresco-art) center / cover no-repeat;
 }
 
@@ -15990,31 +15990,41 @@ body[data-card-theme="celestial_fresco"]::before {
 }
 
 body[data-card-theme="celestial_fresco"] #public-card-layout {
-  --public-card-nav-background: #211912;
-  --public-card-nav-text: #fff7e8;
-  --public-card-nav-border: #b89061;
-  --public-card-nav-hover: #493626;
+  --public-card-nav-background: #fffaf0;
+  --public-card-nav-text: #342419;
+  --public-card-nav-border: #ba8a47;
+  --public-card-nav-hover: #f9e6c5;
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
 [data-card-theme="celestial_fresco"] .unq-ref-sale-bubble,
 [data-card-theme="celestial_fresco"] .unq-ref-shell-meta .unq-ref-follow-toggle {
-  background: #211812;
-  border-color: #ebc78d;
-  color: #fff7e8;
+  background: #fffaf0;
+  border-color: #ba8a47;
+  color: #442e1a;
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
-  background: #f2d39c;
-  color: #291908;
+  background: #305873;
+  color: #fffdf6;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-shell::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 230px;
+  background: linear-gradient(#fffaf0, #fffaf0dc 65%, #fffaf0aa),
+    var(--fresco-art) center bottom / cover no-repeat;
+  pointer-events: none;
 }
 
 .celestial-fresco-cover {
   bottom: -100px;
   container-type: size;
   overflow: hidden;
-  background: #19130f;
-  mask-image: linear-gradient(black 65%, transparent);
+  background: #fffaf0;
+  mask-image: linear-gradient(black 57%, transparent);
 }
 
 /* Keep the vault centered as the height of the header changes. */
@@ -16026,34 +16036,52 @@ body[data-card-theme="celestial_fresco"] #public-card-layout {
   aspect-ratio: 736 / 1308;
   transform: translate(-50%, -50%) rotate(-90deg);
   background: var(--fresco-art) center / cover no-repeat;
-}
-
-.celestial-fresco-cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#200f0266, transparent 34%);
+  filter: brightness(1.12) saturate(1.08);
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-brand h2 {
-  color: #fff7e8;
+  color: #49301a;
   font-weight: 1000;
   font-style: italic;
   font-size: clamp(29px, 9.3vw, 43px);
   letter-spacing: -.06em;
-  text-shadow: -1px 3px #765022, 0 4px 9px #201106;
+  text-shadow: 0 1px #fff7de, 0 3px #d7a457;
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-brand p {
   font-size: clamp(8px, 2.3vw, 10px);
   font-weight: 800;
   letter-spacing: .12em;
-  color: #ffebc9;
-  text-shadow: 0 1px 4px #170c04;
+  color: #593718;
+  text-shadow: 0 1px 3px #fff;
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-avatar-wrap {
-  box-shadow: 0 0 0 2px #ffda9c, 0 0 22px #5c371595;
+  box-shadow: 0 0 0 2px #b68132, 0 0 0 5px #fffaf0, 0 0 0 6px #d8b16d, 0 6px 20px #83512240;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-profile:not(.has-pets) .unq-ref-avatar-wrap::before,
+[data-card-theme="celestial_fresco"] .unq-ref-profile:not(.has-pets) .unq-ref-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  width: clamp(60px, 21vw, 100px);
+  aspect-ratio: 5 / 2;
+  top: 50%;
+  right: calc(100% + 12px);
+  background: url("/assets/themes/celestial-fresco/scroll.svg") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #fffaf0);
+  pointer-events: none;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-profile:not(.has-pets) .unq-ref-avatar-wrap::after {
+  right: auto;
+  left: calc(100% + 12px);
+  transform: scaleX(-1);
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-name {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -.025em;
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-action-btn:first-child {
@@ -16068,15 +16096,43 @@ body[data-card-theme="celestial_fresco"] #public-card-layout {
 }
 
 body[data-card-theme="celestial_fresco"] .private-card-shell {
-  background: linear-gradient(#19130f73, #19130fc4 35%, #19130f 71%),
+  background: linear-gradient(#fffaf045, #fffaf0cf 32%, #fffaf0 73%),
     var(--fresco-art) center / cover no-repeat;
 }
 
+body[data-card-theme="celestial_fresco"] .private-card-owner {
+  background: #fffaf0df;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .celestial-fresco-cover .unq-portrait-print {
+    animation: celestial-fresco-vault 8s ease-in-out infinite;
+  }
+
+  .celestial-fresco-cover::before,
+  .celestial-fresco-cover::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 45%;
+    left: 13%;
+    width: 26px;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, white 25%, #fff5ca 60%, #ffda88);
+    clip-path: polygon(50% 0, 56% 42%, 100% 50%, 56% 58%, 50% 100%, 44% 58%, 0 50%, 44% 42%);
+    animation: celestial-fresco-glint 4s ease-in-out infinite;
+  }
+
+  .celestial-fresco-cover::after {
+    top: 57%;
+    left: 78%;
+    animation-delay: -2s;
+  }
+
   /* The painted sky opens just above the middle of the original portrait. */
   .celestial-fresco-cover .unq-ref-card-overlay {
-    background: repeating-conic-gradient(from 12deg at 51% 41%, transparent 0deg, #fff0bf80 9deg, transparent 15deg 32deg);
-    mask-image: radial-gradient(ellipse at 51% 41%, black, transparent 68%);
+    background: repeating-conic-gradient(from 12deg at 51% 41%, transparent 0deg, #ffe89bb8 9deg, transparent 15deg 32deg);
+    mask-image: radial-gradient(ellipse at 51% 41%, black 14%, transparent 72%);
     transform-origin: 51% 41%;
     mix-blend-mode: screen;
     animation: celestial-fresco-rays 8s ease-in-out infinite;
@@ -16102,6 +16158,16 @@ body[data-card-theme="celestial_fresco"] .private-card-shell {
     animation-delay: -4s;
     animation-direction: reverse;
   }
+}
+
+@keyframes celestial-fresco-vault {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-90deg); }
+  50% { transform: translate(-50%, -50%) rotate(-88.8deg) scale(1.1); }
+}
+
+@keyframes celestial-fresco-glint {
+  0%, 65%, 100% { opacity: 0; transform: scale(.2) rotate(-20deg); }
+  32% { opacity: 1; transform: scale(1) rotate(12deg); }
 }
 
 @keyframes celestial-fresco-rays {
