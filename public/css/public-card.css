@@ -15955,3 +15955,163 @@ body[data-card-theme="crimson_script"] .private-card-shell {
   12%, 23% { opacity: .8; }
   36%, 100% { stroke-dashoffset: -1; opacity: 0; }
 }
+
+/* Небесная фреска */
+body[data-card-theme="celestial_fresco"],
+[data-card-view][data-card-theme="celestial_fresco"] {
+  --fresco-art: url("/assets/themes/celestial-fresco/cover.webp");
+  --theme-page-bg: #19130f;
+  --theme-screen-pattern: none;
+  --brand-halo: #241407ed;
+}
+
+body[data-card-theme="celestial_fresco"] {
+  isolation: isolate;
+}
+
+body[data-card-theme="celestial_fresco"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background: radial-gradient(ellipse, #221407b8, #190e056b 72%, #25120877),
+    var(--fresco-art) center / cover no-repeat;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  body[data-card-theme="celestial_fresco"]::before {
+    width: 100vh;
+    height: 100vw;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+}
+
+body[data-card-theme="celestial_fresco"] #public-card-layout {
+  --public-card-nav-background: #211912;
+  --public-card-nav-text: #fff7e8;
+  --public-card-nav-border: #b89061;
+  --public-card-nav-hover: #493626;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="celestial_fresco"] .unq-ref-sale-bubble,
+[data-card-theme="celestial_fresco"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #211812;
+  border-color: #ebc78d;
+  color: #fff7e8;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #f2d39c;
+  color: #291908;
+}
+
+.celestial-fresco-cover {
+  bottom: -100px;
+  container-type: size;
+  overflow: hidden;
+  background: #19130f;
+  mask-image: linear-gradient(black 65%, transparent);
+}
+
+/* Keep the vault centered as the height of the header changes. */
+.celestial-fresco-cover .unq-portrait-print {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(56.3cqw, 100cqh);
+  aspect-ratio: 736 / 1308;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  background: var(--fresco-art) center / cover no-repeat;
+}
+
+.celestial-fresco-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#200f0266, transparent 34%);
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-brand h2 {
+  color: #fff7e8;
+  font-weight: 1000;
+  font-style: italic;
+  font-size: clamp(29px, 9.3vw, 43px);
+  letter-spacing: -.06em;
+  text-shadow: -1px 3px #765022, 0 4px 9px #201106;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-brand p {
+  font-size: clamp(8px, 2.3vw, 10px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #ffebc9;
+  text-shadow: 0 1px 4px #170c04;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 2px #ffda9c, 0 0 22px #5c371595;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-action-btn:first-child {
+  background: var(--theme-button-primary-bg) !important;
+  color: var(--theme-button-primary-text) !important;
+  border-color: var(--theme-button-primary-border);
+  font-weight: 800;
+}
+
+[data-card-theme="celestial_fresco"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="celestial_fresco"] .private-card-shell {
+  background: linear-gradient(#19130f73, #19130fc4 35%, #19130f 71%),
+    var(--fresco-art) center / cover no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The painted sky opens just above the middle of the original portrait. */
+  .celestial-fresco-cover .unq-ref-card-overlay {
+    background: repeating-conic-gradient(from 12deg at 51% 41%, transparent 0deg, #fff0bf80 9deg, transparent 15deg 32deg);
+    mask-image: radial-gradient(ellipse at 51% 41%, black, transparent 68%);
+    transform-origin: 51% 41%;
+    mix-blend-mode: screen;
+    animation: celestial-fresco-rays 8s ease-in-out infinite;
+  }
+
+  .celestial-fresco-cover .unq-portrait-print::before,
+  .celestial-fresco-cover .unq-portrait-print::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 34% 24%, #fffce7 1px, #ffdc8b99 2px, transparent 5px),
+      radial-gradient(circle at 53% 17%, #fff6cf 1px, transparent 2px),
+      radial-gradient(circle at 65% 30%, #fff9dd 1px, transparent 3px),
+      radial-gradient(circle at 51% 72%, #fffce7 1px, #ffda82aa 2px, transparent 5px),
+      radial-gradient(circle at 29% 81%, #fff5d3 1px, transparent 2px),
+      radial-gradient(circle at 69% 86%, #fff9dc 1px, transparent 3px);
+    animation: celestial-fresco-dust 8s ease-in-out infinite;
+  }
+
+  .celestial-fresco-cover .unq-portrait-print::after {
+    rotate: 180deg;
+    animation-delay: -4s;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes celestial-fresco-rays {
+  0%, 100% { opacity: .16; transform: rotate(-9deg); }
+  50% { opacity: .82; transform: rotate(9deg); }
+}
+
+@keyframes celestial-fresco-dust {
+  0% { opacity: 0; transform: translateX(-11%); }
+  35% { opacity: .94; transform: translate(-3%, 1.5%); }
+  65% { opacity: .7; transform: translate(4%, -1%); }
+  100% { opacity: 0; transform: translateX(13%); }
+}

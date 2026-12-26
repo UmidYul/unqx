@@ -21,6 +21,7 @@
     maftun: "#301d17",
     scarlet_portrait: "#610717",
     winter_2027: "#9f1e27",
+    celestial_fresco: "#19130f",
     crimson_script: "#0b0809",
     spider_verse: "#100f19",
     thunderstrike: "#041727",

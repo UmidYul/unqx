@@ -237,6 +237,7 @@
     golden_noir: { label: "Noir Aureate", fill: "#161b28", border: "#c9ad6a", text: "#dfc98e" },
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
+    celestial_fresco: { label: "Небесная фреска", fill: "#19130f", border: "#edc992", text: "#fff7e8", bg: "#19130f", swatch: "#19130f url(/assets/themes/celestial-fresco/swatch.webp) center/cover" },
     crimson_script: { label: "Алая вязь", fill: "#0b0809", border: "#dc4857", text: "#fff8f4", bg: "#0b0809", swatch: "#0b0809 url(/assets/themes/crimson-script/swatch.webp) center/cover" },
     spider_verse: { label: "Паучья вселенная", fill: "#100f19", border: "#ffda47", text: "#fff8e7", bg: "#100f19", swatch: "#100f19 url(/assets/themes/spider-verse/swatch.webp) center/cover" },
     thunderstrike: { label: "Громовержец", fill: "#041727", border: "#79edff", text: "#f4fdff", bg: "#041727", swatch: "#041727 url(/assets/themes/thunderstrike/swatch.webp) center/cover" },

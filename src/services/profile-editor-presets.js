@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "celestial_fresco",
+    label: "Небесная фреска",
+    description: "Свет скользит по золочёным сводам и облакам на фреске",
+    swatchStyle: "border-color:#edc992;background:#19130f url(/assets/themes/celestial-fresco/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "crimson_script",
     label: "Алая вязь",
     description: "Тонкие блики бегут по алым мазкам на чёрном фоне",

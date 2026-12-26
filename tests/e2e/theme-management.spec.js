@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["celestial_fresco", "crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -461,6 +461,50 @@ test("admin keeps checked themes across filters and confirms the full selection 
   await expect(page.locator("#theme-selection-dialog")).toBeHidden();
   await expect(page.locator("[data-act=theme-delete]")).toHaveCount(0);
   expect(requests).toEqual([{ items: items.map(({ id, key, count }) => ({ id, confirmKey: key, expectedCount: count })) }]);
+});
+
+test("celestial_fresco lights the vault, loops cleanly and keeps the static cover", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: {
+      slug: "ABC123", name: "Амина", theme: "celestial_fresco", tariff: "premium",
+      buttons: [{ type: "website", label: "Портфолио", url: "https://example.com", isActive: true }],
+    },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const print = page.locator(".celestial-fresco-cover .unq-portrait-print");
+  await expect(page.getByText("Портфолио")).toBeVisible();
+  const animations = () => print.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+  await page.addStyleTag({ content: `
+    .celestial-fresco-cover .unq-portrait-print::before, .celestial-fresco-cover .unq-portrait-print::after, .celestial-fresco-cover .unq-ref-card-overlay { animation-play-state: paused; }
+  ` });
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    await expect.poll(animations).toEqual(expect.arrayContaining(["celestial-fresco-rays", "celestial-fresco-dust"]));
+    const [start, middle, end] = await print.evaluate(async el => {
+      await document.fonts.ready;
+      const motion = el.getAnimations({ subtree: true });
+      return [0, 4000, 8000].map(time => {
+        motion.forEach(a => { a.currentTime = time; });
+        return {
+          dust: ["::before", "::after"].map(part => getComputedStyle(el, part).opacity),
+          light: getComputedStyle(el.querySelector(".unq-ref-card-overlay")).transform,
+          layout: Array.from(document.querySelectorAll(".unq-ref-brand, .unq-ref-follow-toggle, .unq-ref-avatar-wrap, .unq-ref-name, .unq-ref-action-btn"),
+            node => node.getBoundingClientRect().toJSON()),
+        };
+      });
+    });
+    expect(middle.dust).toEqual([...start.dust].reverse());
+    expect(middle.dust).not.toEqual(start.dust);
+    expect(middle.light).not.toEqual(start.light);
+    expect(middle.layout).toEqual(start.layout);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(animations).toEqual([]);
+    await expect(print).toHaveCSS("background-image", /celestial-fresco\/cover.webp/);
+    expect(await print.evaluate(el => getComputedStyle(el, "::before").content)).toBe("none");
+  }
 });
 
 test("crimson_script follows the ink, loops cleanly and keeps the static cover", async ({ page }) => {
