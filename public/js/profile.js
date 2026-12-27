@@ -2595,6 +2595,10 @@ Email: ${userEmail}
       if (!toggle) return () => {};
       const picker = $("#mention-picker");
       const input = $("#mention-search");
+      const lookup = $("#mention-lookup");
+      const selection = $("#mention-selection");
+      const change = $("#mention-change");
+      const cancel = $("#mention-cancel");
       const label = $("#mention-label");
       const results = $("#mention-results");
       const status = $("#mention-status");
@@ -2613,24 +2617,35 @@ Email: ${userEmail}
         photo.addEventListener("error", () => { photo.src = DEFAULT_PROFILE_AVATAR; }, { once: true });
         photo.src = item.avatarUrl || DEFAULT_PROFILE_AVATAR;
         const info = document.createElement("span");
-        info.textContent = item.name;
+        info.textContent = item.name || item.slug;
+        info.dir = "auto";
         const slug = document.createElement("small");
+        slug.dir = "ltr";
         slug.textContent = "unqx.uz/" + item.slug;
         info.append(slug);
         return [photo, info];
       };
       function summary() {
         const item = s.mention;
+        $("#mention-title").textContent = item ? "Аватар на орбите" : "Упомянуть аккаунт";
         $("#mention-summary").textContent = item?.unavailable ? "Упоминание недоступно"
-          : item ? [item.label, item.name].filter(Boolean).join(" · ") : "Упомянуть аккаунт";
+          : !item ? "Второй аватар будет вращаться вокруг твоего."
+          : picker.hidden ? [item.name, item.label].filter(Boolean).join(" · ")
+          : "Нажатие на аватар откроет визитку.";
+        $("#mention-count").textContent = label.value.length + " / " + label.maxLength;
         $$("#mention-presets button").forEach(button => {
           button.setAttribute("aria-pressed", String(button.textContent === item?.label));
         });
       }
-      function update(item, changed = false) {
+      function showLookup(show) {
         resetSearch();
+        lookup.hidden = !show;
+        selection.hidden = show;
+        cancel.hidden = !s.mention;
+      }
+      function update(item, changed = false) {
         s.mention = item ? { ...item } : null;
-        $("#mention-selection").hidden = !item;
+        showLookup(!item);
         $("#mention-fields").hidden = !item?.targetId;
         const selected = $("#mention-selected");
         selected.replaceChildren();
@@ -2646,11 +2661,25 @@ Email: ${userEmail}
       toggle.addEventListener("click", () => {
         picker.hidden = !picker.hidden;
         toggle.setAttribute("aria-expanded", String(!picker.hidden));
-        if (picker.hidden) resetSearch();
-        else if (!s.mention) input.focus();
+        showLookup(!s.mention);
+        summary();
+        if (!picker.hidden && !s.mention) input.focus();
       });
+      change.addEventListener("click", () => {
+        showLookup(true);
+        input.focus();
+      });
+      function cancelLookup() {
+        showLookup(false);
+        change.focus();
+      }
+      cancel.addEventListener("click", cancelLookup);
       input.addEventListener("keydown", event => {
         if (event.key === "Enter") event.preventDefault();
+        if (event.key === "Escape" && s.mention) {
+          event.preventDefault();
+          cancelLookup();
+        }
       });
       input.addEventListener("input", () => {
         clearTimeout(timer);
@@ -2694,8 +2723,9 @@ Email: ${userEmail}
         saveDraft();
       });
       $("#mention-presets").addEventListener("click", event => {
-        if (event.target.tagName !== "BUTTON") return;
-        label.value = event.target.textContent;
+        const preset = event.target.closest("button");
+        if (!preset) return;
+        label.value = preset.textContent;
         label.dispatchEvent(new Event("input"));
       });
       return update;
