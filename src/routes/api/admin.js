@@ -77,7 +77,7 @@ const {
   getTagLimit,
   getButtonLimit,
   canCreateCard,
-  normalizeThemeByPlan,
+  normalizeCardThemeKey,
   normalizeAvatarFrameByPlan,
   normalizeEmojiBackgroundByPlan,
   normalizeColor,
@@ -161,7 +161,7 @@ const {
   updateLibraryPet,
 } = require("../../services/profile-pets-library");
 const {
-  listDeletedThemeKeys,
+  listDeletedThemeKeys, restrictedThemeKeys, canUseTheme,
   findPublicThemeConfigByKey,
   setThemeConfigActive,
   updateThemeConfigTitle,
@@ -190,6 +190,7 @@ const {
 const { ensureAdminSubscriptionStorage } = require("../../services/admin-subscription-storage");
 
 const { applySubscriptionAppearance } = require("../../services/subscription");
+const { getThemeAccess, updateThemeAccess } = require("../../services/theme-access");
 const { isSeasonalTheme, listSeasonalThemes, setSeasonalThemeActive } = require("../../services/seasonal-themes");
 
 const router = express.Router();
@@ -678,7 +679,7 @@ async function normalizeCardThemeForDatabase(theme) {
   }
   if (!PROFILE_THEMES.has(requested)) {
     const customTheme = await findPublicThemeConfigByKey(requested);
-    if (!customTheme) return "default_dark";
+    if (customTheme?.key !== requested) return "default_dark";
   }
   const supported = await getSupportedCardThemeEnumValues();
   if (!supported || supported.size === 0) {
@@ -1589,7 +1590,10 @@ async function saveAdminCardCompatForOwner(ownerId, rawBody) {
     throw error;
   }
 
-  const theme = normalizeThemeByPlan(body.theme ?? currentCard?.theme, "premium");
+  const theme = normalizeCardThemeKey(body.theme ?? currentCard?.theme);
+  if (!await canUseTheme(theme, user.id)) {
+    throw Object.assign(new Error("У аккаунта нет доступа к этой теме."), { code: "THEME_RESTRICTED" });
+  }
   const themeForDatabase = await normalizeCardThemeForDatabase(theme);
   const customColor = Object.prototype.hasOwnProperty.call(body, "customColor")
     ? normalizeColor(body.customColor)
@@ -2962,6 +2966,22 @@ router.delete("/frames", requireAdminApi, handleFrameDeletion);
 router.get("/frames/:id/deletion", requireAdminApi, handleFrameDeletion);
 router.delete("/frames/:id", requireAdminApi, handleFrameDeletion);
 
+const handleThemeAccess = asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const access = req.method === "PUT"
+      ? await updateThemeAccess(req.params.id, req.body)
+      : await getThemeAccess(req.params.id);
+    res.json(access);
+  } catch (error) {
+    if (![400, 404, 409].includes(error.status)) throw error;
+    res.status(error.status).json({ error: error.message, reset: error.reset });
+  }
+});
+
+router.get("/themes/:id/access", requireAdminApi, handleThemeAccess);
+router.put("/themes/:id/access", requireAdminApi, handleThemeAccess);
+
 const handleThemeDeletion = asyncHandler(async (req, res) => {
   res.set("Cache-Control", "no-store");
   try {
@@ -3873,6 +3893,7 @@ router.post(
       }
       res.json(buildAdminCardDetailResponse(saved));
     } catch (error) {
+      if (error.code === "THEME_RESTRICTED") return res.status(403).json({ error: error.message, code: error.code });
       if (error?.code === "INVALID_EMAIL") {
         res.status(400).json({ error: "Invalid email", code: "INVALID_EMAIL" });
         return;
@@ -3932,6 +3953,7 @@ router.patch(
         petCatalog: await getPetCatalog(),
       });
     } catch (error) {
+      if (error.code === "THEME_RESTRICTED") return res.status(403).json({ error: error.message, code: error.code });
       if (error?.code === "INVALID_EMAIL") {
         res.status(400).json({ error: "Invalid email", code: "INVALID_EMAIL" });
         return;
@@ -6083,7 +6105,7 @@ router.get(
     ]);
 
     const effective = getEffectivePlan(user);
-    const deletedThemes = await listDeletedThemeKeys();
+    const [deletedThemes, restricted] = await Promise.all([listDeletedThemeKeys(), restrictedThemeKeys(user.id)]);
     res.json({
       user: normalizedUser,
       card: card ? parseProfileCardRow({ ...card, pets }) : null,
@@ -6094,7 +6116,7 @@ router.get(
         tags: getTagLimit(effective.plan),
         buttons: getButtonLimit(effective.plan),
       },
-      themes: Array.from(PROFILE_THEMES).filter((key) => !deletedThemes.has(key)),
+      themes: Array.from(PROFILE_THEMES).filter((key) => !deletedThemes.has(key) && !restricted.has(key)),
     });
   }),
 );
@@ -7277,8 +7299,7 @@ router.put(
     }
     const tags = normalizeTags(body.tags, effective.plan);
     const buttons = normalizeButtons(body.buttons, effective.plan);
-    const theme = normalizeThemeByPlan(body.theme, effective.plan);
-    const themeForDatabase = await normalizeCardThemeForDatabase(theme);
+    const theme = effective.plan === "premium" ? normalizeCardThemeKey(body.theme) : "default_dark";
     const customColor = effective.plan === "premium" ? normalizeColor(body.customColor) : null;
     const hasAvatarFrameInput = Object.prototype.hasOwnProperty.call(body, "avatarFrame");
     const hasEmojiBackgroundPackInput = Object.prototype.hasOwnProperty.call(body, "emojiBackgroundPack");
@@ -7325,7 +7346,7 @@ router.put(
         extraPhone,
         tags,
         buttons,
-        theme: themeForDatabase,
+        theme,
         customColor,
         avatarFrame,
         emojiBackgroundPack,
@@ -7344,6 +7365,7 @@ router.put(
         },
       });
     } catch (error) {
+      if (error.code === "THEME_RESTRICTED") return res.status(403).json({ error: error.message, code: error.code });
       if (isMissingStorageError(error)) {
         res.status(503).json({ error: "Cards storage unavailable", code: "CARDS_STORAGE_UNAVAILABLE" });
         return;

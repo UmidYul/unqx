@@ -1,5 +1,6 @@
 const { Prisma } = require("@prisma/client");
 const { prisma } = require("../db/prisma");
+const { canUseTheme } = require("./theme-configs");
 
 const SEASONAL_THEMES = new Map([
   ["doomsday_2026", Object.freeze({
@@ -32,15 +33,17 @@ async function listSeasonalThemes({ ownerId = null, includeInactive = false } = 
   try {
     const rows = await prisma.$queryRaw`
       SELECT theme.theme_key AS key, theme.active,
+        NOT unqx_theme_allowed(theme.theme_key, NULL) AS restricted,
         selection.theme_key IS NOT NULL AS selected
       FROM seasonal_themes theme
       LEFT JOIN profile_seasonal_themes selection
         ON selection.theme_key = theme.theme_key AND selection.owner_id = ${ownerId}::uuid
-      WHERE ${includeInactive} OR theme.active
+      WHERE ${includeInactive} OR (theme.active AND unqx_theme_allowed(theme.theme_key, ${ownerId}::uuid))
       ORDER BY theme.theme_key
     `;
     return rows.filter(({ key }) => isSeasonalTheme(key)).map((row) => ({
       ...SEASONAL_THEMES.get(row.key), active: row.active, selected: row.selected,
+      ...(includeInactive ? { restricted: row.restricted } : {}),
     }));
   } catch (error) {
     if (!includeInactive && isMissingSeasonalThemeStorage(error)) return [];
@@ -55,7 +58,7 @@ async function findActiveSeasonalTheme(ownerId, previewKey = null) {
     : Prisma.sql`theme_key = (SELECT theme_key FROM profile_seasonal_themes WHERE owner_id = ${ownerId}::uuid)`;
   try {
     const [row] = await prisma.$queryRaw`
-      SELECT theme_key AS key FROM seasonal_themes WHERE active AND ${selection}
+      SELECT theme_key AS key FROM seasonal_themes WHERE active AND ${selection} AND unqx_theme_allowed(theme_key, ${ownerId}::uuid)
     `;
     return SEASONAL_THEMES.get(row?.key) || null;
   } catch (error) {
@@ -84,6 +87,7 @@ async function setProfileSeasonalTheme(ownerId, key) {
       SELECT active FROM seasonal_themes WHERE theme_key = ${key} FOR SHARE
     `;
     if (!theme?.active) return "season-ended";
+    if (!await canUseTheme(key, ownerId, tx)) return "theme-restricted";
     const count = await tx.$executeRaw`
       INSERT INTO profile_seasonal_themes (owner_id, theme_key)
       SELECT owner_id, ${key} FROM profile_cards WHERE owner_id = ${ownerId}::uuid

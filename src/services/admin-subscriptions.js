@@ -89,11 +89,11 @@ async function listSubscriptions(db, { query, status, page }) {
   return { items: rows.map(serializePeriod), summary, page, size };
 }
 
-async function lookupSubscriptionUsers(db, query) {
+async function lookupSubscriptionUsers(db, query, ids = null) {
   const term = String(query || "").trim().replace(/^[@/]+/, "").slice(0, 120);
-  if (!term) return [];
+  if (ids ? !ids.length : !term) return [];
   const rows = await db.user.findMany({
-    where: {
+    where: ids ? { id: { in: ids }, status: { not: "deleted" } } : {
       status: { not: "deleted" },
       OR: [
         { login: { equals: term, mode: "insensitive" } },
@@ -102,7 +102,7 @@ async function lookupSubscriptionUsers(db, query) {
         { slugs: { some: { fullSlug: { equals: term, mode: "insensitive" } } } },
       ],
     },
-    take: 12,
+    take: ids ? undefined : 12,
     select: {
       ...selectDates, id: true, displayName: true, firstName: true, lastName: true,
       login: true, username: true, freeProfileCode: true,

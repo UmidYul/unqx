@@ -37,6 +37,14 @@ npm run start
 
 Default URL: `http://127.0.0.1:3100`
 
+## Restricting a card theme
+
+Run `npm run migrate` before starting the updated server. Migration 154 registers **Звёздный разряд**. Migration 155 enables account restrictions and starts that theme with an empty list.
+
+Under **Темы**, open **Доступ** or **Только по списку**. Enable **Только по списку**, search for the exact login or UNQ, add the accounts and save. Grants follow the account ID. Public visitors can still see the theme on a published card. Premium and seasonal eligibility still apply.
+
+If a change would remove an existing selection, the dialog shows the affected count and asks for confirmation. Regular cards return to the base theme and lose the custom color. Seasonal cards return to their underlying theme. Switching off the restriction keeps the list for later use.
+
 ## Removing retired card themes
 
 Express reads `unqx_deleted_themes` at startup and rebuilds its in-memory assets after an admin deletion. Serve theme CSS, JS and images through Express for this filtering to work. Pausing a theme leaves its assets intact. If you run several instances, restart the others after a deletion to refresh their bundles.

@@ -2,6 +2,7 @@ const { createHash } = require("node:crypto");
 
 const express = require("express");
 
+const { canUseTheme } = require("../../services/theme-configs");
 const { createActivity } = require("../../services/cabinet-notifications");
 const { prisma } = require("../../db/prisma");
 const { asyncHandler } = require("../../middleware/async");
@@ -2409,6 +2410,10 @@ router.patch(
 
     const requestedTheme = String(req.body?.theme || "dark").toLowerCase();
     const theme = requestedTheme === "gradient" ? "marble" : requestedTheme === "light" ? "linen" : "default_dark";
+    if (!await canUseTheme(theme, userId)) {
+      res.status(403).json({ error: "Тема недоступна для этого аккаунта.", code: "THEME_RESTRICTED" });
+      return;
+    }
     const role = String(req.body?.job || "").trim().slice(0, 120) || null;
     const bio = role || null;
     const email = String(req.body?.email || "").trim().slice(0, 100) || null;

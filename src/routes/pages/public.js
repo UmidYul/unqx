@@ -37,7 +37,7 @@ const { listWishlistItems } = require("../../services/profile-wishlist");
 const { getPaymentMethodValue } = require("../../services/payment-cards");
 const { findTrackById, normalizeTrackId } = require("../../services/profile-music");
 const { listLibraryPets, listVisibleUserLibraryPets, normalizeLibraryPetId } = require("../../services/profile-pets-library");
-const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
+const { findPublicThemeConfigByKey, canUseTheme } = require("../../services/theme-configs");
 const { findActiveSeasonalTheme } = require("../../services/seasonal-themes");
 const { getProfileEditorPresetsWithDisplayNames } = require("../../services/profile-editor-presets");
 const { recordView } = require("../../services/tap-tracker");
@@ -1915,6 +1915,7 @@ router.get(
 
     const profileCard = applySubscriptionAppearance(user, await findProfileCardByOwnerId(user.id));
 
+    res.set("Cache-Control", "private, no-store");
     res.render("public/profile", {
       title: "Profile | UNQX",
       description: "UNQX personal dashboard: card settings, UNQ, analytics, requests and profile settings.",
@@ -1922,6 +1923,7 @@ router.get(
       telegramBotUsername: String(env.TELEGRAM_BOT_USERNAME || "").replace(/^@+/, "").trim(),
       reactivationWindowDays: Number(env.ACCOUNT_REACTIVATION_WINDOW_DAYS || 30),
       themePresets: await getProfileEditorPresetsWithDisplayNames({
+        ownerId: user.id,
         selectedTheme: profileCard?.theme,
         selectedFrame: profileCard?.avatarFrame,
       }),
@@ -3029,7 +3031,8 @@ router.get(
   requireUserPage,
   asyncHandler(async (req, res) => {
     const key = normalizePublicThemeKey(req.params.key);
-    const theme = key ? await findPublicThemeConfigByKey(key) : null;
+    const theme = /^[a-z][a-z0-9_]{1,79}$/.test(key) && await canUseTheme(key, getUserSession(req).userId)
+      ? await findPublicThemeConfigByKey(key) : null;
     res.set("Cache-Control", "private, no-store");
     res.json({
       theme: theme ? { config: theme.config, overlaySvg: theme.overlaySvg, cacheVersion: theme.cacheVersion } : null,

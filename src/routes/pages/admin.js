@@ -407,10 +407,11 @@ router.get(
     }
 
     const cardId = String(req.params.id || "").trim();
-    const card = await prisma.profileCard.findUnique({
-      where: { id: cardId },
-      select: { id: true },
-    });
+    // Custom themes may have been added after the Prisma enum was generated.
+    const [card] = await prisma.$queryRaw`
+      SELECT id, owner_id AS "ownerId", theme::text AS theme, avatar_frame AS "avatarFrame"
+      FROM profile_cards WHERE id = ${cardId}::uuid
+    `;
 
     if (!card) {
       res.status(404).render("admin/card-form", {
@@ -436,7 +437,9 @@ router.get(
       ownerSearchQuery: "",
       ownerSearchResults: [],
       ownerPickerError: "",
-      themePresets: await getProfileEditorPresetsWithDisplayNames(),
+      themePresets: await getProfileEditorPresetsWithDisplayNames({
+        ownerId: card.ownerId, selectedTheme: card.theme, selectedFrame: card.avatarFrame,
+      }),
     });
   }),
 );

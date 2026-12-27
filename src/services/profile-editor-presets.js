@@ -1,5 +1,5 @@
 const { PET_PRESETS } = require("./pets");
-const { listThemeConfigs, listDeletedThemeKeys } = require("./theme-configs");
+const { listThemeConfigs, listDeletedThemeKeys, restrictedThemeKeys } = require("./theme-configs");
 const { getVisualStyleLabelMap, listDeletedFrameKeys } = require("./visual-style-labels");
 
 const SIGNATURE_THEMES = [
@@ -71,6 +71,13 @@ const SIGNATURE_THEMES = [
     label: "Алый портрет",
     description: "Граффити-портрет в бордовом свете с золотым контуром",
     swatchStyle: "border-color:#F6B43C;background:#610717 url(/assets/themes/scarlet-portrait.webp) center 34%/cover;",
+    premiumRequired: true,
+  },
+  {
+    id: "star_bolt",
+    label: "Звёздный разряд",
+    description: "Пикачу, золотые искры и облака под звёздным небом",
+    swatchStyle: "border-color:#081d30;background:#e9f8fc url(/assets/themes/star-bolt/swatch.webp) 75% 78%/cover;",
     premiumRequired: true,
   },
   {
@@ -487,13 +494,13 @@ function styleIsSelectable(item, selectedKey) {
   return item?.isActive !== false || (selectedKey && key === selectedKey);
 }
 
-async function loadStyleCatalog() {
-  const [labels, customThemes, deleted, deletedFrames] = await Promise.all([
-    getVisualStyleLabelMap(), listThemeConfigs(), listDeletedThemeKeys(), listDeletedFrameKeys(),
+async function loadStyleCatalog(ownerId) {
+  const [labels, customThemes, deleted, deletedFrames, restricted] = await Promise.all([
+    getVisualStyleLabelMap(), listThemeConfigs(), listDeletedThemeKeys(), listDeletedFrameKeys(), restrictedThemeKeys(ownerId),
   ]);
   const visible = (item) => !deleted.has(item.id);
   return {
-    labels,
+    labels, restricted,
     customThemes: customThemes.filter((item) => !deleted.has(item.key)),
     signature: SIGNATURE_THEMES.filter(visible),
     colors: COLOR_THEMES.filter(visible),
@@ -504,7 +511,7 @@ async function loadStyleCatalog() {
 async function getProfileEditorPresetsWithDisplayNames(options = {}) {
   const selectedTheme = options.selectedTheme === "royal_ivory" ? "sage_luxe" : String(options.selectedTheme || "").trim();
   const selectedFrame = String(options.selectedFrame || "").trim();
-  const { labels, customThemes, signature, colors, frames } = await loadStyleCatalog();
+  const { labels, customThemes, signature, colors, frames, restricted } = await loadStyleCatalog(options.ownerId);
   const customThemePresets = customThemes
     .filter((item) => item?.key && !findStaticThemePreset(item.key) && ["active", "public"].includes(String(item.status || "active")))
     .map((item) => ({
@@ -520,10 +527,10 @@ async function getProfileEditorPresetsWithDisplayNames(options = {}) {
   const signatureThemes = [
     ...signature.map((item) => applyStyleLabel(item, "theme", labels)),
     ...customThemePresets,
-  ].filter((item) => styleIsSelectable(item, selectedTheme));
+  ].filter((item) => !restricted.has(item.id) && styleIsSelectable(item, selectedTheme));
   const colorThemes = colors
     .map((item) => applyStyleLabel(item, "theme", labels))
-    .filter((item) => styleIsSelectable(item, selectedTheme));
+    .filter((item) => !restricted.has(item.id) && styleIsSelectable(item, selectedTheme));
   const avatarFrames = frames
     .map((item) => applyStyleLabel(item, "frame", labels))
     .filter((item) => styleIsSelectable(item, selectedFrame));
@@ -538,7 +545,7 @@ async function getProfileEditorPresetsWithDisplayNames(options = {}) {
 }
 
 async function listAdminVisualStyles() {
-  const { labels, customThemes, signature, colors, frames } = await loadStyleCatalog();
+  const { labels, customThemes, signature, colors, frames, restricted } = await loadStyleCatalog();
   const customThemePresets = customThemes
     .map((item) => ({
       kind: "theme",
@@ -566,7 +573,7 @@ async function listAdminVisualStyles() {
         themeId: "",
       })),
       ...customThemePresets,
-    ],
+    ].map(item => ({ ...item, restricted: restricted.has(item.key) })),
     frames: frames.map((item) => applyStyleLabel(item, "frame", labels)).map((item) => ({
       kind: "frame",
       image: item.image || (item.id === "golden_viper" ? "/assets/frames/golden-viper.webp" : undefined),

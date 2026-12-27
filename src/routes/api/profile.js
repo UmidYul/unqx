@@ -20,7 +20,7 @@ const {
   getButtonLimit,
   canCreateCard,
   canAccessAnalytics,
-  normalizeThemeByPlan,
+  normalizeCardThemeKey,
   normalizeAvatarFrameByPlan,
   normalizeEmojiBackgroundByPlan,
   normalizeColor,
@@ -109,7 +109,7 @@ const {
   normalizeLibraryPetId,
   updateUserLibraryPetPreferences,
 } = require("../../services/profile-pets-library");
-const { findPublicThemeConfigByKey } = require("../../services/theme-configs");
+const { findPublicThemeConfigByKey, canUseTheme } = require("../../services/theme-configs");
 const { isSeasonalTheme, listSeasonalThemes, setProfileSeasonalTheme, clearProfileSeasonalTheme } = require("../../services/seasonal-themes");
 const {
   PUBLIC_HANDLE_SLUG_STATUSES,
@@ -131,12 +131,6 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 },
 });
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
-const CARD_THEMES = PROFILE_THEMES;
-const normalizeCardThemeKey = (value) => {
-  const raw = String(value || "").trim();
-  if (raw === "royal_ivory") return "sage_luxe";
-  return raw;
-};
 const DIRECTORY_SECTORS = new Set(["design", "sales", "marketing", "it", "other"]);
 const ACCOUNT_REACTIVATION_WINDOW_DAYS = Number(env.ACCOUNT_REACTIVATION_WINDOW_DAYS || 30);
 const UNKNOWN_CITY_LABEL = "Неизвестно";
@@ -578,7 +572,7 @@ async function normalizeCardThemeForDatabase(theme) {
   }
   if (!PROFILE_THEMES.has(requested)) {
     const customTheme = await findPublicThemeConfigByKey(requested);
-    if (!customTheme) return "default_dark";
+    if (customTheme?.key !== requested) return "default_dark";
   }
   const supported = await getSupportedCardThemeEnumValues();
   if (!supported || supported.size === 0) {
@@ -2187,10 +2181,11 @@ router.patch(
     if (result !== "applied") {
       const message = {
         "account-unavailable": "Аккаунт недоступен.",
+        "theme-restricted": "Тема недоступна для этого аккаунта.",
         "season-ended": "Сезон завершён. Выбери другую тему.",
         "no-card": "Сначала сохрани визитку, чтобы применить тему.",
       }[result];
-      res.status(result === "account-unavailable" ? 403 : 409).json({ error: message, code: result });
+      res.status(["account-unavailable", "theme-restricted"].includes(result) ? 403 : 409).json({ error: message, code: result });
       return;
     }
     res.json({ seasonalThemes: await listSeasonalThemes({ ownerId: user.id }) });
@@ -2244,9 +2239,12 @@ router.put(
     const tags = normalizeTags(body.tags, effective.plan);
     const buttons = normalizeButtons(body.buttons, effective.plan);
     const keepBaseTheme = body.keepBaseTheme === true && body.clearSeasonalTheme !== true;
-    const themeForDatabase = keepBaseTheme
-      ? undefined
-      : await normalizeCardThemeForDatabase(normalizeThemeByPlan(body.theme, effective.plan));
+    const theme = effective.plan === "premium" ? normalizeCardThemeKey(body.theme) : "default_dark";
+    if (!keepBaseTheme && !await canUseTheme(theme, user.id)) {
+      res.status(403).json({ error: "Тема недоступна для этого аккаунта.", code: "THEME_RESTRICTED" });
+      return;
+    }
+    const themeForDatabase = keepBaseTheme ? undefined : await normalizeCardThemeForDatabase(theme);
     const customColor = keepBaseTheme ? undefined : (effective.plan === "premium" ? normalizeColor(body.customColor) : null);
     const avatarFrame = normalizeAvatarFrameByPlan(body.avatarFrame, effective.plan);
     const emojiBackgroundPack = normalizeEmojiBackgroundByPlan(body.emojiBackgroundPack, effective.plan);

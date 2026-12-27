@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["celestial_fresco", "crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["star_bolt", "celestial_fresco", "crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -770,3 +770,94 @@ for (const batch of [false, true]) {
       : { url: "/api/admin/frames/spirit_cat", body: { confirmKey: "spirit_cat", expectedCount: 7 } }]);
   });
 }
+
+test("star_bolt charges and glints without moving controls and respects reduced motion", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { slug: "ABC123", name: "Амина", theme: "star_bolt", tariff: "premium" },
+    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+  }, route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/ABC123");
+  const cover = page.locator(".star-bolt-cover");
+  await page.addStyleTag({ content: `
+    .star-bolt-cover::after, .star-bolt-cover * { animation-play-state: paused !important; }
+  ` });
+  for (const width of [320, 393, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await enablePortraitMotion(page);
+    const animations = () => cover.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.animationName));
+    await expect.poll(animations).toEqual(expect.arrayContaining([
+      "star-bolt-arc", "star-bolt-float", "star-bolt-sparkle", "star-bolt-charge", "star-bolt-stars",
+    ]));
+    const [start, flash, end] = await cover.evaluate(async el => {
+      await document.fonts.ready;
+      const motion = el.getAnimations({ subtree: true });
+      return [0, 1720, 8000].map(time => {
+        motion.forEach(a => { a.currentTime = time; });
+        return {
+          arc: getComputedStyle(el.querySelector("svg g path")).strokeDashoffset,
+          face: getComputedStyle(el.querySelector(".unq-portrait-print")).transform,
+          layout: [...document.querySelectorAll(".unq-ref-brand, .unq-ref-follow-toggle, .unq-ref-avatar-wrap, .unq-ref-name")]
+            .map(node => node.getBoundingClientRect().toJSON()),
+        };
+      });
+    });
+    expect(flash.arc).not.toEqual(start.arc);
+    expect(flash.face).not.toEqual(start.face);
+    expect(flash.layout).toEqual(start.layout);
+    expect(end).toEqual(start);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(animations).toEqual([]);
+    await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", /star-bolt\/cover.webp/);
+    await expect(cover.locator("svg")).toBeHidden();
+  }
+});
+
+test("theme access grants an account and confirms removal from existing cards", async ({ page }) => {
+  const account = { id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa", login: "amina", name: "Амина", slug: "ABC123", state: "active" };
+  const writes = [];
+  let access = { restricted: false, revision: 0, users: [] };
+  await page.setViewportSize({ width: 375, height: 812 });
+  await render(page, "admin/dashboard", "/admin", {
+    adminSession: { role: "admin", name: "Админ" }, activeTab: "themes", query: {},
+  }, (route, url) => {
+    if (url === "/api/admin/visual-styles") return route.fulfill({ json: {
+      frames: [], themes: [
+        { kind: "theme", key: "default_dark", displayName: "Базовая" },
+        { kind: "theme", key: "star_bolt", displayName: "Звёздный разряд", restricted: access.restricted },
+      ],
+    } });
+    if (url === "/api/admin/subscriptions/lookup") return route.fulfill({ json: { users: [account] } });
+    if (url === "/api/admin/themes/star_bolt/access") {
+      if (route.request().method() === "PUT") {
+        const body = route.request().postDataJSON();
+        writes.push(body);
+        if (!body.ownerIds.length && !body.confirmReset) return route.fulfill({ status: 409, json: { reset: 1 } });
+        access = { restricted: body.restricted, revision: body.revision + 1, users: body.ownerIds.length ? [account] : [] };
+      }
+      return route.fulfill({ json: access });
+    }
+    return route.fulfill({ json: { items: [] } });
+  });
+  await page.goto(origin + "/admin?tab=themes");
+  const button = page.locator('[data-act="theme-access"]');
+  await expect(button).toHaveCount(1);
+  await button.click();
+  const dialog = page.locator("#theme-access-dialog");
+  await page.locator("#theme-access-private").check();
+  await page.locator("#theme-access-search").fill("ABC123");
+  await dialog.getByText("Найти", { exact: true }).click();
+  await dialog.getByText("Добавить", { exact: true }).click();
+  await expect(page.locator("#theme-access-list")).toContainText("Амина");
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  const save = page.locator("#theme-access-save");
+  await save.click();
+  await expect(button).toHaveText("Только по списку");
+  expect(writes[0]).toEqual({ restricted: true, ownerIds: [account.id], revision: 0, confirmReset: 0 });
+  await button.click();
+  await dialog.getByText("Убрать", { exact: true }).click();
+  await save.click();
+  await expect(page.locator("#theme-access-note")).toContainText("Визиток без доступа — 1");
+  await save.click();
+  await expect(dialog).toBeHidden();
+  expect(writes[2]).toEqual({ restricted: true, ownerIds: [], revision: 1, confirmReset: 1 });
+});

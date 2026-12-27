@@ -1611,6 +1611,29 @@
                 <div id="visual-style-labels-list" class="admin-theme-list"></div>
               </section>
 
+              <dialog id="theme-access-dialog" class="seasonal-admin-dialog" aria-labelledby="theme-access-title">
+                <h3 id="theme-access-title">Доступ к теме</h3>
+                <fieldset>
+                  <label class="theme-access-mode">
+                    <input id="theme-access-private" type="checkbox"> Только по списку
+                  </label>
+                  <p id="theme-access-info"></p>
+                  <div id="theme-access-members" hidden>
+                    <form id="theme-access-lookup">
+                      <input type="search" id="theme-access-search" placeholder="Логин или UNQ" aria-label="Логин или UNQ" autocomplete="off" required maxlength="120">
+                      <button class="admin-theme-ghost-btn" type="submit">Найти</button>
+                    </form>
+                    <div id="theme-access-results" aria-live="polite"></div>
+                    <strong id="theme-access-count"></strong>
+                    <div id="theme-access-list"></div>
+                  </div>
+                </fieldset>
+                <p id="theme-access-note" role="alert"></p>
+                <div class="theme-access-actions">
+                  <button type="button" class="admin-theme-ghost-btn" id="theme-access-cancel">Отмена</button>
+                  <button type="button" class="admin-theme-primary-btn" id="theme-access-save">Сохранить</button>
+                </div>
+              </dialog>
               <dialog id="theme-selection-dialog" class="seasonal-admin-dialog" aria-labelledby="theme-selection-title">
                 <h3 id="theme-selection-title">Выберите темы для удаления</h3>
                 <input type="search" id="theme-selection-search" placeholder="Поиск по названию или коду" aria-label="Поиск тем" autocomplete="off">

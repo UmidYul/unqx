@@ -24,6 +24,7 @@
     "comic_fire",
     "maftun",
     "scarlet_portrait",
+    "star_bolt",
     "celestial_fresco",
     "crimson_script",
     "spider_verse",
@@ -309,6 +310,44 @@
       scoreBarTrack: "#376938",
       scorePercentileColor: "#c6e4b3",
       cardShadow: "0 4px 0 #0a2512, 0 22px 56px rgba(3,21,8,.45), inset 0 0 0 1px #96b56688",
+      buttonShineGradient: "none",
+    },
+    star_bolt: {
+      cardBg: "#e9f8fc",
+      cardBgOverlay: "none",
+      surfaceBg: "#fff",
+      cardBorder: "2px solid #081d30",
+      surfaceBorder: "1px solid #6595ac",
+      dividerColor: "#3e799658",
+      nameColor: "#081d30",
+      roleColor: "#204562",
+      mutedColor: "#34566d",
+      accentColor: "#104f79",
+      emailColor: "#155476",
+      buttonPrimaryBg: "#ffda31",
+      buttonPrimaryText: "#081d30",
+      buttonPrimaryBorder: "#081d30",
+      buttonSecondaryBg: "#fff",
+      buttonSecondaryText: "#0d2d47",
+      buttonSecondaryBorder: "#0d2d47",
+      buttonBorderRadius: "10px",
+      badgeText: "#081d30",
+      badgeBg: "#ffda31",
+      badgeBorder: "2px solid #081d30",
+      topLineGradient: "none",
+      avatarBg: "#143c57",
+      avatarText: "#ffde32",
+      avatarBorder: "3px solid #ffda31",
+      cardBorderRadius: "18px",
+      fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      nameFontWeight: "900",
+      roleLetterSpacing: ".03em",
+      scoreLabelColor: "#34566d",
+      scoreValueColor: "#081d30",
+      scoreBarFill: "#1b6592",
+      scoreBarTrack: "#bcdde7",
+      scorePercentileColor: "#204562",
+      cardShadow: "0 14px 36px #031e32a6",
       buttonShineGradient: "none",
     },
     celestial_fresco: {
@@ -2568,6 +2607,16 @@
   }
 
   function renderThemeOverlay(themeKey) {
+    if (themeKey === "star_bolt") {
+      return `<svg viewBox="0 0 736 1472" focusable="false" fill="#fffbd6">
+        <g stroke="#ffe349" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">
+          <path pathLength="1" d="M450 1013L390 985L397 1010L331 965L337 986L228 912"/>
+          <path pathLength="1" d="M685 1001L705 956L714 974L732 910"/>
+        </g>
+        <path d="M495 897Q498 927 523 932Q498 935 495 966Q492 935 467 932Q492 927 495 897Z"/>
+        <path d="M640 899Q643 920 663 923Q643 926 640 947Q637 926 617 923Q637 920 640 899Z"/>
+      </svg>`;
+    }
     if (themeKey === "crimson_script") {
       // Follow the painted strokes in the original portrait's coordinate system.
       return `<svg viewBox="0 0 600 1200" fill="none" stroke="#f1ddd1" stroke-width="4" stroke-linecap="round" focusable="false">
@@ -4434,6 +4483,7 @@
       street_lens: "street-lens-cover",
       intaglio: "intaglio-cover",
       cumulus: "cumulus-cover",
+      star_bolt: "star-bolt-cover",
       celestial_fresco: "celestial-fresco-cover",
       crimson_script: "crimson-script-cover",
       spider_verse: "spider-verse-cover",

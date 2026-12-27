@@ -237,6 +237,7 @@
     golden_noir: { label: "Noir Aureate", fill: "#161b28", border: "#c9ad6a", text: "#dfc98e" },
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
+    star_bolt: { label: "Звёздный разряд", fill: "#ffda31", border: "#081d30", text: "#081d30", bg: "#e9f8fc", swatch: "#e9f8fc url(/assets/themes/star-bolt/swatch.webp) 75% 78%/cover" },
     celestial_fresco: { label: "Небесная фреска", fill: "#fffaf0", border: "#ba8a47", text: "#342419", bg: "#fffaf0", swatch: "#fffaf0 url(/assets/themes/celestial-fresco/swatch.webp) center/cover" },
     crimson_script: { label: "Алая вязь", fill: "#0b0809", border: "#dc4857", text: "#fff8f4", bg: "#0b0809", swatch: "#0b0809 url(/assets/themes/crimson-script/swatch.webp) center/cover" },
     spider_verse: { label: "Паучья вселенная", fill: "#100f19", border: "#ffda47", text: "#fff8e7", bg: "#100f19", swatch: "#100f19 url(/assets/themes/spider-verse/swatch.webp) center/cover" },
@@ -4432,6 +4433,161 @@
     }
   });
 
+  function themeAccessButton(id, name, restricted) {
+    return `<button type="button" class="admin-theme-ghost-btn" data-act="theme-access" data-target-id="${X(id)}"
+      data-name="${X(name)}" aria-haspopup="dialog">${restricted ? "Только по списку" : "Доступ"}</button>`;
+  }
+
+  function setupThemeAccess() {
+    const dialog = document.getElementById("theme-access-dialog");
+    if (!dialog) return;
+    const field = name => dialog.querySelector("#theme-access-" + name);
+    const privateMode = field("private");
+    const save = field("save");
+    const note = field("note");
+    const search = field("search");
+    const cancel = field("cancel");
+    const controls = dialog.querySelector("fieldset");
+    let state;
+    let lookup;
+    let saving = false;
+
+    function accountRow(user, selected) {
+      const details = [user.login && "@" + user.login, user.slug, !state.seasonal && (user.state === "active" ? "Premium" : "Без Premium")];
+      return `<div class="theme-access-user">
+        <div><strong>${X(user.name || user.login || user.slug || user.id)}</strong>
+        <p>${X(details.filter(Boolean).join(" · "))}</p></div>
+        <button type="button" class="admin-theme-ghost-btn" data-account="${X(user.id)}">
+          ${selected ? "Убрать" : "Добавить"}
+        </button>
+      </div>`;
+    }
+
+    function renderMembers() {
+      const users = [...state.users.values()];
+      field("count").textContent = `В списке · ${users.length}`;
+      field("list").innerHTML = users.map(user => accountRow(user, true)).join("") ||
+        "<p>Список пуст. Тему никто не сможет выбрать.</p>";
+      const results = state.matches.filter(user => !state.users.has(user.id));
+      field("results").innerHTML = results.map(user => accountRow(user, false)).join("");
+    }
+
+    function renderSettings() {
+      state.confirmReset = 0;
+      save.textContent = "Сохранить";
+      note.textContent = "";
+      field("members").hidden = !privateMode.checked;
+      const scope = privateMode.checked ? "Тему смогут выбрать только добавленные аккаунты." :
+        "Тема доступна по обычным правилам. Список сохранится.";
+      field("info").textContent = scope + (state.seasonal ? " Действует только в активный сезон." :
+        " Для выбора нужны Premium и активная тема.");
+      renderMembers();
+    }
+
+    privateMode.addEventListener("change", renderSettings);
+    field("members").addEventListener("click", event => {
+      const button = event.target.closest("[data-account]");
+      if (!button || saving) return;
+      const id = button.dataset.account;
+      if (!state.users.delete(id)) {
+        const user = state.matches.find(item => item.id === id);
+        if (!user) return;
+        state.users.set(id, user);
+        search.value = "";
+        state.matches = [];
+        search.focus();
+      }
+      renderSettings();
+    });
+    search.addEventListener("input", () => {
+      lookup?.abort();
+      state.matches = [];
+      field("results").replaceChildren();
+    });
+    field("lookup").addEventListener("submit", async event => {
+      event.preventDefault();
+      const q = search.value.trim();
+      if (!q || saving) return;
+      lookup?.abort();
+      lookup = new AbortController();
+      const { signal } = lookup;
+      const results = field("results");
+      results.textContent = "Ищем…";
+      try {
+        const response = await fetch("/api/admin/subscriptions/lookup?q=" + encodeURIComponent(q), { headers: H(), signal });
+        if (!response.ok) throw new Error(await E(response));
+        const { users } = await response.json();
+        if (signal.aborted) return;
+        state.matches = users;
+        renderMembers();
+        if (!results.children.length) results.textContent = users.length ? "Уже в списке." : "Проверьте точный логин или UNQ.";
+      } catch (error) {
+        if (!signal.aborted) results.textContent = error.message;
+      }
+    });
+
+    cancel.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("cancel", event => { if (saving) event.preventDefault(); });
+    dialog.addEventListener("close", () => {
+      lookup?.abort();
+      state = null;
+    });
+
+    save.addEventListener("click", async () => {
+      if (!state || saving) return;
+      saving = controls.disabled = cancel.disabled = save.disabled = true;
+      lookup?.abort();
+      note.textContent = "Сохраняем…";
+      try {
+        const response = await fetch(state.url, {
+          method: "PUT", headers: H({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            restricted: privateMode.checked, ownerIds: [...state.users.keys()],
+            revision: state.revision, confirmReset: state.confirmReset,
+          }),
+        });
+        const result = await response.json();
+        if (response.status === 409 && result.reset > 0) {
+          state.confirmReset = result.reset;
+          note.textContent = `Визиток без доступа — ${result.reset}. ` + (state.seasonal
+            ? "На них вернётся прежняя тема." : "На них включится базовая тема и сбросится цвет.");
+          save.textContent = "Подтвердить смену";
+          return;
+        }
+        if (!response.ok) throw new Error(result.error || "Не удалось сохранить доступ.");
+        const refresh = state.seasonal ? loadSeasonalThemes : loadVisualStyles;
+        dialog.close();
+        void refresh().catch(() => showAlert("Доступ сохранён. Обновите список тем."));
+      } catch (error) {
+        note.textContent = error.message;
+      } finally {
+        saving = controls.disabled = cancel.disabled = save.disabled = false;
+      }
+    });
+
+    return async function open(button) {
+      const url = "/api/admin/themes/" + encodeURIComponent(button.dataset.targetId) + "/access";
+      button.disabled = true;
+      try {
+        const response = await fetch(url, { headers: H() });
+        if (!response.ok) throw new Error(await E(response));
+        const config = await response.json();
+        if (dialog.open) return;
+        state = { ...config, url, matches: [], users: new Map(config.users.map(user => [user.id, user])) };
+        field("title").textContent = "Доступ · " + button.dataset.name;
+        privateMode.checked = config.restricted;
+        search.value = "";
+        renderSettings();
+        dialog.showModal();
+      } catch (error) {
+        await showAlert(error.message || "Не удалось загрузить доступ.");
+      } finally {
+        button.disabled = false;
+      }
+    };
+  }
+  const openThemeAccess = setupThemeAccess();
+
   function renderVisualStyleRow(item) {
     const kind = String(item?.kind || "");
     const key = String(item?.key || item?.id || "");
@@ -4453,6 +4609,7 @@
         <span class="admin-status-pill ${isActive ? "is-active" : "is-paused"}">${isActive ? "Активна" : "На паузе"}</span>
       </div>
       <div class="admin-theme-row-actions">
+        ${kind === "theme" && canDelete ? themeAccessButton(targetId, displayName, item.restricted) : ""}
         <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-edit" data-kind="${X(kind)}" data-key="${X(key)}" data-name="${X(displayName)}" data-theme-id="${X(themeId)}">Переименовать</button>
         <button type="button" class="admin-theme-ghost-btn" data-act="visual-style-toggle-active" data-kind="${X(kind)}" data-key="${X(key)}" data-target-id="${X(targetId)}" data-active="${isActive ? "0" : "1"}">${isActive ? "На паузу" : "Включить"}</button>
         ${canDelete ? deleteStyleButton(targetId, displayName, kind) : ""}
@@ -4477,10 +4634,11 @@
         <img class="seasonal-cover" src="${X(theme.coverUrl)}" alt="" width="330" height="163">
         <div>
           <h4>${X(theme.title)}</h4>
-          <p>Бесплатно для всех пользователей в сезон.</p>
+          <p>${theme.restricted ? "Бесплатно для аккаунтов из списка." : "Бесплатно для всех пользователей в сезон."}</p>
           <span class="seasonal-badge">${theme.active ? "Сезон активен" : "Сезон завершён"}</span>
         </div>
         <div class="admin-theme-row-actions">
+          ${themeAccessButton(theme.key, theme.title, theme.restricted)}
           <button type="button" class="admin-theme-ghost-btn" data-seasonal-admin-key="${X(theme.key)}"
             data-seasonal-admin-title="${X(theme.title)}" data-seasonal-admin-active="${theme.active}">${theme.active ? "Завершить сезон" : "Включить сезон"}</button>
           ${deleteStyleButton(theme.key, theme.title)}
@@ -4622,7 +4780,7 @@
         const response = await fetch("/api/admin/visual-styles", { headers: H() });
         if (!response.ok) throw new Error(await E(response));
         const { themes } = await response.json();
-        const options = themes.filter((item) => !item.custom && (item.isActive || item.key === "default_dark"));
+        const options = themes.filter((item) => !item.custom && !item.restricted && (item.isActive || item.key === "default_dark"));
         ath.replaceChildren(...options.map((item) => new Option(item.displayName, item.key)));
         ath.value = options.some((item) => item.key === theme) ? theme : "default_dark";
       } catch (error) {
@@ -5946,6 +6104,10 @@
         await loadMusicTracks();
       }
       closeAllRowMenus();
+      return;
+    }
+    if (a === "theme-access") {
+      await openThemeAccess?.(n);
       return;
     }
     if (a === "visual-style-edit") {

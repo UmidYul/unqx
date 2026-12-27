@@ -2475,6 +2475,7 @@ body[data-page="admin-dashboard"] .admin-theme-delete:is(:hover, :focus-visible)
   gap: 8px;
 }
 
+#theme-access-dialog[open],
 #theme-selection-dialog[open] {
   display: flex;
   flex-direction: column;
@@ -2483,12 +2484,12 @@ body[data-page="admin-dashboard"] .admin-theme-delete:is(:hover, :focus-visible)
   padding: clamp(14px, 4vw, 22px);
 }
 
-#theme-selection-dialog :is(h3, p), #theme-deletion-dialog h3 {
+#theme-access-dialog :is(h3, p), #theme-selection-dialog :is(h3, p), #theme-deletion-dialog h3 {
   margin: 0;
   color: inherit;
 }
 
-#theme-selection-search {
+#theme-access-search, #theme-selection-search {
   width: 100%;
   flex: none;
   padding: 11px 14px;
@@ -2585,6 +2586,7 @@ body[data-page="admin-dashboard"] .admin-theme-delete:is(:hover, :focus-visible)
   #theme-selection-dialog button { flex: 1; }
 }
 
+#theme-access-dialog,
 #theme-selection-dialog,
 #theme-deletion-dialog {
   color: #e5e7eb;
@@ -2594,6 +2596,7 @@ body[data-page="admin-dashboard"] .admin-theme-delete:is(:hover, :focus-visible)
   overflow-wrap: anywhere;
 }
 
+#theme-access-dialog::backdrop,
 #theme-selection-dialog::backdrop,
 #theme-deletion-dialog::backdrop {
   background: #020617ad;
@@ -2763,3 +2766,47 @@ body[data-page="admin-dashboard"] .admin-music-list > div {
     justify-content: flex-start;
   }
 }
+
+#theme-access-dialog {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+
+#theme-access-dialog fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#theme-access-dialog .theme-access-mode,
+#theme-access-dialog .theme-access-actions,
+#theme-access-dialog .theme-access-user,
+#theme-access-dialog #theme-access-lookup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+#theme-access-dialog .theme-access-mode {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#theme-access-private { width: 20px; height: 20px; accent-color: #20dbef; }
+#theme-access-dialog #theme-access-info { color: #b6c7dd; margin-top: 6px; }
+#theme-access-dialog #theme-access-lookup { margin: 16px 0 8px; flex-wrap: nowrap; }
+#theme-access-dialog #theme-access-search { flex: 1; min-width: 0; }
+#theme-access-dialog #theme-access-count { display: block; margin: 14px 0 6px; }
+#theme-access-dialog #theme-access-results { color: #80eeff; }
+#theme-access-dialog #theme-access-note { color: #ffd494; }
+#theme-access-note:empty { display: none; }
+#theme-access-dialog p { font-size: 14px; line-height: 1.45; }
+#theme-access-dialog button { flex: none; padding: 9px 14px; min-height: 42px; border-radius: 12px; }
+#theme-access-dialog .theme-access-actions { justify-content: flex-end; flex-wrap: wrap; }
+#theme-access-dialog .theme-access-user { justify-content: space-between; border-top: 1px solid #31435a; padding-block: 9px; }
+#theme-access-dialog .theme-access-user p { color: #b6c7dd; font-size: 13px; }
+#theme-access-list, #theme-access-results { overflow-y: auto; max-height: 26dvh; }
+#theme-access-results { max-height: 18dvh; }
+[data-act="theme-access"][data-target-id].admin-theme-ghost-btn { color: #8deeff; border-color: #265a75; }

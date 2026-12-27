@@ -36,7 +36,7 @@ const {
 const {
   PROFILE_THEMES,
 } = require("../../services/profile");
-const { listDeletedThemeKeys } = require("../../services/theme-configs");
+const { listDeletedThemeKeys, canUseTheme } = require("../../services/theme-configs");
 const {
   isPublicProfileVisible,
   getSubscriptionSnapshot,
@@ -2457,6 +2457,10 @@ router.post(
     }
     const totalOneTime = (creditSchedule ? creditSchedule.downPaymentAmount : finalSlugPriceWithLucky) + planPrice;
     const requestedTheme = normalizeTheme(payload.theme);
+    if (!await canUseTheme(requestedTheme, user.id)) {
+      res.status(403).json({ error: "Тема недоступна для этого аккаунта.", code: "THEME_RESTRICTED" });
+      return;
+    }
     const theme = requestedTheme && requestedTheme !== "default_dark" && (await listDeletedThemeKeys()).has(requestedTheme)
       ? "default_dark"
       : requestedTheme;

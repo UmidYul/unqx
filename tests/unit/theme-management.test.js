@@ -27,6 +27,7 @@ describe("Card theme management", () => {
     deletedFrames = [];
     prisma.$queryRaw = async (strings) => {
       const sql = strings.join(" ");
+      if (sql.includes("FROM unqx_theme_access")) return [];
       if (sql.includes("SELECT frame_key AS key")) return deletedFrames.map((key) => ({ key }));
       if (sql.includes("unqx_deleted_themes")) return deleted.map((key) => ({ key }));
       if (sql.includes("count(*)")) return [{ count: 2 }];
@@ -53,6 +54,7 @@ describe("Card theme management", () => {
   test.each([
     ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"], ["vice_city", "#10091c"],
     ["street_lens", "#080d0c"], ["intaglio", "#faf8f1"], ["cumulus", "#205478"],
+    ["star_bolt", "#e9f8fc"],
     ["celestial_fresco", "#fffaf0"],
     ["crimson_script", "#0b0809"],
     ["spider_verse", "#100f19"],
@@ -136,7 +138,24 @@ describe("Card theme management", () => {
     expect(html).toContain('id="visual-style-labels-list"');
     expect(html).toContain('id="theme-deletion-dialog"');
     expect(html).toContain('id="theme-selection-dialog"');
+    expect(html).toContain('id="theme-access-dialog"');
     expect(html).not.toMatch(/theme-builder|theme-create-open|theme-configs-list|\/js\/card-view\.js|\/css\/public-card\.css/);
+  });
+
+  test("grants filter built-in, color and custom themes, including an already selected theme", async () => {
+    const query = prisma.$queryRaw;
+    const restricted = ["star_bolt", "color_red", "custom_1"];
+    prisma.$queryRaw = async (strings, ...args) => strings.join("").includes("FROM unqx_theme_access")
+      ? (args[0] === "allowed" ? [] : restricted.map(key => ({ key })))
+      : query(strings, ...args);
+    for (const ownerId of [null, "other", "allowed"]) {
+      const editor = await getProfileEditorPresetsWithDisplayNames({ ownerId, selectedTheme: "star_bolt" });
+      const keys = [...editor.signatureThemes, ...editor.colorThemes].map(item => item.id);
+      expect(keys).toContain("default_dark");
+      for (const key of restricted) expect(keys.includes(key)).toBe(ownerId === "allowed");
+    }
+    const { themes } = await listAdminVisualStyles();
+    expect(themes.filter(item => item.restricted).map(item => item.key).sort()).toEqual(restricted.sort());
   });
 
   test("a paused selection stays visible to its owner, a deleted preset disappears from both lists", async () => {

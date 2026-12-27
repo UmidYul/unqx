@@ -125,7 +125,25 @@ async function listDeletedThemeKeys(db = prisma) {
   }
 }
 
+// A null owner receives the public catalog, never another account's grants.
+async function restrictedThemeKeys(ownerId = null) {
+  const rows = await prisma.$queryRaw`
+    SELECT theme_key AS key FROM unqx_theme_access
+    WHERE restricted AND NOT unqx_theme_allowed(theme_key, ${ownerId}::uuid)
+  `;
+  return new Set(rows.map(row => row.key));
+}
+
+async function canUseTheme(key, ownerId, db = prisma) {
+  if (!key || key === "default_dark") return true;
+  const canonical = key === "royal_ivory" ? "sage_luxe" : key;
+  const [row] = await db.$queryRaw`SELECT unqx_theme_allowed(${canonical}, ${ownerId}::uuid) AS allowed`;
+  return row?.allowed === true;
+}
+
 module.exports = {
+  restrictedThemeKeys,
+  canUseTheme,
   listDeletedThemeKeys,
   findPublicThemeConfigByKey,
   listThemeConfigs,

@@ -16181,3 +16181,202 @@ body[data-card-theme="celestial_fresco"] .private-card-owner {
   65% { opacity: .7; transform: translate(4%, -1%); }
   100% { opacity: 0; transform: translateX(13%); }
 }
+
+/* Звёздный разряд */
+body[data-card-theme="star_bolt"],
+[data-card-view][data-card-theme="star_bolt"] {
+  --star-bolt-art: url("/assets/themes/star-bolt/cover.webp");
+  --theme-page-bg: #153950;
+  --theme-screen-pattern: none;
+  --brand-halo: #0a2843e6;
+}
+
+body[data-card-theme="star_bolt"] {
+  isolation: isolate;
+}
+
+body[data-card-theme="star_bolt"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -2;
+  background: linear-gradient(#09253e10, #09253e52),
+    var(--star-bolt-art) center top / max(100vw, 100vh) auto no-repeat;
+}
+
+body[data-card-theme="star_bolt"] #public-card-layout {
+  --public-card-nav-background: #edfaff;
+  --public-card-nav-text: #081d30;
+  --public-card-nav-border: #081d30;
+  --public-card-nav-hover: #ffdf47;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="star_bolt"] .unq-ref-sale-bubble,
+[data-card-theme="star_bolt"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  color: #081d30;
+  background: #f5fdff;
+  border: 2px solid #081d30;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #ffda31;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-shell::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 130px;
+  background: linear-gradient(#e9f8fc, #e9f8fcdc 64%, #e9f8fc66),
+    var(--star-bolt-art) center bottom / cover no-repeat;
+  pointer-events: none;
+}
+
+.star-bolt-cover {
+  container-type: size;
+  overflow: hidden;
+  bottom: -99px;
+  mask-image: linear-gradient(black 75%, transparent 100%);
+  background: #11364e var(--star-bolt-art) left 8% / 100% auto no-repeat;
+}
+
+/* Anchor the face to the right of the wordmark, even with the badges hidden. */
+.star-bolt-cover .unq-portrait-print {
+  position: absolute;
+  right: 0;
+  top: 51%;
+  width: min(84%, 154cqh);
+  aspect-ratio: 1 / 2;
+  transform: translateY(-65%);
+  background: var(--star-bolt-art) center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent 13%, black 48%);
+}
+
+.star-bolt-cover .unq-ref-card-overlay svg {
+  display: none;
+}
+
+.star-bolt-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#04203962, transparent 30%),
+    radial-gradient(circle at 12% 53%, white 1px, #ffe75c 2px, transparent 4px),
+    radial-gradient(circle at 33% 28%, white 1px, #ffe75c 2px, transparent 4px),
+    radial-gradient(circle at 24% 66%, #fff8a5 1px, transparent 3px);
+}
+
+[data-card-theme="star_bolt"] .unq-ref-brand::before {
+  inset: -18px -15px;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-brand h2 {
+  color: #ffdf31;
+  font-size: clamp(28px, 8.6vw, 42px);
+  font-weight: 1000;
+  font-style: italic;
+  letter-spacing: -.06em;
+  -webkit-text-stroke: 3px #031422;
+  paint-order: stroke fill;
+  text-shadow: -2px 4px #081929, -3px 5px #97e2ff;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-brand p {
+  color: #fff;
+  font-size: clamp(8px, 2vw, 10px);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-shadow: 0 2px 3px #000;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 3px #ffda31, 0 0 0 6px #081d30, 0 8px 0 4px #0e2e4b33;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-action-btn {
+  border: 2px solid #081d30;
+  box-shadow: 0 3px #081d30;
+  font-weight: 850;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-action-btn:first-child {
+  background: #ffda31 !important;
+  color: #081d30 !important;
+}
+
+[data-card-theme="star_bolt"] .unq-ref-action-btn::after {
+  content: none;
+}
+
+body[data-card-theme="star_bolt"] .private-card-shell {
+  background: linear-gradient(#e9f8fc2e, #e9f8fccf 27%, #e9f8fc 62%),
+    var(--star-bolt-art) center 13% / cover no-repeat;
+}
+
+body[data-card-theme="star_bolt"] .private-card-owner {
+  background: #f4fcfff0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .star-bolt-cover .unq-portrait-print {
+    animation: star-bolt-float 8s ease-in-out infinite;
+  }
+
+  .star-bolt-cover .unq-ref-card-overlay {
+    background: radial-gradient(circle at 62% 68.9%, #ff9145a1 1%, transparent 5%),
+      radial-gradient(circle at 92.4% 67.8%, #ff9145a1 1%, transparent 5%);
+    animation: star-bolt-charge 4s ease-in-out infinite;
+  }
+
+  .star-bolt-cover .unq-ref-card-overlay svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .star-bolt-cover svg g path {
+    filter: drop-shadow(0 0 7px #fff56e);
+    stroke-dasharray: 1;
+    animation: star-bolt-arc 4s ease-in-out infinite;
+  }
+
+  .star-bolt-cover svg > path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: star-bolt-sparkle 4s ease-in-out infinite;
+  }
+
+  .star-bolt-cover svg > path:last-child { animation-delay: -.35s; }
+
+  .star-bolt-cover::after {
+    animation: star-bolt-stars 4s ease-in-out infinite;
+  }
+}
+
+@keyframes star-bolt-float {
+  0%, 100% { transform: translateY(-65%); }
+  50% { transform: translateY(-65.9%); }
+}
+
+@keyframes star-bolt-charge {
+  0%, 100% { opacity: .2; }
+  35%, 68% { opacity: 1; }
+}
+
+@keyframes star-bolt-arc {
+  0%, 28% { stroke-dashoffset: 1; opacity: 0; }
+  43% { stroke-dashoffset: 0; opacity: 1; }
+  66%, 100% { stroke-dashoffset: -1; opacity: 0; }
+}
+
+@keyframes star-bolt-sparkle {
+  0%, 28%, 90%, 100% { transform: scale(.1) rotate(-18deg); opacity: 0; }
+  57% { transform: scale(1.12) rotate(18deg); opacity: 1; }
+}
+
+@keyframes star-bolt-stars {
+  0%, 100% { opacity: .3; transform: translateY(3%); }
+  50% { opacity: 1; transform: translateY(-3%); }
+}
