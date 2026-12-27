@@ -37,6 +37,12 @@ npm run start
 
 Default URL: `http://127.0.0.1:3100`
 
+## Card mentions
+
+Run `npm run migrate` before starting the updated server. Migration 156 adds one optional mention per card.
+
+In **Моя визитка → Профиль → Упомянуть аккаунт**, choose an open card, enter a caption of up to 24 characters and save. Use an exact UNQ for accounts outside the directory. The mention follows the account when its avatar or primary UNQ changes. A private, paused or blocked target is hidden from visitors. Use **Убрать** and save to remove the mention.
+
 ## Restricting a card theme
 
 Run `npm run migrate` before starting the updated server. Migration 154 registers **Звёздный разряд**. Migration 155 enables account restrictions and starts that theme with an empty list.

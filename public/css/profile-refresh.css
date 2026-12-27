@@ -502,3 +502,56 @@ html[data-site-appearance="dark"] .profile-wishlist { --wishlist-on-primary: #13
   }
   .profile-wishlist-editor .profile-wishlist-back { display: none; }
 }
+
+.profile-mention {
+  border-radius: 14px;
+  border: 1px solid var(--profile-border);
+  background: var(--profile-surface);
+  overflow: hidden;
+}
+.profile-mention [hidden] { display: none !important; }
+.profile-mention button { color: var(--profile-ink); font-weight: 600; font-size: 14px; }
+.profile-mention :is(#mention-toggle, #mention-selected, .mention-person, #mention-results button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#mention-toggle, #mention-results button { width: 100%; padding: 11px 14px; }
+#mention-toggle:hover, #mention-results button:hover { background: var(--profile-blue-soft); }
+.mention-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--profile-blue-soft);
+  color: var(--profile-blue);
+  font-size: 19px;
+  border-radius: 50%;
+}
+.mention-chevron { margin-left: auto; font-size: 18px; line-height: 1; }
+#mention-toggle[aria-expanded=true] .mention-chevron { transform: rotate(180deg); }
+#mention-picker { padding: 8px 14px 14px; }
+#mention-picker p, #mention-picker small { display: block; font-size: 13px; color: var(--profile-muted); }
+#mention-picker label { display: block; font-size: 13px; margin: 12px 0 6px; font-weight: 600; }
+#mention-picker input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--profile-border);
+  border-radius: 10px;
+  color: var(--profile-ink);
+  padding: 9px 11px;
+  background: var(--profile-canvas);
+  font-size: 16px;
+}
+#mention-status:not(:empty) { margin-top: 8px; }
+#mention-results { max-height: 212px; overflow-y: auto; }
+#mention-picker img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; }
+.mention-person { margin-top: 12px; font-size: 14px; font-weight: 600; }
+#mention-remove { flex: none; padding-inline: 10px; color: #b32842; margin-left: auto; min-height: 40px; }
+#mention-presets { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+#mention-presets button { padding: 7px 11px; font-size: 13px; background: var(--profile-canvas); border-radius: 18px; }
+#mention-presets button[aria-pressed=true] { background: var(--profile-blue-soft); color: var(--profile-blue); }

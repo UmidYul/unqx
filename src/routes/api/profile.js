@@ -110,6 +110,7 @@ const {
   updateUserLibraryPetPreferences,
 } = require("../../services/profile-pets-library");
 const { findPublicThemeConfigByKey, canUseTheme } = require("../../services/theme-configs");
+const { readCardMention, searchMentionAccounts, saveCardMention, MentionError } = require("../../services/card-mentions");
 const { isSeasonalTheme, listSeasonalThemes, setProfileSeasonalTheme, clearProfileSeasonalTheme } = require("../../services/seasonal-themes");
 const {
   PUBLIC_HANDLE_SLUG_STATUSES,
@@ -461,9 +462,9 @@ function mergeProfileRequests({ slugRequests = [], petRequests = [], slugRequest
   });
 }
 
-async function findProfileCardByOwnerId(ownerId) {
+async function findProfileCardByOwnerId(ownerId, db = prisma) {
   if (!ownerId) return null;
-  const rows = await prisma.$queryRaw`
+  const rows = await db.$queryRaw`
     SELECT *
     FROM profile_cards
     WHERE owner_id = ${ownerId}
@@ -1113,7 +1114,8 @@ router.get(
       },
     });
     const cardPayload = card ? applySubscriptionAppearance(user, parseProfileCardRow({ ...card, pets })) : null;
-    const [tracks, petLibrary] = await Promise.all([
+    const [mention, tracks, petLibrary] = await Promise.all([
+      card ? readCardMention(user.id, true) : null,
       listTracks({
         limit: 200,
         activeOnly: true,
@@ -1181,7 +1183,7 @@ router.get(
         buttons: getButtonLimit(capabilityPlan),
       },
       slugs,
-      card: cardPayload,
+      card: cardPayload ? { ...cardPayload, mention } : null,
       seasonalThemes,
       pets,
       petCatalog,
@@ -2162,6 +2164,7 @@ router.get(
     if (cardPayload?.selectedPetId && !cardPayload.selectedPet) {
       cardPayload.selectedPet = petLibrary.find((item) => item.id === cardPayload.selectedPetId) || null;
     }
+    if (cardPayload) cardPayload.mention = await readCardMention(user.id, true);
     res.json({ card: cardPayload, pets, petLibrary });
   }),
 );
@@ -2191,6 +2194,13 @@ router.patch(
     res.json({ seasonalThemes: await listSeasonalThemes({ ownerId: user.id }) });
   }),
 );
+
+router.get("/card/mention-accounts", asyncHandler(async (req, res) => {
+  const user = await getCurrentUser(req);
+  if (!assertUserActive(user, res) || !assertPlanAllowsCard(user, res)) return;
+  res.set("Cache-Control", "private, no-store");
+  res.json({ accounts: await searchMentionAccounts(user.id, req.query.q) });
+}));
 
 router.put(
   "/card",
@@ -2390,6 +2400,7 @@ router.put(
         postcode,
         extraPhone,
       });
+      await saveCardMention(tx, user.id, body.mention);
       if (body.clearSeasonalTheme === true) await clearProfileSeasonalTheme(tx, user.id);
 
       await tx.slug.updateMany({
@@ -2438,10 +2449,16 @@ router.put(
         })
         : [];
       return {
-        card: await findProfileCardByOwnerId(user.id),
+        card: await findProfileCardByOwnerId(user.id, tx),
         pets: sortProfileCardPets(freshPets),
       };
+    }).catch(error => {
+      if (error instanceof MentionError) return error;
+      throw error;
     });
+    if (saved instanceof MentionError) {
+      return res.status(400).json({ error: saved.message, code: "INVALID_MENTION" });
+    }
     if (!saved) {
       res.status(403).json({ error: "Доступ к премиум-темам изменился. Обновите страницу.", code: "UPGRADE_REQUIRED" });
       return;
@@ -2451,10 +2468,10 @@ router.put(
     void logUserActivity({ userId: user.id, userLogin: user.login, action: "card_update", detail: name, req });
     res.json({
       ok: true,
-      card: parseProfileCardRow({
-        ...(saved.card || {}),
-        pets: saved.pets,
-      }),
+      card: {
+        ...parseProfileCardRow({ ...saved.card, pets: saved.pets }),
+        mention: await readCardMention(user.id, true),
+      },
       pets: saved.pets,
     });
   }),

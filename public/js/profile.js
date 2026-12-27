@@ -413,6 +413,7 @@
         pets: toComparablePetStateList(card.pets || s.pets),
         theme: resolveEditableTheme(card.theme),
         seasonalTheme: savedSeasonalTheme()?.key || null,
+        mention: mentionValue(card.mention),
         avatarFrame: resolveEditableAvatarFrame(card.avatarFrame),
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(card.emojiBackgroundPack),
         selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(card.selectedTrackId) : null,
@@ -436,6 +437,7 @@
         pets: toComparablePetStateList(s.pets),
         theme: resolveEditableTheme(s.theme),
         seasonalTheme: currentSeasonalTheme()?.key || null,
+        mention: mentionValue(s.mention),
         avatarFrame: resolveEditableAvatarFrame(s.avatarFrame),
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack),
         selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(s.selectedTrackId) : null,
@@ -2539,6 +2541,7 @@ Email: ${userEmail}
         postcode: String(el.cPostcode?.value || "").trim(),
         email: String(el.cEmail?.value || "").trim(),
         extraPhone: String(el.cExtraPhone?.value || "").trim(),
+        mention: s.mention?.targetId ? s.mention : null,
         avatarUrl: avatarUrl && !avatarUrl.includes(DEFAULT_PROFILE_AVATAR) ? avatarUrl : null,
         tags: (s.tags || []).map((tag) => ({ label: String(tag || "") })),
         buttons: (s.buttons || []).map((button) => ({
@@ -2583,6 +2586,123 @@ Email: ${userEmail}
       }
     };
 
+    const mentionValue = (item) => item?.targetId
+      ? { targetId: item.targetId, label: String(item.label || "").trim() }
+      : item?.unavailable ? { unavailable: true } : null;
+
+    function setupMentionPicker() {
+      const toggle = $("#mention-toggle");
+      if (!toggle) return () => {};
+      const picker = $("#mention-picker");
+      const input = $("#mention-search");
+      const label = $("#mention-label");
+      const results = $("#mention-results");
+      const status = $("#mention-status");
+      let timer;
+      let request;
+      const resetSearch = () => {
+        clearTimeout(timer);
+        request?.abort();
+        input.value = "";
+        results.replaceChildren();
+        status.textContent = "";
+      };
+      const person = (item) => {
+        const photo = document.createElement("img");
+        photo.alt = "";
+        photo.addEventListener("error", () => { photo.src = DEFAULT_PROFILE_AVATAR; }, { once: true });
+        photo.src = item.avatarUrl || DEFAULT_PROFILE_AVATAR;
+        const info = document.createElement("span");
+        info.textContent = item.name;
+        const slug = document.createElement("small");
+        slug.textContent = "unqx.uz/" + item.slug;
+        info.append(slug);
+        return [photo, info];
+      };
+      function summary() {
+        const item = s.mention;
+        $("#mention-summary").textContent = item?.unavailable ? "Упоминание недоступно"
+          : item ? [item.label, item.name].filter(Boolean).join(" · ") : "Упомянуть аккаунт";
+        $$("#mention-presets button").forEach(button => {
+          button.setAttribute("aria-pressed", String(button.textContent === item?.label));
+        });
+      }
+      function update(item, changed = false) {
+        resetSearch();
+        s.mention = item ? { ...item } : null;
+        $("#mention-selection").hidden = !item;
+        $("#mention-fields").hidden = !item?.targetId;
+        const selected = $("#mention-selected");
+        selected.replaceChildren();
+        if (item?.unavailable) selected.textContent = "Визитка больше не открыта для просмотра";
+        else if (item) selected.append(...person(item));
+        label.value = item?.label || "";
+        summary();
+        if (changed) {
+          renderPreview();
+          saveDraft();
+        }
+      }
+      toggle.addEventListener("click", () => {
+        picker.hidden = !picker.hidden;
+        toggle.setAttribute("aria-expanded", String(!picker.hidden));
+        if (picker.hidden) resetSearch();
+        else if (!s.mention) input.focus();
+      });
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") event.preventDefault();
+      });
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        request?.abort();
+        const q = input.value.trim();
+        results.replaceChildren();
+        status.textContent = q ? "Ищем…" : "";
+        if (!q) return;
+        timer = setTimeout(async () => {
+          request = new AbortController();
+          const { signal } = request;
+          try {
+            const { accounts } = await api("/api/profile/card/mention-accounts?q=" + encodeURIComponent(q), { signal });
+            if (signal.aborted) return;
+            status.textContent = accounts.length ? "" : "Нет открытых визиток. Попробуй точный UNQ.";
+            for (const account of accounts) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.append(...person(account));
+              button.addEventListener("click", () => {
+                update({ ...account, label: s.mention?.targetId === account.targetId ? s.mention.label : "Друг" }, true);
+                label.focus();
+                label.select();
+              });
+              results.append(button);
+            }
+          } catch (error) {
+            if (!signal.aborted) status.textContent = "Не удалось найти аккаунт. Повтори поиск.";
+          }
+        }, 260);
+      });
+      $("#mention-remove").addEventListener("click", () => {
+        update(null, true);
+        input.focus();
+      });
+      label.addEventListener("input", () => {
+        if (!s.mention?.targetId) return;
+        s.mention.label = label.value;
+        summary();
+        renderPreview();
+        saveDraft();
+      });
+      $("#mention-presets").addEventListener("click", event => {
+        if (event.target.tagName !== "BUTTON") return;
+        label.value = event.target.textContent;
+        label.dispatchEvent(new Event("input"));
+      });
+      return update;
+    }
+
+    const renderMention = setupMentionPicker();
+
     const renderCard = () => {
       const plan = getCurrentPlan();
       el.cPreviewButtons.forEach((button) => button.classList.toggle("hidden", !getOverviewHandle()));
@@ -2605,6 +2725,7 @@ Email: ${userEmail}
 
       const card = s.card || {};
 
+      renderMention(card.mention);
       if (el.cAv) el.cAv.src = avatarSrc(card.avatarUrl || s.user?.photoUrl);
       if (el.cName) el.cName.value = card.name || s.user?.displayName || s.user?.firstName || "";
       if (el.cBio) el.cBio.value = card.bio || "";
@@ -4865,6 +4986,12 @@ Email: ${userEmail}
         el.cardNameError.classList.add("hidden");
       }
 
+      const mention = mentionValue(s.mention);
+      if (mention?.targetId && !mention.label) {
+        showModal("Проверь подпись", "Добавь подпись над аватаркой или убери упоминание.");
+        return;
+      }
+      const mentionChanged = JSON.stringify(mention) !== JSON.stringify(mentionValue(s.card?.mention));
       cardSavePending = true;
       if (el.cSave) el.cSave.disabled = true;
       try {
@@ -4887,6 +5014,7 @@ Email: ${userEmail}
               value: typeof b.url === 'string' ? b.url : (typeof b.value === 'string' ? b.value : ''),
             })),
             theme: s.theme,
+            mention: mentionChanged ? mention : undefined,
             keepBaseTheme: Boolean(currentSeasonalTheme()),
             clearSeasonalTheme: s.clearSeasonalTheme === true,
             avatarFrame: s.avatarFrame || "none",

@@ -37,6 +37,7 @@ const { listWishlistItems } = require("../../services/profile-wishlist");
 const { getPaymentMethodValue } = require("../../services/payment-cards");
 const { findTrackById, normalizeTrackId } = require("../../services/profile-music");
 const { listLibraryPets, listVisibleUserLibraryPets, normalizeLibraryPetId } = require("../../services/profile-pets-library");
+const { readCardMention } = require("../../services/card-mentions");
 const { findPublicThemeConfigByKey, canUseTheme } = require("../../services/theme-configs");
 const { findActiveSeasonalTheme } = require("../../services/seasonal-themes");
 const { getProfileEditorPresetsWithDisplayNames } = require("../../services/profile-editor-presets");
@@ -2847,7 +2848,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
 
         const viewerSession = getUserSession(req);
         const viewerUserId = String(viewerSession?.userId || "").trim();
-        const [views, ownerSlugs, verifiedIdentity, wall, viewerProfileCard, followSummary, selectedTrack, selectedPets, wishlist] = await Promise.all([
+        const [views, ownerSlugs, verifiedIdentity, wall, viewerProfileCard, followSummary, selectedTrack, selectedPets, wishlist, mention] = await Promise.all([
           prisma.analyticsView
             ? prisma.analyticsView
               .findMany({
@@ -2895,6 +2896,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
             limit: 3,
           }),
           listWishlistItems(slugRow.ownerId, { visibleOnly: true, viewerUserId }),
+          readCardMention(slugRow.ownerId),
         ]);
         const selectedPet = Array.isArray(selectedPets) && selectedPets.length ? selectedPets[0] : null;
         const selectedPetsPayload = (Array.isArray(selectedPets) ? selectedPets : [])
@@ -2974,14 +2976,14 @@ async function renderSlugPage(req, res, editorPreview = null) {
           placeholder: "Добавьте ответ...",
         };
         const customTheme = await resolvePublicCustomTheme(card);
-        if ((customTheme || seasonalTheme) && !editorPreview) {
+        if ((customTheme || seasonalTheme || mention) && !editorPreview) {
           res.set("Cache-Control", "no-cache, must-revalidate");
         }
         res.render("public/card", {
           title: `${card.name} | UNQX`,
           description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
           image,
-          card,
+          card: { ...card, mention },
           wishlist,
           customTheme,
           wall: wall

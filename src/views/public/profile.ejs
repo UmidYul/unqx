@@ -142,7 +142,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2', '/css/profile-refresh.css', '/css/notification-ui.css', '/css/seasonal-themes.css'], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2', '/css/profile-refresh.css?mention=1', '/css/notification-ui.css', '/css/seasonal-themes.css'], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -325,6 +325,36 @@
                               <button id="profile-card-avatar-crop-save" type="button"
                                 class="interactive-btn mt-2 min-h-11 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">Сохранить
                                 обрезку</button>
+                            </div>
+                          </div>
+
+                          <div class="profile-mention" id="profile-mention">
+                            <button type="button" id="mention-toggle" aria-expanded="false" aria-controls="mention-picker">
+                              <span class="mention-mark" aria-hidden="true">@</span>
+                              <span id="mention-summary">Упомянуть аккаунт</span>
+                              <span aria-hidden="true" class="mention-chevron">⌄</span>
+                            </button>
+                            <div id="mention-picker" hidden>
+                              <p>Аватар будет вращаться вокруг твоего. Нажатие откроет визитку человека.</p>
+                              <label for="mention-search">Аккаунт</label>
+                              <input id="mention-search" type="search" maxlength="120" autocomplete="off" placeholder="Имя, @логин или UNQ">
+                              <p id="mention-status" role="status"></p>
+                              <div id="mention-results"></div>
+                              <div id="mention-selection" hidden>
+                                <div class="mention-person">
+                                  <span id="mention-selected"></span>
+                                  <button type="button" id="mention-remove">Убрать</button>
+                                </div>
+                                <div id="mention-fields">
+                                  <label for="mention-label">Подпись над аватаркой</label>
+                                  <input id="mention-label" type="text" maxlength="24" dir="auto" placeholder="Например, лучший друг">
+                                  <div id="mention-presets">
+                                    <button type="button">Жена</button>
+                                    <button type="button">Друг</button>
+                                    <button type="button">Сестра</button>
+                                  </div>
+                                </div>
+                              </div>
                             </div>
                           </div>
 
@@ -1641,7 +1671,7 @@
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=1"></script>
   </body>
 
   </html>

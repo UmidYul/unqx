@@ -528,7 +528,10 @@
     refreshWallUnreadPostsState();
   }
 
+  let orbit;
   function renderCard() {
+    const orbitState = orbit?.destroy();
+    orbit = null;
     if (!editorPreview) syncWallSeenState();
     const root = window.CardView.mountCardView(host, state.card || {}, {
       shareUrl: state.shareUrl,
@@ -549,6 +552,9 @@
       wall: buildWallOptions(),
       wishlist: state.wishlist,
     });
+    if (state.card?.mention && root) {
+      orbit = window.CardOrbit?.mount(root, state.card.mention, { editorPreview, previous: orbitState });
+    }
     if (editorPreview) return root;
     syncFollowDialogPortal(root);
     syncFollowDialogBodyLock();
@@ -1712,7 +1718,7 @@
         const draft = { ...savedCard };
         [
           "name", "bio", "hashtag", "address", "postcode", "email", "extraPhone",
-          "avatarUrl", "tags", "buttons", "theme", "avatarFrame", "emojiBackgroundPack",
+          "avatarUrl", "mention", "tags", "buttons", "theme", "avatarFrame", "emojiBackgroundPack",
           "selectedTrack", "selectedPet", "selectedPets", "showBranding",
         ].forEach((key) => {
           if (Object.hasOwn(fields, key)) draft[key] = fields[key];

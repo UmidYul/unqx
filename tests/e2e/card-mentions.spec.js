@@ -1,0 +1,120 @@
+const { test, expect } = require("@playwright/test");
+const path = require("node:path");
+const ejs = require("ejs");
+const { resolveBrowserTheme } = require("../../public/js/browser-theme");
+
+const origin = "http://unqx.test";
+
+async function render(page, view, pathname, data, api) {
+  const html = await ejs.renderFile(`src/views/${view}.ejs`, {
+    publicSettings: {}, cspNonce: "test", csrfToken: "test", assetVersion: "test",
+    userSession: null, resolveBrowserTheme, siteLoader: false, ...data,
+  });
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname === pathname) return route.fulfill({ contentType: "text/html", body: html });
+    if (api && url.pathname.startsWith("/api/")) return api(route, url.pathname);
+    if (!/^\/(assets|css|js|brand|images|vendor)\//.test(url.pathname)) return route.abort();
+    return route.fulfill({ path: path.join(process.cwd(), "public", url.pathname) }).catch(() => route.abort());
+  });
+}
+
+const card = { slug: "ABC123", name: "Амир", theme: "default_dark", tariff: "premium" };
+const account = { slug: "XYZ123", name: "Амина", targetId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" };
+
+test("The satellite is draggable, springs back and opens the correct card only on a tap", async ({ page }) => {
+  await render(page, "public/card", "/ABC123", {
+    card: { ...card, mention: { slug: account.slug, name: account.name, label: "Жена" } },
+  }, route => route.fulfill({ json: {} }));
+  await page.route(origin + "/XYZ123", route => route.fulfill({ body: "Амина" }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(origin + "/ABC123");
+  const ball = page.locator(".unq-orbit-ball");
+  const tag = page.locator(".unq-orbit-tag");
+  await expect(tag).toHaveText("Жена");
+  await expect(ball).toHaveAttribute("href", "/XYZ123");
+  const transform = () => ball.evaluate(el => el.style.transform);
+  for (const width of [320, 1366]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(120);
+    const still = await transform();
+    const owner = page.locator(".unq-ref-avatar-wrap");
+    const layout = () => owner.evaluate(el => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+    const before = await layout();
+    const label = await tag.boundingBox();
+    expect(label.x).toBeGreaterThan(0);
+    expect(label.x + label.width).toBeLessThan(width);
+    await page.waitForTimeout(120);
+    expect(await transform()).toEqual(still);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(transform).not.toEqual(still);
+    expect(await layout()).toEqual(before);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("button", { name: "Приостановить вращение" }).click();
+  const offset = () => ball.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
+  const restingX = await offset();
+  const start = await ball.boundingBox();
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 105, y + 20, { steps: 6 });
+  await expect.poll(offset).toBeLessThan(restingX - 80);
+  await page.mouse.up();
+  await expect.poll(async () => Math.abs(await offset() - restingX)).toBeLessThan(1);
+  await expect(page).toHaveURL(origin + "/ABC123");
+  await page.waitForTimeout(500);
+  await ball.click();
+  await expect(page).toHaveURL(origin + "/XYZ123");
+});
+
+test("The editor saves a custom caption and can remove an existing mention", async ({ page }) => {
+  const saves = [];
+  const user = {
+    id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", firstName: card.name, email: "amir@example.org", plan: "premium", status: "active",
+    publicHandle: { type: "slug", value: card.slug, href: "/ABC123", status: "active" }, hasPublicProfile: true,
+  };
+  let mention = null;
+  await render(page, "public/profile", "/profile", {
+    themePresets: [], title: "Мой профиль", telegramBotUsername: "unqx_bot", reactivationWindowDays: 30,
+    baseUrl: origin, canonicalUrl: origin + "/profile",
+  }, (route, pathname) => {
+    if (pathname === "/api/profile/bootstrap") return route.fulfill({ json: {
+      user, card: { ...card, mention }, subscription: { isActive: true },
+      slugs: [{ fullSlug: card.slug, status: "active", isPrimary: true }],
+    } });
+    if (pathname === "/api/profile/card/mention-accounts") return route.fulfill({ json: { accounts: [account] } });
+    if (pathname === "/api/profile/card" && route.request().method() === "PUT") {
+      const input = route.request().postDataJSON().mention;
+      saves.push(input);
+      mention = input ? { ...account, ...input } : null;
+    }
+    return route.fulfill({ json: {} });
+  });
+  const draft = await ejs.renderFile("src/views/public/card.ejs", {
+    publicSettings: {}, cspNonce: "test", csrfToken: "test", assetVersion: "test",
+    userSession: null, resolveBrowserTheme, siteLoader: false, card, editorPreview: "draft",
+  });
+  await page.route("**/profile/card-preview/ABC123?*", route => route.fulfill({ contentType: "text/html", body: draft }));
+  await page.goto(origin + "/profile#card");
+  await expect(page.locator("#mention-toggle")).toBeVisible();
+  await page.locator("#mention-toggle").click();
+  await page.locator("#mention-search").fill("XYZ123");
+  await page.locator("#mention-results button").click();
+  await page.locator("#mention-label").fill("Моя звезда");
+  const preview = page.frameLocator("#profile-card-live-preview").locator(".unq-orbit-tag");
+  await expect(preview).toHaveText("Моя звезда");
+  await expect(page.locator("#profile-card-save-status")).toContainText("несохранённые");
+  await page.locator("#profile-card-save").click();
+  await expect.poll(() => saves).toEqual([{ targetId: account.targetId, label: "Моя звезда" }]);
+  await page.reload();
+  await expect(page.locator("#mention-summary")).toContainText("Моя звезда");
+  await page.locator("#mention-toggle").click();
+  await page.locator("#mention-remove").click();
+  await expect(preview).toHaveCount(0);
+  await page.locator("#profile-card-save").click();
+  await expect.poll(() => saves[1]).toBeNull();
+});

@@ -165,6 +165,7 @@
     );
     })(),
     avatarUrl: pageCardRaw.avatarUrl || null,
+    mention: pageCardRaw.mention || null,
     name: pageCardRaw.name || "Unknown",
     wallAuthorLabel: typeof pageCardRaw.wallAuthorLabel === "string" ? pageCardRaw.wallAuthorLabel : "",
     role: typeof pageCardRaw.role === "string" ? pageCardRaw.role.trim() : "",
@@ -373,6 +374,7 @@
       <%- include('../partials/head', { title: pageTitle, description: pageDescription, image: pageImage, styles:
         [
           '/css/public-card.css?preview=1',
+          ...(pageCard.mention || pageEditorPreview === 'draft' ? ['/css/card-orbit.css'] : []),
           ...(!pageEditorPreview ? ['/css/public-card-navigation.css'] : []),
           ...(winterSnow ? ['/css/winter-2027.css'] : []),
           ...(pageSeasonalTheme === 'doomsday_2026' ? ['/css/doomsday-2026.css'] : []),
@@ -440,7 +442,10 @@
     editorPreview: pageEditorPreview,
   }).replace(/</g, "\\u003c") %></script>
       <script nonce="<%= cspNonce %>" src="/js/card-view.js?v=<%= encodeURIComponent(assetVersion || '') %>&wishlist=9" defer></script>
-      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1&search=2" defer></script>
+      <% if (pageCard.mention || pageEditorPreview === "draft") { %>
+        <script nonce="<%= cspNonce %>" src="/js/card-orbit.js?v=<%= encodeURIComponent(assetVersion || '') %>" defer></script>
+      <% } %>
+      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1&search=2&orbit=1" defer></script>
       <% if (!pageEditorPreview) { %>
         <script nonce="<%= cspNonce %>" src="/js/public-private-access-session.js"></script>
       <% } %>
