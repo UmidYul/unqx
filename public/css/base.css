@@ -14,21 +14,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :is(.site-appearance-dialog, .posts-write-dialog)[open] {
-    animation: unqx-panel-in var(--unqx-motion-panel) var(--unqx-motion-ease);
-  }
-
-  :is(.site-appearance-dialog, .posts-write-dialog)[open]::backdrop {
-    animation: unqx-backdrop-in var(--unqx-motion-panel) ease-out;
-  }
-}
-
-@keyframes unqx-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 *,
 *::before,
 *::after {

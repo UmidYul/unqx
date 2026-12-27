@@ -34,6 +34,10 @@
 <meta charset="UTF-8" />
 <%- include('./viewport', { viewportFitCover: typeof viewportFitCover === 'boolean' && viewportFitCover }) %>
 <title><%= pageTitle %></title>
+<% if (typeof editorPreview === 'undefined' || !editorPreview) { %>
+<link rel="stylesheet" href="<%= withAssetVersion('/css/site-motion.css') %>" />
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-motion.js') %>"></script>
+<% } %>
 <meta name="description" content="<%= pageDescription %>" />
 <meta name="author" content="UNQX" />
 <meta name="csrf-token" content="<%= pageCsrfToken %>" />

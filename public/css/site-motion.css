@@ -1,0 +1,164 @@
+/* Keep document navigation native. The incoming surface sits above the outgoing
+   one on a push, and the same layers move in reverse on return. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  :root {
+    --screen-time: var(--unqx-motion-screen, 270ms);
+    --screen-travel: 100%;
+    --screen-depth: -22%;
+    --screen-alpha: 1;
+    --screen-shadow: -6px 0 24px rgb(0 0 0 / 12%);
+    --panel-step: 22px;
+  }
+  :root[data-motion-direction="back"] {
+    --screen-time: var(--unqx-motion-panel);
+    --panel-step: -22px;
+  }
+  @media (min-width: 768px) {
+    :root {
+      --screen-travel: 44px;
+      --screen-depth: -24px;
+      --screen-alpha: 0;
+      --screen-shadow: none;
+    }
+  }
+
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(root) { animation: none; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: var(--screen-time) var(--unqx-motion-ease, cubic-bezier(.22, .8, .28, 1)) both;
+  }
+  ::view-transition-old(root) { animation-name: unqx-recede; }
+  ::view-transition-new(root) {
+    animation-name: unqx-push;
+    box-shadow: var(--screen-shadow);
+  }
+  :root[data-motion-direction="back"]::view-transition-old(root) {
+    z-index: 1;
+    animation-name: unqx-pop;
+    box-shadow: var(--screen-shadow);
+  }
+  :root[data-motion-direction="back"]::view-transition-new(root) {
+    animation-name: unqx-return;
+    box-shadow: none;
+  }
+
+  /* The dock and header belong to the workspace, not to an individual tab. */
+  :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-sidebar { view-transition-name: unqx-sidebar; }
+  :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-mobile { view-transition-name: unqx-dock; }
+  :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-top { view-transition-name: unqx-top; }
+  @media (max-width: 767px) {
+    .public-mobile-bar { view-transition-name: unqx-top; }
+  }
+  @media (min-width: 768px) {
+    .public-site-header { view-transition-name: unqx-top; }
+  }
+  .admin-sidebar { view-transition-name: unqx-sidebar; }
+  .admin-dock { view-transition-name: unqx-dock; }
+  ::view-transition-group(unqx-sidebar), ::view-transition-group(unqx-dock), ::view-transition-group(unqx-top) {
+    z-index: 2;
+    animation-duration: var(--unqx-motion-panel);
+    animation-timing-function: var(--unqx-motion-ease);
+  }
+
+  /* Only the selected panel moves inside a segmented control. */
+  [data-motion-panel] { view-transition-name: unqx-panel; }
+  :root[data-motion-scope="panel"]::view-transition-old(root) { display: none; }
+  :root[data-motion-scope="panel"]::view-transition-new(root) { animation: none; box-shadow: none; }
+  ::view-transition-group(unqx-panel) {
+    overflow: clip;
+    animation-duration: var(--unqx-motion-panel);
+    animation-timing-function: var(--unqx-motion-ease);
+  }
+  ::view-transition-image-pair(unqx-panel) { overflow: clip; }
+  ::view-transition-old(unqx-panel), ::view-transition-new(unqx-panel) {
+    height: auto;
+    inset-block: 0 auto;
+    object-position: top left;
+    mix-blend-mode: normal;
+    animation: unqx-panel-next var(--unqx-motion-panel) var(--unqx-motion-ease) both;
+  }
+  ::view-transition-old(unqx-panel) {
+    animation-name: unqx-panel-previous;
+    animation-duration: var(--unqx-motion-quick);
+  }
+
+  /* A document snapshot already reveals these elements during navigation. */
+  :root[data-motion-arrival] :is(#card-view-root.animate-card-enter, body.motion-ready .motion-fade-up) {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Native dialogs retain their top layer while closing. Class-based overlays
+     keep the backdrop still and move only the sheet inside it. */
+  dialog, dialog::backdrop,
+  :is(.fixed:has(> .modal-panel), .unqx-game-modal-overlay, .profile-wall-discussion, .unqx-dialog-layer, .admin-alert-layer) {
+    transition-timing-function: ease-out, var(--unqx-motion-ease), linear, linear;
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: var(--unqx-motion-quick), var(--unqx-motion-panel),
+      var(--unqx-motion-panel), var(--unqx-motion-panel);
+    transition-behavior: allow-discrete;
+  }
+  .unqx-game-modal-overlay:not(.is-open),
+  dialog:not([open]), dialog:not([open])::backdrop,
+  :is(.fixed:has(> .modal-panel), .unqx-game-modal-overlay, .profile-wall-discussion, .unqx-dialog-layer, .admin-alert-layer):is(.hidden, .is-hidden, [hidden]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :is(.fixed > .modal-panel, .unqx-game-modal, .profile-wall-sheet, .unqx-dialog, .admin-alert-dialog) {
+    transition: translate var(--unqx-motion-panel) var(--unqx-motion-ease);
+  }
+  dialog:not([open]), .unqx-game-modal-overlay:not(.is-open) > .unqx-game-modal,
+  :is(.hidden, .is-hidden, [hidden]) > :is(.modal-panel, .profile-wall-sheet, .unqx-dialog, .admin-alert-dialog) {
+    translate: 0 16px;
+  }
+  @starting-style {
+    dialog[open], dialog[open]::backdrop,
+    :is(.fixed:has(> .modal-panel), .unqx-game-modal-overlay, .profile-wall-discussion, .unqx-dialog-layer, .admin-alert-layer) { opacity: 0; }
+    dialog[open], .fixed > .modal-panel, .unqx-game-modal, .profile-wall-sheet, .unqx-dialog, .admin-alert-dialog { translate: 0 16px; }
+  }
+
+  .profile-workspace-account-rows summary > .profile-icon,
+  #mention-toggle > .profile-icon {
+    transition: transform var(--unqx-motion-panel) var(--unqx-motion-ease);
+  }
+  .profile-workspace :is(.profile-tab-btn, .profile-workspace-tabs button, .profile-workspace-segment button),
+  .unq-wall-tab, .public-site-nav a {
+    transition: background-color var(--unqx-motion-quick) ease, color var(--unqx-motion-quick) ease;
+  }
+  .profile-workspace-account-rows details::details-content {
+    interpolate-size: allow-keywords;
+    transition: height var(--unqx-motion-panel) var(--unqx-motion-ease),
+      opacity var(--unqx-motion-quick), content-visibility var(--unqx-motion-panel) allow-discrete;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    .profile-workspace-account-rows details::details-content { overflow: clip; height: 0; opacity: 0; }
+    .profile-workspace-account-rows details[open]::details-content { height: auto; opacity: 1; }
+  }
+  :is([id^="order-modal-step-"], [id^="profile-email-modal-step-"], #mention-picker,
+      #mention-lookup, #mention-selection):not([hidden], .hidden) {
+    animation: unqx-panel-in var(--unqx-motion-panel) var(--unqx-motion-ease);
+  }
+}
+
+@keyframes unqx-push {
+  from { transform: translateX(var(--screen-travel)); opacity: var(--screen-alpha); }
+}
+@keyframes unqx-pop {
+  to { transform: translateX(var(--screen-travel)); opacity: var(--screen-alpha); }
+}
+@keyframes unqx-recede {
+  to { transform: translateX(var(--screen-depth)); opacity: .8; }
+}
+@keyframes unqx-return {
+  from { transform: translateX(var(--screen-depth)); opacity: .8; }
+}
+@keyframes unqx-panel-next {
+  from { opacity: 0; transform: translateX(var(--panel-step)); }
+}
+@keyframes unqx-panel-previous {
+  to { opacity: 0; transform: translateX(calc(-1 * var(--panel-step))); }
+}

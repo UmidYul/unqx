@@ -9,6 +9,9 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
     localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
     addEventListener("pagereveal", (event) => {
       document.documentElement.dataset.pageTransition = String(Boolean(event.viewTransition));
+      event.viewTransition?.ready.then(() => {
+        document.documentElement.dataset.pageAnimations = document.getAnimations().map(item => item.animationName).join(" ");
+      }, () => {});
     });
   });
   const routes = new Map([["/", "home"], ["/posts", "posts"], ["/directory", "directory"], ["/leaderboard", "leaderboard"], ["/cards", "cards-showcase"]]);
@@ -71,6 +74,15 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
   await expect(page).toHaveURL("http://unqx.test/posts");
   if (await page.evaluate(() => "onpagereveal" in window && "CSSViewTransitionRule" in window)) {
     await expect(page.locator("html")).toHaveAttribute("data-page-transition", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-page-animations", /unqx-push/);
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+    await page.goBack();
+    await expect(page).toHaveURL("http://unqx.test/cards");
+    await expect(page.locator("html")).toHaveAttribute("data-page-animations", /unqx-pop/);
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+    await page.goForward();
+    await expect(page).toHaveURL("http://unqx.test/posts");
+    await expect(page.locator("html")).toHaveAttribute("data-page-animations", /unqx-push/);
   }
 
   await page.emulateMedia({ colorScheme: "dark" });

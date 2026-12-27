@@ -88,6 +88,14 @@ test("keeps the intro credit above mobile browser controls while the video plays
   expect(await page.evaluate(() => window.introVideoEnded)).toBe(true);
 });
 
+test("skips the intro and reveals the home page with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openHome(page);
+  await expect(page.locator("html")).not.toHaveClass(/unqx-site-loading/);
+  await expect(page.locator(".unqx-site-loader")).toHaveCount(0);
+  await expect(page.locator("main").first()).toBeVisible();
+});
+
 test("highlights scxr against the dark intro background", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
@@ -193,7 +201,7 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
   const menu = page.locator("[data-mobile-menu]");
   await expect(menu).toBeVisible();
   const links = menu.locator(".site-mobile-link");
-  await expect(links).toHaveCount(3);
+  await expect(links).toHaveText(["Резиденты", "UNQ ELITE", "Посты", "P2P", "Карты"]);
   for (const link of await links.all()) await expect(link).toHaveCSS("border-bottom-width", "0px");
   await expect(page.locator(".site-header .site-appearance-trigger:visible")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator("#home-live-stats")).toHaveCSS("border-top-width", "0px");

@@ -876,7 +876,9 @@
         const ok = await showConfirm("Есть несохранённые изменения. Уйти?");
         if (!ok) return;
       }
-      toggleSubtab(nextSubtab);
+      if (window.UNQMotion) {
+        await window.UNQMotion.switchPanel("settings-panel", nextSubtab, () => toggleSubtab(nextSubtab));
+      } else toggleSubtab(nextSubtab);
       const url = new URL(location.href);
       url.searchParams.set("setting", nextSubtab);
       history.replaceState(null, "", url);

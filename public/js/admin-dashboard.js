@@ -2607,9 +2607,16 @@
     panel: "profiles",
   };
 
-  function setPaymentPanel(panel) {
+  function setPaymentPanel(panel, animate = true) {
     const allowed = new Set(["profiles", "pages", "editor", "preview"]);
     const nextPanel = allowed.has(panel) ? panel : "profiles";
+    if (animate && window.UNQMotion) {
+      return window.UNQMotion.switchPanel("payment-panel", nextPanel, () => renderPaymentPanel(nextPanel));
+    }
+    renderPaymentPanel(nextPanel);
+  }
+
+  function renderPaymentPanel(nextPanel) {
     paymentCardsState.panel = nextPanel;
     document.querySelectorAll("[data-payment-panel]").forEach((node) => {
       if (!(node instanceof HTMLElement)) return;
@@ -6429,14 +6436,6 @@
     e.preventDefault();
     void searchPaymentUsers();
   });
-  document.querySelectorAll("[data-payment-panel-tab]").forEach((node) => {
-    if (!(node instanceof HTMLElement)) return;
-    node.addEventListener("click", () => setPaymentPanel(node.getAttribute("data-payment-panel-tab") || "profiles"));
-  });
-  document.querySelectorAll("[data-payment-panel-goto]").forEach((node) => {
-    if (!(node instanceof HTMLElement)) return;
-    node.addEventListener("click", () => setPaymentPanel(node.getAttribute("data-payment-panel-goto") || "profiles"));
-  });
   document.addEventListener("click", (e) => {
     const target = e.target;
     const tabNode = target instanceof Element ? target.closest("[data-payment-panel-tab]") : null;
@@ -7003,7 +7002,7 @@
       setFormValue(form, "page", getInitial("pc_page", "page") || "1");
     }
     const requestedPanel = getInitial("pc_view", "view") || "";
-    setPaymentPanel(requestedPanel || (initialPaymentUserId ? "pages" : "profiles"));
+    setPaymentPanel(requestedPanel || (initialPaymentUserId ? "pages" : "profiles"), false);
   }
   if (tab === "slugs") {
     const form = document.getElementById("slugs-filters");

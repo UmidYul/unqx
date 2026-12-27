@@ -90,7 +90,13 @@
     editor.elements.contactUsername.required = !item.contactUrl;
   }
 
+  const move = window.UNQMotion?.change || ((update) => update());
   function openEditor(index, focus = true, newItem = false) {
+    if (!focus) return showEditor(index, focus, newItem);
+    move(() => showEditor(index, focus, newItem), splitLayout.matches ? { panel: "#profile-wishlist-editor" } : {});
+  }
+
+  function showEditor(index, focus, newItem) {
     const item = items[index];
     if (!item) return;
     selected = index;
@@ -111,11 +117,13 @@
   }
 
   function closeEditor(index = selected) {
-    selected = -1;
-    editor.hidden = true;
-    panel.classList.remove("is-editing");
-    renderRows();
-    (list.children[index]?.matches("button") ? list.children[index] : addButton).focus();
+    move(() => {
+      selected = -1;
+      editor.hidden = true;
+      panel.classList.remove("is-editing");
+      renderRows();
+      (list.children[index]?.matches("button") ? list.children[index] : addButton).focus();
+    }, { back: true, panel: splitLayout.matches ? ".profile-wishlist-layout" : null });
   }
 
   function validItem(item) {

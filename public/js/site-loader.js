@@ -24,7 +24,7 @@
   };
 
   const mount = () => {
-    if (wasShownRecently()) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || wasShownRecently()) {
       revealPage();
       return;
     }
@@ -81,6 +81,8 @@
 
     let completed = false;
     let fadeTimer = 0;
+    let playbackEnded = false;
+    let cleanupTimer = 0;
 
     const finish = () => {
       if (completed) return;
@@ -93,10 +95,23 @@
       if (creditFrame !== undefined) video.cancelVideoFrameCallback(creditFrame);
       loader.classList.add("is-leaving");
       revealPage();
-      window.setTimeout(() => loader.remove(), fadeDurationMs + 40);
+      window.setTimeout(() => {
+        // WebKit can deliver the last frame shortly after the fade. The page
+        // is already interactive, so allow playback to finish without blocking it.
+        if (playbackEnded || video.error || !video.currentTime) return loader.remove();
+        loader.setAttribute("aria-hidden", "true");
+        cleanupTimer = window.setTimeout(() => loader.remove(), introDurationMs);
+      }, fadeDurationMs + 40);
     };
 
-    video.addEventListener("ended", finish, { once: true });
+    video.addEventListener("ended", () => {
+      playbackEnded = true;
+      finish();
+      if (cleanupTimer) {
+        window.clearTimeout(cleanupTimer);
+        loader.remove();
+      }
+    }, { once: true });
     video.addEventListener("error", finish, { once: true });
     video.addEventListener("loadeddata", () => {
       if (completed) return;

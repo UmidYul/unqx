@@ -7,6 +7,7 @@
     if (new URLSearchParams(window.location.search).get("settings") === "security") {
       s.settingsCategory = "security";
     }
+    const move = window.UNQMotion?.change || ((update) => update());
     const reactivationWindowDays = Math.max(1, Number(root.getAttribute("data-reactivation-window-days") || 30));
 
     const $ = (s) => document.querySelector(s);
@@ -1786,13 +1787,22 @@ Email: ${userEmail}
         el.cPreviewColumn.focus({ preventScroll: true });
         return;
       }
-      previewScrollPosition = window.scrollY;
-      previewOpener = event.currentTarget;
-      el.cLayout.classList.add("is-preview-open");
-      el.cPreviewButtons.forEach((button) => button.setAttribute("aria-expanded", "true"));
-      updateCardHeading();
-      window.scrollTo({ top: 0, behavior: "instant" });
-      el.cPreviewColumn.focus({ preventScroll: true });
+      const opener = event.currentTarget;
+      move(() => {
+        previewScrollPosition = window.scrollY;
+        previewOpener = opener;
+        el.cLayout.classList.add("is-preview-open");
+        el.cPreviewButtons.forEach((button) => button.setAttribute("aria-expanded", "true"));
+        updateCardHeading();
+        window.scrollTo({ top: 0, behavior: "instant" });
+        el.cPreviewColumn.focus({ preventScroll: true });
+      });
+    };
+
+    const returnToEditor = () => {
+      if (el.cLayout?.classList.contains("is-preview-open")) {
+        move(() => closeCardPreview(), { back: true });
+      }
     };
 
     const setTab = () => {
@@ -4817,13 +4827,13 @@ Email: ${userEmail}
       const cardId = btn.getAttribute("data-pc-edit");
       try {
         const payload = await api(`/api/profile/payment-cards/${cardId}`);
-        pcShowEditor(payload.paymentCard);
+        if (currentTab() === "payment-cards") move(() => pcShowEditor(payload.paymentCard));
       } catch (error) {
         showModal("Ошибка", error.message || "Не удалось загрузить карточку");
       }
     });
 
-    el.pcBack?.addEventListener("click", () => pcHideEditor());
+    el.pcBack?.addEventListener("click", () => move(pcHideEditor, { back: true }));
     el.pcSave?.addEventListener("click", () => pcSave());
 
     el.pcMethodAdd?.addEventListener("click", () => {
@@ -5215,10 +5225,29 @@ Email: ${userEmail}
       if (event.target === moreDialog) moreDialog.close();
     });
 
+    // WebKit can expose the same navigation index on both sides of a hash change.
+    // Keep a position on the existing history entries without adding extra ones.
+    const tabHistory = window.history;
+    let tabStep = tabHistory.state?.unqxTabStep ?? 0;
+    if (tabHistory.state?.unqxTabStep == null) {
+      tabHistory.replaceState({ ...tabHistory.state, unqxTabStep: tabStep }, "");
+    }
+    const switchWorkspaceTab = (back) => {
+      const tab = currentTab();
+      const current = el.panels.find((panel) => !panel.classList.contains("hidden"));
+      const render = () => {
+        setTab();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+      if (current?.dataset.tabPanel === tab) return render();
+      return move(render, { back });
+    };
+
     const openWorkspaceTab = (tab) => {
-      if (location.hash !== `#${tab}`) window.history.pushState(null, "", `#${tab}`);
-      setTab();
-      window.scrollTo(0, 0);
+      if (location.hash !== `#${tab}`) {
+        tabHistory.pushState({ unqxTabStep: ++tabStep }, "", `#${tab}`);
+      }
+      return switchWorkspaceTab(tab === "overview");
     };
 
     el.tabs.forEach((link) => link.addEventListener("click", (event) => {
@@ -5324,12 +5353,16 @@ Email: ${userEmail}
     };
 
     noticeFilters.forEach((button) => button.addEventListener("click", () => {
-      noticeCategory = button.dataset.noticeCategory;
-      noticeFilters.forEach((filter) => filter.setAttribute("aria-pressed", String(button === filter)));
-      noticeItems = [];
-      noticeCursor = null;
-      renderNoticeItems();
-      void loadNotices();
+      const index = noticeFilters.findIndex(item => item.dataset.noticeCategory === noticeCategory);
+      if (noticeFilters[index] === button) return;
+      move(() => {
+        noticeCategory = button.dataset.noticeCategory;
+        noticeFilters.forEach((filter) => filter.setAttribute("aria-pressed", String(button === filter)));
+        noticeItems = [];
+        noticeCursor = null;
+        renderNoticeItems();
+        void loadNotices();
+      }, { panel: "#profile-notice-feed", back: noticeFilters.indexOf(button) < index });
     }));
     noticeMore?.addEventListener("click", () => void loadNotices({ append: true }));
     noticeReadAll?.addEventListener("click", async () => {
@@ -5364,7 +5397,7 @@ Email: ${userEmail}
           wallPostFromNotice = post;
           s.wallPosts = mergeWallItems([post], s.wallPosts);
         }
-        openWorkspaceTab(item.target);
+        await openWorkspaceTab(item.target);
         if (!s.wallLoading) wallPostFromNotice = null;
         refreshNoticeBadge();
         if (post) {
@@ -5387,18 +5420,22 @@ Email: ${userEmail}
     window.setInterval(refreshNoticeBadge, 60000);
     window.addEventListener("focus", refreshNoticeBadge);
     el.cPreviewButtons.forEach((button) => button.addEventListener("click", openCardPreview));
-    el.cPreviewBack?.addEventListener("click", () => closeCardPreview());
+    el.cPreviewBack?.addEventListener("click", returnToEditor);
     compactCardLayout.addEventListener("change", () => {
       if (!compactCardLayout.matches) closeCardPreview(false);
       updateCardHeading();
     });
+    const switchPanel = window.UNQMotion?.switchPanel || ((attribute, next, render) => render());
+
     const designTabs = $$("[data-profile-design-tab]");
     const designPanels = $$("[data-profile-design-panel]");
     designTabs.forEach((button) => button.addEventListener("click", () => {
       const key = button.dataset.profileDesignTab;
-      designTabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
-      designPanels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.profileDesignPanel !== key));
-      $("#profile-card-theme-wrap")?.classList.toggle("hidden", !["themes", "colors"].includes(key));
+      switchPanel("profile-design-panel", key, () => {
+        designTabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
+        designPanels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.profileDesignPanel !== key));
+        $("#profile-card-theme-wrap")?.classList.toggle("hidden", !["themes", "colors"].includes(key));
+      });
     }));
     $("#profile-theme-collection")?.addEventListener("click", (event) => {
       const button = event.currentTarget;
@@ -5407,8 +5444,8 @@ Email: ${userEmail}
       button.textContent = expanded ? "Вся коллекция" : "Свернуть коллекцию";
       $("#profile-card-theme-options")?.classList.toggle("is-expanded", !expanded);
     });
-    $("#profile-overview-create")?.addEventListener("click", () => {
-      openWorkspaceTab("posts");
+    $("#profile-overview-create")?.addEventListener("click", async () => {
+      await openWorkspaceTab("posts");
       if (normalizeWallSummary(s.wallSummary).canUseWall) openWallComposerModal({ mode: "new" });
     });
     const getShareHref = () => {
@@ -5458,14 +5495,19 @@ Email: ${userEmail}
     postFilters.forEach((button) => button.addEventListener("click", () => {
       const filter = button.dataset.profilePostFilter;
       if (filter === wallFilter) return;
-      wallFilter = filter;
-      wallPostFromNotice = null;
-      postFilters.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-      s.wallPosts = [];
-      s.wallPagination = emptyWallPagination();
-      s.wallLoaded = false;
-      s.wallLoading = false;
-      void loadWallPosts();
+      const previous = postFilters.findIndex(item => item.dataset.profilePostFilter === wallFilter);
+      const apply = () => {
+        wallFilter = filter;
+        wallPostFromNotice = null;
+        postFilters.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        s.wallPosts = [];
+        s.wallPagination = emptyWallPagination();
+        s.wallLoaded = false;
+        s.wallLoading = false;
+        void loadWallPosts();
+      };
+      if (currentTab() !== "posts") return apply();
+      move(apply, { panel: "#profile-wall-list", back: postFilters.indexOf(button) < previous });
     }));
 
     el.wallEditor?.addEventListener("input", () => {
@@ -5602,7 +5644,9 @@ Email: ${userEmail}
       const target = event.target instanceof HTMLElement ? event.target.closest("[data-community-type]") : null;
       if (!(target instanceof HTMLElement)) return;
       const type = String(target.getAttribute("data-community-type") || "").trim();
-      setCommunityType(type);
+      if (type !== normalizeCommunityType(s.communityType)) {
+        move(() => setCommunityType(type), { panel: "#profile-community-list", back: type === "followers" });
+      }
     });
 
     el.communityLoadMore?.addEventListener("click", () => {
@@ -5651,8 +5695,11 @@ Email: ${userEmail}
     });
 
     window.addEventListener("hashchange", () => {
-      setTab();
-      window.scrollTo(0, 0);
+      const step = tabHistory.state?.unqxTabStep;
+      const back = step == null ? currentTab() === "overview" : step < tabStep;
+      tabStep = step ?? tabStep + 1;
+      if (step == null) tabHistory.replaceState({ ...tabHistory.state, unqxTabStep: tabStep }, "");
+      switchWorkspaceTab(back);
     });
     setTab();
     refreshNoticeBadge();
@@ -5780,7 +5827,7 @@ Email: ${userEmail}
         } else if (el.qrModal?.classList.contains("flex")) {
           closeQrModal();
         } else if (currentTab() === "card") {
-          closeCardPreview();
+          returnToEditor();
         }
         return;
       }
@@ -5905,22 +5952,35 @@ Email: ${userEmail}
 
       if (action === "request-filter") {
         const nextFilter = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-filter") : "";
-        s.requestFilter = nextFilter;
-        renderRequests();
+        if (s.requestFilter === nextFilter) return;
+        const filters = Array.from(el.reqFilters.querySelectorAll("[data-filter]"));
+        const current = filters.findIndex(item => item.dataset.filter === s.requestFilter);
+        move(() => {
+          s.requestFilter = nextFilter;
+          renderRequests();
+        }, {
+          panel: window.matchMedia("(min-width: 768px)").matches
+            ? "#profile-requests-desktop-list" : "#profile-requests-mobile-list",
+          back: filters.indexOf(actionNode) < current,
+        });
         return;
       }
 
       if (action === "settings-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-settings-category") : "";
-        s.settingsCategory = nextCategory;
-        renderSettingsCategory();
+        switchPanel("settings-panel", nextCategory, () => {
+          s.settingsCategory = nextCategory;
+          renderSettingsCategory();
+        });
         return;
       }
 
       if (action === "card-editor-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-card-editor-category") : "";
-        s.cardEditorCategory = nextCategory;
-        renderCardEditorCategory();
+        switchPanel("card-editor-panel", nextCategory, () => {
+          s.cardEditorCategory = nextCategory;
+          renderCardEditorCategory();
+        });
         return;
       }
 

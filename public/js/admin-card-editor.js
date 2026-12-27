@@ -1186,9 +1186,14 @@
 
   el.categories.forEach((button) => {
     button.addEventListener("click", () => {
-      state.category = button.getAttribute("data-card-category") || "main";
-      renderCategories();
-      saveDraft();
+      const key = button.getAttribute("data-card-category") || "main";
+      const select = () => {
+        state.category = key;
+        renderCategories();
+        saveDraft();
+      };
+      if (window.UNQMotion) window.UNQMotion.switchPanel("card-panel", key, select);
+      else select();
     });
   });
 

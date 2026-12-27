@@ -565,6 +565,11 @@
   }
 
   function setPublicCardTab(tab) {
+    if (tab === state.activeTab || !window.UNQMotion) return renderPublicCardTab(tab);
+    return window.UNQMotion.switchPanel("card-tab-panel", tab, () => renderPublicCardTab(tab));
+  }
+
+  function renderPublicCardTab(tab) {
     if (tab !== state.activeTab) {
       state.activeTab = tab;
       if (!editorPreview) syncWallSeenState();
@@ -1485,6 +1490,7 @@
         const nextHash = `#${nextTab}`;
         if (window.location.hash !== nextHash) {
           window.location.hash = nextTab;
+          return; // The hashchange listener also handles browser Back and Forward.
         }
       } else if (window.location.hash) {
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);

@@ -1,0 +1,168 @@
+const { test, expect } = require("@playwright/test");
+const ejs = require("ejs");
+const path = require("node:path");
+
+const origin = "http://unqx.test";
+const card = { name: "Амир", slug: "ABC123", theme: "default_dark", tariff: "premium" };
+const user = {
+  id: "fixture", displayName: card.name, email: "amir@example.org", plan: "premium", status: "active",
+  hasPublicProfile: true, publicHandle: { type: "slug", value: card.slug, href: "/ABC123", status: "active" },
+};
+
+async function setup(page) {
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    window.transitions = [];
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = (...args) => {
+      const view = start(...args);
+      view.ready.then(() => {
+        const { motionScope, motionDirection } = document.documentElement.dataset;
+        const animations = document.getAnimations().map(a => a.animationName).filter(Boolean);
+        window.transitions.push({ scope: motionScope, direction: motionDirection, animations });
+      }, () => {}); // Fast repeated taps can legitimately supersede a snapshot.
+      return view;
+    };
+  });
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname === "/admin/dashboard") {
+      const body = await ejs.renderFile("src/views/admin/dashboard.ejs", {
+        title: "Дашборд", cspNonce: "test", csrfToken: "test", assetVersion: "test", siteLoader: false,
+        adminSession: { role: "admin", name: "Admin" }, activeTab: url.searchParams.get("tab"),
+        query: {}, publicBaseUrl: origin, dashboardBasePath: "/admin/dashboard",
+      });
+      return route.fulfill({ contentType: "text/html", body });
+    }
+    const profile = url.pathname === "/profile";
+    const draft = url.pathname === "/profile/card-preview/ABC123";
+    if (profile || draft || url.pathname === "/ABC123") {
+      const body = await ejs.renderFile("src/views/public/" + (profile ? "profile" : "card") + ".ejs", {
+        title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test",
+        userSession: null, publicSettings: {}, siteLoader: false, themePresets: {},
+        telegramBotUsername: "unqx_bot", reactivationWindowDays: 30, baseUrl: origin,
+        canonicalUrl: origin + url.pathname, card, editorPreview: draft ? "draft" : null,
+        wishlist: [{ id: "one", title: "Книга", priceUsd: 12, isVisible: true }],
+      });
+      return route.fulfill({ contentType: "text/html", body });
+    }
+    if (url.pathname.startsWith("/api/")) return route.fulfill({ json: {
+      user, card, slugs: [{ fullSlug: card.slug, status: "active", isPrimary: true }], items: [],
+    } });
+    if (!/^\/(css|js|vendor|images|assets|brand)\//.test(url.pathname)) return route.abort();
+    return route.fulfill({ path: path.join(process.cwd(), "public", url.pathname) }).catch(() => route.abort());
+  });
+}
+
+async function checkMotion(page, scope, direction, animation) {
+  if (!await page.evaluate(() => !!document.startViewTransition)) return;
+  await expect.poll(() => page.evaluate(() => window.transitions.at(-1))).toMatchObject({
+    scope, direction, animations: expect.arrayContaining([animation]),
+  });
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+  await expect(page.locator("[data-motion-panel]")).toHaveCount(0);
+}
+
+for (const width of [390, 1366]) {
+  test("profile screens, settings and Back preserve the draft at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: width === 390 ? "dark" : "light" });
+    await setup(page);
+    await page.goto(origin + "/profile#card");
+    const name = page.locator("#profile-card-name");
+    await expect(name).toHaveValue(card.name);
+    await name.fill("Черновик");
+    const nav = page.locator(width === 390 ? ".profile-workspace-mobile" : ".profile-workspace-sidebar");
+    await nav.locator('[data-tab-target="settings"]').first().click();
+    await checkMotion(page, "screen", "forward", "unqx-push");
+    const security = page.locator('[data-settings-category="security"]');
+    await security.click();
+    await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
+    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    await page.locator('[data-settings-category="account"]').click();
+    await checkMotion(page, "panel", "back", "unqx-panel-previous");
+    await page.evaluate(() => {
+      for (const key of ["security", "privacy", "account"]) {
+        document.querySelector(`[data-settings-category="${key}"]`).click();
+      }
+    });
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+    await expect(page.locator('[data-settings-panel="account"]')).toBeVisible();
+    await page.goBack();
+    await checkMotion(page, "screen", "back", "unqx-pop");
+    await expect(name).toHaveValue("Черновик");
+    await page.goForward();
+    await checkMotion(page, "screen", "forward", "unqx-push");
+    await page.goBack();
+    await checkMotion(page, "screen", "back", "unqx-pop");
+    await page.locator('[data-card-editor-group="links contacts"]').click();
+    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    await page.locator('[data-card-editor-group="main"]').click();
+    await checkMotion(page, "panel", "back", "unqx-panel-previous");
+    await expect(name).toHaveValue("Черновик");
+    if (width === 390) {
+      await page.locator("#profile-mobile-preview").click();
+      await checkMotion(page, "screen", "forward", "unqx-push");
+      await page.locator("#profile-card-preview-back").click();
+      await checkMotion(page, "screen", "back", "unqx-pop");
+      await expect(name).toHaveValue("Черновик");
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const count = await page.evaluate(() => window.transitions.length);
+    await nav.locator('[data-tab-target="settings"]').first().click();
+    await security.click();
+    await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
+    expect(await page.evaluate(() => window.transitions.length)).toBe(count);
+  });
+}
+
+test("public tabs slide without replacing the card, including on browser Back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await setup(page);
+  await page.goto(origin + "/ABC123");
+  const host = await page.locator("[data-card-view]").elementHandle();
+  await page.locator('[data-card-tab="wishlist"]').click();
+  await checkMotion(page, "panel", "forward", "unqx-panel-next");
+  await page.goBack();
+  await checkMotion(page, "panel", "back", "unqx-panel-previous");
+  expect(await host.evaluate(el => el.isConnected)).toBe(true);
+});
+
+test("settings and dialogs still work without native view transitions", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => { document.startViewTransition = undefined; });
+  await setup(page);
+  await page.goto(origin + "/profile#settings");
+  await page.locator('[data-settings-category="security"]').click();
+  const dialog = page.locator("#profile-password-modal");
+  await page.locator("#profile-settings-change-password").click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS("opacity", "1");
+  await expect(dialog).toHaveCSS("transition-property", /opacity/);
+  await page.locator("#profile-password-modal-close").click();
+  await expect(dialog).toBeHidden();
+  await page.locator('[data-settings-category="account"]').click();
+  await expect(page.locator('[data-settings-panel="account"]')).toBeVisible();
+  await expect(page.locator("[data-motion-panel]")).toHaveCount(0);
+});
+
+test("admin settings and payment tabs transition once per click", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await setup(page);
+  await page.goto(origin + "/admin/dashboard?tab=settings");
+  await page.locator('[data-settings-subtab="contacts"]').click();
+  await expect(page.locator('[data-settings-panel="contacts"]')).toBeVisible();
+  await checkMotion(page, "panel", "forward", "unqx-panel-next");
+  await page.goto(origin + "/admin/dashboard?tab=payment-cards");
+  await page.locator('[data-payment-panel-tab="editor"]').click();
+  await expect(page.locator('[data-payment-panel="editor"]')).toBeVisible();
+  await checkMotion(page, "panel", "forward", "unqx-panel-next");
+  await page.locator('[data-payment-panel-tab="profiles"]').click();
+  await checkMotion(page, "panel", "back", "unqx-panel-previous");
+  if (await page.evaluate(() => !!document.startViewTransition)) {
+    expect(await page.evaluate(() => window.transitions.length)).toBe(2);
+  }
+});

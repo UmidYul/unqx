@@ -107,13 +107,3 @@
 @media (prefers-reduced-motion: reduce) {
   .public-mobile-menu, .public-mobile-menu[data-open] { transition: none; transform: none; }
 }
-
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
-  .public-mobile-bar { view-transition-name: public-mobile-bar; }
-  ::view-transition-group(root) { animation-duration: var(--unqx-motion-quick); }
-  ::view-transition-group(public-mobile-bar),
-  ::view-transition-new(public-mobile-bar) { animation: none; }
-  ::view-transition-old(public-mobile-bar) { display: none; }
-}
