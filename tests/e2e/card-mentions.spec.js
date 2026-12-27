@@ -32,12 +32,16 @@ test("The satellite is draggable, springs back and opens the correct card only o
   await page.goto(origin + "/ABC123");
   const ball = page.locator(".unq-orbit-ball");
   const tag = page.locator(".unq-orbit-tag");
+  await expect(page.locator(".unq-orbit button")).toHaveCount(0);
   await expect(tag).toHaveText("Жена");
   await expect(ball).toHaveAttribute("href", "/XYZ123");
   const transform = () => ball.evaluate(el => el.style.transform);
   for (const width of [320, 1366]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.waitForTimeout(120);
+    await expect.poll(() => ball.evaluate(el => {
+      const stage = el.parentElement;
+      return stage.querySelector("canvas").width === Math.round(stage.clientWidth * Math.min(devicePixelRatio, 2));
+    })).toBe(true);
     const still = await transform();
     const owner = page.locator(".unq-ref-avatar-wrap");
     const layout = () => owner.evaluate(el => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
@@ -49,11 +53,14 @@ test("The satellite is draggable, springs back and opens the correct card only o
     expect(await transform()).toEqual(still);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect.poll(transform).not.toEqual(still);
+    await ball.focus();
+    const focused = await transform();
+    await expect.poll(transform).not.toEqual(focused);
+    await ball.blur();
     expect(await layout()).toEqual(before);
     await page.emulateMedia({ reducedMotion: "reduce" });
   }
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.getByRole("button", { name: "Приостановить вращение" }).click();
   const offset = () => ball.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
   const restingX = await offset();
   const start = await ball.boundingBox();
@@ -64,10 +71,14 @@ test("The satellite is draggable, springs back and opens the correct card only o
   await page.mouse.move(x - 105, y + 20, { steps: 6 });
   await expect.poll(offset).toBeLessThan(restingX - 80);
   await page.mouse.up();
-  await expect.poll(async () => Math.abs(await offset() - restingX)).toBeLessThan(1);
+  // The spring returns to a moving orbit, not to the original screen coordinate.
+  await expect.poll(offset).toBeGreaterThan(restingX - 30);
   await expect(page).toHaveURL(origin + "/ABC123");
   await page.waitForTimeout(500);
-  await ball.click();
+  const returned = await transform();
+  await expect.poll(transform).not.toEqual(returned);
+  const end = await ball.boundingBox();
+  await page.mouse.click(end.x + end.width / 2, end.y + end.height / 2);
   await expect(page).toHaveURL(origin + "/XYZ123");
 });
 

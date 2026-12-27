@@ -55,28 +55,6 @@
   border-radius: 50%;
   pointer-events: none;
 }
-.unq-orbit-pause {
-  display: grid;
-  place-items: center;
-  position: absolute;
-  top: -18px;
-  right: 0;
-  z-index: 5;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid #ccdeff59;
-  border-radius: 50%;
-  background: #19264580;
-  color: #fff;
-  cursor: pointer;
-}
-.unq-orbit-pause svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
-.unq-orbit-pause:focus-visible,
 .unq-orbit-ball:focus-visible {
   outline: 2px solid #8bceff;
   outline-offset: 5px;

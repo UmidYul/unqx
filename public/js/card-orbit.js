@@ -6,7 +6,7 @@
     const stage = document.createElement("div");
     stage.className = "unq-orbit";
     stage.innerHTML =
-      '<canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><a class="unq-orbit-ball" draggable="false"><span class="unq-orbit-glass"><img alt="" draggable="false"></span><span class="unq-orbit-tag"><span dir="auto"></span></span></a><button type="button" class="unq-orbit-pause"></button>';
+      '<canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><a class="unq-orbit-ball" draggable="false"><span class="unq-orbit-glass"><img alt="" draggable="false"></span><span class="unq-orbit-tag"><span dir="auto"></span></span></a>';
     const [back, front] = Array.from(stage.querySelectorAll("canvas"), (el) => el.getContext("2d"));
     if (!back || !front) return;
     const shade = document.createElement("span");
@@ -14,8 +14,7 @@
     owner.replaceWith(stage);
     stage.append(owner);
     owner.append(shade);
-    const pause = stage.querySelector("button"),
-      ball = stage.querySelector("a"),
+    const ball = stage.querySelector("a"),
       tag = stage.querySelector(".unq-orbit-tag");
     const glass = ball.querySelector(".unq-orbit-glass");
     const image = glass.querySelector("img");
@@ -32,7 +31,6 @@
     );
     image.src = mention.avatarUrl || "/brand/default-avatar.svg";
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let paused = previous?.paused ?? motion.matches;
     const pi = Math.PI,
       TAU = 2 * pi,
       clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -47,7 +45,6 @@
       mainSize,
       stars = [],
       angle = previous?.angle ?? -0.17,
-      velocity = 1,
       time = 0,
       last = 0,
       grab = null,
@@ -58,8 +55,7 @@
       lift = 0,
       hot = false,
       ripple = 2,
-      pos,
-      release = 1;
+      pos;
     function measure() {
       W = stage.clientWidth;
       H = stage.clientHeight;
@@ -195,7 +191,7 @@
         y = q.y + dy;
       const z = q.z + (1 - q.z) * lift;
       const size = 0.935 + z * 0.17 + lift * 0.095;
-      const onTop = z >= -0.44 || !!grab || Math.hypot(dx, dy) > 2;
+      const onTop = z >= -0.44 || !!grab || Math.hypot(dx, dy) > 2 || ball.matches(":focus-visible");
       pos = { x, y };
       const readable = onTop ? 1 : clamp((Math.abs(x) - mainSize * 0.29) / (mainSize * 0.36), 0, 1);
       ball.style.zIndex = onTop ? "4" : "1";
@@ -215,23 +211,21 @@
       drawScene(q, x, y);
     }
     function tick(dt) {
-      if (motion.matches && paused) {
+      if (motion.matches) {
         dx = grab?.x || 0;
         dy = grab?.y || 0;
         vx = vy = lift = 0;
         render();
         return;
       }
-      if (!paused) time += dt;
+      time += dt;
+      if (!grab) angle += (dt * TAU) / 9.6;
       ripple += dt;
       // Substeps bound the spring integrator across 60, 90 and 120 Hz displays.
       while (dt > 0) {
         const h = Math.min(dt, 1 / 180);
         dt -= h;
         const drag = !!grab;
-        if (!drag) release += h;
-        velocity += ((drag || release < 0.23 ? 0 : 1) - velocity) * (1 - Math.exp(-h * 6));
-        if (!paused && !drag) angle += (velocity * h * TAU) / 9.6;
         const a = drag ? grab.x : 0,
           b = drag ? grab.y : 0;
         const k = drag ? 1900 : 242,
@@ -258,10 +252,7 @@
       const dt = last ? Math.min((t - last) / 1000, 0.06) : 0;
       last = t;
       tick(dt);
-      const moving =
-        Math.abs(dx) + Math.abs(dy) + Math.abs(vx) + Math.abs(vy) > 0.01 ||
-        Math.abs(lift - (hot ? 0.19 : 0)) > 0.001;
-      if (!paused || (!motion.matches && (grab || moving))) schedule();
+      if (!motion.matches) schedule();
       else last = 0;
     }
     function refresh() {
@@ -270,7 +261,7 @@
       if (disposed || !visible || document.hidden) return;
       measure();
       render();
-      if (!paused || grab || dx || dy || lift) schedule();
+      if (!motion.matches) schedule();
     }
     function move(e) {
       if (!grab || grab.id !== e.pointerId) return;
@@ -300,15 +291,13 @@
       };
       ball.setPointerCapture(e.pointerId);
       schedule();
-      velocity = 0;
       ball.classList.add("held");
-      ripple = paused ? 2 : 0;
+      ripple = motion.matches ? 2 : 0;
     }
     function stop(e) {
       if (!grab || e.pointerId !== grab.id) return;
       const tap = e.type === "pointerup" && grab.distance < 6 && performance.now() - grab.since < 440;
       grab = null;
-      release = 0;
       hot = false;
       ball.classList.remove("held");
       const c = Math.min(1, 500 / (Math.hypot(vx, vy) || 1));
@@ -317,7 +306,7 @@
       if (ball.hasPointerCapture(e.pointerId)) ball.releasePointerCapture(e.pointerId);
       schedule();
       openOnClick = tap;
-      if (!tap && !paused) ripple = 0;
+      if (!tap && !motion.matches) ripple = 0;
     }
     ball.addEventListener("pointerdown", start);
     ball.addEventListener("pointermove", move);
@@ -328,7 +317,7 @@
       openOnClick = false;
     });
     ball.onpointerenter = (e) => {
-      hot = e.pointerType === "mouse" && !paused;
+      hot = e.pointerType === "mouse" && !motion.matches;
       schedule();
     };
     ball.onpointerleave = () => {
@@ -336,32 +325,16 @@
       schedule();
     };
     ball.oncontextmenu = (e) => e.preventDefault();
-    function pauseIcon() {
-      pause.innerHTML =
-        '<svg viewBox="0 0 24 24"><path d="' +
-        (paused ? "M6 3 21 12 6 21Z" : "M5 4h5v16H5zM14 4h5v16h-5z") +
-        '"/></svg>';
-      pause.setAttribute("aria-label", paused ? "Запустить вращение" : "Приостановить вращение");
-    }
 
-    function setPaused(value) {
-      paused = value;
+    function motionChanged() {
       hot = false;
-      if (paused) {
+      if (motion.matches) {
         // Keep the link reachable when the satellite is behind the portrait.
         if (Math.sin(angle) < -0.44) angle = Math.cos(angle) < 0 ? pi + 0.17 : -0.17;
         dx = dy = vx = vy = lift = 0;
         ripple = 2;
       }
-      pauseIcon();
       refresh();
-    }
-    pause.onclick = () => setPaused(!paused);
-    ball.addEventListener("focus", () => {
-      if (ball.matches(":focus-visible")) setPaused(true);
-    });
-    function motionChanged() {
-      setPaused(motion.matches);
     }
     motion.addEventListener("change", motionChanged);
     document.addEventListener("visibilitychange", refresh);
@@ -372,8 +345,7 @@
       refresh();
     });
     observer.observe(stage);
-    pauseIcon();
-    refresh();
+    motionChanged();
     return {
       destroy() {
         disposed = true;
@@ -382,7 +354,7 @@
         resize.disconnect();
         document.removeEventListener("visibilitychange", refresh);
         motion.removeEventListener("change", motionChanged);
-        return { angle, paused };
+        return { angle };
       },
     };
   }
