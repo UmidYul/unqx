@@ -134,7 +134,8 @@ describe("profile page", () => {
     expect(html).toContain('data-card-editor-panel="pets"');
     expect(html).toContain('id="profile-card-pets-list"');
     expect(html).toContain('id="profile-preview-slug-label"');
-    expect(html).toContain('id="profile-theme-preview"');
+    expect(html).not.toContain('id="profile-theme-preview"');
+    expect(html).toContain('id="studio-seasonal-tile"');
     expect(html).toContain('id="profile-card-preview-back"');
     expect(html).toContain('<iframe id="profile-card-live-preview"');
     expect(html).toContain("Предпросмотр");

@@ -142,7 +142,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css', '/css/seasonal-themes.css', '/css/profile-studio.css?hub=3'], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=4'], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -507,18 +507,13 @@
                           </button>
                           <div id="profile-card-theme-wrap">
                             <div data-profile-design-panel="themes">
-                              <section id="profile-seasonal-themes" class="seasonal-picker hidden" aria-labelledby="profile-seasonal-heading">
-                                <div class="profile-workspace-section-head"><h4 id="profile-seasonal-heading">Сезонные темы</h4></div>
-                                <div id="profile-seasonal-theme-list" class="seasonal-picker-list"></div>
-                                <p class="seasonal-picker-note">После сезона вернётся прежняя доступная тема.</p>
-                                <p id="profile-seasonal-theme-status" class="seasonal-picker-note" role="status"></p>
-                              </section>
                               <div class="profile-workspace-section-head">
                                 <h4>Темы визитки</h4>
                                 <button type="button" id="profile-theme-collection" class="profile-button profile-button-text"
                                   aria-expanded="false" aria-controls="profile-card-theme-options">Вся коллекция</button>
                               </div>
                               <div id="profile-card-theme-options" class="profile-style-choice-grid profile-workspace-theme-gallery">
+                                <div id="profile-seasonal-theme-list"></div>
                                 <% featuredThemes.forEach((item) => { %>
                                   <%- renderThemeButton(item) %>
                                 <% }) %>
@@ -526,6 +521,20 @@
                                   <%- renderThemeButton(item, true) %>
                                 <% }) %>
                               </div>
+                              <template id="studio-seasonal-tile">
+                                <button type="button" class="profile-style-choice-btn profile-appearance-tile" aria-describedby="studio-season-note">
+                                  <span class="profile-appearance-swatch">
+                                    <img alt="">
+                                    <span class="studio-season-mark"><%- icon("star") %>Сезон</span>
+                                  </span>
+                                  <span class="profile-appearance-name"></span><%- appearanceCheck %>
+                                </button>
+                              </template>
+                              <div class="studio-season-info" hidden>
+                                <span id="studio-season-note">Сезонные темы бесплатны и применяются сразу.</span>
+                                <button type="button" data-seasonal-restore hidden>Вернуть прежнюю тему</button>
+                              </div>
+                              <p id="profile-seasonal-theme-status" role="status"></p>
                             </div>
                             <div class="hidden" data-profile-design-panel="colors">
                               <h4 class="mb-2">Цветовые пресеты</h4>
@@ -588,6 +597,10 @@
                                 <span><%= label %></span><span class="studio-value" data-studio-value="<%= key %>">По теме</span><%- icon("chevron") %>
                               </button>
                             <% }) %>
+                            <button type="button" id="studio-qr" class="studio-row" data-a="open-qr" hidden>
+                              <span class="studio-icon" data-glyph="qr"><%- icon("qr") %></span>
+                              <span>QR-код визитки</span><%- icon("chevron") %>
+                            </button>
                           </div>
                         </div>
                       </section>
@@ -653,8 +666,6 @@
                       <a id="profile-preview-open-link" href="#" target="_blank" rel="noopener noreferrer"
                         class="profile-button profile-button-text">Открыть</a>
                     </div>
-                    <button type="button" id="profile-theme-preview" data-profile-preview-open aria-expanded="false" aria-controls="profile-card-preview-column" aria-label="Открыть полный предпросмотр" title="Открыть полный предпросмотр"><%- icon("external") %></button>
-                    <button type="button" id="studio-qr" data-a="open-qr" aria-label="QR-код визитки" hidden><%- icon("qr") %></button>
                     <div class="profile-card-preview-body">
                       <iframe id="profile-card-live-preview" title="Предпросмотр черновика визитки" loading="lazy"></iframe>
                     </div>
@@ -1380,7 +1391,7 @@
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=4"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=5"></script>
   </body>
 
   </html>

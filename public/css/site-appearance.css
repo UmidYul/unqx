@@ -423,8 +423,7 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
   border-color: var(--site-line) !important;
   box-shadow: none;
 }
-html[data-site-appearance="dark"] .profile-workspace .profile-workspace-row + .profile-workspace-row,
-html[data-site-appearance="dark"] .notification-ui .notice-row + .notice-row { border-color: var(--site-line); }
+html[data-site-appearance="dark"] .profile-workspace .profile-workspace-row + .profile-workspace-row { border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-workspace .site-appearance-trigger { border-color: var(--site-line); background: var(--site-control); color: var(--site-accent); }
 
 html[data-site-appearance="dark"] .profile-dashboard :is(.profile-header-card,.profile-tab-panel:not(.profile-workspace-flat),.rounded-xl.border,.rounded-2xl.border,#profile-welcome-banner,#profile-upgrade-banner) {
@@ -518,7 +517,7 @@ html[data-site-appearance="dark"] .admin-shell :is(.admin-auction-title,.admin-a
 html[data-site-appearance="dark"] .admin-shell :is(.admin-auction-kicker,.admin-auction-text,.admin-auction-field,.admin-auction-metrics span,.admin-auction-dates,.admin-auction-empty,.admin-auction-bid-row.is-banned,.admin-flash-builder-text,.admin-flash-toggle small,.admin-event-card-kicker,.admin-event-card-shell p,.admin-music-kicker,.admin-music-shell p) { color: var(--site-muted); }
 
 /* Notifications and broadcast composer */
-html[data-site-appearance="dark"] .notification-ui {
+html[data-site-appearance="dark"] .broadcast-surface {
   --notice-panel: var(--site-panel);
   --notice-ink: var(--site-ink);
   --notice-muted: var(--site-muted);
@@ -527,17 +526,13 @@ html[data-site-appearance="dark"] .notification-ui {
   --notice-soft: var(--site-accent-surface);
   --notice-shadow: var(--site-quiet-shadow);
 }
-html[data-site-appearance="dark"] .notification-ui :is(.notice-list,.notice-status,.broadcast-pane,.broadcast-dialog,.broadcast-button) { background: var(--site-panel); border-color: var(--site-line); color: var(--site-ink); }
-html[data-site-appearance="dark"] .notification-ui :is(.notice-segments,.broadcast-preview-card,.broadcast-pill) { background: var(--site-raised); border-color: var(--site-line); color: var(--site-muted); }
-html[data-site-appearance="dark"] .notification-ui :is(.notice-row.is-unread,.notice-segments button[aria-pressed="true"]) { background: var(--site-accent-surface); border-color: var(--site-line); color: var(--site-ink); }
-html[data-site-appearance="dark"] .notification-ui :is(.notice-row:hover,.notice-segments button:hover) { background: var(--site-control); }
-html[data-site-appearance="dark"] .notification-ui :is(.notice-day h2,.notice-segments button,.broadcast-field) { color: var(--site-ink); }
+html[data-site-appearance="dark"] .notification-ui :is(.broadcast-pane,.broadcast-dialog,.broadcast-button) { background: var(--site-panel); border-color: var(--site-line); color: var(--site-ink); }
+html[data-site-appearance="dark"] .notification-ui :is(.broadcast-preview-card,.broadcast-pill) { background: var(--site-raised); border-color: var(--site-line); color: var(--site-muted); }
+html[data-site-appearance="dark"] .broadcast-surface .notice-row.is-unread { background: var(--site-accent-surface); border-color: var(--site-line); color: var(--site-ink); }
+html[data-site-appearance="dark"] .notification-ui .broadcast-field { color: var(--site-ink); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-field :is(input,textarea,select) { background: var(--site-raised); color: var(--site-ink); border-color: var(--site-field-line); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-pill.is-sent { background: var(--site-good-surface); color: var(--site-good); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-button.is-primary { background: var(--site-primary); border-color: var(--site-field-line); color: #fff; }
-html[data-site-appearance="dark"] #profile-notice-read-all { color: var(--site-accent); }
-html[data-site-appearance="dark"] #profile-notice-read-all:disabled { color: var(--site-muted); }
-
 html[data-site-appearance="dark"] .unqx-toast { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 html[data-site-appearance="dark"] :is(.unqx-toast.is-success,#profile-save-success-alert) { background: var(--site-good-surface) !important; color: var(--site-good) !important; border-color: #47765f !important; }
 html[data-site-appearance="dark"] .unqx-toast.is-error { background: var(--site-danger-surface); color: var(--site-danger); border-color: #87505d; }

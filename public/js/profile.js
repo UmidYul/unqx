@@ -1762,7 +1762,7 @@ Email: ${userEmail}
       const viewingPreview = el.cLayout?.classList.contains("is-preview-open");
       const editingAppearance = s.cardEditorCategory === "design";
       const title = viewingPreview ? "Предпросмотр" : editingAppearance ? "Дизайн визитки" : "";
-      sendCardDraft();
+      if (s.user && !editingAppearance) renderPreview();
       if (el.cHeading) el.cHeading.textContent = compactCardLayout.matches && title ? title : "Моя визитка";
       const backLabel = el.cPreviewBack?.querySelector("[data-profile-preview-back-label]");
       if (backLabel) backLabel.textContent = editingAppearance ? "К оформлению" : "К визитке";
@@ -1782,7 +1782,8 @@ Email: ${userEmail}
 
     const openCardPreview = (event) => {
       if (!el.cPreviewColumn || !el.cPrev?.getAttribute("src")) return;
-      if (!compactCardLayout.matches && !el.cLayout.classList.contains("is-design")) {
+      if (el.cLayout.classList.contains("is-design")) return;
+      if (!compactCardLayout.matches) {
         el.cPreviewColumn.scrollIntoView({ block: "nearest" });
         el.cPreviewColumn.focus({ preventScroll: true });
         return;
@@ -1807,7 +1808,7 @@ Email: ${userEmail}
 
     const setTab = () => {
       const active = currentTab();
-      if (active !== "card") closeCardPreview(false);
+      if (active !== "card" || location.hash === "#card/design") closeCardPreview(false);
       if (active !== "posts" && wallDiscussionPostId) closeWallDiscussion(false);
       if (active !== "posts" && wallComposerModalOpen) {
         closeWallComposerModal({ restoreFocus: false });
@@ -2306,36 +2307,38 @@ Email: ${userEmail}
 
     const seasonalList = $("#profile-seasonal-theme-list");
     const seasonalStatus = $("#profile-seasonal-theme-status");
+    const seasonalRestore = $("[data-seasonal-restore]");
+    const seasonalTemplate = $("#studio-seasonal-tile");
     let seasonalSaving = false;
 
     const renderSeasonalThemes = () => {
-      if (!seasonalList) return;
       const themes = s.seasonalThemes || [];
-      $("#profile-seasonal-themes")?.classList.toggle("hidden", themes.length === 0 && !seasonalStatus?.textContent);
-      const handle = getOverviewHandle();
-      const path = handle?.value ? `/${encodeURIComponent(handle.value)}` : "";
-      seasonalList.innerHTML = themes.map((theme) => {
-        const active = theme.key === currentSeasonalTheme()?.key;
-        const preview = path ? `/profile/card-preview${path}?seasonal=${encodeURIComponent(theme.key)}` : "";
-        const published = active && ["active", "approved"].includes(handle?.status);
-        return `<article class="seasonal-tile">
-          <img class="seasonal-cover" src="${esc(theme.coverUrl)}" alt="" width="330" height="163">
-          <div class="seasonal-tile-body">
-            <div class="seasonal-tile-heading"><strong>${esc(theme.title)}</strong><span class="seasonal-badge">Бесплатно в сезон</span></div>
-            <p>${esc(theme.description)}</p>
-            <button type="button" class="seasonal-action ${active ? "is-selected" : ""}" data-seasonal-apply="${esc(theme.key)}"${seasonalSaving || active ? " disabled" : ""}>
-              ${active ? "Тема применена" : "Применить тему"}
-            </button>
-            ${preview ? `<a class="seasonal-preview" href="${esc(published ? path : preview)}" target="_blank" rel="noopener">${published ? "Открыть визитку" : "Предпросмотр"}</a>` : ""}
-            ${active ? '<button type="button" class="seasonal-restore" data-seasonal-restore>Вернуть прежнюю тему</button>' : ""}
-          </div>
-        </article>`;
-      }).join("");
+      const selected = currentSeasonalTheme();
+      $(".studio-season-info").hidden = !themes.length;
+      seasonalRestore.hidden = !selected;
+      seasonalRestore.disabled = seasonalSaving;
+      $("#studio-season-note").textContent = selected
+        ? "После сезона вернётся прежняя доступная тема."
+        : "Сезонные темы бесплатны и применяются сразу.";
+      seasonalList.replaceChildren(...themes.map(theme => {
+        const tile = seasonalTemplate.content.firstElementChild.cloneNode(true);
+        tile.dataset.seasonalApply = theme.key;
+        tile.title = [theme.title, theme.description].filter(Boolean).join(" · ");
+        tile.setAttribute("aria-pressed", String(selected?.key === theme.key));
+        tile.disabled = seasonalSaving;
+        tile.querySelector("img").src = theme.coverUrl;
+        tile.querySelector(".profile-appearance-name").textContent = theme.title;
+        return tile;
+      }));
     };
 
     function revealSelectedTheme() {
       const strip = $("#profile-card-theme-options");
       if (strip.classList.contains("is-expanded")) return;
+      if (seasonalList.childElementCount) {
+        strip.scrollLeft = 0;
+        return;
+      }
       const active = strip.querySelector('[aria-pressed="true"]');
       if (!active || !strip.clientWidth) return;
       const { left, right } = active.getBoundingClientRect();
@@ -2359,7 +2362,7 @@ Email: ${userEmail}
       const color = selected?.closest("#profile-card-color-theme-options");
       $('[data-studio-value="colors"]').textContent = color && !seasonal ? name : "По теме";
       $('[data-studio-value="effects"]').textContent = seasonal?.title || "По теме";
-      if (selected && !color) revealSelectedTheme();
+      if (selected && !color && !s.seasonalThemes?.length) revealSelectedTheme();
       if (el.cBranding) el.cBranding.disabled = getCurrentPlan() !== "premium";
       renderSeasonalThemes();
     };
@@ -2582,11 +2585,9 @@ Email: ${userEmail}
     }
 
     const sendCardDraft = () => {
-      if (!s.user || !el.cPrev?.getAttribute("src")) return;
-      const compact = el.cLayout.classList.contains("is-design") && !el.cLayout.classList.contains("is-preview-open");
+      if (currentTab() !== "card" || s.cardEditorCategory === "design" || !s.user || !el.cPrev?.getAttribute("src")) return;
       el.cPrev.contentWindow?.postMessage({
-        type: "unqx:card-draft", card: buildPreviewCardData(), compact,
-        subtitle: [s.user.login && "@" + s.user.login, s.user.city].filter(Boolean).join(" · "),
+        type: "unqx:card-draft", card: buildPreviewCardData(),
       }, location.origin);
     };
 
@@ -2603,11 +2604,10 @@ Email: ${userEmail}
         else el.cPrevLink.removeAttribute("href");
         el.cPrevLink.classList.toggle("hidden", !href);
       }
-      el.cLayout?.classList.toggle("has-draft-preview", Boolean(href));
       const qr = $("#studio-qr");
       qr.hidden = !href || getCurrentPlan() !== "premium";
       qr.dataset.slug = handle?.value || "";
-      if (el.cPrev && href) {
+      if (currentTab() === "card" && s.cardEditorCategory !== "design" && el.cPrev && href) {
         const src = `/profile/card-preview${href}?draft=1&v=${publishedPreviewRevision}`;
         if (el.cPrev.getAttribute("src") !== src) el.cPrev.setAttribute("src", src);
         else sendCardDraft();
@@ -5284,11 +5284,12 @@ Email: ${userEmail}
     const noticeDate = new Intl.DateTimeFormat("ru-RU", { timeZone: localZone, dateStyle: "long" });
     const noticeTime = new Intl.DateTimeFormat("ru-RU", { timeZone: localZone, hour: "2-digit", minute: "2-digit" });
     const noticeIcons = { tap: "eye", visit: "eye", follow: "people", post_like: "heart", post_comment: "comment", credit_due: "wallet", credit_overdue: "wallet" };
-    const noticeTones = { post_like: "like", post_comment: "comment", credit_due: "credit", credit_overdue: "overdue" };
+    const noticeTones = { follow: "follow", post_like: "like", post_comment: "comment", credit_due: "credit", credit_overdue: "overdue" };
     let noticeCategory = "all";
     let noticeItems = [];
     let noticeCursor = null;
     let noticeRevision = 0;
+    let noticeUnread = 0;
 
     function setStudioCount(selector, count) {
       const badge = $(selector);
@@ -5298,12 +5299,15 @@ Email: ${userEmail}
 
     const renderNoticeCount = (value) => {
       const count = Math.max(0, Number(value) || 0);
+      noticeUnread = count;
       setStudioCount("#studio-notices", count);
       const dot = $("#profile-notifications-dot");
       dot.classList.toggle("hidden", count === 0);
       dot.textContent = count > 99 ? "99+" : count || "";
       $("#profile-notifications-open").setAttribute("aria-label", count ? `Уведомления, непрочитанных: ${count}` : "Уведомления");
-      $("#profile-notice-unread").textContent = count ? `${count} непрочитанных` : "Нет непрочитанных";
+      $("#profile-notice-unread").textContent = count
+        ? `${count} ${count % 10 === 1 && count % 100 !== 11 ? "непрочитанное" : "непрочитанных"}`
+        : "Нет непрочитанных";
       noticeReadAll.disabled = count === 0;
     };
 
@@ -5393,7 +5397,9 @@ Email: ${userEmail}
       noticeReadAll.disabled = true;
       try {
         await markNotice();
-        await loadNotices();
+        noticeItems.forEach(item => { item.read = true; });
+        renderNoticeCount(0);
+        renderNoticeItems();
       } catch (error) {
         noticeStatus.textContent = error.message;
         noticeReadAll.disabled = false;
@@ -5402,16 +5408,20 @@ Email: ${userEmail}
     noticeFeed?.addEventListener("click", async (event) => {
       const row = event.target.closest("[data-notice-id]");
       const item = noticeItems.find((notice) => notice.id === row?.dataset.noticeId);
-      if (!item || row.disabled) return;
-      row.disabled = true;
+      if (!item || row.getAttribute("aria-busy") === "true") return;
+      row.setAttribute("aria-busy", "true");
       try {
-        if (!item.read) await markNotice(item.id);
-        if (currentTab() !== "notifications") return;
-        if (!item.target) {
-          await loadNotices();
-          noticeFeed.querySelector(`[data-notice-id="${CSS.escape(item.id)}"]`)?.focus();
-          return;
+        if (!item.read) {
+          await markNotice(item.id);
+          // Retain paginated rows, keyboard focus and scroll position when marking a notice.
+          if (!item.read && row.isConnected) {
+            item.read = true;
+            row.classList.remove("is-unread");
+            row.querySelector(".notice-dot")?.remove();
+            renderNoticeCount(noticeUnread - 1);
+          }
         }
+        if (!item.target || currentTab() !== "notifications" || !row.isConnected) return;
         const post = item.postId
           ? await api(`/api/profile/wall-posts/${encodeURIComponent(item.postId)}`).then((result) => normalizeWallPost(result.item)).catch(() => null)
           : null;
@@ -5437,7 +5447,7 @@ Email: ${userEmail}
       } catch (error) {
         noticeStatus.textContent = error.message || "Не удалось открыть уведомление.";
       } finally {
-        row.disabled = false;
+        row.removeAttribute("aria-busy");
       }
     });
     $("#profile-notifications-open")?.addEventListener("click", () => openWorkspaceTab("notifications"));
@@ -6637,7 +6647,9 @@ Email: ${userEmail}
           showModal("Доступно на Премиум", "Эта тема доступна только для Премиум тарифа.");
           return;
         }
+        if (seasonalSaving) return;
         s.theme = PROFILE_THEMES.includes(selectedTheme) ? selectedTheme : "default_dark";
+        seasonalStatus.textContent = "";
         s.clearSeasonalTheme = Boolean(savedSeasonalTheme());
         renderTheme();
         renderPreview();
@@ -6645,9 +6657,9 @@ Email: ${userEmail}
       }),
     );
 
-    seasonalList?.addEventListener("click", async (event) => {
+    $('[data-profile-design-panel="themes"]').addEventListener("click", async (event) => {
       const button = event.target.closest("[data-seasonal-apply], [data-seasonal-restore]");
-      if (!button || seasonalSaving) return;
+      if (!button || seasonalSaving || button.getAttribute("aria-pressed") === "true") return;
       const key = button.dataset.seasonalApply || null;
       seasonalSaving = true;
       if (seasonalStatus) seasonalStatus.textContent = "";
@@ -6671,8 +6683,8 @@ Email: ${userEmail}
       } finally {
         seasonalSaving = false;
         renderTheme();
-        const focus = seasonalList.querySelector("[data-seasonal-restore]:not(:disabled), [data-seasonal-apply]:not(:disabled)");
-        focus?.focus({ preventScroll: true });
+        const focus = Array.from(seasonalList.children).find(tile => tile.dataset.seasonalApply === key);
+        (focus || seasonalList.firstElementChild || $("#profile-theme-collection")).focus({ preventScroll: true });
       }
     });
 

@@ -167,7 +167,7 @@ test("admin settings and payment tabs transition once per click", async ({ page 
 });
 
 for (const width of [393, 768, 1366]) {
-  test("Studio previews and saves the design from the profile at " + width + "px", async ({ page }) => {
+  test("Studio opens the theme gallery without a draft preview and saves at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: width === 768 ? "light" : "dark",
       reducedMotion: width === 768 ? "reduce" : "no-preference" });
@@ -182,23 +182,19 @@ for (const width of [393, 768, 1366]) {
     await page.goto(origin + "/profile");
     await expect(page.locator(".studio-person strong")).toHaveText(card.name);
     await page.locator("#studio-open-design").click();
-    const draft = page.frameLocator("#profile-card-live-preview");
-    await expect(draft.locator(".studio-compact .unq-ref-name")).toHaveText(card.name);
-    await expect(draft.locator(".studio-slug")).toHaveText(card.slug);
-    expect(await draft.locator(".unq-ref-shell").evaluate(el => el.offsetWidth === innerWidth && el.offsetHeight === innerHeight)).toBe(true);
+    await expect(page.locator("#profile-card-theme-options")).toBeInViewport();
+    await expect(page.locator("#profile-card-preview-column")).toBeHidden();
+    await expect(page.locator("#profile-card-live-preview")).not.toHaveAttribute("src", /.+/);
+    await expect(page.locator(".studio-season-info")).toBeHidden();
     await expect(page.locator("#studio-design-save")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.locator('[data-profile-design-tab="colors"]').click();
     await page.locator('#profile-card-color-theme-options [data-theme="color_blue"]').click();
-    await expect(draft.locator("body")).toHaveAttribute("data-card-theme", "color_blue");
+    await expect(page.locator('#profile-card-color-theme-options [data-theme="color_blue"]')).toHaveAttribute("aria-pressed", "true");
     await page.locator("#studio-themes-back").click();
     await page.locator("#studio-qr").click();
     await expect(page.locator("#profile-qr-modal")).toBeVisible();
     await page.locator("#profile-qr-close").click();
-    await page.locator("#profile-theme-preview").click();
-    await expect(draft.locator(".unq-ref-top")).toBeVisible();
-    await page.locator("#profile-card-preview-back").click();
-    await expect(draft.locator(".studio-slug")).toBeVisible();
     const save = page.waitForRequest(req => req.method() === "PUT" && req.url() === origin + "/api/profile/card");
     await page.locator("#studio-design-save").click();
     expect((await save).postDataJSON()).toMatchObject({ name: card.name, theme: "color_blue" });
@@ -431,3 +427,71 @@ for (const colorScheme of ["dark", "light"]) {
     await expect(page.locator('[data-analytics-period="90"]')).toBeDisabled();
   });
 }
+
+test("Seasonal tiles lead the gallery and can be applied and restored independently", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 790 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const presets = require("../../src/services/profile-editor-presets").getProfileEditorPresets();
+  await setup(page, { signatureThemes: presets.signatureThemes.filter(item => item.id === "default_dark") });
+  const themes = ["one", "two"].map(key => ({ key, title: key, coverUrl: "/brand/default-avatar.svg" }));
+  await page.route("**/api/profile/bootstrap", r => r.fulfill({ json: { user, card, seasonalThemes: themes } }));
+  const applied = [];
+  await page.route("**/api/profile/card/seasonal-theme", r => {
+    const { key } = r.request().postDataJSON();
+    applied.push(key);
+    return r.fulfill({ json: { seasonalThemes: themes.map(item => ({ ...item, selected: item.key === key })) } });
+  });
+  await page.goto(origin + "/profile#card/design");
+  const gallery = page.locator("#profile-card-theme-options");
+  const first = gallery.locator('[data-seasonal-apply="one"]');
+  const regular = gallery.locator('[data-theme="default_dark"]');
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await expect(gallery.locator(".studio-season-mark")).toHaveCount(2);
+  expect((await first.boundingBox()).x).toBeLessThan((await regular.boundingBox()).x);
+  await page.locator("#profile-theme-collection").click();
+  expect((await first.boundingBox()).y).toBe((await regular.boundingBox()).y);
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", "true");
+  await expect(regular).toHaveAttribute("aria-pressed", "false");
+  await page.locator("[data-seasonal-restore]").click();
+  await expect(regular).toHaveAttribute("aria-pressed", "true");
+  expect(applied).toEqual(["one", null]);
+  await page.locator("#studio-design-back").click();
+  await expect(page.locator("#profile-card-name")).toBeVisible();
+  await page.locator("#profile-mobile-preview").click();
+  await expect(page.frameLocator("#profile-card-live-preview").locator(".unq-ref-name")).toHaveText(card.name);
+});
+
+test("Inbox has flat rows, retains pagination when read and resets filters", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await setup(page);
+  const items = ["one", "two"].map(id => ({ id, title: "Подписчик", type: "follow", createdAt: new Date().toISOString(), read: false }));
+  await page.route("**/api/profile/notifications?*", r => {
+    const params = new URL(r.request().url()).searchParams;
+    const next = params.has("cursor");
+    const empty = params.get("category") === "payments";
+    return r.fulfill({ json: { unread: items.filter(i => !i.read).length, items: empty ? [] : [items[Number(next)]], nextCursor: next || empty ? null : "two" } });
+  });
+  await page.route("**/api/profile/notifications/read", r => {
+    const { all, id } = r.request().postDataJSON();
+    items.forEach(item => { if (all || item.id === id) item.read = true; });
+    return r.fulfill({ json: { ok: true } });
+  });
+  await page.goto(origin + "/profile#notifications");
+  await page.locator("#profile-notice-more").click();
+  const rows = page.locator(".notice-row");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.last()).toHaveCSS("border-width", "0px");
+  await expect(rows.last()).toHaveCSS("border-radius", "0px");
+  await rows.last().click();
+  await expect(page.locator("#profile-notice-unread")).toHaveText("1 непрочитанное");
+  await expect(rows).toHaveCount(2);
+  await page.locator("#profile-notice-read-all").click();
+  await expect(page.locator(".notice-dot")).toHaveCount(0);
+  await expect(rows).toHaveCount(2);
+  await page.locator('[data-notice-category="payments"]').click();
+  await expect(page.locator("#profile-notice-status")).toContainText("пока нет уведомлений");
+  await expect(rows).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
