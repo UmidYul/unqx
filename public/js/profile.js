@@ -4,11 +4,12 @@
   (function () {
     const root = document.body;
     if (!root || root.getAttribute("data-page") !== "profile-page") return;
-    // Preserve links from Telegram while keeping subsequent Back navigation within the workspace.
+    // Older links (including Telegram callbacks) open the same profile as the dock.
     const entryUrl = new URL(location.href);
-    if (entryUrl.hash === "#settings" && entryUrl.searchParams.get("settings") === "security") {
-      entryUrl.searchParams.delete("settings");
-      entryUrl.hash = "settings/security";
+    if (/^#settings(?:\/|$)/.test(entryUrl.hash)) {
+      const telegram = entryUrl.searchParams.get("settings") === "security";
+      if (telegram) entryUrl.searchParams.delete("settings");
+      entryUrl.hash = telegram ? "overview/security" : entryUrl.hash.replace("#settings", "#overview");
       window.history.replaceState(window.history.state, "", entryUrl);
     }
     const move = window.UNQMotion?.change || ((update) => update());
@@ -159,7 +160,6 @@
     const PREMIUM_ACTIVATION_TITLE = "Сначала подключите Премиум";
     const PREMIUM_ACTIVATION_TEXT = "Чтобы зарезервировать UNQ и опубликовать визитку, подключите Премиум.";
     const SUBSCRIPTION_ACTIVE_LABEL = "Подписка активна";
-    const SUBSCRIPTION_INACTIVE_LABEL = "Подписка неактивна";
     const SUBSCRIPTION_RENEWAL_ORDER_KIND = "subscription_renewal";
     const WALL_POST_CONTENT_MAX = 280;
     const WALL_COMMENT_CONTENT_MAX = 1000;
@@ -458,6 +458,7 @@
         Boolean(savedState && currentState) &&
         JSON.stringify(savedState) !== JSON.stringify(currentState);
       s.cardDraftDirty = dirty;
+      el.cLayout.classList.toggle("is-dirty", dirty);
       const status = $("#profile-card-save-status");
       if (status) status.textContent = dirty ? "Есть несохранённые изменения" : "Все изменения сохранены";
       const previewStatus = $("#profile-preview-status");
@@ -623,12 +624,7 @@ Email: ${userEmail}
       welcomeBanner: $("#profile-welcome-banner"),
       welcomeDismiss: $("#profile-welcome-dismiss"),
       upg: $("#profile-upgrade-banner"),
-      av: $("#profile-sidebar-avatar"),
-      nm: $("#profile-sidebar-name"),
       un: $("#profile-sidebar-username"),
-      pl: $("#profile-sidebar-plan"),
-      ex: $("#profile-sidebar-expiry"),
-      choosePlan: $("#profile-sidebar-choose-plan"),
       hdrViews: $("#profile-header-stat-views"),
       overviewClicks: $("#profile-overview-clicks"),
       overviewFollowers: $("#profile-overview-followers"),
@@ -1758,6 +1754,7 @@ Email: ${userEmail}
 
     const currentTab = () => {
       const raw = location.hash.slice(1).split("/")[0].toLowerCase();
+      if (raw === "settings") return "overview";
       return el.panels.some((panel) => panel.dataset.tabPanel === raw) ? raw : "overview";
     };
 
@@ -1822,8 +1819,8 @@ Email: ${userEmail}
       }
       el.tabs.forEach((button) => {
         const on = button.getAttribute("data-tab-target") === active;
-        button.classList.toggle("profile-tab-btn--active", on);
         if (button.classList.contains("profile-tab-btn")) {
+          button.classList.toggle("profile-tab-btn--active", on);
           if (on) button.setAttribute("aria-current", "page");
           else button.removeAttribute("aria-current");
         }
@@ -1838,10 +1835,10 @@ Email: ${userEmail}
       const breadcrumb = $("#profile-workspace-crumb");
       if (breadcrumb) breadcrumb.textContent = heading;
       const more = $("#profile-more-open");
-      if (more) more.classList.toggle("is-current", !["overview", "card", "posts", "settings"].includes(active));
+      if (more) more.classList.toggle("is-current", !$(".profile-workspace-mobile [aria-current='page']"));
       // Не вызываем load() или renderAll() при переключении вкладок, чтобы не сбрасывать прогресс
       // Только для вкладки аналитики подгружаем данные
-      if (active === "settings") {
+      if (active === "overview") {
         s.settingsCategory = location.hash.split("/")[1] || "account";
         renderSettingsCategory();
       }
@@ -1958,42 +1955,20 @@ Email: ${userEmail}
       if (!s.user) return;
       const publicHandle = normalizeProfileLoginValue(s.user?.login || s.user?.username);
       const photo = avatarSrc(s.card?.avatarUrl || s.user.photoUrl);
-      if (el.av) el.av.src = photo;
       $$("[data-profile-account-avatar]").forEach((image) => { image.src = photo; });
       const name = s.user.displayName || s.user.firstName || "UNQX User";
       const login = publicHandle ? `@${publicHandle}` : "";
-      if (el.nm) el.nm.textContent = name;
-      if (el.un) el.un.textContent = [login, s.user.city].filter(Boolean).join(" · ");
+      el.un.textContent = [login, s.user.city].filter(Boolean).join(" · ") || "Личные данные и контакты";
       $$("[data-profile-account-name]").forEach((label) => { label.textContent = name; });
       $$("[data-profile-account-login]").forEach((label) => { label.textContent = login; });
       $("#profile-overview-verified")?.classList.toggle("hidden", !s.user.isVerified);
       renderOverviewPublicLink();
       const plan = getActualPlan();
-      if (el.pl) {
-        el.pl.dataset.plan = plan;
-        el.pl.textContent = plan === "premium" ? "Премиум" : hasPublicProfileAccess() ? "Бесплатный" : "Тариф не выбран";
-        $("#profile-settings-current-plan").textContent = el.pl.textContent;
-      }
-      if (el.ex) {
-        const expiresAt = s.subscription?.expiresAt || s.user.subscriptionExpiresAt || null;
-        const expirationDate = expiresAt ? fd(expiresAt) : "";
-        const isActive = plan === "premium";
-        el.ex.classList.toggle("hidden", !isActive);
-        el.ex.textContent = isActive
-          ? (expirationDate ? `До ${expirationDate}` : SUBSCRIPTION_ACTIVE_LABEL)
-          : SUBSCRIPTION_INACTIVE_LABEL;
-        $("#profile-settings-current-expiry").textContent = isActive
-          ? (expirationDate ? `Активна до: ${expirationDate}` : SUBSCRIPTION_ACTIVE_LABEL)
-          : "";
-        if (isActive && expiresAt) {
-          el.ex.title = `Подписка активна до ${fd(expiresAt)}`;
-        } else {
-          el.ex.removeAttribute("title");
-        }
-      }
-      if (el.choosePlan instanceof HTMLButtonElement) {
-        el.choosePlan.classList.toggle("hidden", plan !== "none");
-      }
+      $("#profile-settings-current-plan").textContent = plan === "premium" ? "Премиум"
+        : hasPublicProfileAccess() ? "Бесплатный" : "Тариф не выбран";
+      const expiresAt = s.subscription?.expiresAt || s.user.subscriptionExpiresAt;
+      $("#profile-settings-current-expiry").textContent = plan === "premium"
+        ? (expiresAt ? `Активна до ${fd(expiresAt)}` : SUBSCRIPTION_ACTIVE_LABEL) : "";
       if (el.upg) {
         const link = el.upg.querySelector('[data-order-link][data-order-plan="premium"]');
         const messageNode = el.upg.firstChild;
@@ -2543,7 +2518,7 @@ Email: ${userEmail}
       $("#studio-visibility-note").textContent = !s.slugs?.length ? "Управление доступом появится после активации UNQ."
         : access.mixed ? "У номеров разный доступ. Выбор изменит его для всех UNQ."
         : { active: "Визитку увидят все, у кого есть ссылка.", private: "Гостям понадобится пароль.", paused: "Вместо визитки посетители увидят сообщение о паузе." }[status];
-      $("#studio-primary-handle").textContent = handle?.value || "";
+      $$("[data-primary-handle]").forEach((label) => { label.textContent = handle?.value || ""; });
       $$("[data-studio-address]").forEach((node) => {
         node.textContent = handle ? location.host + "/" + handle.value : "";
       });
@@ -2557,17 +2532,15 @@ Email: ${userEmail}
       $("#profile-overview-address")?.classList.toggle("hidden", !href);
       const label = $("#profile-overview-address-label");
       if (label) label.textContent = href ? `${location.host}${href}` : "";
-      const note = $("#profile-overview-unq-note");
-      if (note) note.textContent = handle?.type === "slug"
-        ? `Основной номер ${handle.value} и параметры доступа` : "Номера и параметры доступа";
-
       const frame = $("#profile-overview-preview");
       const empty = $("#profile-overview-preview-empty");
       const visible = href && ["active", "approved"].includes(handle.status);
       if (frame && empty) {
         if (visible) {
-          const src = `/profile/card-preview${href}?v=${publishedPreviewRevision}`;
-          if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+          if (publishedPreview.open) {
+            const src = `/profile/card-preview${href}?v=${publishedPreviewRevision}`;
+            if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+          }
         } else {
           frame.removeAttribute("src");
           empty.querySelector("p").textContent = handle?.status === "private"
@@ -2904,10 +2877,10 @@ Email: ${userEmail}
       const draftValue = String(s.wallDraftContent || "").slice(0, WALL_POST_CONTENT_MAX);
       const draftPreview = $("#profile-wall-draft-preview");
       if (draftPreview) draftPreview.textContent = draftValue || "Текст публикации появится здесь.";
+      $("#profile-overview-create").hidden = !summary.canUseWall;
       if (el.wallOpenComposer instanceof HTMLButtonElement) {
+        el.wallOpenComposer.classList.toggle("hidden", !summary.canUseWall);
         el.wallOpenComposer.disabled = Boolean(s.wallSaving);
-        const label = $("#profile-wall-open-label");
-        if (label) label.textContent = summary.canUseWall ? "Новый пост" : PREMIUM_CTA_LABEL;
       }
       if (el.wallEditor.value !== draftValue) {
         el.wallEditor.value = draftValue;
@@ -3174,9 +3147,8 @@ Email: ${userEmail}
       const lastPost = $("#profile-overview-last-post");
       if (lastPost) {
         const post = overviewLastPost;
-        lastPost.innerHTML = post
-          ? `<p>${esc(post.content)}</p><time datetime="${esc(post.publishedAt || post.createdAt)}">${fd(post.publishedAt || post.createdAt)}</time>`
-          : `<p>${s.wallLoaded ? "Опубликованных постов пока нет." : "Загрузка публикаций…"}</p>`;
+        lastPost.textContent = post?.content || "";
+        lastPost.title = post ? `Последний пост · ${fd(post.publishedAt || post.createdAt)}` : "";
       }
     };
 
@@ -3185,6 +3157,7 @@ Email: ${userEmail}
         return;
       }
       const unread = Math.max(0, Number(s.followSummary?.unreadFollowersCount || 0));
+      setStudioCount("#studio-community", unread);
       el.communityTabUnread.textContent = unread > 99 ? "99+" : String(unread || "");
       el.communityTabUnread.classList.toggle("hidden", unread <= 0);
       if (el.overviewFollowers) {
@@ -5298,6 +5271,15 @@ Email: ${userEmail}
         orderKind: SUBSCRIPTION_RENEWAL_ORDER_KIND,
       });
 
+    const publishedPreview = $("#studio-preview");
+    $("#studio-preview-open").addEventListener("click", () => {
+      publishedPreview.showModal();
+      renderOverviewPublicLink();
+    });
+    publishedPreview.addEventListener("click", event => {
+      if (event.target === publishedPreview) publishedPreview.close();
+    });
+    publishedPreview.addEventListener("close", () => $("#profile-overview-preview").removeAttribute("src"));
     const moreDialog = $("#profile-more-dialog");
     $("#profile-more-open")?.addEventListener("click", () => moreDialog?.showModal());
     moreDialog?.addEventListener("click", (event) => {
@@ -5312,15 +5294,20 @@ Email: ${userEmail}
       tabHistory.replaceState({ ...tabHistory.state, unqxTabStep: tabStep }, "");
     }
     const switchWorkspaceTab = (back) => {
+      if (publishedPreview.open) publishedPreview.close();
       const tab = currentTab();
       const current = el.panels.find((panel) => !panel.classList.contains("hidden"));
       const render = () => {
         setTab();
-        window.scrollTo({ top: 0, behavior: "instant" });
+        const top = back && tab === "overview" ? tabHistory.state?.profileScroll || 0 : 0;
+        window.scrollTo({ top, behavior: "instant" });
       };
       if (current?.dataset.tabPanel === tab) {
-        if (tab === "settings") {
+        if (tab === "overview") {
           const next = normalizeSettingsCategory(location.hash.split("/")[1]);
+          if (next === "account" && !$(".studio-settings").classList.contains("is-detail")) {
+            window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+          }
           return switchPanel("settings-panel", next, render);
         }
         if (tab !== "card" || (location.hash === "#card/design") === (s.cardEditorCategory === "design")) return render();
@@ -5329,9 +5316,12 @@ Email: ${userEmail}
     };
 
     const openWorkspaceTab = (tab) => {
-      if (tab.startsWith("settings/") && location.hash.startsWith("#settings/") && tab !== "settings/badges") {
+      if (tab.startsWith("overview/") && location.hash.startsWith("#overview/") && tab !== "overview/badges") {
         tabHistory.replaceState(tabHistory.state, "", `#${tab}`);
-      } else if (location.hash !== `#${tab}`) {
+      } else if (location.hash !== `#${tab}` && !(tab === "overview" && !location.hash)) {
+        if (currentTab() === "overview") {
+          tabHistory.replaceState({ ...tabHistory.state, profileScroll: window.scrollY }, "");
+        }
         tabHistory.pushState({ unqxTabStep: ++tabStep, from: location.hash }, "", `#${tab}`);
       }
       return switchWorkspaceTab(tab === "overview");
@@ -5522,7 +5512,7 @@ Email: ${userEmail}
     const switchPanel = window.UNQMotion?.switchPanel || ((attribute, next, render) => render());
 
     function exitDesign() {
-      if (["#settings", "#card"].includes(tabHistory.state?.from)) tabHistory.back();
+      if (["", "#overview", "#settings", "#card"].includes(tabHistory.state?.from)) tabHistory.back();
       else {
         tabHistory.replaceState(tabHistory.state, "", "#card");
         switchWorkspaceTab(true);
@@ -6084,10 +6074,14 @@ Email: ${userEmail}
       if (action === "settings-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-settings-category") : "";
         if (nextCategory === "account") {
-          if (tabHistory.state?.from?.startsWith("#settings")) tabHistory.back();
-          else openWorkspaceTab("settings");
+          const from = tabHistory.state?.from;
+          if (from === "" || from?.startsWith("#overview") || from?.startsWith("#settings")) tabHistory.back();
+          else {
+            tabHistory.replaceState(tabHistory.state, "", "#overview");
+            switchWorkspaceTab(true);
+          }
         } else {
-          openWorkspaceTab("settings/" + nextCategory);
+          openWorkspaceTab("overview/" + nextCategory);
         }
         return;
       }
@@ -6954,7 +6948,7 @@ Email: ${userEmail}
           const loginField = el.stLogin instanceof HTMLInputElement ? el.stLogin : null;
           const row = loginField?.closest("details");
           if (row) row.open = true;
-          await openWorkspaceTab("settings/personal");
+          await openWorkspaceTab("overview/personal");
           loginField?.focus();
           el.stStatus.textContent = "Проверь логин перед сохранением";
           el.stStatus.className = "text-sm text-red-700";
@@ -6995,7 +6989,7 @@ Email: ${userEmail}
           renderSettings();
           $$("[data-settings-panel='personal'] details[open]").forEach((row) => { row.open = false; });
         };
-        if (currentTab() === "settings" && panel?.querySelector("details[open]")) {
+        if (currentTab() === "overview" && panel?.querySelector("details[open]")) {
           await move(finish, { panel: "[data-settings-panel]:not(.hidden)", back: true });
         } else finish();
         showSaveAlert(PROFILE_SAVE_SUCCESS_MESSAGE);

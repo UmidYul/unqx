@@ -44,7 +44,14 @@ describe("profile page", () => {
     expect(html).toContain('data-tab-target="community"');
     expect(html).toContain('data-tab-target="requests"');
     expect(html).toContain('data-tab-target="referrals"');
-    expect(html).toContain('data-tab-target="settings"');
+    expect(html).not.toContain('data-tab-target="settings"');
+    expect(html).not.toContain('data-tab-panel="settings"');
+    expect(html.match(/data-tab-panel="overview"/g)).toHaveLength(1);
+    const home = html.split('data-settings-panel="account"')[1].split("</section>")[0];
+    for (const key of ["slugs", "card", "posts", "wishlist", "community", "notifications",
+      "analytics", "requests", "credit", "referrals", "payment-cards"]) {
+      expect(home).toContain(`data-tab-target="${key}"`);
+    }
   });
 
   test("renders community panel and unread badge shell", async () => {

@@ -75,8 +75,8 @@ for (const width of [390, 1366]) {
     await expect(name).toHaveValue(card.name);
     await name.fill("Черновик");
     const nav = page.locator(width === 390 ? ".profile-workspace-mobile" : ".profile-workspace-sidebar");
-    await nav.locator('[data-tab-target="settings"]').first().click();
-    await checkMotion(page, "screen", "forward", "unqx-push");
+    await nav.locator('[data-tab-target="overview"]').first().click();
+    await checkMotion(page, "screen", "back", "unqx-pop");
     const security = page.locator('[data-settings-category="security"]');
     await security.click();
     await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
@@ -111,7 +111,7 @@ for (const width of [390, 1366]) {
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     const count = await page.evaluate(() => window.transitions.length);
-    await nav.locator('[data-tab-target="settings"]').first().click();
+    await nav.locator('[data-tab-target="overview"]').first().click();
     await security.click();
     await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
     expect(await page.evaluate(() => window.transitions.length)).toBe(count);
@@ -168,7 +168,7 @@ test("admin settings and payment tabs transition once per click", async ({ page 
 });
 
 for (const width of [393, 768, 1366]) {
-  test("Studio previews and saves the design from settings at " + width + "px", async ({ page }) => {
+  test("Studio previews and saves the design from the profile at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: width === 768 ? "light" : "dark",
       reducedMotion: width === 768 ? "reduce" : "no-preference" });
@@ -180,7 +180,7 @@ for (const width of [393, 768, 1366]) {
     await page.route("**/profile/card-preview/theme/*", route => route.fulfill({ json: {} }));
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(origin + "/profile#settings");
+    await page.goto(origin + "/profile");
     await expect(page.locator(".studio-person strong")).toHaveText(card.name);
     await page.locator("#studio-open-design").click();
     const draft = page.frameLocator("#profile-card-live-preview");
@@ -203,7 +203,7 @@ for (const width of [393, 768, 1366]) {
     const save = page.waitForRequest(req => req.method() === "PUT" && req.url() === origin + "/api/profile/card");
     await page.locator("#studio-design-save").click();
     expect((await save).postDataJSON()).toMatchObject({ name: card.name, theme: "color_blue" });
-    await expect(page).toHaveURL(origin + "/profile#settings");
+    await expect(page).toHaveURL(origin + "/profile");
     await expect(page.locator("#studio-open-design")).toBeVisible();
     await expect(page.locator("#profile-save-success-alert")).toBeVisible();
     if (width === 768) expect(await page.evaluate(() => window.transitions)).toEqual([]);
@@ -252,4 +252,79 @@ test("Directory switches stay in sync and leave unsaved personal details alone",
   await expect(page.locator("#profile-save-success-alert")).toBeVisible();
   await expect(page.locator('[data-profile-setting-value="name"]')).toHaveText("Новое имя");
   await expect(page.locator("#profile-settings-directory")).toBeChecked();
+});
+
+for (const width of [375, 768, 1440]) {
+  test("Profile opens Studio directly with card, posts and analytics at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme: width === 768 ? "light" : "dark" });
+    await setup(page);
+    await page.route("**/api/profile/bootstrap", route => route.fulfill({ json: {
+      user, card, slugs: [{ fullSlug: card.slug, status: "active", stats: { views: 212, clicks: 25 } }],
+      wallSummary: { canUseWall: true, canPostNow: true },
+    } }));
+    await page.route("**/api/profile/wall-posts?*", route => route.fulfill({ json: {
+      items: [{ id: "post", status: "published", content: "Моя первая запись", createdAt: "2026-01-01T12:00:00Z" }],
+    } }));
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(origin + "/profile");
+    const nav = page.locator(width <= 850 ? ".profile-workspace-mobile" : ".profile-workspace-sidebar");
+    const home = page.locator(".studio-home");
+    await expect(nav.locator('[data-tab-target="settings"]')).toHaveCount(0);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("Профиль");
+    await expect(home.locator("#profile-header-stat-views")).toHaveText("212");
+    await expect(home.locator("#profile-overview-last-post")).toHaveText("Моя первая запись");
+    await home.locator("#studio-preview-open").click();
+    await expect(page.frameLocator("#profile-overview-preview").locator(".unq-ref-name")).toHaveText(card.name);
+    await page.locator("#studio-preview [aria-label='Закрыть']").click();
+    await home.locator('[data-tab-target="card"]').click();
+    await expect(page.locator("#profile-card-name")).toHaveValue(card.name);
+    await nav.locator('.profile-tab-btn[data-tab-target="overview"]').click();
+    await home.locator('[data-tab-target="posts"]').click();
+    await expect(page.locator("#profile-wall-list")).toContainText("Моя первая запись");
+    await page.goBack();
+    await home.locator("#profile-overview-create").click();
+    await expect(page.locator("#profile-wall-composer-modal")).toBeVisible();
+    await page.locator("#profile-wall-composer-close").click();
+    await nav.locator('[data-tab-target="analytics"]').click();
+    await expect(page.locator('[data-tab-panel="analytics"]')).toBeVisible();
+    await nav.locator('.profile-tab-btn[data-tab-target="overview"]').click();
+    await expect(home).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("Old Telegram settings links open account controls and return to the profile", async ({ page }) => {
+  await setup(page);
+  await page.goto(origin + "/profile?settings=security#settings");
+  await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
+  await page.locator('[data-settings-category="account"]').click();
+  await expect(page.locator(".studio-home")).toBeVisible();
+  await expect(page).toHaveURL(origin + "/profile#overview");
+});
+
+test("The narrow dock and More menu cover the whole workspace without duplicate settings", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 710 });
+  await setup(page);
+  await page.goto(origin + "/profile#settings");
+  await expect(page).toHaveURL(origin + "/profile#overview");
+  const dock = page.locator(".profile-workspace-mobile");
+  await dock.locator("#profile-more-open").click();
+  const menu = page.locator("#profile-more-dialog");
+  await expect(menu).toBeVisible();
+  const keys = selector => page.locator(selector).evaluateAll(els => els.map(el => el.dataset.tabTarget).sort());
+  const mobile = await keys(".profile-workspace-mobile [data-tab-target], #profile-more-dialog [data-tab-target]");
+  expect(mobile).toEqual(await keys(".profile-workspace-sidebar nav [data-tab-target]"));
+  await menu.locator('[data-tab-target="requests"]').click();
+  await expect(page.locator('[data-tab-panel="requests"]')).toBeVisible();
+  await expect(menu).toBeHidden();
+  await dock.locator('[data-tab-target="overview"]').click();
+  await expect(page.locator(".studio-home")).toBeVisible();
+  await dock.locator('[data-tab-target="card"]').click();
+  await page.locator("#profile-card-name").fill("Черновик");
+  await expect(page.locator("#profile-card-save")).toBeInViewport({ ratio: 1 });
+  const save = await page.locator("#profile-card-save").boundingBox();
+  expect(save.y + save.height).toBeLessThan((await dock.boundingBox()).y);
 });

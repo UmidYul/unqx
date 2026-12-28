@@ -1,97 +1,119 @@
-<article data-tab-panel="overview" class="profile-tab-panel profile-overview">
-  <div class="profile-overview-column">
-    <section class="profile-workspace-identity">
-      <img class="profile-overview-cover" src="/brand/profile-cover-unqx.webp" width="3460" height="574" alt="">
-      <div class="profile-overview-details">
-        <div class="profile-workspace-person">
-          <div class="profile-overview-portrait">
-            <img id="profile-sidebar-avatar" src="/brand/default-avatar.svg" alt="" width="88" height="88">
-            <span id="profile-overview-verified" class="hidden" role="img" aria-label="Подтверждённый профиль" title="Подтверждённый профиль"><%- icon("verified") %></span>
-          </div>
-          <div class="min-w-0">
-            <h2 id="profile-sidebar-name">Профиль</h2>
-            <p id="profile-sidebar-username" class="profile-workspace-muted">@—</p>
-            <div class="profile-overview-plan">
-              <p id="profile-sidebar-plan" class="profile-workspace-pill">Тариф</p>
-              <p id="profile-sidebar-expiry" class="profile-workspace-muted hidden"></p>
-            </div>
-          </div>
-        </div>
-        <div class="profile-workspace-actions">
-          <a href="#card" class="profile-button profile-overview-edit"><%- icon("edit") %> Редактировать визитку</a>
-          <button type="button" class="profile-button hidden" id="profile-overview-share"><%- icon("share") %> Поделиться</button>
-          <button id="profile-sidebar-choose-plan" type="button" data-order-link data-order-plan="premium"
-            data-order-kind="subscription_renewal" class="profile-button hidden">Подключить Премиум</button>
-        </div>
-        <div class="profile-workspace-metrics" aria-label="Статистика профиля">
-          <% [
-            ["Просмотры", "profile-header-stat-views", "eye"],
-            ["Переходы", "profile-overview-clicks", "click"],
-            ["Подписчики", "profile-overview-followers", "people"]
-          ].forEach(([label, id, name]) => { %>
-            <div class="profile-workspace-metric">
-              <span><%- icon(name) %><%= label %></span>
-              <strong id="<%= id %>">—</strong>
-            </div>
-          <% }) %>
-        </div>
-        <div class="profile-workspace-address hidden" id="profile-overview-address">
-          <a class="profile-overview-public-link" data-profile-public-link target="_blank" rel="noopener noreferrer">
-            <span class="profile-overview-link-icon"><%- icon("link") %></span>
-            <span><small>Публичная визитка</small><strong id="profile-overview-address-label"></strong></span>
-          </a>
-          <button type="button" id="profile-overview-copy" class="profile-button">Скопировать</button>
-        </div>
+<section class="studio-home" data-settings-panel="account">
+  <div class="studio-column">
+    <div class="studio-group studio-summary">
+      <button type="button" class="studio-row studio-person" data-a="settings-category" data-settings-category="personal">
+        <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="60" height="60">
+        <span>
+          <strong><span data-profile-account-name>Профиль</span><span id="profile-overview-verified" class="hidden" role="img" aria-label="Профиль подтверждён"><%- icon("verified") %></span></strong>
+          <small id="profile-sidebar-username">Личные данные и контакты</small>
+        </span>
+        <%- icon("chevron") %>
+      </button>
+      <div class="studio-stats">
+        <% [["analytics", "profile-header-stat-views", "Просмотры"], ["analytics", "profile-overview-clicks", "Переходы"],
+            ["community", "profile-overview-followers", "Подписчики"]].forEach(([key, id, label]) => { %>
+          <a href="#<%= key %>" data-tab-target="<%= key %>"><strong id="<%= id %>">—</strong><span><%= label %></span></a>
+        <% }) %>
       </div>
-    </section>
-
-    <section>
-      <div class="profile-workspace-section-head"><h2>Быстрые действия</h2></div>
-      <div class="profile-workspace-surface">
-        <a class="profile-workspace-row" href="#slugs">
-          <span class="profile-workspace-tile"><%- icon("numbers") %></span>
-          <span><strong>Мои UNQ</strong><small id="profile-overview-unq-note">Номера и параметры доступа</small></span>
-          <%- icon("chevron") %>
+      <div class="studio-address hidden" id="profile-overview-address">
+        <a data-profile-public-link target="_blank" rel="noopener noreferrer">
+          <%- icon("link") %><span id="profile-overview-address-label"></span>
         </a>
-        <button type="button" class="profile-workspace-row" id="profile-overview-create">
-          <span class="profile-workspace-tile profile-workspace-tile-violet"><%- icon("posts") %></span>
-          <span><strong>Создать пост</strong><small>Опубликовать на визитке</small></span>
-          <%- icon("chevron") %>
+        <button type="button" id="profile-overview-copy" aria-label="Скопировать ссылку" title="Скопировать ссылку"><%- icon("copy") %></button>
+        <button type="button" id="profile-overview-share" aria-label="Поделиться визиткой" title="Поделиться визиткой"><%- icon("share") %></button>
+      </div>
+    </div>
+
+    <div class="studio-group">
+      <div class="studio-pair">
+        <a class="studio-row" href="#card" data-tab-target="card">
+          <%- tile("card") %><span>Моя визитка</span><%- icon("chevron") %>
+        </a>
+        <button type="button" id="studio-preview-open" aria-haspopup="dialog" aria-label="Предпросмотр опубликованной визитки" title="Предпросмотр"><%- icon("eye") %></button>
+      </div>
+      <a href="#card/design" class="studio-row" id="studio-open-design">
+        <%- tile("edit") %><span>Дизайн визитки</span>
+        <span class="studio-swatch" data-profile-theme-cover aria-hidden="true"></span><%- icon("chevron") %>
+      </a>
+      <div class="studio-pair">
+        <a href="#posts" class="studio-row" data-tab-target="posts">
+          <%- tile("posts") %><span>Мои посты<small id="profile-overview-last-post"></small></span><%- icon("chevron") %>
+        </a>
+        <button id="profile-overview-create" type="button" hidden aria-label="Создать пост" title="Создать пост"><%- icon("plus") %></button>
+      </div>
+    </div>
+
+    <div class="studio-block">
+      <h3>Аккаунт</h3>
+      <div class="studio-group">
+        <a class="studio-row" href="#slugs" data-tab-target="slugs">
+          <%- tile("numbers") %><span>Мои UNQ</span><span class="studio-value" data-primary-handle></span><%- icon("chevron") %>
+        </a>
+        <label class="studio-row">
+          <%- tile("bell") %><span>Уведомления от бота</span>
+          <input id="profile-settings-notifications" class="studio-switch" type="checkbox" role="switch" disabled>
+        </label>
+        <button type="button" class="studio-row" data-a="settings-category" data-settings-category="security">
+          <%- tile("telegram") %><span>Telegram</span><span id="studio-telegram" class="studio-value"></span><%- icon("chevron") %>
         </button>
-        <a class="profile-workspace-row" href="#settings">
-          <span class="profile-workspace-tile profile-workspace-tile-neutral"><%- icon("settings") %></span>
-          <span><strong>Настройки аккаунта</strong><small>Личные данные, вход и видимость</small></span>
-          <%- icon("chevron") %>
-        </a>
+        <button type="button" class="studio-row" id="studio-password">
+          <%- tile("lock") %><span>Смена пароля</span><%- icon("chevron") %>
+        </button>
+        <button type="button" class="studio-row" data-a="settings-category" data-settings-category="privacy">
+          <%- tile("eye") %><span>Доступ к визитке</span><span id="profile-settings-card-visibility" class="studio-value"></span><%- icon("chevron") %>
+        </button>
+        <label class="studio-row">
+          <%- tile("people") %><span>Показывать в каталоге</span>
+          <input id="profile-settings-directory" class="studio-switch" type="checkbox" role="switch" data-directory-toggle disabled>
+        </label>
       </div>
-    </section>
+    </div>
   </div>
+  <div class="studio-column">
+    <div class="studio-block">
+      <h3>Активность</h3>
+      <div class="studio-group">
+        <% [["notifications", "Уведомления", "bell", "studio-notices"], ["requests", "Мои заявки", "list", "studio-requests"],
+            ["community", "Сообщество", "people", "studio-community"], ["wishlist", "Список желаний", "heart"],
+            ["analytics", "Аналитика", "chart"]].forEach(([key, label, glyph, count]) => { %>
+          <a class="studio-row" href="#<%= key %>" data-tab-target="<%= key %>">
+            <%- tile(glyph) %><span><%= label %></span>
+            <% if (count) { %><span class="studio-count" id="<%= count %>" hidden></span><% } %>
+            <%- icon("chevron") %>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+    <div class="studio-group">
+      <button type="button" class="studio-row" data-order-link data-order-plan="premium" data-order-kind="subscription_renewal">
+        <%- tile("star") %><span>Подписка<small id="profile-settings-current-expiry"></small></span>
+        <span class="studio-value" id="profile-settings-current-plan"></span><%- icon("chevron") %>
+      </button>
+      <button type="button" class="studio-row" data-a="settings-category" data-settings-category="verification">
+        <%- tile("verified") %><span>Верификация</span><span class="studio-value" id="studio-verified"></span><%- icon("chevron") %>
+      </button>
+    </div>
 
-  <div class="profile-overview-column">
-    <section>
-      <div class="profile-workspace-section-head">
-        <h2>Публичная визитка</h2>
-        <a data-profile-public-link class="profile-button profile-button-text hidden" target="_blank" rel="noopener noreferrer">
-          <%- icon("external") %> Открыть
-        </a>
+    <div class="studio-block">
+      <h3>Управление</h3>
+      <div class="studio-group">
+        <% [["payment-cards", "Оплата", "card"], ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"]].forEach(([key, label, glyph]) => { %>
+          <a class="studio-row" href="#<%= key %>" data-tab-target="<%= key %>"><%- tile(glyph) %><span><%= label %></span><%- icon("chevron") %></a>
+        <% }) %>
       </div>
-      <div class="profile-workspace-surface profile-workspace-preview">
-        <iframe id="profile-overview-preview" title="Опубликованная визитка" loading="lazy" class="hidden"></iframe>
-        <div id="profile-overview-preview-empty" class="profile-workspace-empty">
-          <span class="profile-workspace-tile"><%- icon("card") %></span>
-          <p>У визитки пока нет публичной ссылки.</p>
-          <a class="profile-button" href="#card">К визитке</a>
-        </div>
-      </div>
-    </section>
-    <section>
-      <div class="profile-workspace-section-head">
-        <h2>Последний пост</h2>
-        <a class="profile-button profile-button-text" href="#posts">Все посты</a>
-      </div>
-      <div class="profile-workspace-surface profile-workspace-last-post" id="profile-overview-last-post" aria-live="polite">
-        <p>Загрузка публикаций…</p>
-      </div>
-    </section>
+    </div>
+    <button type="button" id="profile-logout-btn" class="studio-danger">Выйти из аккаунта</button>
   </div>
-</article>
+</section>
+
+<dialog class="profile-workspace-dialog studio-preview" id="studio-preview" aria-labelledby="studio-preview-title">
+  <div class="profile-workspace-section-head">
+    <h2 id="studio-preview-title">Публичная визитка</h2>
+    <form method="dialog"><button class="profile-button profile-button-icon" aria-label="Закрыть"><%- icon("close") %></button></form>
+  </div>
+  <iframe id="profile-overview-preview" title="Опубликованная визитка" loading="lazy" class="hidden"></iframe>
+  <div id="profile-overview-preview-empty" class="profile-workspace-empty">
+    <p>У визитки пока нет публичной ссылки.</p>
+    <a class="profile-button" href="#card" data-tab-target="card">К визитке</a>
+  </div>
+</dialog>

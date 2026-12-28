@@ -1,60 +1,11 @@
 <% const tile = (name) => '<span class="studio-icon" data-glyph="' + name + '">' + icon(name) + '</span>'; %>
-<article data-tab-panel="settings" class="profile-tab-panel profile-workspace-flat studio-settings hidden min-w-0">
+<article data-tab-panel="overview" class="profile-tab-panel profile-workspace-flat studio-settings min-w-0">
   <header class="studio-nav" id="profile-settings-categories" hidden>
-    <button type="button" class="studio-nav-button" data-a="settings-category" data-settings-category="account" aria-label="Назад в настройки"><%- icon("chevron") %></button>
+    <button type="button" class="studio-nav-button" data-a="settings-category" data-settings-category="account" aria-label="Назад в профиль"><%- icon("chevron") %></button>
     <h2 tabindex="-1" id="studio-settings-title"></h2>
   </header>
   <div class="profile-settings-stack">
-    <section class="studio-home" data-settings-panel="account">
-      <div class="studio-column">
-        <div class="studio-group">
-          <button type="button" class="studio-row studio-person" data-a="settings-category" data-settings-category="personal">
-            <img src="/brand/default-avatar.svg" data-profile-account-avatar alt="" width="60" height="60">
-            <span><strong data-profile-account-name>Профиль</strong><small>Личные данные и контакты</small></span><%- icon("chevron") %>
-          </button>
-          <a href="#notifications" data-tab-target="notifications" class="studio-row">
-            <span>Уведомления</span><span class="studio-count" id="studio-notices" hidden></span><%- icon("chevron") %>
-          </a>
-        </div>
-        <a href="#requests" data-tab-target="requests" class="studio-group studio-row">
-          <span>Мои заявки</span><span class="studio-count" id="studio-requests" hidden></span><%- icon("chevron") %>
-        </a>
-      </div>
-      <div class="studio-group studio-preferences">
-        <a href="#card/design" class="studio-row" id="studio-open-design">
-          <%- tile("edit") %><span>Дизайн визитки</span><%- icon("chevron") %>
-        </a>
-        <label class="studio-row">
-          <%- tile("bell") %><span>Уведомления от бота</span>
-          <input id="profile-settings-notifications" class="studio-switch" type="checkbox" role="switch" disabled>
-        </label>
-        <button type="button" class="studio-row" data-a="settings-category" data-settings-category="security">
-          <%- tile("telegram") %><span>Telegram</span><span id="studio-telegram" class="studio-value"></span><%- icon("chevron") %>
-        </button>
-        <button type="button" class="studio-row" id="studio-password">
-          <%- tile("lock") %><span>Смена пароля</span><%- icon("chevron") %>
-        </button>
-        <button type="button" class="studio-row" data-a="settings-category" data-settings-category="privacy">
-          <%- tile("eye") %><span>Доступ к визитке</span><span id="profile-settings-card-visibility" class="studio-value"></span><%- icon("chevron") %>
-        </button>
-        <label class="studio-row">
-          <%- tile("people") %><span>Показывать в каталоге</span>
-          <input id="profile-settings-directory" class="studio-switch" type="checkbox" role="switch" data-directory-toggle disabled>
-        </label>
-      </div>
-      <div class="studio-column">
-        <div class="studio-group">
-          <button type="button" class="studio-row" data-order-link data-order-plan="premium" data-order-kind="subscription_renewal">
-            <%- tile("star") %><span>Подписка<small id="profile-settings-current-expiry"></small></span>
-            <span class="studio-value" id="profile-settings-current-plan"></span><%- icon("chevron") %>
-          </button>
-          <button type="button" class="studio-row" data-a="settings-category" data-settings-category="verification">
-            <%- tile("verified") %><span>Верификация</span><span class="studio-value" id="studio-verified"></span><%- icon("chevron") %>
-          </button>
-        </div>
-        <button type="button" id="profile-logout-btn" class="studio-danger">Выйти из аккаунта</button>
-      </div>
-    </section>
+    <%- include('./profile-overview', { icon, tile }) %>
 
     <section class="studio-column hidden" data-settings-panel="personal" data-title="Личные данные">
       <div class="studio-identity">
@@ -110,7 +61,7 @@
         </div>
       </div>
       <div class="studio-group">
-        <a href="#card" data-tab-target="card" class="studio-row"><%- tile("link") %><span>Моя визитка</span><span class="studio-value" id="studio-primary-handle"></span><%- icon("chevron") %></a>
+        <a href="#card" data-tab-target="card" class="studio-row"><%- tile("link") %><span>Моя визитка</span><span class="studio-value" data-primary-handle></span><%- icon("chevron") %></a>
         <button type="button" class="studio-row" data-a="settings-category" data-settings-category="badges">
           <%- tile("gift") %><span>Особые бейджи</span><%- icon("chevron") %>
         </button>
