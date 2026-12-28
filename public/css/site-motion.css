@@ -47,7 +47,6 @@
 
   /* The dock and header belong to the workspace, not to an individual tab. */
   :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-sidebar { view-transition-name: unqx-sidebar; }
-  :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-mobile { view-transition-name: unqx-dock; }
   :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-top { view-transition-name: unqx-top; }
   @media (max-width: 767px) {
     .public-mobile-bar { view-transition-name: unqx-top; }

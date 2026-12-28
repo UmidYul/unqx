@@ -4,7 +4,7 @@
   (function () {
     const root = document.body;
     if (!root || root.getAttribute("data-page") !== "profile-page") return;
-    // Older links (including Telegram callbacks) open the same profile as the dock.
+    // Older links (including Telegram callbacks) open the same profile menu.
     const entryUrl = new URL(location.href);
     if (/^#settings(?:\/|$)/.test(entryUrl.hash)) {
       const telegram = entryUrl.searchParams.get("settings") === "security";
@@ -871,7 +871,6 @@ Email: ${userEmail}
       pcEmpty: $("#pc-empty-state"),
       pcList: $("#pc-list"),
       pcEditor: $("#pc-editor"),
-      pcBack: $("#pc-back"),
       pcLink: $("#pc-link"),
       pcHidden: $("#pc-hidden-note"),
       pcTitle: $("#pc-title"),
@@ -1834,8 +1833,7 @@ Email: ${userEmail}
       });
       const breadcrumb = $("#profile-workspace-crumb");
       if (breadcrumb) breadcrumb.textContent = heading;
-      const more = $("#profile-more-open");
-      if (more) more.classList.toggle("is-current", !$(".profile-workspace-mobile [aria-current='page']"));
+      $("#profile-section-back").classList.toggle("hidden", active === "overview");
       // Не вызываем load() или renderAll() при переключении вкладок, чтобы не сбрасывать прогресс
       // Только для вкладки аналитики подгружаем данные
       if (active === "overview") {
@@ -1848,7 +1846,6 @@ Email: ${userEmail}
         restoreDraft();
         renderCardEditorCategory();
       }
-      $(".profile-notice-back")?.classList.toggle("hidden", active !== "notifications");
       if (active === "notifications") void loadNotices();
       if (active === "wishlist") $("#wishlist")?.dispatchEvent(new Event("unqx:wishlist-open"));
       if (active === "analytics") {
@@ -4882,7 +4879,11 @@ Email: ${userEmail}
       }
     });
 
-    el.pcBack?.addEventListener("click", () => move(pcHideEditor, { back: true }));
+    $('[data-tab-panel="payment-cards"]').addEventListener("unqx:section-back", event => {
+      if (!s.pcEditing) return;
+      event.preventDefault();
+      move(pcHideEditor, { back: true });
+    });
     el.pcSave?.addEventListener("click", () => pcSave());
 
     el.pcMethodAdd?.addEventListener("click", () => {
@@ -5280,11 +5281,6 @@ Email: ${userEmail}
       if (event.target === publishedPreview) publishedPreview.close();
     });
     publishedPreview.addEventListener("close", () => $("#profile-overview-preview").removeAttribute("src"));
-    const moreDialog = $("#profile-more-dialog");
-    $("#profile-more-open")?.addEventListener("click", () => moreDialog?.showModal());
-    moreDialog?.addEventListener("click", (event) => {
-      if (event.target === moreDialog) moreDialog.close();
-    });
 
     // WebKit can expose the same navigation index on both sides of a hash change.
     // Keep a position on the existing history entries without adding extra ones.
@@ -5299,7 +5295,7 @@ Email: ${userEmail}
       const current = el.panels.find((panel) => !panel.classList.contains("hidden"));
       const render = () => {
         setTab();
-        const top = back && tab === "overview" ? tabHistory.state?.profileScroll || 0 : 0;
+        const top = back ? tabHistory.state?.profileScroll || 0 : 0;
         window.scrollTo({ top, behavior: "instant" });
       };
       if (current?.dataset.tabPanel === tab) {
@@ -5319,7 +5315,7 @@ Email: ${userEmail}
       if (tab.startsWith("overview/") && location.hash.startsWith("#overview/") && tab !== "overview/badges") {
         tabHistory.replaceState(tabHistory.state, "", `#${tab}`);
       } else if (location.hash !== `#${tab}` && !(tab === "overview" && !location.hash)) {
-        if (currentTab() === "overview") {
+        if ((tabHistory.state?.profileScroll ?? 0) !== window.scrollY) {
           tabHistory.replaceState({ ...tabHistory.state, profileScroll: window.scrollY }, "");
         }
         tabHistory.pushState({ unqxTabStep: ++tabStep, from: location.hash }, "", `#${tab}`);
@@ -5327,10 +5323,25 @@ Email: ${userEmail}
       return switchWorkspaceTab(tab === "overview");
     };
 
+    function backWorkspaceTab(fallback = "overview") {
+      // Only entries pushed inside this workspace have an origin. Deep links stay in the profile.
+      if (tabStep > 0 && typeof tabHistory.state?.from === "string") {
+        tabHistory.back();
+        return;
+      }
+      tabHistory.replaceState({ ...tabHistory.state, profileScroll: 0 }, "", `#${fallback}`);
+      switchWorkspaceTab(true);
+    }
+
+    $("#profile-section-back").addEventListener("click", () => {
+      // A nested editor can handle Back before its parent section closes.
+      const section = el.panels.find(panel => !panel.classList.contains("hidden"));
+      if (section && !section.dispatchEvent(new Event("unqx:section-back", { cancelable: true }))) return;
+      backWorkspaceTab();
+    });
     el.tabs.forEach((link) => link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (moreDialog?.open) moreDialog.close();
       openWorkspaceTab(link.dataset.tabTarget);
     }));
 
@@ -5512,11 +5523,7 @@ Email: ${userEmail}
     const switchPanel = window.UNQMotion?.switchPanel || ((attribute, next, render) => render());
 
     function exitDesign() {
-      if (["", "#overview", "#settings", "#card"].includes(tabHistory.state?.from)) tabHistory.back();
-      else {
-        tabHistory.replaceState(tabHistory.state, "", "#card");
-        switchWorkspaceTab(true);
-      }
+      backWorkspaceTab("card");
     }
     $("#studio-design-back").addEventListener("click", exitDesign);
     $("#studio-design-save").addEventListener("click", saveCard);
@@ -6074,12 +6081,7 @@ Email: ${userEmail}
       if (action === "settings-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-settings-category") : "";
         if (nextCategory === "account") {
-          const from = tabHistory.state?.from;
-          if (from === "" || from?.startsWith("#overview") || from?.startsWith("#settings")) tabHistory.back();
-          else {
-            tabHistory.replaceState(tabHistory.state, "", "#overview");
-            switchWorkspaceTab(true);
-          }
+          backWorkspaceTab();
         } else {
           openWorkspaceTab("overview/" + nextCategory);
         }

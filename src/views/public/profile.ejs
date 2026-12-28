@@ -142,7 +142,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=2', '/css/profile-refresh.css?mention=2', '/css/notification-ui.css', '/css/seasonal-themes.css', '/css/profile-studio.css?hub=1'], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=1', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css', '/css/seasonal-themes.css', '/css/profile-studio.css?hub=2'], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -181,9 +181,9 @@
       <%- include('../partials/profile-navigation', { groups, icon }) %>
       <div class="profile-workspace-main">
         <header class="profile-workspace-top">
-          <a href="#overview" data-tab-target="overview" class="profile-notice-back hidden" aria-label="Вернуться в профиль">
-            <%- icon("chevron") %>
-          </a>
+          <button type="button" id="profile-section-back" class="hidden">
+            <%- icon("chevron") %>Назад
+          </button>
           <a class="profile-workspace-mobile-brand" href="/" aria-label="UNQX · На главную">
             <img src="/brand/logojjs.svg" alt="UNQX" width="87" height="35">
           </a>
@@ -946,12 +946,7 @@
 
             <!-- Editor (hidden by default) -->
             <div id="pc-editor" class="mt-4 hidden">
-              <div class="mb-3 flex items-center gap-3">
-                <button id="pc-back" type="button"
-                  class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold">&larr;
-                  Назад</button>
-                <h3 class="text-base font-bold">Редактирование карточки</h3>
-              </div>
+              <h3 class="mb-3 text-base font-bold">Редактирование карточки</h3>
 
               <div class="space-y-4">
                 <p id="pc-hidden-note"
@@ -1422,12 +1417,12 @@
       <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>&workspace=2&motion=1"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>&workspace=3&motion=1"></script>
       <script nonce="<%= cspNonce %>" id="profile-style-presets-data" type="application/json"><%- JSON.stringify({
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=2"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=3"></script>
   </body>
 
   </html>

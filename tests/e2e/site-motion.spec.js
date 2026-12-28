@@ -74,8 +74,7 @@ for (const width of [390, 1366]) {
     const name = page.locator("#profile-card-name");
     await expect(name).toHaveValue(card.name);
     await name.fill("Черновик");
-    const nav = page.locator(width === 390 ? ".profile-workspace-mobile" : ".profile-workspace-sidebar");
-    await nav.locator('[data-tab-target="overview"]').first().click();
+    await page.locator(".profile-workspace-top-user").click();
     await checkMotion(page, "screen", "back", "unqx-pop");
     const security = page.locator('[data-settings-category="security"]');
     await security.click();
@@ -111,7 +110,7 @@ for (const width of [390, 1366]) {
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     const count = await page.evaluate(() => window.transitions.length);
-    await nav.locator('[data-tab-target="overview"]').first().click();
+    await page.locator("#profile-section-back").click();
     await security.click();
     await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
     expect(await page.evaluate(() => window.transitions.length)).toBe(count);
@@ -269,7 +268,10 @@ for (const width of [375, 768, 1440]) {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin + "/profile");
-    const nav = page.locator(width <= 850 ? ".profile-workspace-mobile" : ".profile-workspace-sidebar");
+    const nav = page.locator(".profile-workspace-sidebar");
+    const back = page.locator("#profile-section-back");
+    await expect(back).toBeHidden();
+    await expect(page.locator(".profile-workspace-mobile, #profile-more-dialog")).toHaveCount(0);
     const home = page.locator(".studio-home");
     await expect(nav.locator('[data-tab-target="settings"]')).toHaveCount(0);
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Профиль");
@@ -280,16 +282,17 @@ for (const width of [375, 768, 1440]) {
     await page.locator("#studio-preview [aria-label='Закрыть']").click();
     await home.locator('[data-tab-target="card"]').click();
     await expect(page.locator("#profile-card-name")).toHaveValue(card.name);
-    await nav.locator('.profile-tab-btn[data-tab-target="overview"]').click();
+    await back.click();
     await home.locator('[data-tab-target="posts"]').click();
     await expect(page.locator("#profile-wall-list")).toContainText("Моя первая запись");
     await page.goBack();
     await home.locator("#profile-overview-create").click();
     await expect(page.locator("#profile-wall-composer-modal")).toBeVisible();
     await page.locator("#profile-wall-composer-close").click();
-    await nav.locator('[data-tab-target="analytics"]').click();
+    await back.click();
+    await home.locator('.studio-row[data-tab-target="analytics"]').click();
     await expect(page.locator('[data-tab-panel="analytics"]')).toBeVisible();
-    await nav.locator('.profile-tab-btn[data-tab-target="overview"]').click();
+    await back.click();
     await expect(home).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect(errors).toEqual([]);
@@ -305,26 +308,76 @@ test("Old Telegram settings links open account controls and return to the profil
   await expect(page).toHaveURL(origin + "/profile#overview");
 });
 
-test("The narrow dock and More menu cover the whole workspace without duplicate settings", async ({ page }) => {
+test("The mobile profile lists every workspace section and returns to the same row", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 710 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await setup(page);
   await page.goto(origin + "/profile#settings");
   await expect(page).toHaveURL(origin + "/profile#overview");
-  const dock = page.locator(".profile-workspace-mobile");
-  await dock.locator("#profile-more-open").click();
-  const menu = page.locator("#profile-more-dialog");
-  await expect(menu).toBeVisible();
+  const home = page.locator(".studio-home");
+  const back = page.locator("#profile-section-back");
   const keys = selector => page.locator(selector).evaluateAll(els => els.map(el => el.dataset.tabTarget).sort());
-  const mobile = await keys(".profile-workspace-mobile [data-tab-target], #profile-more-dialog [data-tab-target]");
-  expect(mobile).toEqual(await keys(".profile-workspace-sidebar nav [data-tab-target]"));
-  await menu.locator('[data-tab-target="requests"]').click();
-  await expect(page.locator('[data-tab-panel="requests"]')).toBeVisible();
-  await expect(menu).toBeHidden();
-  await dock.locator('[data-tab-target="overview"]').click();
-  await expect(page.locator(".studio-home")).toBeVisible();
-  await dock.locator('[data-tab-target="card"]').click();
+  const sections = await keys('.profile-workspace-links [data-tab-target]:not([data-tab-target="overview"])');
+  expect(await keys(".studio-home .studio-row[data-tab-target]")).toEqual(sections);
+  for (const key of sections) {
+    const row = home.locator(`.studio-row[data-tab-target="${key}"]`);
+    await row.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const before = await page.evaluate(() => window.scrollY);
+    await row.click();
+    await expect(page.locator(`[data-tab-panel="${key}"]`)).toBeVisible();
+    await expect(back).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), key).toBe(320);
+    await back.click();
+    await expect(home).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, 0);
+    await expect(row).toBeInViewport();
+  }
+  await home.locator('[data-tab-target="card"]').click();
   await page.locator("#profile-card-name").fill("Черновик");
   await expect(page.locator("#profile-card-save")).toBeInViewport({ ratio: 1 });
-  const save = await page.locator("#profile-card-save").boundingBox();
-  expect(save.y + save.height).toBeLessThan((await dock.boundingBox()).y);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(back).toBeInViewport({ ratio: 1 });
+});
+
+test("Section Back works on a direct link and nested Studio screens", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await setup(page);
+  await page.goto(origin + "/profile#analytics");
+  await page.locator("#profile-section-back").click();
+  await expect(page).toHaveURL(origin + "/profile#overview");
+  await checkMotion(page, "screen", "back", "unqx-pop");
+  const home = page.locator(".studio-home");
+  await home.locator('[data-settings-category="badges"]').click();
+  await expect(page.locator('[data-settings-panel="badges"]')).toBeVisible();
+  await page.locator('[data-settings-category="account"]').click();
+  await expect(home).toBeVisible();
+  await home.locator("#studio-open-design").click();
+  await expect(page.locator("#profile-section-back")).toBeHidden();
+  await page.locator("#studio-design-back").click();
+  await expect(home).toBeVisible();
+});
+
+test("Back closes a nested editor before returning to the profile", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 780 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await setup(page);
+  const paymentCard = { id: "one", publicSlug: "test", title: "Оплата" };
+  await page.route("**/api/profile/payment-cards", route => route.fulfill({ json: { paymentCards: [paymentCard] } }));
+  await page.route("**/api/profile/payment-cards/one", route => route.fulfill({ json: { paymentCard } }));
+  await page.goto(origin + "/profile");
+  const home = page.locator(".studio-home");
+  const back = page.locator("#profile-section-back");
+  for (const [section, open, editor] of [
+    ["payment-cards", "[data-pc-edit]", "#pc-editor"],
+    ["wishlist", "#profile-wishlist-add", "#profile-wishlist-editor"],
+  ]) {
+    await home.locator(`[data-tab-target="${section}"]`).click();
+    await page.locator(open).click();
+    await expect(page.locator(editor)).toBeVisible();
+    await back.click();
+    await expect(page.locator(editor)).toBeHidden();
+    await expect(page.locator(open)).toBeVisible();
+    await back.click();
+    await expect(home).toBeVisible();
+  }
 });

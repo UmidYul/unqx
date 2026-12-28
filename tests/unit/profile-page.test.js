@@ -44,10 +44,16 @@ describe("profile page", () => {
     expect(html).toContain('data-tab-target="community"');
     expect(html).toContain('data-tab-target="requests"');
     expect(html).toContain('data-tab-target="referrals"');
+    expect(html).not.toContain('class="profile-workspace-mobile"');
+    expect(html).not.toContain('id="profile-more-dialog"');
+    expect(html).toContain('id="profile-section-back"');
     expect(html).not.toContain('data-tab-target="settings"');
     expect(html).not.toContain('data-tab-panel="settings"');
     expect(html.match(/data-tab-panel="overview"/g)).toHaveLength(1);
     const home = html.split('data-settings-panel="account"')[1].split("</section>")[0];
+    for (const category of ["personal", "security", "privacy", "verification", "badges"]) {
+      expect(home).toContain(`data-settings-category="${category}"`);
+    }
     for (const key of ["slugs", "card", "posts", "wishlist", "community", "notifications",
       "analytics", "requests", "credit", "referrals", "payment-cards"]) {
       expect(home).toContain(`data-tab-target="${key}"`);

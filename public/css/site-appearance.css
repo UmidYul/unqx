@@ -415,22 +415,14 @@ html[data-site-appearance="dark"] body[data-page="profile-page"] :is(#profile-wa
 html[data-site-appearance="dark"] body[data-page="profile-page"] :is(#profile-wall-composer-dialog,#profile-modal-dialog,#profile-wall-composer) { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-wall-discussion .profile-wall-discussion-sheet { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 
-@media (max-width: 767px) {
-  html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.profile-workspace-mobile,.profile-workspace-mobile nav,.profile-workspace-mobile-dock) { background: var(--site-panel) !important; border-color: var(--site-line); }
-  html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-mobile,.profile-workspace-mobile-dock) :is(a,button) { color: var(--site-muted); }
-  html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-mobile,.profile-workspace-mobile-dock) [aria-current="page"] { background: var(--site-accent-surface) !important; color: var(--site-accent) !important; }
-}
-
-
-html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.profile-workspace-links,.profile-workspace-mobile,.profile-workspace-dialog) .profile-tab-btn { color: var(--site-muted) !important; }
-html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.profile-workspace-links,.profile-workspace-mobile,.profile-workspace-dialog)
-:is(.profile-tab-btn[aria-current="page"],#profile-more-open.is-current) {
+html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-links .profile-tab-btn { color: var(--site-muted) !important; }
+html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-links
+.profile-tab-btn[aria-current="page"] {
   background: var(--site-accent-surface) !important;
   color: var(--site-accent) !important;
   border-color: var(--site-line) !important;
   box-shadow: none;
 }
-html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-mobile { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); box-shadow: var(--site-quiet-shadow); }
 html[data-site-appearance="dark"] .profile-workspace .profile-workspace-row + .profile-workspace-row,
 html[data-site-appearance="dark"] .notification-ui .notice-row + .notice-row { border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-workspace .site-appearance-trigger { border-color: var(--site-line); background: var(--site-control); color: var(--site-accent); }

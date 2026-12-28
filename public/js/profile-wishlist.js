@@ -191,7 +191,9 @@
     closeEditor();
   });
 
-  editor.querySelector("[data-wishlist-done]").addEventListener("click", () => {
+  panel.addEventListener("unqx:section-back", event => {
+    if (splitLayout.matches || !panel.classList.contains("is-editing")) return;
+    event.preventDefault();
     if (!saving) closeEditor();
   });
 

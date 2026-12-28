@@ -253,18 +253,6 @@
 @media (max-width: 850px) {
   .profile-workspace { display: block; }
   .profile-workspace-intro h1 { font-size: 33px; }
-  .profile-workspace .profile-workspace-mobile {
-    background: #fbfcfee8;
-    border-color: #ffffff;
-    box-shadow: 0 0 0 1px #dce3ef, 0 6px 17px #233b5e26;
-    backdrop-filter: blur(21px) saturate(135%);
-  }
-  .profile-workspace.profile-dashboard .profile-workspace-mobile :is([aria-current="page"], #profile-more-open.is-current) {
-    color: #1856b9 !important;
-    border-color: #e1e9f6 !important;
-    background: #eaf1fc !important;
-    box-shadow: inset 0 1px #ffffffda;
-  }
 }
 
 .profile-workspace :is(button, a, input, select, textarea, summary):focus-visible {
@@ -354,7 +342,6 @@ html[data-site-appearance="dark"] .profile-wishlist { --wishlist-on-primary: #13
 .profile-wishlist .profile-wishlist-text { padding: 0; color: var(--site-muted); }
 .profile-wishlist .profile-wishlist-text:hover { color: var(--site-accent); }
 .profile-wishlist .profile-icon { flex: none; width: 16px; height: 16px; }
-.profile-wishlist .profile-wishlist-back .profile-icon { transform: rotate(180deg); }
 
 .profile-wishlist-list:not(:empty),
 .profile-wishlist-switches {
@@ -492,7 +479,6 @@ html[data-site-appearance="dark"] .profile-wishlist { --wishlist-on-primary: #13
 @media (max-width: 1079px) {
   .profile-wishlist.is-editing .profile-wishlist-overview,
   .profile-wishlist:not(.is-editing) .profile-wishlist-editor { display: none; }
-  .profile-wishlist-editor .profile-wishlist-back { min-height: 38px; justify-content: flex-start; color: var(--site-accent); }
 }
 @media (min-width: 1080px) {
   .profile-wishlist-layout:not(:has(.profile-wishlist-editor:not([hidden]))) { max-width: 480px; }
@@ -500,7 +486,6 @@ html[data-site-appearance="dark"] .profile-wishlist { --wishlist-on-primary: #13
     grid-template-columns: minmax(250px, 2fr) minmax(0, 3fr);
     gap: 16px;
   }
-  .profile-wishlist-editor .profile-wishlist-back { display: none; }
 }
 
 .profile-mention {
