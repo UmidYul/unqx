@@ -1,0 +1,48 @@
+/* Only the editor's compact iframe. Full previews retain the published layout. */
+html.studio-compact, .studio-compact body {
+  overflow: hidden; background: transparent !important;
+}
+.studio-compact body :is(main,#public-card-layout,#card-view-root,[data-card-view]) {
+  display: block !important; width: 100%; min-height: 0; margin: 0; padding: 0 !important; max-width: none !important;
+}
+.studio-compact :is(.unq-ref-top,.unq-ref-footline,.unq-ref-shell-meta,.unq-ref-brand p,
+  .unq-ref-details > :not(.unq-ref-profile), .unq-ref-name-wrap > :not(.unq-ref-name-row)) {
+  display: none !important;
+}
+.studio-compact .unq-ref-shell {
+  --shell-side: 18px;
+  --shell-top: 16px;
+  width: 100%; height: 100dvh !important; min-height: 0 !important; max-width: none; padding: 0;
+  border-radius: 20px; overflow: hidden;
+}
+.studio-compact .unq-portrait-header { height: 150px; margin: 0; padding: 0; }
+.studio-compact .unq-portrait-cover { height: 190px; }
+.studio-compact .unq-ref-brand { position: absolute; left: 18px; top: 16px; margin: 0; }
+.studio-compact .unq-ref-brand h2 { font-size: 18px; }
+.studio-compact .unq-ref-details {
+  position: absolute; top: 86px; inset-inline: 0; padding: 0; margin: 0; background: none;
+}
+.studio-compact .unq-ref-profile { margin: 0; padding: 0; gap: 0; }
+.studio-compact .unq-ref-profile > .unq-ref-avatar-wrap { width: 92px; height: 92px; margin: 0 auto; }
+.studio-compact .unq-orbit { margin-block: -53px -73px; transform: scale(.78); }
+.studio-compact .unq-ref-name-wrap { margin: 10px auto 0; padding: 0 14px; max-width: 100%; }
+.studio-compact .unq-ref-name-row { flex-wrap: nowrap; min-width: 0; }
+.studio-compact .unq-ref-name {
+  font-size: 22px; line-height: 28px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.studio-slug, .studio-caption {
+  position: absolute; z-index: 3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.studio-slug {
+  top: 14px; right: 18px; max-width: 53%; padding: 4px 12px; border-radius: 20px;
+  background: #100e1680; color: white; font-size: 13px; letter-spacing: .055em; font-weight: 600;
+}
+.studio-caption { top: 220px; inset-inline: 20px; text-align: center; font-size: 14px; }
+.studio-action { position: absolute; inset: auto 78px 23px 19px; z-index: 2; }
+.studio-compact .studio-action .unq-ref-action-btn {
+  height: 48px; width: 100%; margin: 0; padding: 0 10px; border-radius: 14px; font-size: 15px;
+}
+.studio-action span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.studio-compact .unq-ref-name-row .unq-ref-verified-icon { color: #2295ff; }
+.studio-compact .unq-ref-verified-icon svg { color: inherit; width: 18px; height: 18px; }
+.studio-compact .studio-action .unq-ref-action-btn { text-transform: none; letter-spacing: normal; }

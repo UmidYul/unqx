@@ -9,7 +9,7 @@ const user = {
   hasPublicProfile: true, publicHandle: { type: "slug", value: card.slug, href: "/ABC123", status: "active" },
 };
 
-async function setup(page) {
+async function setup(page, themePresets = {}) {
   await page.addInitScript(() => {
     if (window !== window.top) return;
     window.transitions = [];
@@ -41,7 +41,7 @@ async function setup(page) {
     if (profile || draft || url.pathname === "/ABC123") {
       const body = await ejs.renderFile("src/views/public/" + (profile ? "profile" : "card") + ".ejs", {
         title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test",
-        userSession: null, publicSettings: {}, siteLoader: false, themePresets: {},
+        userSession: null, publicSettings: {}, siteLoader: false, themePresets,
         telegramBotUsername: "unqx_bot", reactivationWindowDays: 30, baseUrl: origin,
         canonicalUrl: origin + url.pathname, card, editorPreview: draft ? "draft" : null,
         wishlist: [{ id: "one", title: "Книга", priceUsd: 12, isVisible: true }],
@@ -165,4 +165,91 @@ test("admin settings and payment tabs transition once per click", async ({ page 
   if (await page.evaluate(() => !!document.startViewTransition)) {
     expect(await page.evaluate(() => window.transitions.length)).toBe(2);
   }
+});
+
+for (const width of [393, 768, 1366]) {
+  test("Studio previews and saves the design from settings at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 768 ? "light" : "dark",
+      reducedMotion: width === 768 ? "reduce" : "no-preference" });
+    const presets = require("../../src/services/profile-editor-presets").getProfileEditorPresets();
+    await setup(page, {
+      signatureThemes: presets.signatureThemes.filter(item => item.id === "default_dark"),
+      colorThemes: presets.colorThemes.filter(item => item.id === "color_blue"),
+    });
+    await page.route("**/profile/card-preview/theme/*", route => route.fulfill({ json: {} }));
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(origin + "/profile#settings");
+    await expect(page.locator(".studio-person strong")).toHaveText(card.name);
+    await page.locator("#studio-open-design").click();
+    const draft = page.frameLocator("#profile-card-live-preview");
+    await expect(draft.locator(".studio-compact .unq-ref-name")).toHaveText(card.name);
+    await expect(draft.locator(".studio-slug")).toHaveText(card.slug);
+    expect(await draft.locator(".unq-ref-shell").evaluate(el => el.offsetWidth === innerWidth && el.offsetHeight === innerHeight)).toBe(true);
+    await expect(page.locator("#studio-design-save")).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.locator('[data-profile-design-tab="colors"]').click();
+    await page.locator('#profile-card-color-theme-options [data-theme="color_blue"]').click();
+    await expect(draft.locator("body")).toHaveAttribute("data-card-theme", "color_blue");
+    await page.locator("#studio-themes-back").click();
+    await page.locator("#studio-qr").click();
+    await expect(page.locator("#profile-qr-modal")).toBeVisible();
+    await page.locator("#profile-qr-close").click();
+    await page.locator("#profile-theme-preview").click();
+    await expect(draft.locator(".unq-ref-top")).toBeVisible();
+    await page.locator("#profile-card-preview-back").click();
+    await expect(draft.locator(".studio-slug")).toBeVisible();
+    const save = page.waitForRequest(req => req.method() === "PUT" && req.url() === origin + "/api/profile/card");
+    await page.locator("#studio-design-save").click();
+    expect((await save).postDataJSON()).toMatchObject({ name: card.name, theme: "color_blue" });
+    await expect(page).toHaveURL(origin + "/profile#settings");
+    await expect(page.locator("#studio-open-design")).toBeVisible();
+    await expect(page.locator("#profile-save-success-alert")).toBeVisible();
+    if (width === 768) expect(await page.evaluate(() => window.transitions)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("Directory switches stay in sync and leave unsaved personal details alone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await setup(page);
+  const changes = [];
+  await page.route("**/api/profile/settings/**", route => {
+    const data = route.request().postDataJSON();
+    changes.push(data);
+    return route.fulfill({ json: data });
+  });
+  await page.goto(origin + "/profile#settings");
+  await page.locator(".studio-person").click();
+  await expect(page.locator('[data-settings-panel="personal"]')).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+  await page.locator('[data-profile-setting-value="name"]').click();
+  const name = page.locator("#profile-settings-display-name");
+  await name.click();
+  await expect(name).toBeFocused();
+  await name.fill("Новое имя");
+  await expect(name).toHaveValue("Новое имя");
+  await page.locator('[data-settings-category="account"]').click();
+  await page.locator("#profile-settings-directory").check();
+  await page.locator('[data-settings-category="privacy"]').click();
+  await expect(page.locator('[data-settings-panel="privacy"] [data-directory-toggle]')).toBeChecked();
+  expect(changes).toEqual([{ showInDirectory: true }]);
+  await page.goBack();
+  await page.locator(".studio-person").click();
+  await expect(name).toHaveValue("Новое имя");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.locator('[data-profile-setting-value="city"]').click();
+  await page.locator("#profile-settings-city").selectOption("Ташкент");
+  await page.route("**/api/profile/settings", route => route.fulfill({
+    json: { user: { ...user, ...route.request().postDataJSON() } },
+  }));
+  const save = page.waitForRequest(req => req.method() === "PATCH" && req.url() === origin + "/api/profile/settings");
+  await page.locator("#profile-settings-save").click();
+  const data = (await save).postDataJSON();
+  expect(data).toMatchObject({ displayName: "Новое имя", city: "Ташкент" });
+  expect(data).not.toHaveProperty("showInDirectory");
+  await expect(page.locator("#profile-save-success-alert")).toBeVisible();
+  await expect(page.locator('[data-profile-setting-value="name"]')).toHaveText("Новое имя");
+  await expect(page.locator("#profile-settings-directory")).toBeChecked();
 });

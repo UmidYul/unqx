@@ -1742,13 +1742,40 @@
         }
         const customTheme = await themeConfigs.get(theme);
         if (currentRevision !== revision) return;
+        const compact = event.data.compact === true;
+        const changed = theme !== state.card.theme;
+        document.documentElement.classList.toggle("studio-compact", compact);
         state.card = { ...draft, theme, seasonalTheme: seasonal ? theme : null };
         state.customTheme = customTheme;
         document.documentElement.dataset.pageTheme = theme;
         document.documentElement.dir = /[\u0600-\u06FF]/.test(draft.name) ? "rtl" : "ltr";
         document.body.dataset.cardTheme = theme;
         syncCustomThemePageBackground();
-        renderCard();
+        const root = renderCard();
+        if (!compact || !root) return;
+
+        // Reuse the real theme, avatar and first available action in the small preview.
+        const shell = root.querySelector(".unq-ref-shell");
+        const action = shell.querySelector(".unq-ref-action-btn") || shell.querySelector(".unq-ref-save");
+        const verified = shell.querySelector(".unq-ref-verified-icon");
+        if (verified) shell.querySelector(".unq-ref-name-row")?.append(verified);
+        const slug = document.createElement("span");
+        slug.className = "studio-slug";
+        slug.textContent = draft.slug;
+        const caption = document.createElement("span");
+        caption.className = "studio-caption";
+        caption.textContent = event.data.subtitle || draft.hashtag || "";
+        shell.append(slug, caption);
+        if (action) {
+          const row = document.createElement("div");
+          row.className = "studio-action";
+          action.classList.add("unq-ref-action-btn");
+          row.append(action);
+          shell.append(row);
+        }
+        if (changed && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          shell.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+        }
       });
       window.parent.postMessage({ type: "unqx:card-preview-ready" }, location.origin);
     }

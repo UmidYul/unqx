@@ -122,3 +122,47 @@ describe("profile account settings", () => {
     });
   });
 });
+
+describe("profile directory visibility", () => {
+  const express = require("express");
+  const request = require("supertest");
+  const { env } = require("../../src/config/env");
+  const { prisma } = require("../../src/db/prisma");
+  const { profileApiRouter } = require("../../src/routes/api/profile");
+  const { findUnique, update } = prisma.user;
+  const csrfToken = "s".repeat(32);
+  const account = { id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa", status: "active", showInDirectory: true };
+  const app = express();
+  app.use(express.json());
+  app.use((req, res, next) => {
+    req.session = { csrfToken, user: { userId: account.id } };
+    next();
+  });
+  app.use("/api/profile", profileApiRouter);
+  const patch = (path, data) => request(app).patch("/api/profile/settings" + path)
+    .set("Origin", env.APP_URL).set("X-CSRF-Token", csrfToken).send(data);
+
+  beforeEach(() => {
+    prisma.user.findUnique = async () => account;
+    prisma.user.update = vi.fn(async ({ data }) => data);
+  });
+  afterEach(() => {
+    prisma.user.findUnique = findUnique;
+    prisma.user.update = update;
+  });
+
+  test("only saves a boolean for the signed-in account", async () => {
+    await patch("/directory", { showInDirectory: "false" }).expect(400);
+    await patch("/directory", { userId: "other", displayName: "Ignored", showInDirectory: false })
+      .expect(200, { showInDirectory: false });
+    expect(prisma.user.update).toHaveBeenCalledTimes(1);
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: account.id }, data: { showInDirectory: false }, select: { showInDirectory: true },
+    });
+  });
+
+  test("saving personal details does not overwrite a separate visibility change", async () => {
+    await patch("", { city: "Ташкент", displayName: "Амир" }).expect(200);
+    expect(prisma.user.update.mock.calls[0][0].data).not.toHaveProperty("showInDirectory");
+  });
+});

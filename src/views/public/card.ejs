@@ -375,6 +375,7 @@
         [
           '/css/public-card.css?preview=1',
           ...(pageCard.mention || pageEditorPreview === 'draft' ? ['/css/card-orbit.css'] : []),
+          ...(pageEditorPreview === 'draft' ? ['/css/profile-draft.css'] : []),
           ...(!pageEditorPreview ? ['/css/public-card-navigation.css'] : []),
           ...(winterSnow ? ['/css/winter-2027.css'] : []),
           ...(pageSeasonalTheme === 'doomsday_2026' ? ['/css/doomsday-2026.css'] : []),
@@ -445,7 +446,7 @@
       <% if (pageCard.mention || pageEditorPreview === "draft") { %>
         <script nonce="<%= cspNonce %>" src="/js/card-orbit.js?v=<%= encodeURIComponent(assetVersion || '') %>" defer></script>
       <% } %>
-      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=1&search=2&orbit=1&motion=1" defer></script>
+      <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=2&search=2&orbit=1&motion=1" defer></script>
       <% if (!pageEditorPreview) { %>
         <script nonce="<%= cspNonce %>" src="/js/public-private-access-session.js"></script>
       <% } %>

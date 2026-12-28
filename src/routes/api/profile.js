@@ -3301,6 +3301,25 @@ router.patch(
   }),
 );
 
+// The directory switches are independent of the editable account form.
+router.patch(
+  "/settings/directory",
+  asyncHandler(async (req, res) => {
+    const user = await getCurrentUser(req);
+    if (!assertUserActive(user, res)) return;
+    const showInDirectory = req.body?.showInDirectory;
+    if (typeof showInDirectory !== "boolean") {
+      return res.status(400).json({ error: "Укажите видимость в каталоге" });
+    }
+    const updated = await prisma.user.update({
+      where: { id: user.id },
+      data: { showInDirectory },
+      select: { showInDirectory: true },
+    });
+    res.json(updated);
+  }),
+);
+
 router.patch(
   "/settings",
   asyncHandler(async (req, res) => {
@@ -3311,8 +3330,7 @@ router.patch(
 
     const displayName = normalizeDisplayName(req.body.displayName, user.firstName);
     const notificationsEnabled = req.body.notificationsEnabled;
-    const showInDirectory =
-      typeof req.body.showInDirectory === "boolean" ? req.body.showInDirectory : Boolean(user.showInDirectory);
+    const showInDirectory = req.body.showInDirectory;
     const telegramUsername = String(req.body.telegramUsername || "")
       .replace(/^@+/, "")
       .trim()
@@ -3354,7 +3372,7 @@ router.patch(
         ...(loginUpdate?.shouldUpdate ? { login: loginUpdate.login } : {}),
         telegramUsername: telegramUsername || null,
         ...(typeof notificationsEnabled === "boolean" ? { notificationsEnabled } : {}),
-        showInDirectory,
+        ...(typeof showInDirectory === "boolean" ? { showInDirectory } : {}),
       },
     });
 

@@ -4,8 +4,12 @@
   (function () {
     const root = document.body;
     if (!root || root.getAttribute("data-page") !== "profile-page") return;
-    if (new URLSearchParams(window.location.search).get("settings") === "security") {
-      s.settingsCategory = "security";
+    // Preserve links from Telegram while keeping subsequent Back navigation within the workspace.
+    const entryUrl = new URL(location.href);
+    if (entryUrl.hash === "#settings" && entryUrl.searchParams.get("settings") === "security") {
+      entryUrl.searchParams.delete("settings");
+      entryUrl.hash = "settings/security";
+      window.history.replaceState(window.history.state, "", entryUrl);
     }
     const move = window.UNQMotion?.change || ((update) => update());
     const reactivationWindowDays = Math.max(1, Number(root.getAttribute("data-reactivation-window-days") || 30));
@@ -758,7 +762,6 @@ Email: ${userEmail}
 
       stName: $("#profile-settings-display-name"),
       stCategoryNav: $("#profile-settings-categories"),
-      stCategoryButtons: $$("[data-settings-category]"),
       stCategoryPanels: $$("[data-settings-panel]"),
       stSaveWrap: $("#profile-settings-save-wrap"),
       stCity: $("#profile-settings-city"),
@@ -800,7 +803,6 @@ Email: ${userEmail}
       stUnlinkTelegram: $("#profile-settings-unlink-telegram"),
       stTelegramStatus: $("#profile-settings-telegram-status"),
       stNotif: $("#profile-settings-notifications"),
-      stDirectory: $("#profile-settings-directory"),
       privatePasswordOpenAdd: $("#profile-private-password-open-add"),
       privatePasswordsList: $("#profile-private-passwords-list"),
       privatePasswordAddModal: $("#profile-private-password-add-modal"),
@@ -1722,6 +1724,10 @@ Email: ${userEmail}
       node.style.display = "block";
       node.style.visibility = "visible";
       node.textContent = message;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        node.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+          { duration: 240, easing: "ease-out" });
+      }
       node.style.opacity = "1";
       node.style.transform = "translateY(0) scale(1)";
       if (saveAlertTimer) clearTimeout(saveAlertTimer);
@@ -1751,10 +1757,11 @@ Email: ${userEmail}
     };
 
     const currentTab = () => {
-      const raw = location.hash.slice(1).toLowerCase();
+      const raw = location.hash.slice(1).split("/")[0].toLowerCase();
       return el.panels.some((panel) => panel.dataset.tabPanel === raw) ? raw : "overview";
     };
 
+    let previousEditorCategory = "main";
     const compactCardLayout = window.matchMedia("(max-width: 625px)");
     let previewScrollPosition = 0;
     let previewOpener = null;
@@ -1762,7 +1769,8 @@ Email: ${userEmail}
     const updateCardHeading = () => {
       const viewingPreview = el.cLayout?.classList.contains("is-preview-open");
       const editingAppearance = s.cardEditorCategory === "design";
-      const title = viewingPreview ? "Предпросмотр" : editingAppearance ? "Оформление" : "";
+      const title = viewingPreview ? "Предпросмотр" : editingAppearance ? "Дизайн визитки" : "";
+      sendCardDraft();
       if (el.cHeading) el.cHeading.textContent = compactCardLayout.matches && title ? title : "Моя визитка";
       const backLabel = el.cPreviewBack?.querySelector("[data-profile-preview-back-label]");
       if (backLabel) backLabel.textContent = editingAppearance ? "К оформлению" : "К визитке";
@@ -1782,7 +1790,7 @@ Email: ${userEmail}
 
     const openCardPreview = (event) => {
       if (!el.cPreviewColumn || !el.cPrev?.getAttribute("src")) return;
-      if (!compactCardLayout.matches) {
+      if (!compactCardLayout.matches && !el.cLayout.classList.contains("is-design")) {
         el.cPreviewColumn.scrollIntoView({ block: "nearest" });
         el.cPreviewColumn.focus({ preventScroll: true });
         return;
@@ -1833,7 +1841,13 @@ Email: ${userEmail}
       if (more) more.classList.toggle("is-current", !["overview", "card", "posts", "settings"].includes(active));
       // Не вызываем load() или renderAll() при переключении вкладок, чтобы не сбрасывать прогресс
       // Только для вкладки аналитики подгружаем данные
+      if (active === "settings") {
+        s.settingsCategory = location.hash.split("/")[1] || "account";
+        renderSettingsCategory();
+      }
       if (active === "card") {
+        if (location.hash === "#card/design") s.cardEditorCategory = "design";
+        else if (s.cardEditorCategory === "design") s.cardEditorCategory = previousEditorCategory;
         restoreDraft();
         renderCardEditorCategory();
       }
@@ -1958,13 +1972,7 @@ Email: ${userEmail}
       if (el.pl) {
         el.pl.dataset.plan = plan;
         el.pl.textContent = plan === "premium" ? "Премиум" : hasPublicProfileAccess() ? "Бесплатный" : "Тариф не выбран";
-        const settingsPlan = $("#profile-settings-plan");
-        if (settingsPlan) {
-          settingsPlan.textContent = el.pl.textContent;
-          settingsPlan.dataset.plan = plan;
-        }
         $("#profile-settings-current-plan").textContent = el.pl.textContent;
-        $("#profile-settings-plan-active").classList.toggle("hidden", plan !== "premium");
       }
       if (el.ex) {
         const expiresAt = s.subscription?.expiresAt || s.user.subscriptionExpiresAt || null;
@@ -2310,6 +2318,12 @@ Email: ${userEmail}
 
     const renderAppearanceOptions = (buttons, { key, selected, premiumRequired, lock, note }) => {
       const premium = getCurrentPlan() === "premium";
+      const option = key === "data-avatar-frame" ? "frame" : key === "data-emoji-background-pack" ? "background" : null;
+      if (option) {
+        const activeButton = buttons.find((item) => item.getAttribute(key) === selected);
+        const label = activeButton?.querySelector(".profile-appearance-name")?.textContent;
+        $(`[data-studio-value="${option}"]`).textContent = selected === "none" || !label ? "Нет" : label;
+      }
       note?.classList.toggle("hidden", premium);
       buttons.forEach((button) => {
         const id = button.getAttribute(key);
@@ -2351,6 +2365,18 @@ Email: ${userEmail}
       }).join("");
     };
 
+    function revealSelectedTheme() {
+      const strip = $("#profile-card-theme-options");
+      if (strip.classList.contains("is-expanded")) return;
+      const active = strip.querySelector('[aria-pressed="true"]');
+      if (!active || !strip.clientWidth) return;
+      const { left, right } = active.getBoundingClientRect();
+      const bounds = strip.getBoundingClientRect();
+      if (left < bounds.left || right > bounds.right) {
+        strip.scrollLeft += (left + right - bounds.left - bounds.right) / 2;
+      }
+    }
+
     const renderTheme = () => {
       const seasonal = currentSeasonalTheme();
       renderAppearanceOptions(el.cThemes, {
@@ -2362,6 +2388,10 @@ Email: ${userEmail}
       const cover = seasonal ? `center / cover no-repeat url("${seasonal.coverUrl}")` : selected?.querySelector("[data-theme-swatch]")?.style.background || "";
       $$("[data-profile-theme-current]").forEach((label) => { label.textContent = name; });
       $$("[data-profile-theme-cover]").forEach((swatch) => { swatch.style.background = cover; });
+      const color = selected?.closest("#profile-card-color-theme-options");
+      $('[data-studio-value="colors"]').textContent = color && !seasonal ? name : "По теме";
+      $('[data-studio-value="effects"]').textContent = seasonal?.title || "По теме";
+      if (selected && !color) revealSelectedTheme();
       if (el.cBranding) el.cBranding.disabled = getCurrentPlan() !== "premium";
       renderSeasonalThemes();
     };
@@ -2502,7 +2532,21 @@ Email: ${userEmail}
     function renderOverviewPublicLink() {
       const handle = getOverviewHandle();
       const visibility = $("#profile-settings-card-visibility");
-      if (visibility && handle) visibility.textContent = cardVisibilityLabel(handle.status);
+      const access = resolveCardVisibility();
+      const status = s.slugs?.length ? access.status : normalizeCardVisibilityStatus(handle?.status);
+      const visibilityLabels = { active: "Для всех", private: "По паролю", paused: "Никто" };
+      visibility.textContent = !handle ? "Нет UNQ" : access.mixed ? "Разный" : visibilityLabels[status];
+      $$(".studio-settings [data-status]").forEach((button) => {
+        button.disabled = !s.slugs?.length;
+        button.setAttribute("aria-pressed", String(Boolean(handle) && !access.mixed && button.dataset.status === status));
+      });
+      $("#studio-visibility-note").textContent = !s.slugs?.length ? "Управление доступом появится после активации UNQ."
+        : access.mixed ? "У номеров разный доступ. Выбор изменит его для всех UNQ."
+        : { active: "Визитку увидят все, у кого есть ссылка.", private: "Гостям понадобится пароль.", paused: "Вместо визитки посетители увидят сообщение о паузе." }[status];
+      $("#studio-primary-handle").textContent = handle?.value || "";
+      $$("[data-studio-address]").forEach((node) => {
+        node.textContent = handle ? location.host + "/" + handle.value : "";
+      });
       const href = handle?.value ? `/${encodeURIComponent(handle.value)}` : "";
       $$("[data-profile-public-link]").forEach((link) => {
         if (href) link.href = href;
@@ -2573,7 +2617,11 @@ Email: ${userEmail}
 
     const sendCardDraft = () => {
       if (!s.user || !el.cPrev?.getAttribute("src")) return;
-      el.cPrev.contentWindow?.postMessage({ type: "unqx:card-draft", card: buildPreviewCardData() }, location.origin);
+      const compact = el.cLayout.classList.contains("is-design") && !el.cLayout.classList.contains("is-preview-open");
+      el.cPrev.contentWindow?.postMessage({
+        type: "unqx:card-draft", card: buildPreviewCardData(), compact,
+        subtitle: [s.user.login && "@" + s.user.login, s.user.city].filter(Boolean).join(" · "),
+      }, location.origin);
     };
 
     const renderPreview = () => {
@@ -2589,6 +2637,10 @@ Email: ${userEmail}
         else el.cPrevLink.removeAttribute("href");
         el.cPrevLink.classList.toggle("hidden", !href);
       }
+      el.cLayout?.classList.toggle("has-draft-preview", Boolean(href));
+      const qr = $("#studio-qr");
+      qr.hidden = !href || getCurrentPlan() !== "premium";
+      qr.dataset.slug = handle?.value || "";
       if (el.cPrev && href) {
         const src = `/profile/card-preview${href}?draft=1&v=${publishedPreviewRevision}`;
         if (el.cPrev.getAttribute("src") !== src) el.cPrev.setAttribute("src", src);
@@ -3607,6 +3659,7 @@ Email: ${userEmail}
     };
 
     const renderRequests = () => {
+      setStudioCount("#studio-requests", 0);
       if (!el.reqTable) return;
       const normalizeRequestFilter = (value) => {
         const normalized = String(value || "").trim().toLowerCase();
@@ -3740,6 +3793,7 @@ Email: ${userEmail}
       const requestsTotal = s.requests.length;
       const requestsActive = s.requests.filter((item) => String(item.status || "").toLowerCase() === "approved").length;
       const requestsPending = s.requests.filter((item) => ["new", "contacted", "paid", "pending"].includes(String(item.status || "").toLowerCase())).length;
+      setStudioCount("#studio-requests", requestsPending);
       const requestsProblem = s.requests.filter((item) => ["rejected", "expired"].includes(String(item.status || "").toLowerCase())).length;
       const filteredRequests = s.requests.filter((item) => getRequestFilterKey(item) === s.requestFilter);
 
@@ -3839,6 +3893,7 @@ Email: ${userEmail}
     const renderTelegramNotificationActions = () => {
       const linked = Boolean(s.user?.telegramLinked);
       const enabled = linked && Boolean(s.user?.notificationsEnabled);
+      $("#studio-telegram").textContent = linked ? "Подключён" : "Не подключён";
       if (linked) s.telegramLinkPending = false;
       el.stLinkTelegram?.classList.toggle("hidden", linked);
       el.stUnlinkTelegram?.classList.toggle("hidden", !linked);
@@ -3928,6 +3983,8 @@ Email: ${userEmail}
       const limit = Number.isFinite(Number(s.privatePasswordLimit)) ? Number(s.privatePasswordLimit) : 10;
       const minLength = Number.isFinite(Number(s.privatePasswordMinLength)) ? Number(s.privatePasswordMinLength) : 4;
 
+      $("#studio-password-count").textContent = passwords.length + " из " + limit;
+      $("#studio-password-limit").textContent = "Лимит паролей — " + limit + ".";
       if (el.privatePasswordAddValue instanceof HTMLInputElement) {
         el.privatePasswordAddValue.minLength = minLength;
       }
@@ -3971,7 +4028,7 @@ Email: ${userEmail}
 
     const normalizeSettingsCategory = (value) => {
       const normalized = String(value || "").trim().toLowerCase();
-      return ["account", "security", "privacy"].includes(normalized) ? normalized : "account";
+      return ["account", "personal", "security", "privacy", "verification", "badges"].includes(normalized) ? normalized : "account";
     };
 
     const normalizeCardEditorCategory = (value) => {
@@ -4194,28 +4251,43 @@ Email: ${userEmail}
       s.settingsCategory = normalizeSettingsCategory(s.settingsCategory);
       const activeCategory = s.settingsCategory;
 
-      if (Array.isArray(el.stCategoryButtons)) {
-        el.stCategoryButtons.forEach((button) => {
-          if (!(button instanceof HTMLElement)) return;
-          const category = normalizeSettingsCategory(button.getAttribute("data-settings-category"));
-          const isActive = category === activeCategory;
-          button.classList.toggle("is-active", isActive);
-          button.setAttribute("aria-pressed", isActive ? "true" : "false");
-        });
+      const hub = activeCategory === "account";
+      el.stCategoryNav.hidden = hub;
+      $(".studio-settings").classList.toggle("is-detail", !hub);
+      for (const panel of el.stCategoryPanels) {
+        const current = panel.dataset.settingsPanel === activeCategory;
+        panel.classList.toggle("hidden", !current);
+        if (current) $("#studio-settings-title").textContent = panel.dataset.title || "";
       }
-
-      if (Array.isArray(el.stCategoryPanels)) {
-        el.stCategoryPanels.forEach((panel) => {
-          if (!(panel instanceof HTMLElement)) return;
-          const category = normalizeSettingsCategory(panel.getAttribute("data-settings-panel"));
-          panel.classList.toggle("hidden", category !== activeCategory);
-        });
-      }
-
-      if (el.stSaveWrap instanceof HTMLElement) {
-        el.stSaveWrap.classList.remove("hidden");
-      }
+      el.stSaveWrap.classList.toggle("hidden", !["personal", "security"].includes(activeCategory));
     };
+
+    let directorySaving = false;
+    const directoryToggles = $$("[data-directory-toggle]");
+    function syncDirectory() {
+      directoryToggles.forEach((toggle) => {
+        toggle.disabled = directorySaving || !s.user;
+        if (!directorySaving) toggle.checked = Boolean(s.user?.showInDirectory);
+      });
+    }
+    directoryToggles.forEach((toggle) => toggle.addEventListener("change", async () => {
+      if (!s.user || directorySaving) return;
+      directorySaving = true;
+      syncDirectory();
+      try {
+        const data = await api("/api/profile/settings/directory", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ showInDirectory: toggle.checked }),
+        });
+        s.user.showInDirectory = data.showInDirectory;
+      } catch (error) {
+        showModal("Ошибка", error.message || "Не удалось изменить видимость");
+      } finally {
+        directorySaving = false;
+        syncDirectory();
+      }
+    }));
 
     const renderCardEditorCategory = () => {
       s.cardEditorCategory = normalizeCardEditorCategory(s.cardEditorCategory);
@@ -4240,14 +4312,16 @@ Email: ${userEmail}
           panel.classList.toggle("hidden", category !== activeCategory);
         });
       }
+      if (activeCategory === "design") revealSelectedTheme();
     };
 
     const renderSettings = () => {
       if (!s.user) return;
-      if (el.stName) el.stName.value = s.user.displayName || s.user.firstName || "";
+      const editing = el.stSaveWrap.classList.contains("is-dirty");
+      if (!editing && el.stName) el.stName.value = s.user.displayName || s.user.firstName || "";
       const profileType = $("#profile-settings-profile-type");
-      if (profileType) profileType.textContent = s.user.profileType === "company" ? "Компания" : "Личность";
-      if (el.stCity) {
+      if (profileType) profileType.textContent = s.user.profileType === "company" ? "Компания" : "Личный";
+      if (!editing && el.stCity) {
         const city = String(s.user.city || "");
         if (city && !Array.from(el.stCity.options).some((option) => option.value === city)) {
           el.stCity.add(new Option(city, city));
@@ -4262,7 +4336,7 @@ Email: ${userEmail}
       $$("[data-profile-setting-value]").forEach((label) => {
         label.textContent = accountValues[label.dataset.profileSettingValue] || "Не указан";
       });
-      if (!settingsLoginDraft && normalizeProfileLoginValue(s.user.login)) {
+      if (!editing && !settingsLoginDraft && normalizeProfileLoginValue(s.user.login)) {
         settingsLoginDraft = normalizeProfileLoginValue(s.user.login);
       }
       renderSettingsLoginField();
@@ -4276,9 +4350,9 @@ Email: ${userEmail}
           el.stEmail.removeAttribute("title");
         }
       }
-      if (el.stTg) el.stTg.value = s.user.telegramUsername ? `@${s.user.telegramUsername}` : "";
+      if (!editing && el.stTg) el.stTg.value = s.user.telegramUsername ? `@${s.user.telegramUsername}` : "";
       renderTelegramNotificationActions();
-      if (el.stDirectory) el.stDirectory.checked = Boolean(s.user.showInDirectory);
+      syncDirectory();
       if (el.verificationStatus) {
         const latest = s.verification?.latestRequest;
         const latestStatus = String(latest?.status || "").toLowerCase();
@@ -4290,6 +4364,8 @@ Email: ${userEmail}
         } else if (latestStatus === "rejected") {
           label = "Статус: отклонено";
         }
+        $("#studio-verified").textContent = s.user.isVerified ? "Пройдена" : latestStatus === "pending" ? "На проверке" :
+          latestStatus === "rejected" ? "Отклонена" : "Не пройдена";
         el.verificationStatus.textContent = label;
 
         if (el.verificationNote instanceof HTMLElement) {
@@ -4900,7 +4976,7 @@ Email: ${userEmail}
           window.UNQProfileUser = s.user;
           window.UNQProfileSubscription = payload.subscription || null;
         }
-        settingsLoginDraft = normalizeProfileLoginValue(s.user?.login);
+        if (!el.stSaveWrap.classList.contains("is-dirty")) settingsLoginDraft = normalizeProfileLoginValue(s.user?.login);
         settingsLoginAvailability = {
           state: "idle",
           login: settingsLoginDraft,
@@ -5034,6 +5110,7 @@ Email: ${userEmail}
       const mentionChanged = JSON.stringify(mention) !== JSON.stringify(mentionValue(s.card?.mention));
       cardSavePending = true;
       if (el.cSave) el.cSave.disabled = true;
+      $("#studio-design-save").disabled = true;
       try {
         await api("/api/profile/card", {
           method: "PUT",
@@ -5080,6 +5157,7 @@ Email: ${userEmail}
           console.error("[profile] reload after card save failed", loadError);
         }
         closeCardPreview();
+        if (location.hash === "#card/design") exitDesign();
         showSaveAlert(PROFILE_SAVE_SUCCESS_MESSAGE);
       } catch (error) {
         if (error.code === "UPGRADE_REQUIRED") {
@@ -5090,6 +5168,7 @@ Email: ${userEmail}
       } finally {
         cardSavePending = false;
         if (el.cSave) el.cSave.disabled = false;
+        $("#studio-design-save").disabled = false;
       }
     };
 
@@ -5239,13 +5318,21 @@ Email: ${userEmail}
         setTab();
         window.scrollTo({ top: 0, behavior: "instant" });
       };
-      if (current?.dataset.tabPanel === tab) return render();
+      if (current?.dataset.tabPanel === tab) {
+        if (tab === "settings") {
+          const next = normalizeSettingsCategory(location.hash.split("/")[1]);
+          return switchPanel("settings-panel", next, render);
+        }
+        if (tab !== "card" || (location.hash === "#card/design") === (s.cardEditorCategory === "design")) return render();
+      }
       return move(render, { back });
     };
 
     const openWorkspaceTab = (tab) => {
-      if (location.hash !== `#${tab}`) {
-        tabHistory.pushState({ unqxTabStep: ++tabStep }, "", `#${tab}`);
+      if (tab.startsWith("settings/") && location.hash.startsWith("#settings/") && tab !== "settings/badges") {
+        tabHistory.replaceState(tabHistory.state, "", `#${tab}`);
+      } else if (location.hash !== `#${tab}`) {
+        tabHistory.pushState({ unqxTabStep: ++tabStep, from: location.hash }, "", `#${tab}`);
       }
       return switchWorkspaceTab(tab === "overview");
     };
@@ -5273,8 +5360,15 @@ Email: ${userEmail}
     let noticeCursor = null;
     let noticeRevision = 0;
 
+    function setStudioCount(selector, count) {
+      const badge = $(selector);
+      badge.hidden = !count;
+      badge.textContent = count > 99 ? "99+" : String(count);
+    }
+
     const renderNoticeCount = (value) => {
       const count = Math.max(0, Number(value) || 0);
+      setStudioCount("#studio-notices", count);
       const dot = $("#profile-notifications-dot");
       dot.classList.toggle("hidden", count === 0);
       dot.textContent = count > 99 ? "99+" : count || "";
@@ -5427,22 +5521,43 @@ Email: ${userEmail}
     });
     const switchPanel = window.UNQMotion?.switchPanel || ((attribute, next, render) => render());
 
+    function exitDesign() {
+      if (["#settings", "#card"].includes(tabHistory.state?.from)) tabHistory.back();
+      else {
+        tabHistory.replaceState(tabHistory.state, "", "#card");
+        switchWorkspaceTab(true);
+      }
+    }
+    $("#studio-design-back").addEventListener("click", exitDesign);
+    $("#studio-design-save").addEventListener("click", saveCard);
+    $("#studio-open-design").addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openWorkspaceTab("card/design");
+    });
+    $("#studio-password").addEventListener("click", openPasswordModal);
+
     const designTabs = $$("[data-profile-design-tab]");
     const designPanels = $$("[data-profile-design-panel]");
     designTabs.forEach((button) => button.addEventListener("click", () => {
       const key = button.dataset.profileDesignTab;
       switchPanel("profile-design-panel", key, () => {
+        $("#studio-themes-back").hidden = key === "themes";
         designTabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
         designPanels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.profileDesignPanel !== key));
         $("#profile-card-theme-wrap")?.classList.toggle("hidden", !["themes", "colors"].includes(key));
+        if (key === "themes") revealSelectedTheme();
       });
     }));
     $("#profile-theme-collection")?.addEventListener("click", (event) => {
       const button = event.currentTarget;
       const expanded = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!expanded));
-      button.textContent = expanded ? "Вся коллекция" : "Свернуть коллекцию";
-      $("#profile-card-theme-options")?.classList.toggle("is-expanded", !expanded);
+      move(() => {
+        button.setAttribute("aria-expanded", String(!expanded));
+        button.textContent = expanded ? "Вся коллекция" : "Свернуть";
+        $("#profile-card-theme-options").classList.toggle("is-expanded", !expanded);
+        if (expanded) revealSelectedTheme();
+      }, { panel: "#profile-card-theme-options", back: expanded });
     });
     $("#profile-overview-create")?.addEventListener("click", async () => {
       await openWorkspaceTab("posts");
@@ -5968,15 +6083,22 @@ Email: ${userEmail}
 
       if (action === "settings-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-settings-category") : "";
-        switchPanel("settings-panel", nextCategory, () => {
-          s.settingsCategory = nextCategory;
-          renderSettingsCategory();
-        });
+        if (nextCategory === "account") {
+          if (tabHistory.state?.from?.startsWith("#settings")) tabHistory.back();
+          else openWorkspaceTab("settings");
+        } else {
+          openWorkspaceTab("settings/" + nextCategory);
+        }
         return;
       }
 
       if (action === "card-editor-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-card-editor-category") : "";
+        if (nextCategory === "design") {
+          previousEditorCategory = s.cardEditorCategory;
+          openWorkspaceTab("card/design");
+          return;
+        }
         switchPanel("card-editor-panel", nextCategory, () => {
           s.cardEditorCategory = nextCategory;
           renderCardEditorCategory();
@@ -6817,13 +6939,14 @@ Email: ${userEmail}
 
     el.privatePasswordOpenAdd?.addEventListener("click", openPrivatePasswordAddModal);
 
-    [el.stName, el.stLogin, el.stCity].forEach((input) => {
+    [el.stName, el.stLogin, el.stCity, el.stTg].forEach((input) => {
       input?.addEventListener("input", () => el.stSaveWrap?.classList.add("is-dirty"));
     });
 
     el.stSave?.addEventListener("click", async () => {
-      if (!el.stStatus) return;
+      if (!el.stStatus || el.stSave.disabled) return;
       el.stStatus.textContent = "";
+      el.stSave.disabled = true;
 
       try {
         const loginGuard = await ensureSettingsLoginReadyForSubmit();
@@ -6831,8 +6954,7 @@ Email: ${userEmail}
           const loginField = el.stLogin instanceof HTMLInputElement ? el.stLogin : null;
           const row = loginField?.closest("details");
           if (row) row.open = true;
-          s.settingsCategory = "account";
-          renderSettingsCategory();
+          await openWorkspaceTab("settings/personal");
           loginField?.focus();
           el.stStatus.textContent = "Проверь логин перед сохранением";
           el.stStatus.className = "text-sm text-red-700";
@@ -6847,7 +6969,6 @@ Email: ${userEmail}
             city: el.stCity?.value || "",
             login: loginGuard.login,
             telegramUsername: String(el.stTg?.value || "").replace(/^@+/, "").trim(),
-            showInDirectory: Boolean(el.stDirectory?.checked),
           }),
         });
 
@@ -6859,7 +6980,6 @@ Email: ${userEmail}
           s.user.telegramUsername = payload.user.telegramUsername || null;
           s.user.notificationsEnabled = payload.user.notificationsEnabled;
           s.user.telegramLinked = payload.user.telegramLinked;
-          s.user.showInDirectory = payload.user.showInDirectory;
         }
         settingsLoginDraft = normalizeProfileLoginValue(payload?.user?.login || "");
         settingsLoginAvailability = {
@@ -6868,12 +6988,16 @@ Email: ${userEmail}
           message: "",
         };
 
+        el.stSaveWrap.classList.remove("is-dirty");
         renderSidebar();
-        renderSettings();
-        $$("[data-settings-panel='account'] details[open]").forEach((row) => { row.open = false; });
-        el.stSaveWrap?.classList.remove("is-dirty");
-        el.stStatus.textContent = PROFILE_SAVE_SUCCESS_MESSAGE;
-        el.stStatus.className = "text-sm text-emerald-700";
+        const panel = $(".studio-settings [data-settings-panel]:not(.hidden)");
+        const finish = () => {
+          renderSettings();
+          $$("[data-settings-panel='personal'] details[open]").forEach((row) => { row.open = false; });
+        };
+        if (currentTab() === "settings" && panel?.querySelector("details[open]")) {
+          await move(finish, { panel: "[data-settings-panel]:not(.hidden)", back: true });
+        } else finish();
         showSaveAlert(PROFILE_SAVE_SUCCESS_MESSAGE);
       } catch (error) {
         if (String(error?.code || "").startsWith("LOGIN_")) {
@@ -6885,6 +7009,8 @@ Email: ${userEmail}
         }
         el.stStatus.textContent = `${error.message}`;
         el.stStatus.className = "text-sm text-red-700";
+      } finally {
+        el.stSave.disabled = false;
       }
     });
 
@@ -7242,7 +7368,7 @@ Email: ${userEmail}
         profileRefreshTimer = null;
       }
       profileRefreshTimer = setTimeout(async () => {
-        if (wallDiscussionPostId || profileRefreshInFlight) return;
+        if (wallDiscussionPostId || profileRefreshInFlight || directorySaving || hasPendingDraft()) return;
         profileRefreshInFlight = true;
         try {
           await load();
