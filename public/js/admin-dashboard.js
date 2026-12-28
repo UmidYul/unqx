@@ -237,6 +237,7 @@
     golden_noir: { label: "Noir Aureate", fill: "#161b28", border: "#c9ad6a", text: "#dfc98e" },
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
+    one_win: { label: "1win", fill: "#15deff", border: "#116680", text: "#002533", bg: "#002533", swatch: "#002533 url(/assets/themes/one-win/swatch.webp) center/cover" },
     star_bolt: { label: "Звёздный разряд", fill: "#ffda31", border: "#081d30", text: "#081d30", bg: "#e9f8fc", swatch: "#e9f8fc url(/assets/themes/star-bolt/swatch.webp) 75% 78%/cover" },
     celestial_fresco: { label: "Небесная фреска", fill: "#fffaf0", border: "#ba8a47", text: "#342419", bg: "#fffaf0", swatch: "#fffaf0 url(/assets/themes/celestial-fresco/swatch.webp) center/cover" },
     crimson_script: { label: "Алая вязь", fill: "#0b0809", border: "#dc4857", text: "#fff8f4", bg: "#0b0809", swatch: "#0b0809 url(/assets/themes/crimson-script/swatch.webp) center/cover" },
@@ -1939,12 +1940,14 @@
 
   function orderRecord(order) {
     const status = String(order.status || "new");
-    const tariff = order.tariff === "premium" ? "Премиум" : "Legacy";
+    const tariff = order.tariff === "premium" ? "Премиум" : "Без подписки";
     const contact = order.username
       ? `<a class="admin-workspace-button" href="https://t.me/${encodeURIComponent(order.username)}" target="_blank" rel="noopener">Связаться</a>`
       : "";
     const pay = ["new", "contacted"].includes(status)
-      ? `<button type="button" class="admin-workspace-button is-primary" data-act="os" data-id="${X(order.id)}" data-status="paid">Отметить оплаченной</button>`
+      ? order.amount === 0
+        ? `<button type="button" class="admin-workspace-button is-primary" data-act="os" data-id="${X(order.id)}" data-status="approved">Подтвердить выдачу</button>`
+        : `<button type="button" class="admin-workspace-button is-primary" data-act="os" data-id="${X(order.id)}" data-status="paid">Отметить оплаченной</button>`
       : "";
     const timeline = `<div class="admin-record-timeline"><h3>История</h3>
       ${order.updatedAt && status !== "new" ? `<div><span>${X(order.statusLabel || status)}</span><time>${X(D(order.updatedAt))}</time></div>` : ""}
@@ -1952,7 +1955,7 @@
     return { id: order.id, order, title: `Заявка ${order.slug || ""}`.trim(),
       html: `<div class="admin-record-body">${statusChip(status)}${recordPerson(order.name, order.contact)}
         <div class="admin-record-amount"><span>Сумма заявки</span><strong>${P(order.amount || 0)}</strong></div>
-        ${recordFields([["Стоимость номера", P(order.slugPrice)], ["Тариф", tariff], ["Браслет", order.bracelet ? "Да" : "Нет"], ["Дата", D(order.createdAt)], ...(order.adminNote ? [["Примечание", order.adminNote]] : [])])}
+        ${recordFields([["Стоимость номера", order.amount === 0 ? "Без оплаты" : P(order.slugPrice)], ["Промокод", order.promoCode || "—"], ["Тариф", tariff], ["Браслет", order.bracelet ? "Да" : "Нет"], ["Дата", D(order.createdAt)], ...(order.adminNote ? [["Примечание", order.adminNote]] : [])])}
         ${timeline}<div class="admin-record-actions">${contact}${pay}</div></div>` };
   }
 
@@ -2012,7 +2015,7 @@
             menuItem({ label: "Отклонить", icon: "xCircle", attrs: `data-act="os" data-id="${x.id}" data-status="rejected" data-note="${X(x.adminNote || "")}"`, danger: true }),
             menuSeparator(),
             menuItem({ label: "Отметить: Связались", icon: "message", attrs: `data-act="os" data-id="${x.id}" data-status="contacted" data-note="${X(x.adminNote || "")}"` }),
-            menuItem({ label: "Отметить: Оплачена", icon: "creditCard", attrs: `data-act="os" data-id="${x.id}" data-status="paid" data-note="${X(x.adminNote || "")}"` }),
+            x.amount === 0 ? "" : menuItem({ label: "Отметить: Оплачена", icon: "creditCard", attrs: `data-act="os" data-id="${x.id}" data-status="paid" data-note="${X(x.adminNote || "")}"` }),
             menuSeparator(),
             menuItem({ label: "Открыть профиль", icon: "external", attrs: profileHref ? `data-act="open-url" data-url="${profileHref}"` : 'disabled="disabled"' }),
             menuItem({ label: "Написать в Telegram", icon: "send", attrs: username ? `data-act="open-url" data-url="https://t.me/${encodeURIComponent(username)}"` : 'disabled="disabled"' }),
@@ -2027,7 +2030,7 @@
           return `<tr class="admin-table-row border-t border-neutral-100" data-record-kind="orders" data-record-id="${X(x.id)}">
             <td class="order-person">${recordPerson(x.name, D(x.createdAt))}</td>
             <td class="order-slug font-mono">${X(x.slug)}</td>
-            <td class="order-amount font-semibold">${P(x.amount || 0)}</td>
+            <td class="order-amount font-semibold">${x.amount === 0 ? "Без оплаты" : P(x.amount || 0)}</td>
             <td class="order-status">${statusBlock}</td>
             <td class="order-actions"><div class="admin-row-actions">${recordButton("orders", x.id, `Открыть заявку ${x.slug}`)}${menu}</div></td>
           </tr>`;

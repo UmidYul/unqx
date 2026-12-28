@@ -83,6 +83,7 @@ function buildManualTelegramPaymentUrl({
   const slugPart = Math.max(0, Number(slugPrice || 0));
   const planPart = Math.max(0, Number(planPrice || 0));
   const resolvedTotal = totalAmount == null ? slugPart + planPart : Math.max(0, Number(totalAmount || 0));
+  if (resolvedTotal === 0) return "";
   const slugBeforeDiscount = slugPriceBeforeDiscount == null ? slugPart : Math.max(slugPart, Math.round(Number(slugPriceBeforeDiscount || 0)));
   const inviteeDiscountPart = Math.max(0, Math.round(Number(inviteeDiscountApplied || 0)));
   const promoDiscountPart = Math.max(0, Math.round(Number(promoDiscountApplied || 0)));
@@ -111,7 +112,7 @@ function buildManualTelegramPaymentUrl({
     (inviteeDiscountPart > 0 ? `• Реферальная скидка: -${toMoneyLabel(inviteeDiscountPart)}\n` : "") +
     (promoDiscountPart > 0 ? `• Скидка по промокоду${promoLabel ? ` (${promoLabel})` : ""}: -${toMoneyLabel(promoDiscountPart)}\n` : "") +
     (bonusSpentPart > 0 ? `• Списано бонусов: -${toMoneyLabel(bonusSpentPart)}\n` : "") +
-    `• Тариф ${toPlanLabel(requestedPlan)}: ${planPriceLabel}\n\n` +
+    (planPart > 0 ? `• Тариф ${toPlanLabel(requestedPlan)}: ${planPriceLabel}\n\n` : "") +
     `Итого к оплате: ${totalPriceLabel}`;
   return `https://t.me/${safeUsername}?text=${encodeURIComponent(message)}`;
 }
@@ -138,6 +139,13 @@ async function buildOrderPaymentDraft({ orderId, amount }) {
   const config = await getPaymentConfig();
   const reference = getOrderPaymentReference(orderId);
   const total = Math.max(0, Math.round(Number(amount) || 0));
+
+  if (total === 0) {
+    return {
+      provider: config.provider, providerLabel: "Без оплаты", mode: "free", supportsWebhook: false,
+      reference, amount: 0, currency: "UZS", checkoutUrl: null, instructions: "",
+    };
+  }
 
   if (config.provider === "manual_tg") {
     return {

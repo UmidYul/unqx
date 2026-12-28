@@ -461,6 +461,7 @@ router.post(
 
     const eligibility = await evaluatePromoEligibility({
       promo: resolved.promo || null,
+      slug: req.body?.slug,
       userId,
       firstApprovedOrderExists,
       policy: promoPolicy,

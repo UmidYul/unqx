@@ -16380,3 +16380,108 @@ body[data-card-theme="star_bolt"] .private-card-owner {
   0%, 100% { opacity: .3; transform: translateY(3%); }
   50% { opacity: 1; transform: translateY(-3%); }
 }
+
+/* 1win */
+body[data-card-theme="one_win"],
+[data-card-view][data-card-theme="one_win"] {
+  --one-win-art: url("/assets/themes/one-win/cover.webp");
+  --theme-page-bg: #002533;
+  --theme-screen-pattern: none;
+  --brand-halo: #001d2bdb;
+}
+
+body[data-card-theme="one_win"] { isolation: isolate; }
+body[data-card-theme="one_win"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 30%, #00587687, #001c28a8 76%),
+    var(--one-win-art) center / cover no-repeat;
+}
+
+body[data-card-theme="one_win"] #public-card-layout {
+  --public-card-nav-background: #022c3c;
+  --public-card-nav-text: #edfcff;
+  --public-card-nav-border: #1e586e;
+  --public-card-nav-hover: #09465b;
+}
+
+[data-card-theme="one_win"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
+[data-card-theme="one_win"] .unq-ref-sale-bubble,
+[data-card-theme="one_win"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  color: #effdff;
+  background: #052f40;
+  border: 1px solid #216177;
+}
+
+[data-card-theme="one_win"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #09475c;
+  color: #72edff;
+}
+
+.one-win-cover {
+  overflow: hidden;
+  isolation: isolate;
+  background: #002533;
+  mask-image: linear-gradient(black 69%, transparent);
+}
+.one-win-cover .unq-portrait-print {
+  position: absolute;
+  inset: -12%;
+  background: var(--one-win-art) center 44% / 100% auto no-repeat;
+}
+.one-win-cover .unq-ref-card-overlay {
+  background: linear-gradient(140deg, #00486146, #00b9eb0d 38%, #00253345);
+}
+.one-win-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -50%;
+  background: linear-gradient(117deg, transparent 36%, #41e6ff15 46%, #89f4ff45 50%, #22c3ff12 54%, transparent 62%);
+  transform: translateX(-65%);
+  mix-blend-mode: screen;
+}
+.one-win-cover::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: 6%;
+  bottom: 26%;
+  width: min(22%, 96px);
+  aspect-ratio: 2.5;
+  background: url("/assets/themes/one-win/mark.webp") center / 135% auto no-repeat;
+  mix-blend-mode: lighten;
+}
+[data-card-theme="one_win"] .unq-ref-brand h2 {
+  color: white;
+  text-shadow: 0 2px 12px #001c28;
+}
+[data-card-theme="one_win"] .unq-ref-brand p { color: #a9efff; }
+[data-card-theme="one_win"] .unq-ref-avatar-wrap {
+  box-shadow: 0 0 0 5px #002533, 0 0 30px #00e5ff45;
+}
+[data-card-theme="one_win"] .unq-ref-action-btn:first-child {
+  background: linear-gradient(115deg, #63f4ff, #1bcaff);
+  color: #002533;
+  box-shadow: inset 0 1px #ffffff6b, 0 5px 18px #01c3fc20;
+}
+body[data-card-theme="one_win"] .private-card-shell {
+  background: linear-gradient(#0025338c, #002533 55%), var(--one-win-art) center / cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .one-win-cover .unq-portrait-print { animation: one-win-drift 14s ease-in-out infinite; }
+  .one-win-cover::before { animation: one-win-glint 7s cubic-bezier(.35,0,.65,1) infinite; }
+}
+@keyframes one-win-drift {
+  0%, 100% { transform: translate(-4%, 2.4%); }
+  50% { transform: translate(4%, -2.4%); }
+}
+@keyframes one-win-glint {
+  0%, 14% { transform: translateX(-65%); opacity: 0; }
+  32%, 54% { opacity: .74; }
+  74%, 100% { transform: translateX(65%); opacity: 0; }
+}

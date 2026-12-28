@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "one_win",
+    label: "1win",
+    description: "Глубокий синий фон с диагональным узором и бирюзовым переливом",
+    swatchStyle: "border-color:#168da9;background:#002533 url(/assets/themes/one-win/swatch.webp) center/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "star_bolt",
     label: "Звёздный разряд",
     description: "Пикачу, золотые искры и облака под звёздным небом",

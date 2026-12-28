@@ -425,6 +425,54 @@
     }
   }
 
+  const promoForm = document.getElementById("promocodes-campaign-create-form");
+  const promoItems = new Map();
+  const promoText = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  function updatePromoRule() {
+    const { discountType, discountValue, slugTargets } = promoForm.elements;
+    const free = discountType.value === "free";
+    const percent = free || discountType.value === "discount_percent";
+    if (free) discountValue.value = "100";
+    discountValue.readOnly = free;
+    discountValue.required = true;
+    discountValue.min = discountType.value === "fixed_price" ? "0" : "1";
+    discountValue.max = percent ? "100" : "2147483647";
+    const raw = slugTargets.value.trim().toUpperCase();
+    const parts = raw ? raw.split(/[,;\s]+/) : [];
+    const valid = parts.length <= 100 && parts.every(t => /^[A-Z]{3}(?:[0-9]{3})?$/.test(t));
+    const error = valid ? "" : "Укажите до 100 серий или номеров в формате LNZ или LNZ123.";
+    slugTargets.setCustomValidity(error);
+    const scope = parts.length ? [...new Set(parts)].map(t => t.length === 3 ? t + "000–" + t + "999" : t).join(", ") : "Любой свободный UNQ";
+    const zero = (percent && discountValue.value === "100") || (discountType.value === "fixed_price" && discountValue.value === "0");
+    document.getElementById("promo-rule-preview").textContent = error || scope + (zero ? " · 0 сум · выдача после подтверждения" : "");
+  }
+
+  function editPromo(item) {
+    promoForm.reset();
+    promoForm.dataset.id = item?.id || "";
+    if (item) {
+      const fields = promoForm.elements;
+      for (const name of ["name", "status", "discountType", "discountValue", "budgetAmount", "perUserCap"]) {
+        fields.namedItem(name).value = item[name];
+      }
+      if (item.discountType === "discount_percent" && item.discountValue === 100) fields.discountType.value = "free";
+      fields.promoCode.value = item.code;
+      fields.slugTargets.value = (item.slugTargets || []).join(", ");
+      fields.startsAt.value = toDateInputValue(item.startsAt);
+      fields.endsAt.value = toDateInputValue(item.endsAt);
+    }
+    document.getElementById("promo-form-title").textContent = item ? "Редактировать промокод" : "Новый промокод";
+    document.getElementById("promo-cancel-edit").classList.toggle("hidden", !item);
+    promoForm.querySelector('[type="submit"]').textContent = item ? "Сохранить изменения" : "Создать промокод";
+    updatePromoRule();
+  }
+
+  if (promoForm) {
+    promoForm.addEventListener("input", updatePromoRule);
+    document.getElementById("promo-cancel-edit").addEventListener("click", () => editPromo(null));
+    updatePromoRule();
+  }
+
   async function loadPromoCodesAdmin() {
     const campaignsTable = document.getElementById("promocodes-campaigns-table");
     const settingsForm = document.getElementById("promocodes-settings-form");
@@ -442,13 +490,15 @@
       if (promoFirstOrderOnly instanceof HTMLInputElement) promoFirstOrderOnly.checked = settingsPayload.settings?.promo_codes_first_order_only !== undefined ? Boolean(settingsPayload.settings?.promo_codes_first_order_only) : true;
     }
 
+    promoItems.clear();
+    for (const item of campaignsPayload.items || []) promoItems.set(item.id, item);
     campaignsTable.innerHTML = (campaignsPayload.items || []).length
       ? (campaignsPayload.items || [])
           .map((item) => {
             const status = String(item.status || "draft");
             const statusAction = status === "active" ? "paused" : "active";
             const statusLabel = status === "active" ? "Пауза" : "Активировать";
-            const statusView = status === "active" ? "Активна" : status === "paused" ? "Пауза" : status === "archived" ? "Архив" : "Черновик";
+            const statusView = status === "active" ? "Активен" : status === "paused" ? "Пауза" : status === "archived" ? "Архив" : "Черновик";
             const discountType = String(item.discountType || "discount_amount");
             const discountLabel =
               discountType === "fixed_price"
@@ -457,19 +507,22 @@
                 ? `Скидка ${Number(item.discountValue || 0)}%`
                 : `Скидка ${P(item.discountValue || 0)}`;
             return `<tr class="admin-table-row border-t border-neutral-100">
-              <td class="px-4 py-3">${item.name || "-"}</td>
-              <td class="px-4 py-3 font-mono">${item.code || "-"}</td>
+              <td class="px-4 py-3">${promoText(item.name || "-")}</td>
+              <td class="px-4 py-3 font-mono">
+                <button type="button" class="font-semibold underline" data-a="promo-edit" data-id="${item.id}" aria-label="Редактировать ${encodeAttr(item.code)}">${promoText(item.code)}</button>
+                <div class="mt-1 text-xs text-neutral-500">${promoText(item.slugTargets?.join(", ") || "Все номера")}</div>
+              </td>
               <td class="px-4 py-3">${statusView}</td>
-              <td class="px-4 py-3">${discountLabel}</td>
-              <td class="px-4 py-3">${P(item.budgetAmount || 0)}</td>
+              <td class="px-4 py-3">${discountType === "discount_percent" && item.discountValue === 100 ? "Бесплатно" : discountLabel}</td>
+              <td class="px-4 py-3">${item.budgetAmount ? P(item.budgetAmount) : "Без лимита"}</td>
               <td class="px-4 py-3">${Number(item.perUserCap || 1)}</td>
-              <td class="px-4 py-3">${D(item.startsAt)} - ${D(item.endsAt)}</td>
+              <td class="px-4 py-3">${item.startsAt || item.endsAt ? [item.startsAt, item.endsAt].map(D).join(" – ") : "Бессрочно"}</td>
               <td class="px-4 py-3"><div class="admin-row-actions">${menuWrap([
                 menuItem({ label: statusLabel, icon: "refresh", attrs: `data-a="promo-status" data-id="${item.id}" data-status="${statusAction}"` }),
                 menuItem({
                   label: "Редактировать",
                   icon: "pen",
-                  attrs: `data-a="promo-edit" data-id="${item.id}" data-name="${encodeAttr(item.name || "")}" data-promo="${encodeAttr(item.code || "")}" data-status="${encodeAttr(status)}" data-discount-type="${encodeAttr(discountType)}" data-discount-value="${Number(item.discountValue || 0)}" data-budget="${Number(item.budgetAmount || 0)}" data-per-user-cap="${Number(item.perUserCap || 1)}" data-starts-at="${encodeAttr(item.startsAt || "")}" data-ends-at="${encodeAttr(item.endsAt || "")}"`,
+                  attrs: `data-a="promo-edit" data-id="${item.id}"`,
                 }),
                 menuSeparator(),
                 menuItem({ label: "Удалить", icon: "trash", attrs: `data-a="promo-delete" data-id="${item.id}"`, danger: true }),
@@ -614,28 +667,34 @@
     await loadPromoCodesAdmin();
   });
 
-  document.getElementById("promocodes-campaign-create-form")?.addEventListener("submit", async (event) => {
+  promoForm?.addEventListener("submit", async event => {
     event.preventDefault();
-    const form = event.currentTarget;
-    if (!(form instanceof HTMLFormElement)) return;
-    const fd = new FormData(form);
-    await jsonFetch("/api/admin/promocodes", {
-      method: "POST",
-      headers: headers({ "Content-Type": "application/json" }),
-      body: JSON.stringify({
-        name: String(fd.get("name") || "").trim(),
-        promoCode: String(fd.get("promoCode") || "").trim().toUpperCase(),
-        status: String(fd.get("status") || "draft").trim().toLowerCase(),
-        discountType: String(fd.get("discountType") || "discount_amount").trim().toLowerCase(),
-        discountValue: Number(fd.get("discountValue") || 0),
-        budgetAmount: Number(fd.get("budgetAmount") || 0),
-        perUserCap: Number(fd.get("perUserCap") || 1),
-        startsAt: fd.get("startsAt") ? new Date(String(fd.get("startsAt"))).toISOString() : null,
-        endsAt: fd.get("endsAt") ? new Date(String(fd.get("endsAt"))).toISOString() : null,
-      }),
-    });
-    form.reset();
-    await loadPromoCodesAdmin();
+    const fd = new FormData(promoForm);
+    const id = promoForm.dataset.id;
+    const free = fd.get("discountType") === "free";
+    const button = promoForm.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      await jsonFetch(id ? `/api/admin/promocodes/${encodeURIComponent(id)}` : "/api/admin/promocodes", {
+        method: id ? "PATCH" : "POST",
+        headers: headers({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          name: fd.get("name").trim(), promoCode: fd.get("promoCode").trim().toUpperCase(),
+          slugTargets: fd.get("slugTargets").trim(), status: fd.get("status"),
+          discountType: free ? "discount_percent" : fd.get("discountType"),
+          discountValue: free ? 100 : Number(fd.get("discountValue")),
+          budgetAmount: Number(fd.get("budgetAmount")), perUserCap: Number(fd.get("perUserCap")),
+          startsAt: fd.get("startsAt") ? new Date(fd.get("startsAt")).toISOString() : null,
+          endsAt: fd.get("endsAt") ? new Date(fd.get("endsAt")).toISOString() : null,
+        }),
+      });
+      editPromo(null);
+      await loadPromoCodesAdmin();
+    } catch (error) {
+      showAlert(error.message || "Не удалось сохранить промокод");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   document.getElementById("referrals-history-filters")?.addEventListener("submit", async (event) => {
@@ -728,7 +787,7 @@
   });
 
   document.addEventListener("click", async (event) => {
-    const target = event.target instanceof HTMLElement ? event.target.closest("[data-a]") : null;
+    const target = event.target instanceof Element ? event.target.closest("[data-a]") : null;
     if (!(target instanceof HTMLElement)) return;
     const action = target.getAttribute("data-a");
 
@@ -787,53 +846,11 @@
         await loadPromoCodesAdmin();
       }
       if (action === "promo-edit") {
-        const id = target.getAttribute("data-id");
-        if (!id) return;
-        const currentName = decodeAttr(target.getAttribute("data-name"));
-        const currentPromo = decodeAttr(target.getAttribute("data-promo"));
-        const currentStatus = decodeAttr(target.getAttribute("data-status")) || "draft";
-        const currentDiscountType = decodeAttr(target.getAttribute("data-discount-type")) || "discount_amount";
-        const currentDiscountValue = Number(target.getAttribute("data-discount-value") || 0);
-        const currentBudget = Number(target.getAttribute("data-budget") || 0);
-        const currentPerUserCap = Number(target.getAttribute("data-per-user-cap") || 1);
-        const currentStartsAt = toDateInputValue(decodeAttr(target.getAttribute("data-starts-at")));
-        const currentEndsAt = toDateInputValue(decodeAttr(target.getAttribute("data-ends-at")));
-
-        const nextName = window.prompt("Название промокода", currentName);
-        if (nextName == null) return;
-        const nextPromo = window.prompt("Промокод", currentPromo);
-        if (nextPromo == null) return;
-        const nextStatus = window.prompt("Статус: draft|active|paused|archived", currentStatus);
-        if (nextStatus == null) return;
-        const nextDiscountType = window.prompt("Тип скидки: discount_amount | fixed_price | discount_percent", currentDiscountType);
-        if (nextDiscountType == null) return;
-        const nextDiscountValueRaw = window.prompt("Значение скидки/цены (сум или %)", String(currentDiscountValue));
-        if (nextDiscountValueRaw == null) return;
-        const nextBudgetRaw = window.prompt("Бюджет кампании", String(currentBudget));
-        if (nextBudgetRaw == null) return;
-        const nextPerUserCapRaw = window.prompt("Лимит на пользователя", String(currentPerUserCap));
-        if (nextPerUserCapRaw == null) return;
-        const nextStartsAt = window.prompt("Дата начала (YYYY-MM-DDTHH:mm или пусто)", currentStartsAt);
-        if (nextStartsAt == null) return;
-        const nextEndsAt = window.prompt("Дата конца (YYYY-MM-DDTHH:mm или пусто)", currentEndsAt);
-        if (nextEndsAt == null) return;
-
-        await jsonFetch(`/api/admin/promocodes/${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          headers: headers({ "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            name: String(nextName || "").trim(),
-            promoCode: String(nextPromo || "").trim().toUpperCase(),
-            status: String(nextStatus || "").trim().toLowerCase(),
-            discountType: String(nextDiscountType || "").trim().toLowerCase(),
-            discountValue: Number(nextDiscountValueRaw || 0),
-            budgetAmount: Number(nextBudgetRaw || 0),
-            perUserCap: Number(nextPerUserCapRaw || 1),
-            startsAt: String(nextStartsAt || "").trim() ? new Date(String(nextStartsAt)).toISOString() : null,
-            endsAt: String(nextEndsAt || "").trim() ? new Date(String(nextEndsAt)).toISOString() : null,
-          }),
-        });
-        await loadPromoCodesAdmin();
+        const item = promoItems.get(target.getAttribute("data-id"));
+        if (!item) return;
+        editPromo(item);
+        promoForm.scrollIntoView({ block: "center" });
+        promoForm.elements.namedItem("name").focus({ preventScroll: true });
       }
       if (action === "stop-flash") {
         const id = target.getAttribute("data-id");

@@ -265,6 +265,7 @@ function mapProfileRequest(item, options = {}) {
     purchasedAt: item.status === "approved" ? item.updatedAt : null,
     createdAt: item.createdAt,
     paymentReference,
+    paymentRequired: totalAmount > 0,
     paymentUrl: buildManualTelegramPaymentUrl({
       orderId: item.id,
       slug: item.slug,

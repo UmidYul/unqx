@@ -108,6 +108,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     nameSection: document.getElementById("order-modal-name-section"),
     name: document.getElementById("order-modal-name"),
     paymentSection: document.getElementById("order-modal-payment-section"),
+    physicalCardOption: document.getElementById("order-modal-physical-card-option"),
     paymentCash: document.getElementById("order-modal-payment-cash"),
     paymentCredit: document.getElementById("order-modal-payment-credit"),
     creditMonthsWrap: document.getElementById("order-modal-credit-months-wrap"),
@@ -176,6 +177,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   let countdownTimer = null;
   let pendingAuthCallback = null;
   let priceRequestSeq = 0;
+  let promoRequestSeq = 0;
+  let promoTimer;
   let currentStep = "auth";
   let lastFocusedElement = null;
   let isCloseConfirming = false;
@@ -189,7 +192,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     refSource: "",
     refOffer: "",
     promoCode: "",
-    promoValidationHint: "",
     checkoutContext: null,
     flashSaleMeta: null,
     submitBlockedMessage: "",
@@ -336,7 +338,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     if (!dom.stepForm.classList.contains("hidden")) {
       dom.letters?.focus();
     }
-    void updateTotals();
+    checkoutInputChanged();
   }
 
   function renderFlashExampleButtons(examples) {
@@ -502,8 +504,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     loading: { width: "12%" },
     auth: { width: "25%" },
     form: { width: "25%" },
-    pending: { width: "100%", label: "Незавершённый заказ", line: "Продолжите оплату или отмените заказ" },
-    success: { width: "100%", label: "Готово", line: "Заявка создана · ожидаем оплату" },
+    pending: { width: "100%", label: "Незавершённый заказ", line: "Заявка сохранена" },
+    success: { width: "100%", label: "Готово", line: "Статус доступен в разделе «Мои заявки»" },
   };
 
   function setCsrfToken(nextToken) {
@@ -705,27 +707,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     node.classList.remove("hidden");
   }
 
-  function getPendingPaymentUrl() {
-    if (!(dom.pendingContinue instanceof HTMLAnchorElement)) return "";
-    const href = String(dom.pendingContinue.href || "").trim();
-    if (!href || href === "#") return "";
-    return href;
-  }
-
-  function getRequiredPaymentUrl() {
-    if (currentStep === "success" && quickPayState?.url) {
-      return String(quickPayState.url).trim();
-    }
-    if (currentStep === "pending") {
-      return getPendingPaymentUrl();
-    }
-    return "";
-  }
-
-  function hasPaymentStepLock() {
-    return Boolean(getRequiredPaymentUrl());
-  }
-
   function safeRenderQuickPayButton() {
     if (typeof renderQuickPayButton === "function") {
       renderQuickPayButton();
@@ -896,7 +877,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   }
 
   function selectedPlan() {
-    return "premium";
+    return isSubscriptionRenewalMode() ? "premium" : "none";
   }
 
   function normalizePlan(value) {
@@ -913,7 +894,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     const params = new URLSearchParams(window.location.search);
     const queryPlan = params.get("tariff");
     const raw = String(options.plan || queryPlan || "").trim().toLowerCase();
-    return raw === "premium" ? "premium" : "premium";
+    return raw === "premium" ? "premium" : "none";
   }
 
   function shouldUseProfileRenewalFallback(options = {}) {
@@ -973,15 +954,15 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   }
 
   async function fetchOrderPrecheck(options = {}) {
-    const requestedPlan = resolveRequestedPlanFromOpenOptions(options);
     const orderKind = resolveOrderKindFromOpenOptions(options);
+    const requestedPlan = isSubscriptionRenewalMode(orderKind) ? "premium" : "none";
     const attribution = resolveAttributionFromOptions(options);
     const params = new URLSearchParams();
     params.set("requestedPlan", requestedPlan);
     params.set("orderKind", orderKind);
     if (attribution.refSource) params.set("refSource", attribution.refSource);
     if (attribution.refOffer) params.set("refOffer", attribution.refOffer);
-    const promoCode = String(state.promoCode || (dom.promoCode instanceof HTMLInputElement ? dom.promoCode.value : "") || "")
+    const promoCode = String(state.promoCode || "")
       .trim()
       .toUpperCase()
       .replace(/[^A-Z0-9_-]/g, "")
@@ -1073,40 +1054,13 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     };
   }
 
-  function resolvePlanCharge(selected, userPlan, pricing, orderKind = state.orderKind) {
-    if (selected !== "premium") {
-      return 0;
-    }
-    const charge = selectedSubscriptionMonths() === 12
-      ? Number(pricing.planPremiumYearlyPriceUzs)
-      : Number(pricing.planPremiumMonthlyPriceUzs || pricing.planPremiumPrice || 0);
-    if (isSubscriptionRenewalMode(orderKind)) {
-      return charge;
-    }
-    if (userPlan === "premium") {
-      return 0;
-    }
-    return charge;
-  }
-
-  function syncPlanVisibilityByUserPlan(userPlan, orderKind = state.orderKind) {
-    const isPremium = userPlan === "premium";
-    const renewalMode = isSubscriptionRenewalMode(orderKind);
-
-    if (dom.planBasicCard instanceof HTMLElement) {
-      dom.planBasicCard.classList.add("hidden");
-    }
-    if (dom.planPremiumCard instanceof HTMLElement) {
-      dom.planPremiumCard.classList.remove("hidden");
-    }
-    if (dom.planSection instanceof HTMLElement) {
-      dom.planSection.classList.toggle("hidden", isPremium && !renewalMode);
-    }
-
+  function syncPlanVisibility() {
+    const renewal = isSubscriptionRenewalMode();
+    dom.planSection?.classList.toggle("hidden", !renewal);
     dom.planBasic.checked = false;
     dom.planBasic.disabled = true;
-    dom.planPremium.checked = true;
-    dom.planPremium.disabled = renewalMode ? true : isPremium;
+    dom.planPremium.checked = renewal;
+    dom.planPremium.disabled = true;
   }
 
   async function refreshPricing() {
@@ -1201,7 +1155,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       current.letters !== String(baseline.letters || "") ||
       current.digits !== String(baseline.digits || "") ||
       current.name !== String(baseline.name || "") ||
-      current.plan !== String(baseline.plan || "premium")
+      current.plan !== String(baseline.plan || "none")
     );
   }
 
@@ -1268,14 +1222,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     dom.stepForm.classList.toggle("hidden", step !== "form");
     dom.stepSuccess.classList.toggle("hidden", step !== "success");
 
-    const lockClose = step === "success" || step === "pending";
-    if (dom.closeTop instanceof HTMLButtonElement) {
-      dom.closeTop.classList.toggle("opacity-0", lockClose);
-      dom.closeTop.classList.toggle("pointer-events-none", lockClose);
-    }
-    if (dom.closeSuccess instanceof HTMLButtonElement) {
-      dom.closeSuccess.classList.toggle("hidden", step === "success");
-    }
   }
 
   function setProgress() {
@@ -1349,6 +1295,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
           : DEFAULT_SUCCESS_BODY;
     }
     if (dom.successNote instanceof HTMLElement) {
+      dom.successNote.classList.remove("hidden");
       dom.successNote.textContent = renewalMode
         ? `После оплаты мы продлим Premium на ${subscriptionPeriodLabel()}.`
         : flashMode
@@ -1365,7 +1312,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     const renewalMode = isSubscriptionRenewalMode();
     if (renewalMode) {
       state.promoCode = "";
-      state.promoValidationHint = "";
       if (dom.promoCode instanceof HTMLInputElement) {
         dom.promoCode.value = "";
       }
@@ -1382,6 +1328,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       }
     }
 
+    syncPlanVisibility();
     dom.slugPricingCard?.classList.toggle("hidden", renewalMode);
     dom.promoSection?.classList.toggle("hidden", renewalMode);
     dom.nameSection?.classList.toggle("hidden", renewalMode);
@@ -1429,7 +1376,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   }
 
   function planLabel(plan) {
-    return "Премиум";
+    return plan === "premium" ? "Премиум" : "Без подписки";
   }
 
   function buildPendingPaymentUrl(order) {
@@ -1476,7 +1423,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
           (inviteeDiscountApplied > 0 ? `• Скидка по рефералке: -${formatPrice(inviteeDiscountApplied)} сум\n` : "") +
           (promoDiscountApplied > 0 ? `• Скидка по промокоду${promoCodeApplied ? ` (${promoCodeApplied})` : ""}: -${formatPrice(promoDiscountApplied)} сум\n` : "") +
           (bonusSpent > 0 ? `• Списано бонусов: -${formatPrice(bonusSpent)} сум\n` : "") +
-          `• Тариф ${planLabel(order.requestedPlan)}: ${planPriceLabel}\n\n` +
+          (planPriceValue ? `• Тариф ${planLabel(order.requestedPlan)}: ${planPriceLabel}\n\n` : "") +
           `Итого к оплате: ${totalPriceLabel}`;
     return `https://t.me/unqx_uz?text=${encodeURIComponent(message)}`;
   }
@@ -1507,15 +1454,22 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     }
 
     const renewalMode = normalizeOrderKind(pending.orderKind) === "subscription_renewal";
+    const free = pending.paymentRequired === false || pending.totalOneTime === 0;
+    dom.stepPending.querySelector("h3").textContent = free ? "Заявка на подтверждении" : "У вас есть незавершённый заказ";
+    dom.stepPending.querySelector("p").textContent = free
+      ? "Мы сообщим, когда администратор подтвердит номер. Эту страницу можно закрыть."
+      : "Завершите текущий заказ или отмените его, чтобы создать новый.";
     const meta = renewalMode
       ? `Продление тарифа: ${planLabel(pending.requestedPlan)} · Создано: ${formatPendingDateTime(pending.createdAt)}`
-      : `UNQ: ${String(pending.slug || "—").toUpperCase()} · Тариф: ${planLabel(pending.requestedPlan)} · Резерв до: ${formatPendingDateTime(pending.pendingExpiresAt)}`;
+      : `UNQ: ${String(pending.slug || "—").toUpperCase()} · Резерв до: ${formatPendingDateTime(pending.pendingExpiresAt)}`;
     if (dom.pendingMeta instanceof HTMLElement) {
       dom.pendingMeta.textContent = meta;
     }
     if (dom.pendingContinue instanceof HTMLAnchorElement) {
-      const url = buildPendingPaymentUrl(pending);
-      dom.pendingContinue.href = url;
+      dom.pendingContinue.classList.toggle("hidden", free);
+      dom.pendingContinue.classList.toggle("inline-flex", !free);
+      const url = free ? "" : buildPendingPaymentUrl(pending);
+      dom.pendingContinue.href = url || "#";
       lastTelegramPaymentUrl = url;
       quickPayState = {
         url,
@@ -1671,7 +1625,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       if (seq !== priceRequestSeq) {
         return null;
       }
-      const total = Number(payload.price || fallbackTotal);
+      const total = Number(payload.price ?? fallbackTotal);
       const flash =
         payload.hasFlashSale && Number(payload.basePrice || 0) > total
           ? {
@@ -1705,16 +1659,15 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       dom.creditMonthsWrap.classList.toggle("hidden", !creditMode);
     }
     const pricing = renewalMode ? null : calculateSlugPricing(dom.letters.value, dom.digits.value);
-    const requestedPlan = selectedPlan();
     const pricingSettings = getPricing();
     const userPlan = currentUserPlan();
-    const planCharge = resolvePlanCharge(requestedPlan, userPlan, pricingSettings, state.orderKind);
     const planCardBasic = pricingSettings.planBasicPrice;
     const planCardPremium = selectedSubscriptionMonths() === 12
       ? pricingSettings.planPremiumYearlyPriceUzs
       : pricingSettings.planPremiumMonthlyPriceUzs;
+    const planCharge = renewalMode ? planCardPremium : 0;
     if (dom.subscriptionTermWrap instanceof HTMLElement) {
-      dom.subscriptionTermWrap.classList.toggle("hidden", !renewalMode && userPlan === "premium");
+      dom.subscriptionTermWrap.classList.toggle("hidden", !renewalMode);
     }
     if (dom.subscriptionMonthPrice) {
       dom.subscriptionMonthPrice.textContent = `${formatPrice(pricingSettings.planPremiumMonthlyPriceUzs)} сум`;
@@ -1729,6 +1682,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       : pricing
         ? await resolveServerPrice(pricing.slug, fallbackSlugPrice)
         : { total: 0, flash: null, flashSale: null };
+    if (!isOpen || (pricing && pricing.slug !== dom.letters.value + dom.digits.value) || currentStep === "success") return;
     if (pricing && !server) {
       if (dom.officialNotice instanceof HTMLElement) {
         dom.officialNotice.innerHTML = "";
@@ -1788,11 +1742,16 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     const luckyTargetSlug = String(lucky?.targetSlug || "").trim().toUpperCase();
     const luckyDiscountApplied = luckyApplied ? Math.min(slugPayable, Math.round((slugPayable * luckyPercent) / 100)) : 0;
     const slugAfterLucky = Math.max(0, slugPayable - luckyDiscountApplied);
-    const creditPlan = creditMode ? buildClientCreditPlan(slugAfterLucky) : null;
+    const free = !renewalMode && Boolean(pricing) && slugAfterLucky === 0;
+    if (free && dom.paymentCash) dom.paymentCash.checked = true;
+    dom.paymentSection?.classList.toggle("hidden", renewalMode || free);
+    dom.physicalCardOption?.classList.toggle("hidden", renewalMode || free);
+    dom.physicalCardOption?.classList.toggle("block", !renewalMode && !free);
+    if (free && dom.physicalCardOption) dom.physicalCardOption.querySelector("input").checked = false;
+    const creditPlan = !free && creditMode ? buildClientCreditPlan(slugAfterLucky) : null;
     const oneTime = (creditPlan ? creditPlan.downPayment : slugAfterLucky) + planCharge;
     const slugLabel = pricing ? pricing.slug : "___ ___";
     const rarity = getRarity(slugPrice);
-    const hasExistingPlan = !renewalMode && userPlan === "premium" && planCharge <= 0;
     if (server?.flashSale && typeof server.flashSale === "object") {
       state.flashSaleMeta = server.flashSale;
     }
@@ -1836,7 +1795,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         ? `После оплаты продлим Premium на ${subscriptionPeriodLabel()}.`
         : `После оплаты активируем Premium на ${subscriptionPeriodLabel()}.`;
     }
-    syncPlanVisibilityByUserPlan(userPlan, state.orderKind);
 
     if (!renewalMode && dom.slugPreview instanceof HTMLElement) {
       dom.slugPreview.textContent = `unqx.uz/${slugLabel.replace(" ", "")}`;
@@ -1904,7 +1862,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     if (!renewalMode && dom.totalSlugValue instanceof HTMLElement) {
       dom.totalSlugValue.textContent = creditPlan
         ? `${formatPrice(creditPlan.downPayment)} сум сейчас`
-        : `${formatPrice(slugAfterLucky)} сум`;
+        : `${formatPrice(slugBaseForCap)} сум`;
     }
     if (dom.totalPlanTitle instanceof HTMLElement) {
       dom.totalPlanTitle.textContent = "Подписка Premium";
@@ -1914,8 +1872,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         planCharge > 0 ? `${formatPrice(planCharge)} сум` : (userPlan === "none" ? "0 сум" : "уже куплен");
     }
     if (dom.totalPlanRow instanceof HTMLElement) {
-      dom.totalPlanRow.classList.toggle("hidden", hasExistingPlan);
-      dom.totalPlanRow.classList.toggle("flex", !hasExistingPlan);
+      dom.totalPlanRow.classList.toggle("hidden", !renewalMode);
+      dom.totalPlanRow.classList.toggle("flex", renewalMode);
     }
     if (dom.totalProductDiscountRow instanceof HTMLElement) {
       dom.totalProductDiscountRow.classList.toggle("hidden", productDiscountAmount <= 0);
@@ -1968,7 +1926,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         ? `Продление Premium · ${subscriptionPeriodLabel()} после оплаты`
         : creditPlan
           ? `Кредит 0% · остаток ${formatPrice(creditPlan.financed)} сум · ${formatPrice(creditPlan.monthly)} сум/мес на ${creditPlan.months} мес.`
-          : `Premium · ${formatPrice(pricingSettings.planPremiumMonthlyPriceUzs)} сум/мес. или ${formatPrice(pricingSettings.planPremiumYearlyPriceUzs)} сум/год · продление вручную`;
+          : free ? "Бесплатно. Номер активируется после подтверждения администратором." : "Разовая покупка номера";
     }
     if (renewalMode) {
       setCampaignHint("");
@@ -1999,7 +1957,9 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         );
       } else if (promoHasInput && promoReason) {
         const reasonLabel =
-          promoReason === "promo_disabled"
+          promoReason === "promo_slug_mismatch"
+            ? (pricing ? "Промокод не подходит для этого UNQ." : "Введите все буквы и цифры UNQ.")
+            : promoReason === "promo_disabled"
             ? "Промокоды временно отключены."
             : promoReason === "promo_first_order_only"
             ? "Промокод доступен только для первого заказа."
@@ -2011,8 +1971,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         setCampaignHint(reasonLabel, "error");
       } else if (campaignApplied) {
         setCampaignHint(campaignName ? `Применена кампания: ${campaignName}` : "Применена акция", "success");
-      } else if (state.promoValidationHint) {
-        setCampaignHint(state.promoValidationHint, "error");
       } else {
         setCampaignHint("");
       }
@@ -2035,113 +1993,32 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     }
   }
 
+  // Price and eligibility come from the same precheck. Discard replies for an older UNQ or code.
   async function validatePromoCodeManually() {
-    if (isSubscriptionRenewalMode()) {
-      return;
+    clearTimeout(promoTimer);
+    if (isSubscriptionRenewalMode() || !isOpen) return;
+    const seq = ++promoRequestSeq;
+    const slug = dom.letters.value + dom.digits.value;
+    const code = state.promoCode;
+    if (code) setCampaignHint("Проверяем промокод…");
+    const context = await fetchOrderPrecheck({ ...state.lastOpenOptions, slug });
+    if (seq !== promoRequestSeq || !isOpen || currentStep !== "form") return;
+    state.checkoutContext = context;
+    await updateTotals();
+    if (seq !== promoRequestSeq) return;
+    if (code && !context?.promo?.applied && !context?.promo?.reason) {
+      setCampaignHint("Не удалось проверить промокод. Попробуйте ещё раз.", "error");
     }
-    if (!(dom.promoCode instanceof HTMLInputElement)) {
-      return;
-    }
-    const promoCode = String(dom.promoCode.value || "")
-      .trim()
-      .toUpperCase()
-      .replace(/[^A-Z0-9_-]/g, "")
-      .slice(0, 32);
-    dom.promoCode.value = promoCode;
-    state.promoCode = promoCode;
-    if (!promoCode) {
-      state.promoValidationHint = "";
-      if (dom.campaignHint instanceof HTMLElement) {
-        dom.campaignHint.classList.add("hidden");
-        dom.campaignHint.textContent = "";
-      }
-      await refreshCheckoutContext();
-      return;
-    }
-    const originalText = dom.promoCheck instanceof HTMLButtonElement ? dom.promoCheck.textContent : "";
-    if (dom.promoCheck instanceof HTMLButtonElement) {
-      dom.promoCheck.disabled = true;
-      dom.promoCheck.textContent = "Проверка...";
-    }
-    let shouldRefresh = true;
-    try {
-      const payload = await postJson("/api/referrals/promo/validate", {
-        promoCode,
-        refSource: state.refSource || "order_modal",
-        refOffer: state.refOffer || "default",
-      });
-      if (payload?.valid) {
-        state.promoValidationHint = "";
-        const policyHints = [];
-        if (payload?.policy?.firstOrderOnly) policyHints.push("только первый заказ");
-        const discountType = String(payload?.discountType || "").trim().toLowerCase();
-        const discountValue = Math.max(0, Math.round(Number(payload?.discountValue || 0)));
-        const discountLabel =
-          discountValue > 0
-            ? discountType === "fixed_price"
-              ? `фикс. цена ${formatPrice(discountValue)} сум`
-              : discountType === "discount_percent"
-              ? `скидка ${discountValue}%`
-              : `скидка ${formatPrice(discountValue)} сум`
-            : "";
-        const namePart = payload?.name ? ` · ${payload.name}` : "";
-        const discountPart = discountLabel ? ` · ${discountLabel}` : "";
-        setCampaignHint(
-          `Промокод применен: ${promoCode}${namePart}${discountPart}${policyHints.length ? ` (${policyHints.join(", ")})` : ""}`,
-          "success",
-        );
-      } else {
-        const reason = String(payload?.reason || "").trim().toLowerCase();
-        state.promoValidationHint =
-          reason === "promo_disabled"
-            ? "Промокоды временно отключены."
-            : reason === "promo_first_order_only"
-            ? "Промокод доступен только для первого заказа."
-            : reason === "per_user_cap_reached"
-            ? "Лимит использования промокода исчерпан."
-            : reason === "promo_budget_exhausted"
-            ? "Бюджет промокода исчерпан."
-            : "Промокод не найден или не активен.";
-        shouldRefresh = false;
-        if (state.checkoutContext && typeof state.checkoutContext === "object") {
-          state.checkoutContext.promo = {
-            ...(state.checkoutContext.promo && typeof state.checkoutContext.promo === "object" ? state.checkoutContext.promo : {}),
-            code: promoCode,
-            applied: false,
-            name: "",
-            discountType: "",
-            discountValue: 0,
-            reason,
-            policy: payload?.policy && typeof payload.policy === "object" ? payload.policy : (state.checkoutContext.promo?.policy || {}),
-          };
-        }
-        setCampaignHint(state.promoValidationHint, "error");
-      }
-    } catch (error) {
-      state.promoValidationHint = "Промокод не найден или не активен.";
-      shouldRefresh = false;
-      if (state.checkoutContext && typeof state.checkoutContext === "object") {
-        state.checkoutContext.promo = {
-          ...(state.checkoutContext.promo && typeof state.checkoutContext.promo === "object" ? state.checkoutContext.promo : {}),
-          code: promoCode,
-          applied: false,
-          name: "",
-          discountType: "",
-          discountValue: 0,
-          reason: "promo_not_active",
-        };
-      }
-      setCampaignHint(state.promoValidationHint, "error");
-      setStatus(error?.message || "Промокод недействителен", "error");
-    } finally {
-      if (dom.promoCheck instanceof HTMLButtonElement) {
-        dom.promoCheck.disabled = false;
-        dom.promoCheck.textContent = originalText || "Проверить";
-      }
-      if (shouldRefresh) {
-        await refreshCheckoutContext();
-      }
-      await updateTotals();
+  }
+
+  function checkoutInputChanged(event) {
+    clearTimeout(promoTimer);
+    ++promoRequestSeq;
+    if (state.checkoutContext) state.checkoutContext.promo = null;
+    setCampaignHint("");
+    void updateTotals();
+    if (event?.target === dom.promoCode || state.promoCode) {
+      promoTimer = setTimeout(validatePromoCodeManually, 320);
     }
   }
 
@@ -2231,15 +2108,9 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
 
   function prefillFromOpenOptions(options = {}, precheck = null, preserveSlug = false) {
     const params = new URLSearchParams(window.location.search);
-    const queryPlan = params.get("tariff");
     const queryTheme = params.get("theme");
     const parsed = splitSlug(options.slug || "");
     state.orderKind = normalizeOrderKind(precheck?.orderKind || resolveOrderKindFromOpenOptions(options));
-    const currentPlan = normalizePlan(precheck?.currentPlan || currentUserPlan());
-    const defaultPlan = "premium";
-    const contextPlan = precheck?.resolvedPlan === "premium" ? "premium" : "";
-    const planCandidate = contextPlan || options.plan || queryPlan || defaultPlan;
-    const plan = planCandidate === "premium" ? "premium" : "premium";
     const attribution = resolveAttributionFromOptions({
       ...options,
       refSource: precheck?.referral?.source || options.refSource,
@@ -2257,16 +2128,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     if (dom.promoCode instanceof HTMLInputElement) {
       dom.promoCode.value = state.promoCode;
     }
-    if (currentPlan === "none" && !isSubscriptionRenewalMode()) {
-      dom.planPremium.disabled = false;
-      dom.planPremium.checked = plan === "premium";
-    } else {
-      dom.planPremium.disabled = true;
-      dom.planPremium.checked = true;
-    }
-    dom.planBasic.disabled = true;
-    dom.planBasic.checked = false;
-    syncPlanVisibilityByUserPlan(currentPlan, state.orderKind);
     if (parsed && !isSubscriptionRenewalMode()) {
       dom.letters.value = parsed.letters;
       dom.digits.value = parsed.digits;
@@ -2286,6 +2147,9 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
 
   async function open(options = {}) {
     state.lastOpenOptions = options && typeof options === "object" ? { ...options } : {};
+    state.promoCode = String(options.promoCode || "").trim().toUpperCase();
+    dom.goProfile?.classList.remove("hidden");
+    dom.goProfile?.classList.add("inline-flex");
     state.forceAuth = document.body?.getAttribute("data-page") === "profile-page";
     state.orderKind = normalizeOrderKind(state.lastOpenOptions.orderKind || state.lastOpenOptions.mode || "");
     lastFocusedElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -2323,13 +2187,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     if (!isOpen || isClosing || isCloseConfirming) {
       return;
     }
-    if (!force && hasPaymentStepLock()) {
-      const paymentUrl = getRequiredPaymentUrl();
-      if (paymentUrl) {
-        openTelegramUrl(paymentUrl);
-      }
-      return;
-    }
     if (!force && dom.stepForm && !dom.stepForm.classList.contains("hidden") && isFormDirty()) {
       isCloseConfirming = true;
       const ok = await showConfirm("Закрыть? Данные не сохранятся", {
@@ -2356,7 +2213,10 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     state.orderKind = "slug_purchase";
     state.refSource = "";
     state.refOffer = "";
-    state.promoValidationHint = "";
+    state.promoCode = "";
+    clearTimeout(promoTimer);
+    ++promoRequestSeq;
+    ++priceRequestSeq;
     delete dom.root.dataset.modalTone;
     dom.dialog?.removeAttribute("data-modal-tone");
     if (dom.letters) dom.letters.value = "";
@@ -2420,7 +2280,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       setStatus("Имя для визитки обязательно", "error");
       return;
     }
-    const plan = selectedPlan();
+    clearTimeout(promoTimer);
+    ++promoRequestSeq;
     const submitHtml = dom.submit.innerHTML;
     dom.submit.disabled = true;
     dom.submit.classList.add("opacity-70", "cursor-not-allowed");
@@ -2461,9 +2322,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
           safeRenderQuickPayButton();
         }
         setStep("success");
-        if (paymentUrl) {
-          openTelegramUrl(paymentUrl);
-        }
         window.dispatchEvent(new CustomEvent("unqx:subscription-renewal:submitted", { detail: payload }));
         return;
       }
@@ -2472,8 +2330,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         name: dom.name.value.trim(),
         letters: pricing.letters,
         digits: pricing.digits,
-        tariff: plan,
-        subscriptionMonths: selectedSubscriptionMonths(),
+        tariff: "none",
         theme: state.theme || "default_dark",
         refSource: state.refSource || "",
         refOffer: state.refOffer || "",
@@ -2497,68 +2354,35 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         const hoursLeft = Number.isFinite(expiresAt.getTime())
           ? Math.max(1, Math.round((expiresAt.getTime() - Date.now()) / (60 * 60 * 1000)))
           : 24;
-        dom.successSlug.textContent = `${pricing.slug} зарезервирован на ${formatHoursRu(hoursLeft)}`;
+        dom.successSlug.textContent = `${pricing.slug} · резерв на ${formatHoursRu(hoursLeft)}`;
       }
 
-      // Generate Telegram contact link with order details
-      const telegramLink = dom.root.querySelector('#order-modal-telegram-link');
-      if (telegramLink instanceof HTMLAnchorElement && payload.orderId) {
-        const userName = dom.name.value.trim();
-        const userEmail = (currentUser && currentUser.email ? String(currentUser.email).trim() : "") || "не указан";
-        const slugPrice = Number(payload?.pricing?.slugPrice || 0);
-        const slugBasePrice = Number(payload?.pricing?.slugBasePrice || slugPrice);
-        const inviteeDiscountApplied = Number(payload?.pricing?.inviteeDiscountApplied || 0);
-        const promoDiscountApplied = Number(payload?.pricing?.promoDiscountApplied || 0);
-        const promoCodeApplied = String(payload?.pricing?.promoCodeApplied || "").trim();
-        const luckyDiscountApplied = Number(payload?.pricing?.luckyDiscountApplied || 0);
-        const bonusSpent = Number(payload?.pricing?.bonusSpent || 0);
-        const planPrice = Number(payload?.pricing?.planPrice || 0);
-        const totalAmount = Number(payload?.pricing?.totalOneTime || 0);
-        const orderCode = String(payload?.payment?.reference || "").trim() || `UNQX-${String(payload.orderId).replace(/[^a-zA-Z0-9]/g, "").slice(0, 10).toUpperCase()}`;
-        const planLabel = "Подписка Premium";
-        const planPriceLabel = formatTelegramPlanPriceLabel(planPrice, "premium");
-        const totalPriceLabel = formatTelegramTotalPriceLabel({
-          requestedPlan: "premium",
-          slugPrice,
-          planPrice,
-          totalAmount,
-        });
-        const baseLine = slugBasePrice > slugPrice ? `• База UNQ ${pricing.slug}: ${formatPrice(slugBasePrice)} сум\n` : "";
-        const referralLine = inviteeDiscountApplied > 0 ? `• Скидка по рефералке: -${formatPrice(inviteeDiscountApplied)} сум\n` : "";
-        const promoLine = promoDiscountApplied > 0 ? `• Скидка по промокоду${promoCodeApplied ? ` (${promoCodeApplied})` : ""}: -${formatPrice(promoDiscountApplied)} сум\n` : "";
-        const luckyLine = luckyDiscountApplied > 0 ? `• Скидка UNQX Lucky: -${formatPrice(luckyDiscountApplied)} сум\n` : "";
-        const bonusLine = bonusSpent > 0 ? `• Списано бонусов: -${formatPrice(bonusSpent)} сум\n` : "";
-        const message = `Здравствуйте! Хочу оплатить заказ #️⃣ ${orderCode}
-
-      UNQ: ${pricing.slug}
-      Имя: ${userName}
-      📧 Email: ${userEmail}
-
-      ━━━━━━━━━━━━
-      💳 Детализация оплаты:
-      ${baseLine}• UNQ ${pricing.slug}: ${formatPrice(slugPrice)} сум
-      ${referralLine}${promoLine}${luckyLine}${bonusLine}• ${planLabel}: ${planPriceLabel}
-      ━━━━━━━━━━━━
-      Итого к оплате: ${totalPriceLabel}`;
-
-        const telegramUrl = String(payload?.paymentLinks?.telegramUrl || "").trim() || `https://t.me/unqx_uz?text=${encodeURIComponent(message)}`;
-        telegramLink.href = telegramUrl;
-        lastTelegramPaymentUrl = telegramUrl;
-        quickPayState = {
-          url: telegramUrl,
-          orderId: String(payload.orderId || "").trim(),
-          slug: String(pricing.slug || "").trim().toUpperCase(),
-          reference: String(orderCode || "").trim(),
-        };
-        safeRenderQuickPayButton();
+      const free = payload.paymentRequired === false || payload.pricing?.totalOneTime === 0;
+      const telegramLink = dom.root.querySelector("#order-modal-telegram-link");
+      const telegramUrl = free ? "" : String(payload.paymentLinks?.telegramUrl || "").trim();
+      dom.goProfile?.classList.toggle("hidden", !telegramUrl);
+      dom.goProfile?.classList.toggle("inline-flex", Boolean(telegramUrl));
+      if (telegramLink) telegramLink.href = telegramUrl || "#";
+      lastTelegramPaymentUrl = telegramUrl;
+      quickPayState = telegramUrl ? {
+        url: telegramUrl, orderId: payload.orderId, slug: pricing.slug, reference: payload.payment?.reference || "",
+      } : null;
+      if (free) {
+        dom.successSlug.textContent = `${pricing.slug} · 0 сум`;
+        dom.successBody.textContent = "Оплата не требуется. Номер зарезервирован до подтверждения администратором.";
+        dom.successNote.classList.add("hidden");
       }
-
+      safeRenderQuickPayButton();
       startCountdown(expiresAtIso);
       setStep("success");
-      const requiredUrl = String(quickPayState?.url || "").trim() || lastTelegramPaymentUrl;
-      openTelegramUrl(requiredUrl);
       window.dispatchEvent(new CustomEvent("unqx:order:submitted", { detail: payload }));
     } catch (error) {
+      if (error.code === "PROMO_INVALID") {
+        if (state.checkoutContext) state.checkoutContext.promo = null;
+        await updateTotals();
+        setStatus(error.message, "error");
+        return;
+      }
       if (renewalMode && error.code === "SUBSCRIPTION_RENEWAL_PENDING") {
         const paymentUrl = String(error?.payload?.paymentUrl || "").trim();
         const orderId = String(error?.payload?.order?.id || "").trim();
@@ -2573,9 +2397,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
           safeRenderQuickPayButton();
         }
         await refreshCheckoutContext();
-        if (paymentUrl) {
-          openTelegramUrl(paymentUrl);
-        }
         return;
       }
       if (renewalMode && error.code === "SUBSCRIPTION_RENEWAL_UNAVAILABLE") {
@@ -2587,7 +2408,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         return;
       }
       if (error.code === "BASIC_SLUG_LIMIT_REACHED") {
-        setStatus("Продлите Premium, чтобы добавить UNQ.", "error");
+        setStatus("Достигнут лимит в 3 UNQ на аккаунт.", "error");
         return;
       }
       if (error.code === "PREMIUM_SLUG_LIMIT_REACHED") {
@@ -2724,8 +2545,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
   }
 
   dom.stepForm.addEventListener("submit", handleSubmit);
-  dom.letters.addEventListener("input", () => void updateTotals());
-  dom.digits.addEventListener("input", () => void updateTotals());
+  dom.letters.addEventListener("input", checkoutInputChanged);
+  dom.digits.addEventListener("input", checkoutInputChanged);
   dom.planBasic.addEventListener("change", () => void updateTotals());
   dom.planPremium.addEventListener("change", () => void updateTotals());
   dom.subscriptionTermWrap?.addEventListener("change", () => void updateTotals());
@@ -2739,9 +2560,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       .replace(/[^A-Z0-9_-]/g, "")
       .slice(0, 32);
     state.promoCode = dom.promoCode.value;
-    state.promoValidationHint = "";
+    checkoutInputChanged({ target: dom.promoCode });
   });
-  dom.promoCode?.addEventListener("change", () => void validatePromoCodeManually());
   dom.promoCheck?.addEventListener("click", () => void validatePromoCodeManually());
   dom.logout?.addEventListener("click", () => {
     void postJson("/api/auth/logout", {})

@@ -1,6 +1,6 @@
 const { lockSubscriptionOwner, resetInactiveSubscriptionThemes } = require("./admin-subscriptions");
 const { prisma } = require("../db/prisma");
-const { getBraceletPrice, normalizePlan, resolveRequestedPlanForOrder, getPlanPurchaseType } = require("./pricing-settings");
+const { getBraceletPrice, getPlanPurchaseType } = require("./pricing-settings");
 const {
     getSubscriptionRenewalWindow,
     buildSubscriptionRenewalPatch,
@@ -124,26 +124,20 @@ async function applyOrderStatusTransition({
             }
 
             const existingUser = await lockSubscriptionOwner(tx, row.userId);
-            const currentPlan = normalizePlan(existingUser?.plan);
-            const nextPlan = resolveRequestedPlanForOrder({
-                currentPlan,
-                requestedPlan: order.requestedPlan,
-            });
             const planPrice = Number(order.planPrice || 0);
             const shouldRenewSubscription = isSubscriptionRenewal || planPrice > 0;
             if (shouldRenewSubscription && !isSubscriptionActive(existingUser, { now })) {
                 await resetInactiveSubscriptionThemes(tx, { userId: row.userId });
             }
-            const userPatch = shouldRenewSubscription
-                ? buildSubscriptionRenewalPatch(existingUser, {
-                    now,
-                    months: Math.max(1, Number(order.subscriptionMonths || 1)),
-                })
-                : { plan: nextPlan };
-            await tx.user.update({
-                where: { id: row.userId },
-                data: userPatch,
-            });
+            if (shouldRenewSubscription) {
+                await tx.user.update({
+                    where: { id: row.userId },
+                    data: buildSubscriptionRenewalPatch(existingUser, {
+                        now,
+                        months: Math.max(1, Number(order.subscriptionMonths || 1)),
+                    }),
+                });
+            }
 
             const profileCardOwner = await tx.user.findUnique({
                 where: { id: row.userId },
@@ -358,7 +352,6 @@ async function applyOrderStatusTransition({
                     ownerId: null,
                     isPrimary: false,
                     pendingExpiresAt: null,
-                    price: order.slugPrice,
                 },
                 update: {
                     ownerId: null,
@@ -399,7 +392,7 @@ async function applyOrderStatusTransition({
         note: updated.adminNote || "",
     });
 
-    if (nextStatus === "approved") {
+    if (nextStatus === "approved" && paymentDraft.amount > 0) {
         try {
             await addDonationToLeader({
                 userId: order.userId,
@@ -411,12 +404,14 @@ async function applyOrderStatusTransition({
         } catch (error) {
             console.error("[express-app] failed to add order amount to donation leaders", error);
         }
+    }
 
+    if (nextStatus === "approved") {
         try {
             await sendSlugApprovedToUser({
                 telegramId: order.user?.telegramChatId || "",
                 slug: updated.slug,
-                plan: updated.approvedPlan || order.requestedPlan,
+                plan: Number(order.planPrice) > 0 || order.orderKind === "subscription_renewal" ? "premium" : "none",
                 hasBracelet: Boolean(order.bracelet),
             });
         } catch (error) {

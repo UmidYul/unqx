@@ -1,4 +1,6 @@
 /* UNQX Studio */
+/* The screen transition owns the movement. Don't carry a scroll animation into the next section. */
+html:has(> body[data-page="profile-page"]) { scroll-behavior: auto; }
 .profile-workspace {
   --studio-bg: #f4f5fa;
   --studio-surface: #fff;

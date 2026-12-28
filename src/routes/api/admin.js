@@ -4612,6 +4612,7 @@ router.get(
         planPrice: row.planPrice || 0,
         amount: Number(row.slugPrice || 0) + Number(row.planPrice || 0),
         tariff: row.requestedPlan,
+        promoCode: row.promoCode || "",
         bracelet: row.bracelet,
         updatedAt: row.updatedAt,
         theme: null,

@@ -33,10 +33,8 @@
                     class="ml-3 self-center whitespace-nowrap text-xs font-semibold leading-none text-neutral-500">Шаг 1
                     из 4</span>
                 </div>
-                <div id="order-modal-progress-auth" class="text-xs font-semibold text-neutral-500">① UNQ · ② Тариф · ③
-                  Дополнительно · ④ Подтверждение</div>
-                <div id="order-modal-progress-no-auth" class="hidden text-xs font-semibold text-neutral-500">① UNQ · ②
-                  Тариф · ③ Дополнительно · ④ Подтверждение</div>
+                <div id="order-modal-progress-auth" class="text-xs font-semibold text-neutral-500">① UNQ · ② Подтверждение</div>
+                <div id="order-modal-progress-no-auth" class="hidden text-xs font-semibold text-neutral-500">① UNQ · ② Подтверждение</div>
               </div>
               <button id="order-modal-close-top" type="button"
                 class="interactive-btn modal-close-corner inline-flex h-9 w-9 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600"
@@ -177,14 +175,14 @@
                 <div class="flex items-center justify-between gap-3">
                   <span id="order-modal-rarity"
                     class="inline-flex rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-semibold tracking-wider text-neutral-600">COMMON</span>
-                  <span class="text-xs text-neutral-500">оплата сейчас</span>
+                  <span class="text-xs text-neutral-500">цена номера</span>
                 </div>
                 <p class="mt-2 text-sm font-semibold text-neutral-900">Стоимость UNQ: <span
                     id="order-modal-slug-price">0</span> сум</p>
                 <p id="order-modal-formula" class="mt-1 text-xs text-neutral-500">100 000 × 1 = 100 000 сум</p>
               </div>
 
-              <div id="order-modal-plan-section">
+              <div id="order-modal-plan-section" class="hidden">
                 <p class="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Тариф</p>
                 <div class="grid gap-3">
                   <label id="order-modal-plan-basic-card" class="hidden">
@@ -317,7 +315,7 @@
                   <span id="order-modal-total-slug-title">UNQ AAA000</span>
                   <span id="order-modal-total-slug-value">0 сум</span>
                 </div>
-                <div id="order-modal-total-plan-row" class="mt-1 flex items-center justify-between gap-3">
+                <div id="order-modal-total-plan-row" class="hidden mt-1 items-center justify-between gap-3">
                   <span id="order-modal-total-plan-title">Premium monthly</span>
                   <span id="order-modal-total-plan-value">50 000 сум</span>
                 </div>
@@ -357,7 +355,7 @@
                   <span id="order-modal-total-now">0 сум</span>
                 </div>
                 <div class="mt-1 text-xs text-neutral-600">
-                  <span id="order-modal-total-monthly">Premium · 26 000 сум/мес. или 160 000 сум/год · продление вручную</span>
+                  <span id="order-modal-total-monthly">Разовая покупка номера</span>
                 </div>
               </div>
             </div>
@@ -397,7 +395,7 @@
                 Оплатить
               </button>
               <button id="order-modal-close-success" type="button"
-                class="text-sm font-semibold text-neutral-600 underline">Закрыть</button>
+                class="interactive-btn min-h-11 rounded-xl border border-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-700">Закрыть</button>
             </div>
           </div>
         </section>

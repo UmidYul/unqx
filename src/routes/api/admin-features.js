@@ -22,6 +22,7 @@ const { recalculateAllScores, recalculateAndRefreshPercentiles } = require("../.
 const { normalizeSource, normalizeOffer } = require("../../services/referral-v2");
 const {
   normalizePromoCode,
+  parsePromoTargets,
   normalizePromoStatus,
   normalizePromoDiscountType,
 } = require("../../services/promo-codes");
@@ -726,6 +727,8 @@ router.post(
       return;
     }
     const name = String(req.body.name || "").trim();
+    const slugTargets = parsePromoTargets(req.body.slugTargets);
+    if (!slugTargets) return res.status(400).json({ error: "Укажите до 100 серий или номеров в формате LNZ или LNZ123." });
     const promoCode = normalizePromoCode(req.body.promoCode || req.body.code || "");
     const status = normalizePromoStatus(req.body.status, "draft");
     const discountType = normalizePromoDiscountType(req.body.discountType, "discount_amount");
@@ -767,6 +770,7 @@ router.post(
       const item = await prisma.promoCode.create({
         data: {
           code: promoCode,
+          slugTargets,
           name,
           status,
           discountType,
@@ -789,6 +793,32 @@ router.post(
   }),
 );
 
+router.get(
+  "/promocodes/settings",
+  asyncHandler(async (_req, res) => {
+    const settings = await getManySettings([
+      "feature_promo_codes",
+      "promo_codes_first_order_only",
+    ]);
+    res.json({ settings });
+  }),
+);
+
+router.patch(
+  "/promocodes/settings",
+  asyncHandler(async (req, res) => {
+    const payload = {};
+    if (req.body.promoCodesEnabled !== undefined) payload.feature_promo_codes = Boolean(req.body.promoCodesEnabled);
+    if (req.body.promoFirstOrderOnly !== undefined) payload.promo_codes_first_order_only = Boolean(req.body.promoFirstOrderOnly);
+    await setSettingsBatch("platform", payload, req.session?.admin?.login || "admin");
+    const next = await getManySettings([
+      "feature_promo_codes",
+      "promo_codes_first_order_only",
+    ]);
+    res.json({ ok: true, settings: next });
+  }),
+);
+
 router.patch(
   "/promocodes/:id",
   asyncHandler(async (req, res) => {
@@ -803,6 +833,8 @@ router.patch(
       res.status(404).json({ error: "Promo code not found" });
       return;
     }
+    const slugTargets = parsePromoTargets(req.body.slugTargets);
+    if (!slugTargets) return res.status(400).json({ error: "Укажите до 100 серий или номеров в формате LNZ или LNZ123." });
     const nextCode = req.body.promoCode !== undefined || req.body.code !== undefined
       ? normalizePromoCode(req.body.promoCode || req.body.code || "")
       : String(existing.code || "");
@@ -849,6 +881,7 @@ router.patch(
         data: {
           ...(req.body.name !== undefined ? { name: String(req.body.name || "").trim() || existing.name } : {}),
           ...(req.body.status !== undefined ? { status: normalizePromoStatus(req.body.status, existing.status) } : {}),
+          ...(req.body.slugTargets !== undefined ? { slugTargets } : {}),
           ...(req.body.promoCode !== undefined || req.body.code !== undefined ? { code: nextCode } : {}),
           ...(req.body.discountType !== undefined ? { discountType: nextDiscountType } : {}),
           ...(req.body.discountValue !== undefined ? { discountValue: nextDiscountValue } : {}),
@@ -886,32 +919,6 @@ router.delete(
     }
     await prisma.promoCode.delete({ where: { id: existing.id } });
     res.json({ ok: true, deleted: true });
-  }),
-);
-
-router.get(
-  "/promocodes/settings",
-  asyncHandler(async (_req, res) => {
-    const settings = await getManySettings([
-      "feature_promo_codes",
-      "promo_codes_first_order_only",
-    ]);
-    res.json({ settings });
-  }),
-);
-
-router.patch(
-  "/promocodes/settings",
-  asyncHandler(async (req, res) => {
-    const payload = {};
-    if (req.body.promoCodesEnabled !== undefined) payload.feature_promo_codes = Boolean(req.body.promoCodesEnabled);
-    if (req.body.promoFirstOrderOnly !== undefined) payload.promo_codes_first_order_only = Boolean(req.body.promoFirstOrderOnly);
-    await setSettingsBatch("platform", payload, req.session?.admin?.login || "admin");
-    const next = await getManySettings([
-      "feature_promo_codes",
-      "promo_codes_first_order_only",
-    ]);
-    res.json({ ok: true, settings: next });
   }),
 );
 

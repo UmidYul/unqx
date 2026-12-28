@@ -1253,87 +1253,83 @@
 
             <section id="tab-promocodes" class="<%= pageActiveTab === 'promocodes' ? '' : 'hidden' %> space-y-4">
               <header class="rounded-2xl border border-neutral-200 bg-white p-4">
-                <h2 class="text-base font-bold text-neutral-900">Promo Codes</h2>
-                <p class="mt-1 text-sm text-neutral-600">Manage promo-code settings and promo codes.</p>
+                <h2 class="text-base font-bold text-neutral-900">Промокоды</h2>
+                <p class="mt-1 text-sm text-neutral-600">Скидки на номера UNQ. Можно выбрать серии и отдельные номера.</p>
               </header>
 
               <section class="rounded-2xl border border-neutral-200 bg-white p-4">
-                <h3 class="text-sm font-semibold text-neutral-900">Promo-code Settings</h3>
+                <h3 class="text-sm font-semibold text-neutral-900">Правила применения</h3>
                 <form id="promocodes-settings-form" class="mt-3 space-y-4">
                   <div class="grid gap-3 md:grid-cols-2">
                     <label class="block rounded-xl border border-neutral-200 p-3 text-sm">
                       <span class="flex items-center gap-2">
                         <input type="checkbox" name="promoCodesEnabled" />
-                        <span class="font-medium text-neutral-900">Enable promo codes</span>
+                        <span class="font-medium text-neutral-900">Разрешить промокоды</span>
                       </span>
-                      <span class="mt-1 block text-xs text-neutral-500">Allows promo codes at checkout.</span>
+                      <span class="mt-1 block text-xs text-neutral-500">Покупатель может ввести код при оформлении номера.</span>
                     </label>
                     <label class="block rounded-xl border border-neutral-200 p-3 text-sm">
                       <span class="flex items-center gap-2">
                         <input type="checkbox" name="promoFirstOrderOnly" />
-                        <span class="font-medium text-neutral-900">First order only</span>
+                        <span class="font-medium text-neutral-900">Только первая покупка</span>
                       </span>
-                      <span class="mt-1 block text-xs text-neutral-500">Restricts promo-code usage to the first
-                        purchase.</span>
+                      <span class="mt-1 block text-xs text-neutral-500">Коды доступны до первой подтверждённой покупки UNQ.</span>
                     </label>
                   </div>
                   <div class="flex justify-end">
                     <button type="submit"
-                      class="rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Save
-                      settings</button>
+                      class="rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Сохранить правила</button>
                   </div>
                 </form>
               </section>
 
               <section class="rounded-2xl border border-neutral-200 bg-white p-4">
-                <h3 class="text-sm font-semibold text-neutral-900">Create Promo Code</h3>
+                <h3 id="promo-form-title" class="text-sm font-semibold text-neutral-900">Новый промокод</h3>
                 <form id="promocodes-campaign-create-form" class="mt-3 space-y-3">
                   <div class="grid gap-3 md:grid-cols-5">
                     <label class="block text-sm md:col-span-2">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Promo name</span>
-                      <input name="name" type="text" placeholder="e.g. Spring Offer"
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Название</span>
+                      <input name="name" type="text" placeholder="Подарок для участников"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" required />
                     </label>
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Promo code</span>
-                      <input name="promoCode" type="text" maxlength="32" placeholder="e.g. PROMO2026"
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Промокод</span>
+                      <input name="promoCode" type="text" maxlength="32" placeholder="Например, LNZGIFT"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm uppercase" required />
                     </label>
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Status</span>
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Статус</span>
                       <select name="status" class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm">
-                        <option value="draft">Draft</option>
-                        <option value="active">Active</option>
-                        <option value="paused">Paused</option>
-                        <option value="archived">Archived</option>
+                        <option value="draft">Черновик</option>
+                        <option value="active">Активен</option>
+                        <option value="paused">На паузе</option>
+                        <option value="archived">В архиве</option>
                       </select>
                     </label>
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Discount type</span>
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Тип скидки</span>
                       <select name="discountType" class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm">
-                        <option value="discount_amount">Discount amount</option>
-                        <option value="fixed_price">Fixed price</option>
-                        <option value="discount_percent">Discount percent</option>
+                        <option value="discount_amount">Скидка в сумах</option>
+                        <option value="fixed_price">Фиксированная цена</option>
+                        <option value="discount_percent">Скидка в процентах</option>
+                        <option value="free">Бесплатно (100%)</option>
                       </select>
                     </label>
                   </div>
 
                   <div class="grid gap-3 md:grid-cols-3">
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Discount value (sum or
-                        %)</span>
-                      <input name="discountValue" type="number" min="0" step="1" placeholder="e.g. 100000 or 15"
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Значение скидки</span>
+                      <input name="discountValue" type="number" min="0" step="1" placeholder="Сумма или процент"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
                     </label>
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Campaign budget
-                        (sum)</span>
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Бюджет, сум · 0 без лимита</span>
                       <input name="budgetAmount" type="number" min="0" step="1000" value="0" placeholder="e.g. 5000000"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
                     </label>
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Per-user usage
-                        limit</span>
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">На один аккаунт</span>
                       <input name="perUserCap" type="number" min="1" step="1" value="1" placeholder="e.g. 1"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
                     </label>
@@ -1341,40 +1337,48 @@
 
                   <div class="grid gap-3 md:grid-cols-2">
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Start date</span>
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Начало</span>
                       <input name="startsAt" type="datetime-local"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
                     </label>
                     <label class="block text-sm">
-                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">End date</span>
+                      <span class="mb-1 block text-xs uppercase tracking-wide text-neutral-500">Окончание</span>
                       <input name="endsAt" type="datetime-local"
                         class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
                     </label>
                   </div>
 
-                  <div class="flex justify-end">
+                  <div class="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                    <label class="block text-sm font-semibold" for="promo-targets">Серии и номера UNQ</label>
+                    <p id="promo-targets-help" class="mt-1 text-xs text-neutral-600">LNZ подходит для всей серии от LNZ000 до LNZ999. Добавляйте другие серии и номера через запятую. Оставьте поле пустым для всех номеров.</p>
+                    <input id="promo-targets" name="slugTargets" type="text" placeholder="LNZ, ABC123" maxlength="800"
+                      aria-describedby="promo-targets-help" autocapitalize="characters" spellcheck="false"
+                      class="mt-3 w-full rounded-xl border border-neutral-300 px-3 py-2 font-mono text-sm uppercase" />
+                    <p id="promo-rule-preview" aria-live="polite" class="mt-2 text-sm font-medium text-neutral-700"></p>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-end gap-3">
+                    <button type="button" id="promo-cancel-edit" class="hidden rounded-xl px-4 py-2 text-sm font-semibold">Отмена</button>
                     <button type="submit"
-                      class="rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Create
-                      promo code</button>
+                      class="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">Создать промокод</button>
                   </div>
                 </form>
               </section>
 
               <section class="space-y-2">
-                <h3 class="text-sm font-semibold text-neutral-900">Promo Codes</h3>
+                <h3 class="text-sm font-semibold text-neutral-900">Промокоды</h3>
                 <div class="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
                   <div class="overflow-x-auto">
                     <table class="min-w-[980px] w-full text-left text-sm">
                       <thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                         <tr>
-                          <th class="px-4 py-3">Name</th>
-                          <th class="px-4 py-3">Promo code</th>
-                          <th class="px-4 py-3">Status</th>
-                          <th class="px-4 py-3">Discount</th>
-                          <th class="px-4 py-3">Budget</th>
-                          <th class="px-4 py-3">Per-user</th>
-                          <th class="px-4 py-3">Period</th>
-                          <th class="px-4 py-3">Actions</th>
+                          <th class="px-4 py-3">Название</th>
+                          <th class="px-4 py-3">Промокод</th>
+                          <th class="px-4 py-3">Статус</th>
+                          <th class="px-4 py-3">Скидка</th>
+                          <th class="px-4 py-3">Бюджет</th>
+                          <th class="px-4 py-3">На аккаунт</th>
+                          <th class="px-4 py-3">Период</th>
+                          <th class="px-4 py-3">Действия</th>
                         </tr>
                       </thead>
                       <tbody id="promocodes-campaigns-table"></tbody>

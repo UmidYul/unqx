@@ -29,7 +29,6 @@ const {
   normalizePlan,
   getPricingSettings,
   getBraceletPrice,
-  resolveRequestedPlanForOrder,
   getPlanCharge,
   applySlugPriceMarkup,
 } = require("../../services/pricing-settings");
@@ -78,6 +77,8 @@ const {
   resolvePromoForCheckout,
   evaluatePromoEligibility,
   applyPromoToPrice,
+  checkPromoReservation,
+  promoMatchesSlug,
 } = require("../../services/promo-codes");
 const {
   PRIVATE_ACCESS_TTL_MS,
@@ -1613,9 +1614,9 @@ router.get(
 router.get(
   "/order-precheck",
   asyncHandler(async (req, res) => {
-    const requestedPlan = "premium";
     const orderKindRaw = String(req.query.orderKind || "").trim().toLowerCase();
     const orderKind = orderKindRaw === "subscription_renewal" ? "subscription_renewal" : "slug_purchase";
+    const requestedPlan = orderKind === "subscription_renewal" ? "premium" : "none";
     const activeOrdersLimit = 3;
     const sessionUser = getUserSession(req);
     const promoCodeInput = normalizePromoCode(req.query.promoCode || req.query.promo || "");
@@ -1644,7 +1645,7 @@ router.get(
           planPremiumMonthlyPriceUsd: 2,
           planPremiumMonthlyPriceUzs: 26_000,
           planPremiumYearlyPriceUzs: 160_000,
-          planChargePreview: 26_000,
+          planChargePreview: orderKind === "subscription_renewal" ? 26_000 : 0,
         },
         limits: {
           activeOrdersLimit,
@@ -1759,7 +1760,8 @@ router.get(
       };
     };
 
-    const promoPreview = buildPromoPreview();
+    const promoPreview = buildPromoPreview(promoResolved.promo && !promoMatchesSlug(promoResolved.promo, req.query.slug)
+      ? { allowed: false, reason: "promo_slug_mismatch" } : null);
 
     if (!sessionUser?.userId) {
       res.json({
@@ -1773,12 +1775,12 @@ router.get(
         nextAction: "login",
         message: orderKind === "subscription_renewal"
           ? "Войдите в аккаунт, чтобы продолжить продление тарифа."
-          : "Войдите в аккаунт, чтобы продолжить покупку тарифа.",
+          : "Войдите в аккаунт, чтобы продолжить покупку UNQ.",
         pricing: {
           ...pricing,
           planChargePreview: orderKind === "subscription_renewal"
             ? (pricing.planPremiumMonthlyPriceUzs || pricing.planPremiumPrice)
-            : (pricing.planPremiumMonthlyPriceUzs || pricing.planPremiumPrice),
+            : 0,
         },
         limits: {
           activeOrdersLimit,
@@ -1850,7 +1852,7 @@ router.get(
         message: "Сессия устарела. Войдите снова.",
         pricing: {
           ...pricing,
-          planChargePreview: pricing.planPremiumMonthlyPriceUzs || pricing.planPremiumPrice,
+          planChargePreview: orderKind === "subscription_renewal" ? (pricing.planPremiumMonthlyPriceUzs || pricing.planPremiumPrice) : 0,
         },
         limits: {
           activeOrdersLimit,
@@ -1895,10 +1897,7 @@ router.get(
 
     const subscription = getSubscriptionSnapshot(user);
     const currentPlan = normalizePlan(subscription.effectivePlan);
-    const resolvedPlan = resolveRequestedPlanForOrder({
-      currentPlan,
-      requestedPlan,
-    });
+    const resolvedPlan = requestedPlan;
     const slugLimit = 3;
 
     const [
@@ -1939,6 +1938,7 @@ router.get(
 
     const promoEligibility = await evaluatePromoEligibility({
       promo: promoResolved?.promo || null,
+      slug: req.query.slug,
       userId: user.id,
       firstApprovedOrderExists,
       policy: promoPolicy,
@@ -2013,6 +2013,7 @@ router.get(
           totalOneTime:
             Number(latestActiveOrder.slugPrice || 0) +
             Number(latestActiveOrder.planPrice || 0),
+          paymentRequired: Number(latestActiveOrder.slugPrice) + Number(latestActiveOrder.planPrice) > 0,
           paymentUrl: buildManualTelegramPaymentUrl({
             orderId: latestActiveOrder.id,
             slug: latestActiveOrder.slug,
@@ -2049,7 +2050,9 @@ router.get(
     } else if (pendingOrder) {
       nextAction = "resume_pending";
       canPurchase = false;
-      message = pendingOrder.orderKind === "subscription_renewal"
+      message = !pendingOrder.paymentRequired
+        ? "Заявка ожидает подтверждения администратором. Оплата не требуется."
+        : pendingOrder.orderKind === "subscription_renewal"
         ? "У вас уже есть незавершённое продление Premium. Продолжите оплату или отмените заказ."
         : `У вас уже есть незавершённый заказ ${pendingOrder.slug}. Продолжите оплату или отмените заказ.`;
     } else if (activeOrdersCount >= activeOrdersLimit) {
@@ -2059,21 +2062,13 @@ router.get(
     } else if (orderKind !== "subscription_renewal" && userSlugsCount >= slugLimit) {
       nextAction = "slug_limit_reached";
       canPurchase = false;
-      message = "Достигнут лимит: 3 UNQ для активной подписки Premium.";
+      message = "Достигнут лимит в 3 UNQ на аккаунт.";
     } else if (orderKind === "subscription_renewal") {
       nextAction = "checkout";
       canPurchase = true;
       message = subscription.isActive
         ? "Выберите продление Premium на месяц или год. Новый срок начнётся после текущего периода."
         : "После оплаты Premium будет продлён на выбранный срок.";
-    } else if (subscription.isActive) {
-      nextAction = "checkout";
-      canPurchase = true;
-      message = "Подписка Premium активна. Оплачиваются только slug и дополнительные товары.";
-    } else {
-      nextAction = "renew_required";
-      canPurchase = true;
-      message = "Подписка Premium неактивна. Выберите подписку на месяц или год.";
     }
     const discountCandidate = resolveInviteeDiscountCandidate({
       referralEnabled: referralSettings.enabled,
@@ -2104,13 +2099,8 @@ router.get(
       message,
       pricing: {
         ...pricing,
-        planChargePreview: getPlanCharge({
-          currentPlan,
-          requestedPlan: resolvedPlan,
-          pricing,
-          user,
-          forceSubscriptionCharge: orderKind === "subscription_renewal",
-        }),
+        planChargePreview: orderKind === "subscription_renewal"
+          ? getPlanCharge({ currentPlan, pricing, user, forceSubscriptionCharge: true }) : 0,
       },
       limits: {
         activeOrdersLimit,
@@ -2217,6 +2207,7 @@ router.post(
     }
 
     const payload = parsed.data;
+    const slug = `${payload.letters}${payload.digits}`;
     const activeOrdersLimit = 3;
     const activeOrdersCount = await prisma.slugRequest.count({
       where: {
@@ -2259,6 +2250,7 @@ router.post(
     ]);
     const promoEligibility = await evaluatePromoEligibility({
       promo: promoResolved?.promo || null,
+      slug,
       userId: user.id,
       firstApprovedOrderExists,
       policy: promoPolicy,
@@ -2266,6 +2258,11 @@ router.post(
     const promoPolicyEnabled = promoPolicy?.enabled !== undefined ? Boolean(promoPolicy.enabled) : true;
     const promoFirstOrderOnly = promoPolicy?.firstOrderOnly !== undefined ? Boolean(promoPolicy.firstOrderOnly) : true;
     const promoHasInput = Boolean(promoResolved?.normalizedPromoCode);
+    if (promoHasInput && !promoEligibility.allowed) {
+      return res.status(400).json({ code: "PROMO_INVALID", reason: promoEligibility.reason,
+        error: promoEligibility.reason === "promo_slug_mismatch"
+          ? "Промокод не подходит для этого UNQ." : "Промокод недоступен. Проверьте его или очистите поле." });
+    }
     const promoApplied = promoEligibility.allowed;
     const promoSnapshot = {
       code: String(promoResolved?.normalizedPromoCode || ""),
@@ -2297,11 +2294,8 @@ router.post(
       discountCapPercent: referralSettings.discountCapPercent,
       normalizedPromoCode: campaignResolved.normalizedPromoCode,
     });
-    const requestedPlan = resolveRequestedPlanForOrder({
-      currentPlan: user.plan,
-      requestedPlan: payload.tariff,
-    });
-    const subscription = getSubscriptionSnapshot(user);
+    // A number and a subscription are separate orders, including for older clients.
+    const requestedPlan = "none";
     const slugLimit = 3;
     const userSlugsCount = await withMissingTableFallback("Slug", 0, () =>
       prisma.slug.count({
@@ -2313,12 +2307,11 @@ router.post(
     );
     if (userSlugsCount >= slugLimit) {
       res.status(403).json({
-        error: "Premium UNQ limit reached",
+        error: "Достигнут лимит в 3 UNQ на аккаунт.",
         code: "PREMIUM_SLUG_LIMIT_REACHED",
       });
       return;
     }
-    const slug = `${payload.letters}${payload.digits}`;
     const state = await getSlugState(slug);
     const luckyState = await getLuckyStateForUser(user.id, { currentSlug: slug });
     const dropId = payload.dropId || null;
@@ -2433,16 +2426,9 @@ router.post(
     const luckyPricing = applyLuckyDiscountToPrice(finalSlugPrice, luckyState);
     const luckyDiscountApplied = luckyPricing.discountApplied;
     const finalSlugPriceWithLucky = luckyPricing.finalPrice;
-    const planPrice = getPlanCharge({
-      subscriptionMonths: payload.subscriptionMonths || 1,
-      currentPlan: user.plan,
-      requestedPlan,
-      pricing,
-      user,
-    });
-    const tariffPriceLabelValue = subscription.isActive ? 0 : planPrice;
+    const planPrice = 0;
     const requestedAt = new Date();
-    const creditRequested = isCreditCheckout(payload.paymentMode);
+    const creditRequested = finalSlugPriceWithLucky > 0 && isCreditCheckout(payload.paymentMode);
     const creditMonths = normalizeCreditMonths(payload.creditMonths);
     const creditSchedule = creditRequested
       ? buildCreditSchedule({
@@ -2465,7 +2451,7 @@ router.post(
       ? "default_dark"
       : requestedTheme;
     const requestedOrderKind = "slug_purchase";
-    const subscriptionMonths = planPrice > 0 ? (payload.subscriptionMonths || 1) : 0;
+    const subscriptionMonths = 0;
     const pendingExpiryHours = Math.max(1, Math.min(168, Number(await getSetting("pending_expiry_hours", 24)) || 24));
     const pendingExpiresAt = new Date(Date.now() + pendingExpiryHours * 60 * 60 * 1000);
     const canUseSlugTable = await withMissingTableFallback("Slug", false, async () => {
@@ -2478,38 +2464,30 @@ router.post(
     let order = null;
     try {
       order = await prisma.$transaction(async (tx) => {
-        const existingSlug = canUseSlugTable
-          ? await tx.slug.findUnique({
-            where: { fullSlug: slug },
-            select: { fullSlug: true, status: true },
-          })
-          : null;
-        if (existingSlug && existingSlug.status !== "free") {
-          const conflictError = new Error("Slug is not available");
-          conflictError.code = "SLUG_NOT_AVAILABLE";
-          conflictError.reason = existingSlug.status;
-          throw conflictError;
-        }
-
-        if (canUseSlugTable) {
-          await tx.slug.upsert({
-            where: { fullSlug: slug },
-            create: {
-              letters: payload.letters,
-              digits: payload.digits,
-              fullSlug: slug,
-              status: "pending",
-              requestedAt,
-              pendingExpiresAt,
-              price: finalSlugPriceWithLucky,
-            },
-            update: {
-              status: "pending",
-              requestedAt,
-              pendingExpiresAt,
-              price: finalSlugPriceWithLucky,
-            },
+        if (promoApplied) {
+          const reason = await checkPromoReservation(tx, {
+            promo: promoResolved.promo, slug, userId: user.id, policy: promoPolicy,
+            firstApprovedOrderExists, amount: promoDiscountApplied,
           });
+          if (reason) throw Object.assign(new Error("Promo unavailable"), { code: "PROMO_INVALID", reason });
+        }
+        if (canUseSlugTable) {
+          // Never write a buyer's discount to the inventory price on reservation.
+          const reservation = { status: "pending", requestedAt, pendingExpiresAt };
+          const existing = await tx.slug.findUnique({ where: { fullSlug: slug }, select: { status: true } });
+          if (existing) {
+            const result = await tx.slug.updateMany({
+              where: { fullSlug: slug, status: "free" }, data: reservation,
+            });
+            if (!result.count) throw Object.assign(new Error("Slug unavailable"), { code: "SLUG_NOT_AVAILABLE" });
+          } else {
+            try {
+              await tx.slug.create({ data: { letters: payload.letters, digits: payload.digits, fullSlug: slug, ...reservation } });
+            } catch (error) {
+              if (error.code !== "P2002") throw error;
+              throw Object.assign(new Error("Slug unavailable"), { code: "SLUG_NOT_AVAILABLE" });
+            }
+          }
         }
 
         const slugRequest = await tx.slugRequest.create({
@@ -2596,6 +2574,9 @@ router.post(
         return slugRequest;
       });
     } catch (error) {
+      if (error?.code === "PROMO_INVALID") {
+        return res.status(409).json({ code: error.code, reason: error.reason, error: "Условия промокода изменились. Проверьте его ещё раз." });
+      }
       if (error && error.code === "SLUG_NOT_AVAILABLE") {
         res.status(409).json({
           error: "Этот UNQ только что заняли. Выбери другой.",
@@ -2648,9 +2629,10 @@ router.post(
         slug,
         slugPriceLabel: `${formatPrice(finalSlugPriceWithLucky)} сум`,
         tariff: requestedPlan,
+        promoCode: promoApplied ? promoSnapshot.code : null,
         tariffPriceLabel: toTelegramPlanPriceLabel({
           requestedPlan,
-          planPrice: tariffPriceLabelValue,
+          planPrice,
           planMonthlyPriceUsd: Number(pricing?.planPremiumMonthlyPriceUsd || 2),
         }),
         contact: user.login ? `@${user.login}` : `${user.firstName}`,
@@ -2707,6 +2689,7 @@ router.post(
       ok: true,
       orderId: order.id,
       pendingExpiresAt,
+      paymentRequired: totalOneTime > 0,
       telegramDelivered,
       pricing: {
         slugBasePrice: Math.max(0, Math.round(Number(basePricing.total || 0))),

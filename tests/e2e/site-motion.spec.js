@@ -531,3 +531,48 @@ test("Mobile profile keeps one opaque header above scrolling content", async ({ 
   await page.locator(".studio-person").click();
   await checkHeader(page.locator("#profile-settings-categories"));
 });
+
+test("Admin creates a free series promo and edits the allowed UNQs", async ({ page }) => {
+  await setup(page);
+  let items = [];
+  await page.route("**/api/admin/promocodes**", route => {
+    const request = route.request();
+    if (request.url().endsWith("/settings")) return route.fulfill({ json: { settings: {} } });
+    if (request.method() === "GET") return route.fulfill({ json: { items } });
+    const data = request.postDataJSON();
+    items = [{ ...data, id: "gift", code: data.promoCode, slugTargets: data.slugTargets.split(/,\s*/) }];
+    return route.fulfill({ json: { ok: true, item: items[0] } });
+  });
+  await page.goto(origin + "/admin/dashboard?tab=promocodes");
+  const form = page.locator("#promocodes-campaign-create-form");
+  const field = name => form.locator('[name="' + name + '"]');
+  await field("name").fill("Подарок");
+  await field("promoCode").fill("test");
+  await field("status").selectOption("active");
+  await field("discountType").selectOption("free");
+  await field("slugTargets").fill("LNZ");
+  await expect(page.locator("#promo-rule-preview")).toContainText("LNZ000–LNZ999 · 0 сум");
+  await form.locator('[type="submit"]').click();
+  const row = page.locator("#promocodes-campaigns-table tr");
+  await expect(row).toContainText("LNZ");
+  expect(items[0]).toMatchObject({ slugTargets: ["LNZ"], discountValue: 100, discountType: "discount_percent" });
+  await row.getByRole("button", { name: "Редактировать TEST" }).click();
+  await expect(field("discountType")).toHaveValue("free");
+  await expect(field("slugTargets")).toHaveValue("LNZ");
+  await field("slugTargets").fill("LN");
+  expect(await field("slugTargets").evaluate(el => el.validity.valid)).toBe(false);
+  await field("slugTargets").fill("LNZ, AAA123");
+  await form.locator('[type="submit"]').click();
+  await expect(row).toContainText("AAA123");
+});
+
+test("Free UNQ requests show approval status without payment reminders", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setup(page);
+  const requests = [{ id: "gift", slug: "LNZ123", status: "new", totalOneTime: 0, paymentRequired: false }];
+  await page.route("**/api/profile/bootstrap", route => route.fulfill({ json: { user, card, requests, slugs: [] } }));
+  await page.goto(origin + "/profile#requests");
+  await expect(page.locator("#profile-requests-list")).toContainText("На подтверждении");
+  await expect(page.locator('[data-a="pay-request"]')).toHaveCount(0);
+  await expect(page.locator('[data-a="cancel-request"]')).toBeVisible();
+});

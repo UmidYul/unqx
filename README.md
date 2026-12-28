@@ -37,6 +37,14 @@ npm run start
 
 Default URL: `http://127.0.0.1:3100`
 
+## UNQ checkout and promo codes
+
+Run `npm run prisma:generate` and `npm run migrate` before restarting the server. Migration 157 adds optional promo targets. Existing codes apply to all numbers. Migration 158 registers **1win** with an empty account list.
+
+In **Промокоды**, choose **Бесплатно (100%)**, enter a code and set **Серии и номера UNQ** to `LNZ` to cover the available numbers from LNZ000 through LNZ999. Separate multiple series or exact numbers with commas. A blank field covers all numbers. Date, budget, per-account and first-purchase rules still apply. Set the status to **Активен** to enable the code.
+
+A free reservation stays in **Заявки** until approval or expiry. Use **Подтвердить выдачу** to activate it. Closing the checkout dialog keeps the reservation. New number purchases leave the account subscription unchanged.
+
 ## Card mentions
 
 Run `npm run migrate` before starting the updated server. Migration 156 adds one optional mention per card.

@@ -15,7 +15,7 @@ const OrderRequestSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9]{3}$/, "Slug must match AAA000 format"),
-  tariff: z.literal("premium").default("premium"),
+  tariff: z.enum(["none", "premium"]).default("none"),
   theme: z.enum(PROFILE_THEME_KEYS).optional(),
   products: z.object({
     digitalCard: z.boolean(),

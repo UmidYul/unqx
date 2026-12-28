@@ -27,6 +27,7 @@ enum CardTheme {
   comic_fire
   maftun
   scarlet_portrait
+  one_win
   star_bolt
   celestial_fresco
   crimson_script
@@ -1023,6 +1024,7 @@ model ReferralCampaign {
 }
 
 model PromoCode {
+  slugTargets  String[]              @default([]) @map("slug_targets")
   id           String                @id @default(uuid())
   code         String                @unique @db.VarChar(32)
   name         String                @db.VarChar(180)

@@ -719,3 +719,74 @@ test("debounces typing and lets repeated random clicks replace a dimming quote",
   await expect(card.locator("#calc-reserve-link")).toHaveAttribute("data-order-prefill", "WWW888");
   await expect(card.locator(".calc-quote-loader")).toBeHidden();
 });
+
+for (const free of [true, false]) {
+  test(`UNQ checkout closes without cancelling or opening Telegram (${free ? "promo" : "paid"})`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript(() => {
+      localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
+      window.openedLinks = [];
+      window.open = url => window.openedLinks.push(url);
+    });
+    const user = { id: "test-user", userId: "test-user", plan: "none", firstName: "Амир" };
+    await openHome(page, { checkout: { user }, query: "" });
+    const orders = [];
+    const total = free ? 0 : 1170000;
+    const url = free ? "" : "https://t.me/unqx_uz?text=test";
+    await page.route("**/api/cards/order-precheck?*", route => {
+      const params = new URL(route.request().url()).searchParams;
+      const code = params.get("promoCode");
+      const applied = code === "LNZGIFT" && params.get("slug") === "LNZ123";
+      return route.fulfill({ json: {
+        authenticated: true, currentPlan: user.plan, orderKind: "slug_purchase", canPurchase: !orders.length,
+        nextAction: orders.length ? "resume_pending" : "checkout",
+        pendingOrder: orders.length ? { id: "test", slug: "LNZ123", totalOneTime: total, paymentRequired: !free, paymentUrl: url } : null,
+        promo: { code, applied, reason: code && !applied ? "promo_slug_mismatch" : "", discountType: "discount_percent", discountValue: 100 },
+      } });
+    });
+    await page.route("**/api/cards/order-request**", route => {
+      orders.push(route.request().postDataJSON());
+      return route.fulfill({ json: { orderId: "test", pricing: { totalOneTime: total }, paymentRequired: !free, paymentLinks: { telegramUrl: url } } });
+    });
+    const open = () => page.evaluate(() => window.UNQOrderModal.open({}));
+    await open();
+    const form = page.locator("#order-modal-step-form");
+    await expect(form).toBeVisible();
+    await expect(page.locator("#order-modal-plan-section")).toBeHidden();
+    await expect(page.locator("#order-modal-total-plan-row")).toBeHidden();
+    await page.locator("#order-modal-letters").fill("LNZ");
+    await page.locator("#order-modal-digits").fill("123");
+    const now = page.locator("#order-modal-total-now");
+    await expect(now).toHaveText(/1\s170\s000 сум/);
+    expect(await form.innerText()).not.toMatch(/premium|премиум/i);
+    if (free) {
+      await page.locator("#order-modal-promo-code").fill("lnzgift");
+      await page.locator("#order-modal-promo-check").click();
+      await expect(now).toHaveText("0 сум");
+      await page.locator("#order-modal-letters").fill("ABC");
+      await expect(page.locator("#order-modal-campaign-hint")).toContainText("не подходит");
+      await expect(now).toHaveText(/1\s170\s000 сум/);
+      await page.locator("#order-modal-letters").fill("LNZ");
+      await expect(now).toHaveText("0 сум");
+      await expect(page.locator("#order-modal-payment-section")).toBeHidden();
+      await expect(page.locator("#order-modal-physical-card-option")).toBeHidden();
+      await expect(page.locator("#order-modal-total-slug-value")).toHaveText(/1\s170\s000 сум/);
+    }
+    await page.locator("#order-modal-submit").click();
+    await expect(page.locator("#order-modal-step-success")).toBeVisible();
+    expect(orders[0]).toMatchObject({ letters: "LNZ", digits: "123", tariff: "none", promoCode: free ? "LNZGIFT" : "" });
+    expect(orders[0]).not.toHaveProperty("subscriptionMonths");
+    if (free) await expect(page.locator("#order-modal-success-body")).toContainText("Оплата не требуется");
+    await expect(page.locator("#order-modal-go-profile")).toBeVisible({ visible: !free });
+    await expect(page.locator("#order-modal-close-top")).toBeVisible();
+    await page.locator("#order-modal-close-success").click();
+    await expect(page.locator("#order-modal-root")).toBeHidden();
+    await open();
+    await expect(page.locator("#order-modal-step-pending")).toBeVisible();
+    await expect(page.locator("#order-modal-pending-continue")).toBeVisible({ visible: !free });
+    await page.locator("#order-modal-close-top").click();
+    await expect(page.locator("#order-modal-root")).toBeHidden();
+    expect(await page.evaluate(() => window.openedLinks)).toEqual([]);
+    expect(orders).toHaveLength(1);
+  });
+}

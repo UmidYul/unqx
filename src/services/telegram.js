@@ -43,7 +43,7 @@ async function sendOrderRequestToTelegram(payload) {
     throw new TelegramConfigError("Telegram credentials are not configured");
   }
 
-  const tariffLabel = "ПРЕМИУМ";
+  const free = payload.payment?.mode === "free";
   const usernameLabel = payload.username ? `@${escapeHtml(payload.username.replace(/^@/, ""))}` : "@—";
   const emailLabel = payload.email ? escapeHtml(payload.email) : "—";
   const paymentReference = getOrderPaymentReference(payload.orderId);
@@ -53,17 +53,17 @@ async function sendOrderRequestToTelegram(payload) {
     "<b>НОВАЯ ЗАЯВКА UNQX</b>",
     "",
     `<b>Order ID:</b> ${escapeHtml(payload.orderId)}`,
-    `<b>Код оплаты:</b> ${escapeHtml(paymentReference)}`,
+    free ? "" : `<b>Код оплаты:</b> ${escapeHtml(paymentReference)}`,
     `${escapeHtml(payload.name)} · ${usernameLabel}`,
     `Email: ${emailLabel}`,
     `Telegram: ${usernameLabel}`,
     `<b>Slug:</b> ${escapeHtml(payload.slug)} · unqx.uz/${escapeHtml(payload.slug)}`,
     `<b>Цена slug:</b> ${escapeHtml(payload.slugPriceLabel)}`,
-    `<b>Тариф:</b> ${tariffLabel} · ${escapeHtml(payload.tariffPriceLabel)}`,
+    payload.promoCode ? `<b>Промокод:</b> ${escapeHtml(payload.promoCode)}` : "",
+    payload.tariff === "premium" ? `<b>Тариф:</b> Премиум · ${escapeHtml(payload.tariffPriceLabel)}` : "",
     "",
     `<b>Итого к оплате:</b> ${escapeHtml(payload.totalOneTimeLabel)}`,
-    "Premium подписка · месяц",
-    `<b>Провайдер оплаты:</b> ${escapeHtml(paymentProviderLabel)}`,
+    free ? "Без оплаты. Подтвердите выдачу UNQ." : `<b>Провайдер оплаты:</b> ${escapeHtml(paymentProviderLabel)}`,
     paymentInstructions ? `Инструкция: ${escapeHtml(paymentInstructions)}` : "",
     "",
     `Срок резерва заявки: ${pendingHours} часа`,
@@ -78,7 +78,7 @@ async function sendOrderRequestToTelegram(payload) {
     inlineKeyboard: [
       [
         { text: "Связались", callback_data: `ord:contacted:${payload.orderId}` },
-        { text: "Оплачено", callback_data: `ord:paid:${payload.orderId}` },
+        ...(free ? [] : [{ text: "Оплачено", callback_data: `ord:paid:${payload.orderId}` }]),
       ],
       [
         { text: "Активировать", callback_data: `ord:approved:${payload.orderId}` },
@@ -182,13 +182,12 @@ async function sendTelegramCallbackAnswer({ callbackQueryId, text = "Готов�
 }
 
 async function sendSlugApprovedToUser({ telegramId, slug, plan, hasBracelet = false }) {
-  const planLabel = plan === "premium" ? "Премиум" : "Тариф";
   const completionLine = hasBracelet ? "Slug и браслет - всё готово." : "";
   const text = [
     "Заявка одобрена.",
     "",
     `Slug: unqx.uz/${slug}`,
-    `Тариф: ${planLabel} - активирован на 30 дней.`,
+    plan === "premium" ? "Подписка Premium активирована." : "",
     completionLine,
     "",
     "Войди в профиль и создай свою визитку:",

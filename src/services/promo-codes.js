@@ -14,6 +14,22 @@ function normalizePromoCode(value) {
     .slice(0, 32);
 }
 
+// A three-letter series covers exactly 000–999. A full UNQ targets one number.
+function parsePromoTargets(input) {
+  if (input === undefined || input === "" || (Array.isArray(input) && !input.length)) return [];
+  const parts = typeof input === "string" ? input.trim().split(/[,;\s]+/) : input;
+  if (!Array.isArray(parts) || parts.length > 100 ||
+      !parts.every(part => typeof part === "string" && /^[a-z]{3}(?:[0-9]{3})?$/i.test(part.trim()))) return null;
+  return [...new Set(parts.map(part => part.trim().toUpperCase()))];
+}
+
+function promoMatchesSlug(promo, slug) {
+  const targets = promo.slugTargets;
+  if (!targets?.length) return true;
+  const key = String(slug || "").trim().toUpperCase();
+  return /^[A-Z]{3}[0-9]{3}$/.test(key) && (targets.includes(key) || targets.includes(key.slice(0, 3)));
+}
+
 function normalizePromoStatus(value, fallback = "draft") {
   const status = String(value || "").trim().toLowerCase();
   return ["draft", "active", "paused", "archived"].includes(status) ? status : fallback;
@@ -112,10 +128,10 @@ async function resolvePromoForCheckout({ promoCode, now = new Date() }) {
   }
 }
 
-async function countPromoUsagesByUser({ promoCode, userId }) {
-  if (!prisma.slugRequest || !promoCode || !userId) return 0;
+async function countPromoUsagesByUser({ promoCode, userId, db }) {
+  if (!db.slugRequest || !promoCode || !userId) return 0;
   try {
-    return await prisma.slugRequest.count({
+    return await db.slugRequest.count({
       where: {
         userId,
         promoCode,
@@ -130,10 +146,10 @@ async function countPromoUsagesByUser({ promoCode, userId }) {
   }
 }
 
-async function sumPromoUsageAmount({ promoCode }) {
-  if (!prisma.slugRequest || !promoCode) return 0;
+async function sumPromoUsageAmount({ promoCode, db }) {
+  if (!db.slugRequest || !promoCode) return 0;
   try {
-    const agg = await prisma.slugRequest.aggregate({
+    const agg = await db.slugRequest.aggregate({
       where: {
         promoCode,
         status: { in: ["new", "contacted", "paid", "approved"] },
@@ -154,6 +170,8 @@ async function evaluatePromoEligibility({
   userId = null,
   firstApprovedOrderExists = false,
   policy = DEFAULT_POLICY,
+  slug = "",
+  db = prisma,
 }) {
   if (!promo) {
     return { allowed: false, reason: "promo_not_active", usedBudget: 0, usedByUser: 0 };
@@ -162,14 +180,17 @@ async function evaluatePromoEligibility({
   if (!policyEnabled) {
     return { allowed: false, reason: "promo_disabled", usedBudget: 0, usedByUser: 0 };
   }
+  if (!promoMatchesSlug(promo, slug)) {
+    return { allowed: false, reason: "promo_slug_mismatch", usedBudget: 0, usedByUser: 0 };
+  }
   const firstOrderOnly = policy?.firstOrderOnly !== undefined ? Boolean(policy.firstOrderOnly) : DEFAULT_POLICY.firstOrderOnly;
   if (firstOrderOnly && firstApprovedOrderExists && userId) {
     return { allowed: false, reason: "promo_first_order_only", usedBudget: 0, usedByUser: 0 };
   }
 
   const [usedBudget, usedByUser] = await Promise.all([
-    sumPromoUsageAmount({ promoCode: promo.code }),
-    userId ? countPromoUsagesByUser({ promoCode: promo.code, userId }) : Promise.resolve(0),
+    sumPromoUsageAmount({ promoCode: promo.code, db }),
+    userId ? countPromoUsagesByUser({ promoCode: promo.code, userId, db }) : Promise.resolve(0),
   ]);
 
   const perUserCap = Math.max(1, Math.round(safeNumber(promo.perUserCap, 1)));
@@ -213,7 +234,27 @@ function applyPromoToPrice({ basePrice, promo }) {
   };
 }
 
+// Serialize the final cap and budget checks with creation of the reservation.
+async function checkPromoReservation(tx, { promo, slug, userId, policy, firstApprovedOrderExists, amount }) {
+  const [row] = await tx.$queryRaw`
+    SELECT code, status, starts_at AS "startsAt", ends_at AS "endsAt", slug_targets AS "slugTargets",
+           discount_type AS "discountType", discount_value AS "discountValue",
+           budget_amount AS "budgetAmount", per_user_cap AS "perUserCap"
+    FROM promo_codes WHERE code = ${promo.code} FOR UPDATE
+  `;
+  if (!isPromoActiveNow(row) || row.discountType !== promo.discountType || row.discountValue !== promo.discountValue) {
+    return "promo_not_active";
+  }
+  const eligibility = await evaluatePromoEligibility({ promo: row, slug, userId, policy, firstApprovedOrderExists, db: tx });
+  if (!eligibility.allowed) return eligibility.reason;
+  if (row.budgetAmount > 0 && eligibility.usedBudget + amount > row.budgetAmount) return "promo_budget_exhausted";
+  return "";
+}
+
 module.exports = {
+  parsePromoTargets,
+  promoMatchesSlug,
+  checkPromoReservation,
   normalizePromoCode,
   normalizePromoStatus,
   normalizePromoDiscountType,

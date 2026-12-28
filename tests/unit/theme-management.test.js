@@ -54,6 +54,7 @@ describe("Card theme management", () => {
   test.each([
     ["ruby_carpet", "#650e1a"], ["carbon_graphite", "#101112"], ["serpent_noir", "#000000"], ["vice_city", "#10091c"],
     ["street_lens", "#080d0c"], ["intaglio", "#faf8f1"], ["cumulus", "#205478"],
+    ["one_win", "#002533"],
     ["star_bolt", "#e9f8fc"],
     ["celestial_fresco", "#fffaf0"],
     ["crimson_script", "#0b0809"],

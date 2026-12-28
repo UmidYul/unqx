@@ -3612,6 +3612,7 @@ Email: ${userEmail}
       });
     };
 
+    const isFreeRequest = item => item?.type !== "pet" && (item?.paymentRequired === false || item?.totalOneTime === 0);
     const renderRequests = () => {
       setStudioCount("#studio-requests", 0);
       const filterLabels = {
@@ -3649,6 +3650,7 @@ Email: ${userEmail}
           return { label: "Оплачено", className: "is-paid" };
         }
         if (status === "new" || status === "contacted") {
+          if (isFreeRequest(requestItem)) return { label: "На подтверждении", className: "is-pending" };
           return { label: "Ожидает оплаты", className: "is-pending" };
         }
         if (status === "rejected" || status === "expired") {
@@ -3661,12 +3663,14 @@ Email: ${userEmail}
         const chips = [];
         if (requestItem.type === "pet") {
           chips.push(`<span class="profile-request-chip">${esc(requestItem.petLabel || "Питомец")}</span>`);
-        } else {
-          chips.push(`<span class="profile-request-chip">${requestItem.requestedPlan === "premium" ? "Премиум" : "Без тарифа"}</span>`);
+        } else if (isFreeRequest(requestItem)) {
+          chips.push(`<span class="profile-request-chip">Без оплаты</span>`);
+        } else if (requestItem.requestedPlan === "premium") {
+          chips.push(`<span class="profile-request-chip">Премиум</span>`);
         }
         chips.push(`<span class="profile-request-chip">Создано: ${fdt(requestItem.createdAt)}</span>`);
         if (requestItem.purchasedAt) {
-          chips.push(`<span class="profile-request-chip">Оплачено: ${fdt(requestItem.purchasedAt)}</span>`);
+          chips.push(`<span class="profile-request-chip">${isFreeRequest(requestItem) ? "Подтверждено" : "Оплачено"}: ${fdt(requestItem.purchasedAt)}</span>`);
         }
         return chips.join("");
       };
@@ -3674,7 +3678,7 @@ Email: ${userEmail}
       const renderRequestActions = (requestItem) => {
         const normalizedStatus = String(requestItem.status || "").toLowerCase();
         const actions = [];
-        if ((requestItem.type === "pet" && normalizedStatus === "pending") || normalizedStatus === "new" || normalizedStatus === "contacted") {
+        if (!isFreeRequest(requestItem) && ((requestItem.type === "pet" && normalizedStatus === "pending") || normalizedStatus === "new" || normalizedStatus === "contacted")) {
           actions.push(`<button type="button" data-a="pay-request" data-order-id="${esc(requestItem.id)}" class="interactive-btn rounded-lg bg-neutral-900 px-3 py-2 text-xs font-semibold text-white">Продолжить оплату</button>`);
         }
         if (requestItem.type !== "pet" && normalizedStatus === "new") {
@@ -3752,7 +3756,7 @@ Email: ${userEmail}
 
       const approved = s.requests.find((item) => item.type !== "pet" && item.status === "approved");
       const approvedPet = s.requests.find((item) => item.type === "pet" && item.status === "approved");
-      const needsPayment = s.requests.find((item) => ["new", "contacted", "pending"].includes(String(item.status || "").toLowerCase()));
+      const needsPayment = s.requests.find((item) => !isFreeRequest(item) && ["new", "contacted", "pending"].includes(String(item.status || "").toLowerCase()));
       const paid = s.requests.find((item) => item.status === "paid");
       if (!el.reqBanner) return;
 
@@ -6400,13 +6404,13 @@ Email: ${userEmail}
       if (payNode instanceof HTMLElement) {
         const orderId = String(payNode.getAttribute("data-order-id") || "").trim();
         const requestItem = s.requests.find((item) => String(item.id) === orderId);
+        if (isFreeRequest(requestItem)) return;
         let url = "";
         if (requestItem?.type === "pet") {
           url = String(requestItem?.paymentUrl || "").trim();
         } else {
           try {
-            const requestedPlan = String(requestItem?.requestedPlan || "premium").toLowerCase() === "premium" ? "premium" : "premium";
-            const precheck = await api(`/api/cards/order-precheck?requestedPlan=${encodeURIComponent(requestedPlan)}`);
+            const precheck = await api(`/api/cards/order-precheck?orderKind=${encodeURIComponent(requestItem?.orderKind || "slug_purchase")}`);
             const pending = precheck?.pendingOrder && typeof precheck.pendingOrder === "object" ? precheck.pendingOrder : null;
             if (pending) {
               url = buildPendingPaymentUrl(pending);
