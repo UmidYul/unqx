@@ -381,3 +381,53 @@ test("Back closes a nested editor before returning to the profile", async ({ pag
     await expect(home).toBeVisible();
   }
 });
+
+for (const colorScheme of ["dark", "light"]) {
+  test("Studio fields and activity controls in " + colorScheme + " mode", async ({ page }) => {
+    await page.setViewportSize({ width: colorScheme === "dark" ? 375 : 1024, height: 812 });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await setup(page);
+    const slugs = [{ fullSlug: card.slug, status: "active" }];
+    const requests = ["new", "approved", "expired"].map((status, id) => ({ id: String(id), slug: "ABC12" + id, status }));
+    await page.route("**/api/profile/bootstrap", r => r.fulfill({ json: { user, card, slugs, requests } }));
+    await page.route("**/api/profile/analytics/bootstrap", r => r.fulfill({ json: { slugs, periods: [7, 30] } }));
+    await page.route("**/api/profile/analytics?*", r => r.fulfill({ json: {
+      kpi: { views: new URL(r.request().url()).searchParams.get("period") === "30" ? 50 : 12 },
+    } }));
+    await page.goto(origin + "/profile#overview/personal");
+    await expect(page.locator("#profile-settings-display-name")).toHaveValue(user.displayName);
+    for (const id of ["display-name", "login", "city"]) {
+      const field = page.locator("#profile-settings-" + id);
+      await field.locator("xpath=ancestor::details/summary").click();
+      await field.focus();
+      const contrast = await field.evaluate(node => {
+        const style = getComputedStyle(node);
+        function luminance(rgb) {
+          const [r, g, b] = rgb.match(/\d+/g).map(Number).map(v => v / 255)
+            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+          return .2126 * r + .7152 * g + .0722 * b;
+        }
+        const text = luminance(style.webkitTextFillColor || style.color);
+        const bg = luminance(style.backgroundColor);
+        return (Math.max(text, bg) + .05) / (Math.min(text, bg) + .05);
+      });
+      expect(contrast, id).toBeGreaterThanOrEqual(4.5);
+    }
+    await page.locator('[data-settings-category="account"]').click();
+    await page.locator('.studio-home [data-tab-target="requests"]').click();
+    const list = page.locator("#profile-requests-list");
+    await expect(list.locator(".profile-request-card")).toHaveCount(3);
+    await page.locator('#profile-requests-filters [data-filter="pending"]').click();
+    await expect(list.locator(".profile-request-card")).toHaveCount(1);
+    await expect(list.locator('[data-a="pay-request"]')).toBeVisible();
+    await expect(list.locator('[data-a="cancel-request"]')).toBeVisible();
+    await page.locator('#profile-requests-filters [data-filter="rejected"]').click();
+    await expect(list).toContainText("Истекло");
+    await page.locator("#profile-section-back").click();
+    await page.locator('.studio-home .studio-row[data-tab-target="analytics"]').click();
+    await expect(page.locator("#profile-analytics-views")).toHaveText("12");
+    await page.locator('[data-analytics-period="30"]').click();
+    await expect(page.locator("#profile-analytics-views")).toHaveText("50");
+    await expect(page.locator('[data-analytics-period="90"]')).toBeDisabled();
+  });
+}

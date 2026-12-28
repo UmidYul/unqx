@@ -731,12 +731,8 @@ Email: ${userEmail}
       analyticsLock: $("#profile-analytics-lock"),
 
       reqBanner: $("#profile-requests-banner"),
-      reqSummary: $("#profile-requests-summary"),
-      reqTable: $("#profile-requests-table"),
-      reqTableWrap: $("#profile-requests-table-wrap"),
       reqFilters: $("#profile-requests-filters"),
-      reqDesktopList: $("#profile-requests-desktop-list"),
-      reqMobileList: $("#profile-requests-mobile-list"),
+      reqList: $("#profile-requests-list"),
       reqEmpty: $("#profile-requests-empty-state"),
       reqNewBtn: $("#profile-new-request-btn"),
       creditList: $("#profile-credit-list"),
@@ -3170,31 +3166,19 @@ Email: ${userEmail}
       renderCommunityTabBadge();
 
       if (el.communitySummary instanceof HTMLElement) {
-        el.communitySummary.innerHTML = `
-          <article class="rounded-xl border border-neutral-200 bg-white p-4">
-            <p class="text-xs uppercase tracking-[0.12em] text-neutral-500">Подписчики</p>
-            <p class="mt-2 text-2xl font-black text-neutral-900">${Number(summary.counts.followers || 0).toLocaleString("ru-RU")}</p>
-            <p class="mt-1 text-sm text-neutral-500">Люди, которые следят за твоей визиткой.</p>
-          </article>
-          <article class="rounded-xl border border-neutral-200 bg-white p-4">
-            <p class="text-xs uppercase tracking-[0.12em] text-neutral-500">Подписки</p>
-            <p class="mt-2 text-2xl font-black text-neutral-900">${Number(summary.counts.following || 0).toLocaleString("ru-RU")}</p>
-            <p class="mt-1 text-sm text-neutral-500">Кого ты читаешь и поддерживаешь.</p>
-          </article>
-          <article class="rounded-xl border border-neutral-200 bg-white p-4">
-            <p class="text-xs uppercase tracking-[0.12em] text-neutral-500">Новые подписчики</p>
-            <p class="mt-2 text-2xl font-black text-neutral-900">${Number(summary.unreadFollowersCount || 0).toLocaleString("ru-RU")}</p>
-            <p class="mt-1 text-sm text-neutral-500">Сбрасывается, когда открываешь вкладку сообщества.</p>
-          </article>
-        `;
+        el.communitySummary.innerHTML = [
+          ["Подписчики", summary.counts.followers],
+          ["Подписки", summary.counts.following],
+          ["Новые", summary.unreadFollowersCount],
+        ].map(([label, count]) => `<div><strong>${Number(count || 0).toLocaleString("ru-RU")}</strong><span>${label}</span></div>`).join("");
       }
 
       if (el.communityFilters instanceof HTMLElement) {
         el.communityFilters.innerHTML = `
-          <button type="button" data-community-type="followers" class="interactive-btn min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold ${type === "followers" ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-neutral-700"}">
+          <button type="button" data-community-type="followers" aria-pressed="${type === "followers"}">
             Подписчики
           </button>
-          <button type="button" data-community-type="following" class="interactive-btn min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold ${type === "following" ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300 text-neutral-700"}">
+          <button type="button" data-community-type="following" aria-pressed="${type === "following"}">
             Подписки
           </button>
         `;
@@ -3630,10 +3614,11 @@ Email: ${userEmail}
 
     const renderRequests = () => {
       setStudioCount("#studio-requests", 0);
-      if (!el.reqTable) return;
-      const normalizeRequestFilter = (value) => {
-        const normalized = String(value || "").trim().toLowerCase();
-        return ["approved", "pending", "rejected"].includes(normalized) ? normalized : "approved";
+      const filterLabels = {
+        all: "Все",
+        approved: "Активные",
+        pending: "В работе",
+        rejected: "Закрытые",
       };
       const getRequestFilterKey = (requestItem) => {
         const status = String(requestItem?.status || "").trim().toLowerCase();
@@ -3644,11 +3629,6 @@ Email: ${userEmail}
           return "rejected";
         }
         return "pending";
-      };
-      const filterLabels = {
-        approved: "Одобренные",
-        pending: "В процессе",
-        rejected: "Отклонённые",
       };
       const getRequestStatusMeta = (requestItem) => {
         const requestType = String(requestItem?.type || "slug").trim().toLowerCase();
@@ -3691,19 +3671,19 @@ Email: ${userEmail}
         return chips.join("");
       };
 
-      const renderRequestActions = (requestItem, compact = false) => {
+      const renderRequestActions = (requestItem) => {
         const normalizedStatus = String(requestItem.status || "").toLowerCase();
         const actions = [];
         if ((requestItem.type === "pet" && normalizedStatus === "pending") || normalizedStatus === "new" || normalizedStatus === "contacted") {
-          actions.push(`<button type="button" data-a="pay-request" data-order-id="${esc(requestItem.id)}" class="interactive-btn ${compact ? "w-full" : ""} rounded-lg bg-neutral-900 px-3 py-2 text-xs font-semibold text-white">Продолжить оплату</button>`);
+          actions.push(`<button type="button" data-a="pay-request" data-order-id="${esc(requestItem.id)}" class="interactive-btn rounded-lg bg-neutral-900 px-3 py-2 text-xs font-semibold text-white">Продолжить оплату</button>`);
         }
         if (requestItem.type !== "pet" && normalizedStatus === "new") {
-          actions.push(`<button type="button" data-a="cancel-request" data-order-id="${esc(requestItem.id)}" class="interactive-btn ${compact ? "w-full" : ""} rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700">Отменить</button>`);
+          actions.push(`<button type="button" data-a="cancel-request" data-order-id="${esc(requestItem.id)}" class="interactive-btn rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-700">Отменить</button>`);
         }
         return actions.length ? `<div class="profile-request-actions">${actions.join("")}</div>` : "";
       };
 
-      const renderRequestCard = (requestItem, compact = false) => {
+      const renderRequestCard = (requestItem) => {
         const normalizedStatus = String(requestItem.status || "").toLowerCase();
         const totalPrice = requestItem.type === "pet"
           ? Number(requestItem.totalOneTime || requestItem.priceSnapshot || 0)
@@ -3720,97 +3700,18 @@ Email: ${userEmail}
               <div class="profile-request-slug">${esc(requestItem.type === "pet" ? (requestItem.displayName || requestItem.petLabel || "—") : (requestItem.slug || "—"))}</div>
               ${requestItem.type === "pet" ? `<div class="mt-1 text-xs text-neutral-500">${esc(requestItem.petLabel || "")}</div>` : ""}
             </div>
-            <div class="${compact ? "w-full" : "text-right"}">
+            <div class="profile-request-result">
               <div class="profile-request-status ${statusMeta.className}">${esc(statusMeta.label)}</div>
-              <div class="${compact ? "mt-3" : "mt-2"} profile-request-amount">${fp(totalPrice)}</div>
+              <div class="profile-request-amount">${fp(totalPrice)}</div>
             </div>
           </div>
           <div class="profile-request-meta">${getRequestMetaChips(requestItem)}</div>
           ${note}
-          ${renderRequestActions(requestItem, compact)}
+          ${renderRequestActions(requestItem)}
         </article>`;
       };
 
       const plan = getCurrentPlan();
-      if (plan === "none" && !s.requests.length) {
-        if (el.reqBanner) el.reqBanner.classList.add("hidden");
-        if (el.reqSummary instanceof HTMLElement) el.reqSummary.classList.add("hidden");
-        if (el.reqFilters instanceof HTMLElement) el.reqFilters.classList.add("hidden");
-        if (el.reqDesktopList instanceof HTMLElement) el.reqDesktopList.classList.add("hidden");
-        if (el.reqTableWrap instanceof HTMLElement) el.reqTableWrap.classList.add("hidden");
-        if (el.reqMobileList instanceof HTMLElement) el.reqMobileList.classList.add("hidden");
-        if (el.reqEmpty instanceof HTMLElement) {
-          el.reqEmpty.classList.remove("hidden");
-          el.reqEmpty.innerHTML = renderStateCard({
-            icon: "file-text",
-            title: "Заявок пока нет",
-            text: "Подай заявку на UNQ чтобы начать.",
-            buttonId: "profile-requests-order-btn",
-            buttonLabel: "Занять UNQ >",
-          });
-        }
-        return;
-      }
-      if (el.reqSummary instanceof HTMLElement) el.reqSummary.classList.remove("hidden");
-      if (el.reqFilters instanceof HTMLElement) el.reqFilters.classList.remove("hidden");
-      if (el.reqDesktopList instanceof HTMLElement) el.reqDesktopList.classList.remove("hidden");
-      if (el.reqTableWrap instanceof HTMLElement) el.reqTableWrap.classList.remove("hidden");
-      if (el.reqMobileList instanceof HTMLElement) el.reqMobileList.classList.remove("hidden");
-      if (el.reqEmpty instanceof HTMLElement) el.reqEmpty.classList.add("hidden");
-
-      s.requestFilter = normalizeRequestFilter(s.requestFilter);
-
-      const requestsTotal = s.requests.length;
-      const requestsActive = s.requests.filter((item) => String(item.status || "").toLowerCase() === "approved").length;
-      const requestsPending = s.requests.filter((item) => ["new", "contacted", "paid", "pending"].includes(String(item.status || "").toLowerCase())).length;
-      setStudioCount("#studio-requests", requestsPending);
-      const requestsProblem = s.requests.filter((item) => ["rejected", "expired"].includes(String(item.status || "").toLowerCase())).length;
-      const filteredRequests = s.requests.filter((item) => getRequestFilterKey(item) === s.requestFilter);
-
-      if (el.reqSummary) {
-        el.reqSummary.innerHTML = [
-          { label: "Всего", value: requestsTotal, note: "Все заявки по аккаунту" },
-          { label: "Активно", value: requestsActive, note: "UNQ уже активированы" },
-          { label: "В процессе", value: requestsPending, note: "Ждут оплату или подтверждение" },
-          { label: "Нужна реакция", value: requestsProblem, note: "Отклонены или истекли" },
-        ]
-          .map((item) => `<article class="profile-request-summary-card"><p class="profile-request-summary-label">${esc(item.label)}</p><p class="profile-request-summary-value">${esc(String(item.value))}</p><p class="profile-request-summary-note">${esc(item.note)}</p></article>`)
-          .join("");
-      }
-
-      if (el.reqFilters) {
-        el.reqFilters.innerHTML = [
-          { key: "approved", count: requestsActive },
-          { key: "pending", count: requestsPending },
-          { key: "rejected", count: requestsProblem },
-        ]
-          .map((item) => {
-            const isActive = s.requestFilter === item.key;
-            return `<button type="button" data-a="request-filter" data-filter="${esc(item.key)}" aria-pressed="${isActive ? "true" : "false"}" class="interactive-btn profile-request-filter ${isActive ? "is-active" : ""}"><span>${esc(filterLabels[item.key])}</span><span class="profile-request-filter-count">${esc(String(item.count))}</span></button>`;
-          })
-          .join("");
-      }
-
-      const emptyFilteredState = `<div class="profile-request-filter-empty">В категории \"${esc(filterLabels[s.requestFilter])}\" пока нет заявок.</div>`;
-
-      if (el.reqMobileList) {
-        el.reqMobileList.innerHTML = filteredRequests.length
-          ? filteredRequests
-            .map((requestItem) => renderRequestCard(requestItem, true))
-            .join("")
-          : emptyFilteredState;
-      }
-      if (el.reqDesktopList) {
-        el.reqDesktopList.innerHTML = filteredRequests.length
-          ? filteredRequests.map((requestItem) => renderRequestCard(requestItem)).join("")
-          : emptyFilteredState;
-      }
-      el.reqTable.innerHTML = "";
-
-      const approved = s.requests.find((item) => item.type !== "pet" && item.status === "approved");
-      const approvedPet = s.requests.find((item) => item.type === "pet" && item.status === "approved");
-      const needsPayment = s.requests.find((item) => ["new", "contacted", "pending"].includes(String(item.status || "").toLowerCase()));
-      const paid = s.requests.find((item) => item.status === "paid");
       const count = s.slugs.length;
       if (el.reqNewBtn instanceof HTMLButtonElement) {
         if (plan !== "premium" && count >= 1) {
@@ -3825,6 +3726,34 @@ Email: ${userEmail}
         }
       }
 
+      if (!s.requests.length) {
+        if (el.reqBanner) el.reqBanner.classList.add("hidden");
+        el.reqFilters.classList.add("hidden");
+        el.reqList.classList.add("hidden");
+        el.reqEmpty.classList.remove("hidden");
+        return;
+      }
+      el.reqEmpty.classList.add("hidden");
+      el.reqFilters.classList.remove("hidden");
+      el.reqList.classList.remove("hidden");
+      const counts = { all: s.requests.length, approved: 0, pending: 0, rejected: 0 };
+      for (const item of s.requests) counts[getRequestFilterKey(item)]++;
+      setStudioCount("#studio-requests", counts.pending);
+      if (!Object.hasOwn(filterLabels, s.requestFilter)) s.requestFilter = "all";
+      el.reqFilters.innerHTML = Object.entries(filterLabels).map(([key, label]) =>
+        `<button type="button" data-a="request-filter" data-filter="${key}" aria-pressed="${s.requestFilter === key}">
+          <strong>${counts[key]}</strong><span>${label}</span>
+        </button>`
+      ).join("");
+      const filteredRequests = s.requests.filter(item => s.requestFilter === "all" || getRequestFilterKey(item) === s.requestFilter);
+      el.reqList.innerHTML = filteredRequests.length
+        ? filteredRequests.map(renderRequestCard).join("")
+        : '<div class="profile-request-filter-empty">В этой категории пока нет заявок.</div>';
+
+      const approved = s.requests.find((item) => item.type !== "pet" && item.status === "approved");
+      const approvedPet = s.requests.find((item) => item.type === "pet" && item.status === "approved");
+      const needsPayment = s.requests.find((item) => ["new", "contacted", "pending"].includes(String(item.status || "").toLowerCase()));
+      const paid = s.requests.find((item) => item.status === "paid");
       if (!el.reqBanner) return;
 
       if (approved && !s.card) {
@@ -4698,7 +4627,7 @@ Email: ${userEmail}
       if (!bootstrap) return;
       if (el.analyticsSlug instanceof HTMLSelectElement) {
         el.analyticsSlug.innerHTML = (Array.isArray(bootstrap.slugs) ? bootstrap.slugs : [])
-          .map((item) => `<option value="${esc(item.fullSlug)}">${esc(item.fullSlug)} · ${esc(item.status || "")}</option>`)
+          .map((item) => `<option value="${esc(item.fullSlug)}">${esc(item.fullSlug)}${item.status && item.status !== "active" ? " · " + esc(item.status) : ""}</option>`)
           .join("");
         if (s.analyticsSelectedSlug) {
           el.analyticsSlug.value = s.analyticsSelectedSlug;
@@ -4710,7 +4639,7 @@ Email: ${userEmail}
           .map((period) => {
             const isAllowed = allowed.includes(period);
             const isActive = s.analyticsSelectedPeriod === period;
-            return `<button type="button" data-analytics-period="${period}" class="interactive-btn rounded-lg border px-3 py-1.5 text-xs font-semibold ${isActive ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"} ${isAllowed ? "" : "opacity-50"}" ${isAllowed ? "" : "disabled"}>${period}д</button>`;
+            return `<button type="button" data-analytics-period="${period}" aria-pressed="${isActive}" ${isAllowed ? "" : "disabled"}>${period} дней</button>`;
           })
           .join("");
       }
@@ -6070,9 +5999,9 @@ Email: ${userEmail}
         move(() => {
           s.requestFilter = nextFilter;
           renderRequests();
+          el.reqFilters.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
         }, {
-          panel: window.matchMedia("(min-width: 768px)").matches
-            ? "#profile-requests-desktop-list" : "#profile-requests-mobile-list",
+          panel: "#profile-requests-list",
           back: filters.indexOf(actionNode) < current,
         });
         return;
@@ -6514,7 +6443,6 @@ Email: ${userEmail}
         return;
       }
       if (
-        target.id === "profile-requests-order-btn" ||
         target.id === "profile-credit-order-btn" ||
         target.id === "profile-analytics-order-btn"
       ) {

@@ -427,7 +427,7 @@ html[data-site-appearance="dark"] .profile-workspace .profile-workspace-row + .p
 html[data-site-appearance="dark"] .notification-ui .notice-row + .notice-row { border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-workspace .site-appearance-trigger { border-color: var(--site-line); background: var(--site-control); color: var(--site-accent); }
 
-html[data-site-appearance="dark"] .profile-dashboard :is(.profile-header-card,.profile-tab-panel,.rounded-xl.border,.rounded-2xl.border,#profile-welcome-banner,#profile-upgrade-banner,#profile-analytics-content,#profile-score-panel,#profile-requests-table-wrap) {
+html[data-site-appearance="dark"] .profile-dashboard :is(.profile-header-card,.profile-tab-panel:not(.profile-workspace-flat),.rounded-xl.border,.rounded-2xl.border,#profile-welcome-banner,#profile-upgrade-banner) {
   background: var(--site-panel) !important;
   border-color: var(--site-line) !important;
 }
