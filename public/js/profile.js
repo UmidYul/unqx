@@ -5223,9 +5223,10 @@ Email: ${userEmail}
       const tab = currentTab();
       const current = el.panels.find((panel) => !panel.classList.contains("hidden"));
       const render = () => {
+        // Reset before the list shrinks. WebKit can otherwise keep its old hit-test offset.
+        if (!back) window.scrollTo({ top: 0, behavior: "instant" });
         setTab();
-        const top = back ? tabHistory.state?.profileScroll || 0 : 0;
-        window.scrollTo({ top, behavior: "instant" });
+        if (back) window.scrollTo({ top: tabHistory.state?.profileScroll || 0, behavior: "instant" });
       };
       if (current?.dataset.tabPanel === tab) {
         if (tab === "overview") {

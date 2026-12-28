@@ -181,8 +181,10 @@ for (const width of [393, 768, 1366]) {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin + "/profile");
     await expect(page.locator(".studio-person strong")).toHaveText(card.name);
+    if (width === 393) await page.evaluate(() => window.scrollTo({ top: 120, behavior: "instant" }));
     await page.locator("#studio-open-design").click();
     await expect(page.locator("#profile-card-theme-options")).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await expect(page.locator("#profile-card-preview-column")).toBeHidden();
     await expect(page.locator("#profile-card-live-preview")).not.toHaveAttribute("src", /.+/);
     await expect(page.locator(".studio-season-info")).toBeHidden();
@@ -494,4 +496,38 @@ test("Inbox has flat rows, retains pagination when read and resets filters", asy
   await expect(page.locator("#profile-notice-status")).toContainText("пока нет уведомлений");
   await expect(rows).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("Mobile profile keeps one opaque header above scrolling content", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 812 });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await setup(page);
+  await page.goto(origin + "/profile");
+  const top = page.locator(".profile-workspace-top");
+  const logo = top.locator(".profile-workspace-mobile-brand img");
+  const checkHeader = async header => {
+    await expect(header).toBeInViewport({ ratio: 1 });
+    const style = await header.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.backgroundColor, css.backdropFilter || css.webkitBackdropFilter, css.filter];
+    });
+    expect(style[0]).toMatch(/^rgb\(/);
+    expect(style.slice(1)).toEqual(["none", "none"]);
+  };
+  await checkHeader(top);
+  const start = await logo.boundingBox();
+  expect(start.y).toBeGreaterThanOrEqual(14);
+  await page.evaluate(() => window.scrollTo({ top: 360, behavior: "instant" }));
+  await expect.poll(() => logo.boundingBox()).toEqual(start);
+  await page.locator('.studio-home .studio-row[data-tab-target="analytics"]').click();
+  await checkMotion(page, "screen", "forward", "unqx-push");
+  await page.evaluate(() => window.scrollTo({ top: 200, behavior: "instant" }));
+  await checkHeader(top);
+  await page.locator("#profile-section-back").click();
+  await checkMotion(page, "screen", "back", "unqx-pop");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(logo).toBeVisible();
+  await checkHeader(top);
+  await page.locator(".studio-person").click();
+  await checkHeader(page.locator("#profile-settings-categories"));
 });

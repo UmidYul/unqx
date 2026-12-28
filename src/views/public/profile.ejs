@@ -142,7 +142,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=4'], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=5'], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -185,7 +185,7 @@
             <%- icon("chevron") %>Назад
           </button>
           <a class="profile-workspace-mobile-brand" href="/" aria-label="UNQX · На главную">
-            <img src="/brand/logojjs.svg" alt="UNQX" width="87" height="35">
+            <img src="/brand/logojjs.svg" alt="UNQX" width="90" height="36">
           </a>
           <div class="profile-workspace-crumb">Личный кабинет <span aria-hidden="true">/</span> <strong id="profile-workspace-crumb">Профиль</strong></div>
           <div class="profile-workspace-top-actions">
@@ -1391,7 +1391,7 @@
         themes: [...signatureThemes, ...colorThemes].map((item) => item.id),
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=5"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=6"></script>
   </body>
 
   </html>

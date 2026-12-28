@@ -20,9 +20,11 @@ html[data-site-appearance="dark"] .profile-workspace {
   --studio-active: #292841;
   --studio-danger: #ff7388;
 }
-.profile-workspace-top:has(#profile-section-back:not(.hidden)) {
-  position: sticky; top: 0; z-index: 12;
-  backdrop-filter: blur(16px);
+@media (min-width: 851px) {
+  .profile-workspace-top:has(#profile-section-back:not(.hidden)) {
+    position: sticky; top: 0; z-index: 12;
+    backdrop-filter: blur(16px);
+  }
 }
 #profile-section-back {
   display: inline-flex; align-items: center; gap: 5px; flex: none;
@@ -45,8 +47,24 @@ html[data-site-appearance="dark"] .profile-workspace {
   #profile-section-back:not(.hidden) ~ .profile-workspace-crumb { display: none; }
 }
 @media (max-width: 850px) {
+  .profile-workspace { --studio-top-inset: env(safe-area-inset-top, 0px); }
+  .profile-workspace-top {
+    position: sticky; top: 0; z-index: 12;
+    padding-block: calc(14px + var(--studio-top-inset)) 10px;
+    background: var(--site-panel);
+  }
+  .profile-workspace-mobile-brand img { display: block; width: 90px; height: 36px; }
+  .profile-workspace-content :is(button, a, input, select, textarea, summary) {
+    scroll-margin-top: calc(76px + var(--studio-top-inset));
+  }
   .profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design,.is-preview-open)) .profile-workspace-top,
   .profile-workspace-main:has(.studio-settings.is-detail:not(.hidden)) .profile-workspace-top { display: none; }
+}
+@media (max-width: 850px) and (prefers-reduced-motion: no-preference) {
+  /* Keep one sharp header while the content slides underneath. */
+  .profile-workspace-top, .studio-nav { view-transition-name: unqx-top; }
+  ::view-transition-old(unqx-top) { display: none; }
+  ::view-transition-group(unqx-top), ::view-transition-new(unqx-top) { animation: none; }
 }
 .profile-workspace-main {
   background: var(--studio-bg);
@@ -320,6 +338,11 @@ html[data-site-appearance="dark"] .studio-icon { color: var(--tint); }
   padding-block: 6px; margin-top: -6px;
 }
 .profile-workspace .studio-design-nav { margin-bottom: -6px; }
+@media (max-width: 850px) {
+  .profile-workspace .studio-design-nav, .profile-workspace .studio-settings .studio-nav {
+    padding-top: calc(14px + var(--studio-top-inset)); margin-top: -14px;
+  }
+}
 .profile-workspace .studio-settings #profile-settings-save-wrap {
   display: grid; grid-template-columns: minmax(0,1fr); gap: 6px;
 }
