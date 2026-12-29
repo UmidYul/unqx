@@ -148,6 +148,36 @@ test("settings and dialogs still work without native view transitions", async ({
   await expect(page.locator("[data-motion-panel]")).toHaveCount(0);
 });
 
+test("Dark Studio lets a signed-in user set one new password", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await setup(page);
+  const changes = [];
+  await page.route("**/api/auth/change-password", route => {
+    changes.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.goto(origin + "/profile#settings");
+  await expect(page.locator(".profile-workspace-main")).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(page.locator(".studio-home .studio-group").first()).toHaveCSS("background-color", "rgb(30, 30, 30)");
+  await page.locator('[data-settings-category="security"]').click();
+  await page.locator("#profile-settings-change-password").click();
+  const form = page.locator("#profile-password-form");
+  await expect(form.locator("input")).toHaveCount(1);
+  const input = form.getByLabel("Новый пароль");
+  await input.fill("short");
+  await input.press("Enter");
+  await expect(form.getByRole("alert")).toContainText("минимум 8");
+  expect(changes).toEqual([]);
+  await input.fill("test-password");
+  await form.getByRole("button", { name: "Показать пароль" }).click();
+  await expect(input).toHaveAttribute("type", "text");
+  await form.getByRole("button", { name: "Сохранить" }).click();
+  await expect(form).toBeHidden();
+  await expect(input).toHaveValue("");
+  expect(changes).toEqual([{ newPassword: "test-password" }]);
+});
+
 test("admin settings and payment tabs transition once per click", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await setup(page);

@@ -68,14 +68,15 @@ describe("public posts page", () => {
     expect(html).toContain('/vendor/html2canvas/html2canvas.min.js');
     expect(html).toContain('data-home-follow-button');
     expect(html).toContain("/ABC123#wall-post-post_1");
-    expect(html).toContain('src="/brand/logojjs.svg"');
-    expect(html).toMatch(/aria-label="Действия с постом">\s*<img src="\/brand\/logojjs.svg" class="posts-menu-logo" width="57" height="23"/);
-    expect(html).toContain('class="posts-handle">@ali</span><span class="posts-verified"');
+    expect(html).not.toContain("posts-menu-logo");
+    expect(html).toContain('href="#profile-icon-more"');
+    expect(html).toMatch(/data-story-author>@ali<\/a>\s*<span class="posts-verified"/);
+    expect(html).not.toContain('data-story-author>Ali<');
     expect(html).not.toContain("home-latest-post-meta-row");
     expect(html).not.toContain("comments&nbsp;");
     expect(html).toContain('data-home-post-like-count>5</span>');
     expect(html).toContain('<span class="home-latest-post-action-value">2</span>');
-    expect(html).toContain('<time datetime="2026-11-19T13:00:00.000Z" data-story-date>19 нояб.</time>');
+    expect(html).toContain('<time datetime="2026-11-19T13:00:00.000Z" data-story-date>18:00 19.11.2026</time>');
     expect(html).toContain('href="/posts">Назад</a>');
     expect(html).toContain("/posts?page=3");
     expect(html).toContain('href="/posts?page=2&amp;post=post_1#post-comments"');
@@ -151,6 +152,6 @@ describe("public posts page", () => {
     const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "public-posts.css"), "utf-8");
     expect(styles).toContain("grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr)");
     expect(styles).toContain(".posts-shell.is-reading :is(.posts-intro, .posts-feed) { display: none; }");
-    expect(styles).toContain(".posts-reaction .posts-icon { width: 24px; height: 24px; }");
+    expect(styles).toContain(".posts-reaction .posts-icon { width: 19px; height: 19px; }");
   });
 });

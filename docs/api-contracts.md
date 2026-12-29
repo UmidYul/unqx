@@ -201,9 +201,8 @@ Response 200:
 Auth: требуется сессия.
 CSRF: да.
 Request body:
-- `currentPassword` string
-- `newPassword` string (>= 8)
-- `confirmPassword` string
+- `newPassword` string (от 8 символов до 72 байт в UTF-8)
+- `confirmPassword` string (необязательно для совместимости, при передаче должен совпадать с новым паролем)
 Response 200:
 ```json
 { "ok": true }
@@ -211,7 +210,6 @@ Response 200:
 Ошибки:
 - `400 VALIDATION_ERROR`
 - `401 AUTH_REQUIRED`
-- `401 INVALID_CREDENTIALS`
 
 ### GET /api/auth/me
 Комментарий для ИИ: проверка сессии и получение CSRF токена.

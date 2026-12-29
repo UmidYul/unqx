@@ -26,12 +26,14 @@
   };
   const formatMetric = value => {
     const amount = Math.max(0, Number(value) || 0);
-    if (amount >= 1000000) return Number((amount / 1000000).toFixed(amount >= 10000000 ? 0 : 1)) + "M";
+    if (amount >= 999500) return Number((amount / 1000000).toFixed(amount >= 10000000 ? 0 : 1)) + "M";
     if (amount >= 1000) return Number((amount / 1000).toFixed(amount >= 10000 ? 0 : 1)) + "K";
     return amount.toLocaleString("ru-RU");
   };
   const dateOptions = { timeZone: "Asia/Tashkent", day: "numeric", month: "short" };
-  const shortDate = new Intl.DateTimeFormat("ru-RU", dateOptions);
+  const feedDay = new Intl.DateTimeFormat("ru-RU", { timeZone: dateOptions.timeZone, day: "2-digit", month: "2-digit", year: "numeric" });
+  const feedClock = new Intl.DateTimeFormat("ru-RU", { timeZone: dateOptions.timeZone, hour: "2-digit", minute: "2-digit" });
+  const feedDate = { format: date => feedClock.format(date) + " " + feedDay.format(date) };
   const fullDate = new Intl.DateTimeFormat("ru-RU", { ...dateOptions, month: "long", year: "numeric" });
   const commentDate = new Intl.DateTimeFormat("ru-RU", { ...dateOptions, hour: "2-digit", minute: "2-digit" });
   const asTime = (value, format) => {
@@ -42,7 +44,6 @@
   const verifiedBadge = author => author.verified
     ? '<span class="posts-verified" data-story-verified role="img" aria-label="Верифицированный аккаунт">' + icon("verified") + '</span>'
     : '';
-  const helpers = { icon, formatMetric, visibleName, initials };
 %>
 <!doctype html>
 <html lang="ru">
@@ -87,8 +88,7 @@
             const author = post.author || {};
             const name = visibleName(author);
             const handleLabel = username(author);
-            const separateHandle = handleLabel && handleLabel !== name;
-            const date = asTime(post.createdAt, shortDate);
+            const date = asTime(post.createdAt, feedDate);
             const href = viewHref(post);
             const commenters = Array.isArray(post.recentCommenters) ? post.recentCommenters : [];
             const selected = current?.id === post.id;
@@ -99,21 +99,18 @@
               </a>
               <div class="posts-item-main">
                 <header class="posts-item-head">
-                  <div class="posts-identity">
-                    <span class="posts-identity-label">
-                      <a href="<%= author.profileHref || href %>" class="posts-author" data-story-author><%= name %></a>
-                      <% if (!separateHandle) { %><%- verifiedBadge(author) %><% } %>
-                    </span>
-                    <% if (separateHandle) { %>
-                      <span class="posts-identity-label">
-                        <span class="posts-handle"><%= handleLabel %></span><%- verifiedBadge(author) %>
-                      </span>
-                    <% } %>
-                    <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>
-                  </div>
+                  <span class="posts-identity-label">
+                    <a href="<%= author.profileHref || href %>" class="posts-author" data-story-author><%= handleLabel || name %></a>
+                    <%- verifiedBadge(author) %>
+                  </span>
+                  <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>
+                </header>
+                <p class="posts-item-text" data-story-content><a class="posts-item-link" href="<%= href %>" <% if (selected) { %>aria-current="true"<% } %>><%= post.content %></a></p>
+                <div class="posts-item-actions">
+                  <%- include('../partials/posts-actions', { formatMetric, post, commentsHref: href + '#post-comments', loginNext: href }) %>
                   <details class="posts-menu">
                     <summary class="posts-icon-button" aria-label="Действия с постом">
-                      <img src="/brand/logojjs.svg" class="posts-menu-logo" width="57" height="23" alt="">
+                      <%- icon("more") %>
                     </summary>
                     <div class="posts-menu-links">
                       <a href="<%= author.profileHref || href %>">Открыть визитку</a>
@@ -122,10 +119,6 @@
                       <% } %>
                     </div>
                   </details>
-                </header>
-                <p class="posts-item-text" data-story-content><a class="posts-item-link" href="<%= href %>" <% if (selected) { %>aria-current="true"<% } %>><%= post.content %></a></p>
-                <div class="posts-item-actions">
-                  <%- include('../partials/posts-actions', { ...helpers, post, commentsHref: href + '#post-comments', loginNext: href }) %>
                 </div>
                 <% if (commenters.length) { %>
                   <a class="posts-comment-preview" href="<%= href %>#post-comments">
@@ -184,7 +177,7 @@
               </header>
               <p class="posts-reader-text" data-story-content><%= current.content %></p>
               <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>
-              <%- include('../partials/posts-actions', { ...helpers, post: current, commentsHref: '#post-comments', loginNext: viewHref(current) }) %>
+              <%- include('../partials/posts-actions', { formatMetric, post: current, commentsHref: '#post-comments', loginNext: viewHref(current) }) %>
             </article>
             <section id="post-comments" class="posts-discussion" aria-labelledby="posts-comment-title">
               <h3 id="posts-comment-title">Комментарии <span><%= formatMetric(comments.length) %></span></h3>

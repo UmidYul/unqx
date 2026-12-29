@@ -218,10 +218,10 @@ async function setReactivationOtp(userId) {
   return { code, expiresAt };
 }
 
-async function destroyOtherSessions(req, userId) {
+async function destroyOtherSessions(req, userId, db = prisma) {
   if (!userId) return;
   const sid = req.sessionID || "";
-  await prisma.$executeRawUnsafe(
+  await db.$executeRawUnsafe(
     `
     DELETE FROM user_sessions
     WHERE sid <> $1
@@ -1380,38 +1380,30 @@ router.post(
       return;
     }
 
-    const currentPassword = String(req.body?.currentPassword || "");
-    const newPassword = String(req.body?.newPassword || "");
-    const confirmPassword = String(req.body?.confirmPassword || "");
-    if (newPassword.length < 8 || newPassword !== confirmPassword) {
-      res.status(400).json({ error: "Validation failed", code: "VALIDATION_ERROR" });
+    const { newPassword, confirmPassword } = req.body || {};
+    if (typeof newPassword !== "string" || newPassword.length < 8 || Buffer.byteLength(newPassword) > 72 ||
+        (confirmPassword !== undefined && confirmPassword !== newPassword)) {
+      res.status(400).json({ error: "Проверьте новый пароль.", code: "VALIDATION_ERROR" });
       return;
     }
 
     const user = await prisma.user.findUnique({
       where: { id: sessionUser.userId },
-      select: {
-        id: true,
-        passwordHash: true,
-      },
+      select: { id: true, login: true, status: true },
     });
-    if (!user || !user.passwordHash) {
+    if (user?.status !== "active") {
       res.status(401).json({ error: "Unauthorized", code: "AUTH_REQUIRED" });
       return;
     }
 
-    const ok = await bcrypt.compare(currentPassword, user.passwordHash);
-    if (!ok) {
-      res.status(401).json({ error: "Неверный email или пароль", code: "INVALID_CREDENTIALS" });
-      return;
-    }
-
-    const nextPasswordHash = await bcrypt.hash(newPassword, PASSWORD_ROUNDS);
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { passwordHash: nextPasswordHash },
+    const passwordHash = await bcrypt.hash(newPassword, PASSWORD_ROUNDS);
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id, status: "active" },
+        data: { passwordHash, resetPasswordToken: null, resetPasswordExpiresAt: null },
+      });
+      await destroyOtherSessions(req, user.id, tx);
     });
-    await destroyOtherSessions(req, user.id);
     void logUserActivity({ userId: user.id, userLogin: user.login, action: "password_change", req });
     res.json({ ok: true });
   }),

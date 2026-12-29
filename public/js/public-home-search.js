@@ -497,7 +497,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     if (!Number.isFinite(amount)) {
       return "0";
     }
-    if (amount >= 1_000_000) {
+    if (amount >= 999_500) {
       return `${trimMetricDecimal((amount / 1_000_000).toFixed(amount >= 10_000_000 ? 0 : 1))}M`;
     }
     if (amount >= 1_000) {

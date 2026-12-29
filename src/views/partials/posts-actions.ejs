@@ -7,12 +7,12 @@
 %>
 <div class="posts-reactions" aria-label="Действия с публикацией">
   <button type="button" class="posts-reaction <%= liked ? 'is-liked' : '' %>" data-home-post-like data-post-id="<%= post.id %>" data-post-slug="<%= author.primarySlug || '' %>" data-likes-count="<%= likes %>" data-liked="<%= liked %>" data-login-next="<%= loginNext %>" aria-label="<%= liked ? 'Убрать лайк' : 'Поставить лайк' %>" aria-pressed="<%= liked %>" <%= post.id && author.primarySlug ? '' : 'disabled' %>>
-    <%- icon("heart") %><span class="home-latest-post-action-value" data-home-post-like-count><%= likes ? formatMetric(likes) : '' %></span>
+    <svg class="posts-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.75 4.9 13.86a5.56 5.56 0 0 1 0-7.94 5.39 5.39 0 0 1 7.67 0L12 6.49l-.57-.57a5.39 5.39 0 0 1 7.67 0 5.56 5.56 0 0 1 0 7.94L12 20.75Z"></path></svg><span class="home-latest-post-action-value" data-home-post-like-count><%= likes ? formatMetric(likes) : '' %></span>
   </button>
   <a class="posts-reaction" href="<%= commentsHref %>" data-home-post-comment aria-label="Открыть комментарии<%= comments ? ', ' + comments : '' %>">
-    <%- icon("comment") %><span class="home-latest-post-action-value"><%= comments ? formatMetric(comments) : '' %></span>
+    <svg class="posts-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg><span class="home-latest-post-action-value"><%= comments ? formatMetric(comments) : '' %></span>
   </a>
   <button type="button" class="posts-reaction" data-home-post-share data-post-href="<%= shareHref %>" aria-label="Поделиться постом">
-    <%- icon("share") %>
+    <svg class="posts-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.25"></circle><circle cx="6" cy="12" r="2.25"></circle><circle cx="18" cy="19" r="2.25"></circle><path d="m8 11 7.5-4.3M8 13l7.5 4.3"></path></svg>
   </button>
 </div>

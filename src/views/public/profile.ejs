@@ -1195,33 +1195,30 @@
           </svg>
         </button>
         <h3 id="profile-password-modal-title" class="text-lg font-bold text-neutral-900">Изменить пароль</h3>
-        <div class="mt-3 grid gap-3">
+        <form id="profile-password-form" class="mt-3 grid gap-3" method="post" novalidate>
           <div>
-            <label class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Текущий
-              пароль</label>
-            <input id="profile-password-current" type="password" autocomplete="current-password"
-              class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" />
+            <label for="profile-password-new" class="mb-1 block text-sm font-semibold">Новый пароль</label>
+            <div class="profile-password-field">
+              <input id="profile-password-new" type="password" autocomplete="new-password" minlength="8" required
+                aria-describedby="profile-password-help profile-password-modal-error"
+                class="w-full rounded-xl border border-neutral-200 px-3 py-2" />
+              <button id="profile-password-reveal" type="button" aria-label="Показать пароль" aria-pressed="false" aria-controls="profile-password-new">
+                <svg class="icon-stroke" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <use href="#profile-icon-eye"></use>
+                  <path d="M3 3l18 18"></path>
+                </svg>
+              </button>
+            </div>
+            <p id="profile-password-help" class="mt-1 text-xs text-neutral-500">Минимум 8 символов. После сохранения другие сеансы на сайте завершатся.</p>
           </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Новый
-              пароль</label>
-            <input id="profile-password-new" type="password" autocomplete="new-password"
-              class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold uppercase tracking-[0.16em] text-neutral-500">Повторите
-              пароль</label>
-            <input id="profile-password-confirm" type="password" autocomplete="new-password"
-              class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" />
-          </div>
-          <p id="profile-password-modal-error" class="hidden text-xs text-red-700"></p>
+          <p id="profile-password-modal-error" role="alert" class="hidden text-xs text-red-700"></p>
           <div class="mt-2 flex flex-col gap-2 sm:flex-row">
-            <button id="profile-password-modal-submit" type="button"
+            <button id="profile-password-modal-submit" type="submit"
               class="interactive-btn min-h-11 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-semibold text-white sm:min-w-[140px]">Сохранить</button>
             <button id="profile-password-modal-close" type="button"
               class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold sm:min-w-[120px]">Отмена</button>
           </div>
-        </div>
+        </form>
       </div>
     </div>
 

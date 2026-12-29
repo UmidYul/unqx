@@ -776,9 +776,9 @@ Email: ${userEmail}
       passwordModalClose: $("#profile-password-modal-close"),
       passwordModalError: $("#profile-password-modal-error"),
       passwordModalSubmit: $("#profile-password-modal-submit"),
-      passwordCurrent: $("#profile-password-current"),
+      passwordForm: $("#profile-password-form"),
       passwordNew: $("#profile-password-new"),
-      passwordConfirm: $("#profile-password-confirm"),
+      passwordReveal: $("#profile-password-reveal"),
       stLinkTelegram: $("#profile-settings-link-telegram"),
       stUnlinkTelegram: $("#profile-settings-unlink-telegram"),
       stTelegramStatus: $("#profile-settings-telegram-status"),
@@ -1451,9 +1451,9 @@ Email: ${userEmail}
     };
 
     const resetPasswordModal = () => {
-      if (el.passwordCurrent instanceof HTMLInputElement) el.passwordCurrent.value = "";
       if (el.passwordNew instanceof HTMLInputElement) el.passwordNew.value = "";
-      if (el.passwordConfirm instanceof HTMLInputElement) el.passwordConfirm.value = "";
+      if (el.passwordNew) el.passwordNew.type = "password";
+      el.passwordReveal?.setAttribute("aria-pressed", "false");
       setPasswordModalError("");
       if (el.passwordModalSubmit instanceof HTMLButtonElement) el.passwordModalSubmit.disabled = false;
     };
@@ -1466,7 +1466,7 @@ Email: ${userEmail}
       el.passwordModal.classList.add("flex");
       passwordModalOpen = true;
       requestAnimationFrame(() => {
-        if (el.passwordCurrent instanceof HTMLInputElement) el.passwordCurrent.focus();
+        el.passwordNew?.focus();
       });
     };
 
@@ -1475,6 +1475,7 @@ Email: ${userEmail}
       el.passwordModal.classList.add("hidden");
       el.passwordModal.classList.remove("flex");
       passwordModalOpen = false;
+      resetPasswordModal();
       if (passwordModalLastFocused instanceof HTMLElement) {
         passwordModalLastFocused.focus();
       }
@@ -1562,21 +1563,15 @@ Email: ${userEmail}
     };
 
     const handlePasswordChange = async () => {
-      const currentPassword = String(el.passwordCurrent?.value || "");
-      const newPassword = String(el.passwordNew?.value || "");
-      const confirmPassword = String(el.passwordConfirm?.value || "");
+      if (el.passwordModalSubmit?.disabled) return;
+      const newPassword = el.passwordNew.value;
       setPasswordModalError("");
-
-      if (!currentPassword) {
-        setPasswordModalError("Введите текущий пароль.");
-        return;
-      }
       if (newPassword.length < 8) {
         setPasswordModalError("Пароль должен быть минимум 8 символов.");
         return;
       }
-      if (newPassword !== confirmPassword) {
-        setPasswordModalError("Пароли не совпадают.");
+      if (new TextEncoder().encode(newPassword).length > 72) {
+        setPasswordModalError("Пароль слишком длинный. Максимум 72 байта.");
         return;
       }
 
@@ -1587,7 +1582,7 @@ Email: ${userEmail}
         await api("/api/auth/change-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),
+          body: JSON.stringify({ newPassword }),
         });
         closePasswordModal();
         showModal("Готово", "Пароль обновлён.");
@@ -5803,7 +5798,13 @@ Email: ${userEmail}
     el.passwordModal?.addEventListener("click", (event) => {
       if (event.target === el.passwordModal) closePasswordModal();
     });
-    el.passwordModalSubmit?.addEventListener("click", () => {
+    el.passwordReveal?.addEventListener("click", () => {
+      const show = el.passwordNew.type === "password";
+      el.passwordNew.type = show ? "text" : "password";
+      el.passwordReveal.setAttribute("aria-pressed", String(show));
+    });
+    el.passwordForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
       void handlePasswordChange();
     });
     el.privatePasswordAddCloseTop?.addEventListener("click", closePrivatePasswordAddModal);
