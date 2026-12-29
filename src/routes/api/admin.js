@@ -10515,6 +10515,7 @@ router.post(
 );
 
 router.get("/directory-entries", requireAdminApi, asyncHandler(async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
   const q = String(req.query.q || "").trim().slice(0, 80);
   const visibility = ["visible", "excluded"].includes(req.query.visibility) ? req.query.visibility : "all";
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
@@ -10533,7 +10534,7 @@ router.get("/directory-entries", requireAdminApi, asyncHandler(async (req, res) 
   const excludedOnly = visibility === "excluded";
   const where = {
     ...searchable,
-    ...(excludedOnly ? { fullSlug: { in: excluded } } : { status: "active", owner: { status: "active", showInDirectory: true } }),
+    ...(excludedOnly ? { fullSlug: { in: excluded } } : { status: "active", owner: { status: "active" } }),
     ...(visibility === "visible" ? { fullSlug: { notIn: excluded } } : {}),
   };
   const [rows, total] = await Promise.all([
@@ -10563,6 +10564,7 @@ router.get("/directory-entries", requireAdminApi, asyncHandler(async (req, res) 
 
 router.get(
   "/directory-exclusions",
+  requireAdminApi,
   asyncHandler(async (_req, res) => {
     if (!prisma.directoryExclusion) {
       res.json({ items: [] });
@@ -10577,6 +10579,7 @@ router.get(
 
 router.post(
   "/directory-exclusions",
+  requireAdminApi,
   asyncHandler(async (req, res) => {
     if (!prisma.directoryExclusion) {
       res.status(503).json({ error: "Directory exclusions storage unavailable" });
@@ -10608,6 +10611,7 @@ router.post(
 
 router.delete(
   "/directory-exclusions/:slug",
+  requireAdminApi,
   asyncHandler(async (req, res) => {
     if (!prisma.directoryExclusion) {
       res.status(503).json({ error: "Directory exclusions storage unavailable" });

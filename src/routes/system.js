@@ -24,16 +24,9 @@ router.get("/robots.txt", (_req, res) => {
 router.get(
   "/sitemap.xml",
   asyncHandler(async (_req, res) => {
-    const [activeSlugs, leaderboardSettings, directorySettings, dropsCount] = await Promise.all([
-      prisma.slug.findMany({
-        where: {
-          status: { in: ["active", "approved"] },
-        },
-        select: { fullSlug: true, updatedAt: true },
-        orderBy: { updatedAt: "desc" },
-      }),
+    // Keep the sitemap public without publishing a bulk list of profile links.
+    const [leaderboardSettings, dropsCount] = await Promise.all([
       getFeatureSetting("leaderboard"),
-      getFeatureSetting("directory"),
       prisma.drop.count(),
     ]);
 
@@ -54,30 +47,14 @@ router.get(
       .map((path) => `<url><loc>${base}${path}</loc><lastmod>${nowIso}</lastmod><changefreq>weekly</changefreq><priority>0.75</priority></url>`)
       .join("");
 
-    const publicCardMap = new Map();
-    activeSlugs.forEach((row) => {
-      if (!publicCardMap.has(row.fullSlug)) {
-        publicCardMap.set(row.fullSlug, row.updatedAt);
-      }
-    });
-    const cardUrls = Array.from(publicCardMap.entries())
-      .map(
-        ([slug, updatedAt]) =>
-          `<url><loc>${base}/${slug}</loc><lastmod>${new Date(updatedAt).toISOString()}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
-      )
-      .join("");
-
     const leaderboardUrl = leaderboardSettings.enabled
       ? `<url><loc>${base}/leaderboard</loc><lastmod>${nowIso}</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>`
-      : "";
-    const directoryUrl = directorySettings.enabled
-      ? `<url><loc>${base}/directory</loc><lastmod>${nowIso}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>`
       : "";
     const dropsUrl = dropsCount > 0
       ? `<url><loc>${base}/drops</loc><lastmod>${nowIso}</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>`
       : `<url><loc>${base}/drops</loc><lastmod>${nowIso}</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>`;
 
-    const xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">${homeUrl}${seoUrls}${leaderboardUrl}${directoryUrl}${dropsUrl}${cardUrls}</urlset>`;
+    const xml = `<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">${homeUrl}${seoUrls}${leaderboardUrl}${dropsUrl}</urlset>`;
 
     res.type("application/xml").send(xml);
   }),

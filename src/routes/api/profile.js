@@ -3340,7 +3340,7 @@ router.patch(
   }),
 );
 
-// The directory switches are independent of the editable account form.
+// This legacy preference controls mention search and Telegram visit attribution.
 router.patch(
   "/settings/directory",
   asyncHandler(async (req, res) => {
@@ -3348,7 +3348,7 @@ router.patch(
     if (!assertUserActive(user, res)) return;
     const showInDirectory = req.body?.showInDirectory;
     if (typeof showInDirectory !== "boolean") {
-      return res.status(400).json({ error: "Укажите видимость в каталоге" });
+      return res.status(400).json({ error: "Укажите, показывать ли имя" });
     }
     const updated = await prisma.user.update({
       where: { id: user.id },

@@ -2,7 +2,6 @@
   const headerUser = typeof userSession !== "undefined" ? userSession : null;
   const headerAvatar = (typeof navAvatar === "string" && navAvatar) || headerUser?.avatarUrl || headerUser?.photoUrl || "/brand/default-avatar.svg";
   const headerLinks = [
-    { href: "/directory", route: "directory", label: "Резиденты" },
     { href: "/leaderboard", route: "leaderboard", label: "UNQ ELITE" },
     { href: "/posts", route: "posts", label: "Посты" },
     { href: "/market", route: "market", label: "P2P" },

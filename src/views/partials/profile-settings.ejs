@@ -114,10 +114,10 @@
         <p id="studio-visibility-note"></p>
       </div>
       <div class="studio-block">
-        <label class="studio-row studio-group"><%- tile("people") %><span>Показывать в каталоге</span>
-          <input class="studio-switch" type="checkbox" role="switch" data-directory-toggle disabled>
+        <label class="studio-row studio-group"><%- tile("people") %><span>Показывать моё имя</span>
+          <input class="studio-switch" type="checkbox" role="switch" id="profile-name-visibility" disabled>
         </label>
-        <p>Публичная визитка появится в каталоге резидентов UNQX.</p>
+        <p>Если визитка открыта, вас можно найти по имени для упоминания. Ваше имя также будет видно в Telegram-уведомлениях о визитах.</p>
       </div>
       <%- include('./follow-privacy', { icon }) %>
       <div class="studio-block">

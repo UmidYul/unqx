@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const ejs = require("ejs");
 const path = require("node:path");
 
-test("shares the same mobile header across home, posts, residents and UNQ ELITE", async ({ page }) => {
+test("shares the mobile header without a public directory on home, posts, cards and UNQ ELITE", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() => {
@@ -14,7 +14,7 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
       }, () => {});
     });
   });
-  const routes = new Map([["/", "home"], ["/posts", "posts"], ["/directory", "directory"], ["/leaderboard", "leaderboard"], ["/cards", "cards-showcase"]]);
+  const routes = new Map([["/", "home"], ["/posts", "posts"], ["/leaderboard", "leaderboard"], ["/cards", "cards-showcase"]]);
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.host !== "unqx.test") return route.abort();
@@ -47,7 +47,7 @@ test("shares the same mobile header across home, posts, residents and UNQ ELITE"
     expect(layout).toEqual(homeLayout);
     await toggle.click();
     const menu = header.getByRole("navigation", { name: "Навигация UNQX" });
-    await expect(menu.locator(".site-mobile-link")).toHaveText(["Резиденты", "UNQ ELITE", "Посты", "P2P", "Карты"]);
+    await expect(menu.locator(".site-mobile-link")).toHaveText(["UNQ ELITE", "Посты", "P2P", "Карты"]);
     if (url !== "/") await expect(menu.locator('[aria-current="page"]')).toHaveAttribute("href", url);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();

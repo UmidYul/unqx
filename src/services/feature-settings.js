@@ -25,9 +25,6 @@ const DEFAULTS = {
     slugPriceMarkupPercent: 0,
     slugPriceMarkupComment: "",
   },
-  directory: {
-    enabled: true,
-  },
 };
 
 async function getFeatureSetting(key, fallback = {}) {
@@ -74,15 +71,6 @@ async function getFeatureSetting(key, fallback = {}) {
       enabled: values.feature_referrals ?? base.enabled,
     };
   }
-  if (normalizedKey === "directory") {
-    const values = await getManySettings(["feature_directory"]);
-    const base = DEFAULTS.directory || {};
-    return {
-      ...base,
-      ...fallback,
-      enabled: values.feature_directory ?? base.enabled,
-    };
-  }
   if (normalizedKey === "unqScore") {
     const values = await getManySettings(["feature_score_public"]);
     const base = DEFAULTS.unqScore || {};
@@ -114,12 +102,6 @@ async function setFeatureSetting(key, value) {
       feature_referrals: nextValue.enabled === undefined ? true : Boolean(nextValue.enabled),
     });
     return getFeatureSetting("referrals");
-  }
-  if (normalizedKey === "directory") {
-    await setSettingsBatch("platform", {
-      feature_directory: nextValue.enabled === undefined ? true : Boolean(nextValue.enabled),
-    });
-    return getFeatureSetting("directory");
   }
   if (normalizedKey === "unqScore") {
     await setSettingsBatch("platform", {

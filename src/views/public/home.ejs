@@ -11,8 +11,7 @@
   supportTelegram=String(pagePublicSettings.contact_support_telegram || "@unqx_uz" ); const
   supportPhone=String(pagePublicSettings.contact_phone || "" ).trim(); const
   supportPhoneHref=supportPhone.replace(/[^\d+]/g, "" ); const pageJsonLd=[{ "@context" : "https://schema.org" , "@type"
-  : "WebSite" , name: platformName , url: pageCanonicalUrl, potentialAction: { "@type" : "SearchAction" , target:
-  `${pageBaseUrl}/directory?q={search_term_string}`, "query-input" : "required name=search_term_string" } },
+  : "WebSite" , name: platformName , url: pageCanonicalUrl },
   { "@context" : "https://schema.org" , "@type" : "Organization" , name: platformName, url: pageBaseUrl ||
   pageCanonicalUrl, logo: `${pageBaseUrl}/brand/logo.PNG`, sameAs: ["https://t.me/unqx_uz"] }]; const
   pageUserSession=typeof userSession !=="undefined" ? userSession : null; const hasAuthSession=Boolean(pageUserSession
@@ -217,8 +216,6 @@
             </div>
 
             <div class="site-header-links hidden items-center gap-8 md:flex">
-              <a href="/directory"
-                class="site-header-link text-sm text-neutral-500 transition-colors hover:text-neutral-900">Резиденты</a>
               <% if (leaderboardEnabled) { %><a href="/leaderboard"
                   class="site-header-link whitespace-nowrap text-sm text-neutral-500 transition-colors hover:text-neutral-900">UNQ&nbsp;ELITE</a>
                 <% } %>
@@ -992,7 +989,6 @@
                           <p class="home-tagline">Цифровая визитка нового поколения</p>
                         </div>
                         <nav class="home-footer-nav" aria-label="Ссылки в подвале">
-                          <a href="/directory">Резиденты</a>
                           <a href="/guides">Инструкции</a>
                           <% if (leaderboardEnabled) { %><a href="/leaderboard">UNQ&nbsp;ELITE</a><% } %>
                           <a href="/terms">Условия</a>

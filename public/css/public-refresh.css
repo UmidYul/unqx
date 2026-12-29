@@ -98,36 +98,6 @@ html[data-site-appearance="dark"] .public-site-header {
   background: var(--site-panel);
   box-shadow: 0 1px 4px #0d1e3610;
 }
-.directory-search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  width: min(100%, 580px);
-  margin-bottom: 16px;
-  padding: 4px;
-}
-.directory-search:focus-within { box-shadow: 0 0 0 2px var(--site-accent); }
-.public-refresh .directory-search input {
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 10px 0 13px;
-  border: 0;
-  border-radius: 10px;
-  color: var(--site-ink);
-  font-size: 16px;
-}
-.directory-search input::placeholder { color: var(--site-muted); }
-.public-refresh .directory-search input:focus-visible { outline: none; }
-.directory-search button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  color: var(--site-ink);
-  background: var(--site-control);
-}
-.directory-search button:hover { background: var(--site-accent-surface); color: var(--site-accent); }
 .leaderboard-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .leaderboard-filter { position: relative; flex: 0 1 144px; min-width: 0; }
 .leaderboard-filter::after {
@@ -281,8 +251,6 @@ html[data-site-appearance="dark"] .public-site-header {
 }
 .public-refresh[data-route="unqx-leaders"] header h1 { color: #f9fbff; }
 .public-refresh[data-route="unqx-leaders"] header p { color: var(--site-on-primary-muted); }
-.public-refresh[data-route="directory"] article { color: #253245; }
-.public-refresh[data-route="directory"] article a { color: #1856b9; }
 .public-refresh:is([data-route="login"],[data-route="register"]) main > :is(section, form) {
   border-color: #dce3ed;
   border-radius: 24px;

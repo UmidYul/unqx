@@ -50,7 +50,7 @@ const {
   clearPrivateAccessCookie,
 } = require("../../services/private-access");
 const { seoHub, getSeoPage } = require("../../content/seo-pages");
-const { isValidSlug } = require("../../services/slug");
+const { isReservedSlugPath, isValidSlug } = require("../../services/slug");
 const {
   isWallStorageMissing,
   listPublicWallPosts,
@@ -888,17 +888,6 @@ function mapProfileTags(rawTags) {
     .map((label) => ({ label }));
 }
 
-function classifySectorFromTags(tags) {
-  const joined = (Array.isArray(tags) ? tags : [])
-    .map((tag) => String(tag || "").toLowerCase())
-    .join(" ");
-  if (/(?:\u0434\u0438\u0437\u0430\u0439\u043d|design|ux|ui|product)/i.test(joined)) return "design";
-  if (/(?:\u043f\u0440\u043e\u0434\u0430\u0436|sales|account|bizdev)/i.test(joined)) return "sales";
-  if (/(?:\u043c\u0430\u0440\u043a\u0435\u0442|marketing|smm|seo|brand)/i.test(joined)) return "marketing";
-  if (/(it|dev|developer|frontend|backend|qa|data|ai)/i.test(joined)) return "it";
-  return "other";
-}
-
 function isSupportedButtonHref(value) {
   return /^(https?:\/\/|mailto:|tel:|card:)/i.test(String(value || "").trim());
 }
@@ -970,13 +959,6 @@ function normalizeButtonUrl(rawUrl, type, label) {
     return digits ? `https://wa.me/${digits}` : "";
   }
   return input;
-}
-
-function normalizeDirectorySector(value) {
-  const normalized = String(value || "")
-    .trim()
-    .toLowerCase();
-  return ["design", "sales", "marketing", "it", "other"].includes(normalized) ? normalized : "";
 }
 
 function formatPublicWallAuthorLabel(value) {
@@ -2260,192 +2242,6 @@ router.get(
 );
 
 router.get(
-  "/directory",
-  asyncHandler(async (req, res) => {
-    const directorySettings = await getManySettings(["feature_directory", "feature_leaderboard"]);
-    if (!directorySettings.feature_directory) {
-      res.status(404).render("public/not-found", {
-        title: "Страница не найдена",
-        slug: "directory",
-        adminSession: getAdminSession(req),
-      });
-      return;
-    }
-
-    const q = String(req.query.q || "").trim().slice(0, 80);
-    const linkedSlug = q.match(/^(?:https?:\/\/)?(?:www\.)?unqx\.uz\/([a-z0-9.-]+)\/?(?:[?#].*)?$/i)?.[1];
-    const searchTerm = (linkedSlug || q).toLowerCase();
-    const sector = String(req.query.sector || "all").trim().toLowerCase();
-    const sort = ["score", "date", "views"].includes(String(req.query.sort || "")) ? String(req.query.sort) : "score";
-    const page = Math.max(1, Number(req.query.page || 1) || 1);
-    const pageSize = 24;
-
-    const exclusions = prisma.directoryExclusion
-      ? await prisma.directoryExclusion.findMany({ select: { slug: true } })
-      : [];
-    const excludedSlugs = exclusions.map((row) => row.slug);
-
-    const where = {
-      status: "active",
-      owner: {
-        status: "active",
-        showInDirectory: true,
-      },
-      ...(excludedSlugs.length ? { fullSlug: { notIn: excludedSlugs } } : {}),
-    };
-
-    const rows = await prisma.slug.findMany({
-      where,
-      orderBy:
-        sort === "views"
-          ? [{ updatedAt: "desc" }]
-          : sort === "date"
-            ? [{ createdAt: "desc" }]
-            : [{ updatedAt: "desc" }],
-      include: {
-        owner: {
-          select: {
-            id: true,
-            status: true,
-            firstName: true,
-            displayName: true,
-            isVerified: true,
-            verifiedCompany: true,
-            directorySector: true,
-            plan: true,
-            subscriptionStartedAt: true,
-            subscriptionExpiresAt: true,
-            unqScore: {
-              select: {
-                score: true,
-                percentile: true,
-              },
-            },
-            profileCard: {
-              select: {
-                name: true,
-                role: true,
-                bio: true,
-                tags: true,
-                avatarUrl: true,
-              },
-            },
-          },
-        },
-      },
-      take: 500,
-    });
-
-    const rowSlugs = rows.map((row) => String(row.fullSlug || "").trim().toUpperCase()).filter(Boolean);
-    const uniqueViewRows = rowSlugs.length && prisma.analyticsView && typeof prisma.analyticsView.groupBy === "function"
-      ? await prisma.analyticsView.groupBy({
-        by: ["slug", "sessionId"],
-        where: { slug: { in: rowSlugs } },
-        _count: { _all: true },
-      })
-      : [];
-    const uniqueViewsBySlug = new Map();
-    uniqueViewRows.forEach((row) => {
-      const slugKey = String(row.slug || "").trim().toUpperCase();
-      if (!slugKey) return;
-      uniqueViewsBySlug.set(slugKey, (uniqueViewsBySlug.get(slugKey) || 0) + 1);
-    });
-
-    const groupedByOwner = new Map();
-    for (const row of rows) {
-      const owner = row.owner;
-      if (!owner?.id) continue;
-      if (!isPublicProfileVisible(owner)) continue;
-
-      const ownerId = String(owner.id);
-      const tags = Array.isArray(owner.profileCard?.tags) ? owner.profileCard.tags : [];
-      const normalizedDirectorySector = normalizeDirectorySector(owner.directorySector);
-      const slug = String(row.fullSlug || "").trim();
-      const currentViews = Number(uniqueViewsBySlug.get(String(row.fullSlug || "").trim().toUpperCase()) || 0);
-      const currentCreatedAt = row.createdAt ? new Date(row.createdAt) : new Date(0);
-
-      const existing = groupedByOwner.get(ownerId);
-      if (!existing) {
-        groupedByOwner.set(ownerId, {
-          name: owner.displayName || owner.profileCard?.name || owner.firstName || "UNQX User",
-          role: owner.profileCard?.role || owner.verifiedCompany || "",
-          bio: owner.profileCard?.bio || "",
-          tags: tags.map((tag) => String(tag || "").trim()).filter(Boolean),
-          avatarUrl: owner.profileCard?.avatarUrl || null,
-          isVerified: Boolean(owner.isVerified),
-          verifiedCompany: owner.verifiedCompany || "",
-          score: Number(owner.unqScore?.score || 0),
-          topPercent: Math.max(1, Math.round(Number(owner.unqScore?.percentile ? 100 - owner.unqScore.percentile : 100))),
-          views: currentViews,
-          createdAt: currentCreatedAt,
-          sector: normalizedDirectorySector || classifySectorFromTags(tags),
-          primarySlug: slug,
-          slugs: slug ? [slug] : [],
-          slugSet: new Set(slug ? [slug] : []),
-        });
-        continue;
-      }
-
-      existing.views += currentViews;
-      if (currentCreatedAt.getTime() > existing.createdAt.getTime()) {
-        existing.createdAt = currentCreatedAt;
-      }
-      if (slug && !existing.slugSet.has(slug)) {
-        existing.slugSet.add(slug);
-        existing.slugs.push(slug);
-      }
-    }
-
-    const prepared = Array.from(groupedByOwner.values())
-      .map((item) => ({
-        name: item.name,
-        role: item.role,
-        bio: item.bio,
-        tags: item.tags,
-        avatarUrl: item.avatarUrl,
-        isVerified: item.isVerified,
-        verifiedCompany: item.verifiedCompany,
-        score: item.score,
-        topPercent: item.topPercent,
-        views: item.views,
-        createdAt: item.createdAt,
-        sector: item.sector,
-        primarySlug: item.primarySlug,
-        slugs: item.slugs.sort((a, b) => a.localeCompare(b)),
-      }))
-      .filter((item) => {
-        if (sector !== "all" && item.sector !== sector) return false;
-        if (!searchTerm) return true;
-        const hay = [item.name, item.role, item.bio, item.slugs.join(" "), item.tags.join(" ")].join(" ").toLowerCase();
-        return hay.includes(searchTerm);
-      })
-      .sort((a, b) => {
-        if (sort === "views") return b.views - a.views;
-        if (sort === "date") return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        return b.score - a.score;
-      });
-
-    const total = prepared.length;
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const safePage = Math.min(page, totalPages);
-    const items = prepared.slice((safePage - 1) * pageSize, safePage * pageSize);
-
-    res.render("public/directory", {
-      title: "UNQ Directory",
-      description: "UNQX personal dashboard: card settings, UNQ, analytics, requests and profile settings.",
-      image: defaultSocialImage,
-      items,
-      pagination: { page: safePage, totalPages, total },
-      filters: { q, sector, sort },
-      leaderboardEnabled: Boolean(directorySettings.feature_leaderboard),
-      navReturnTo: req.originalUrl,
-      noindex: false,
-      adminSession: getAdminSession(req),
-    });
-  }),
-);
-
-router.get(
   "/payment/:publicSlug",
   asyncHandler(async (req, res) => {
     const publicSlug = normalizePaymentPublicSlug(req.params.publicSlug);
@@ -3039,7 +2835,10 @@ router.get(
   asyncHandler((req, res) => renderSlugPage(req, res, req.query.draft === "1" ? "draft" : "published")),
 );
 
-router.get("/:slug", asyncHandler((req, res) => renderSlugPage(req, res)));
+router.get("/:slug", asyncHandler((req, res, next) => {
+  if (isReservedSlugPath(req.params.slug)) return next();
+  return renderSlugPage(req, res);
+}));
 
 module.exports = {
   publicPagesRouter: router,

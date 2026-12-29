@@ -4168,32 +4168,31 @@ Email: ${userEmail}
       }
     }));
 
-    let directorySaving = false;
-    const directoryToggles = $$("[data-directory-toggle]");
-    function syncDirectory() {
-      directoryToggles.forEach((toggle) => {
-        toggle.disabled = directorySaving || !s.user;
-        if (!directorySaving) toggle.checked = Boolean(s.user?.showInDirectory);
-      });
+    const nameVisibility = document.getElementById("profile-name-visibility");
+    let visibilitySaving = false;
+    function syncNameVisibility() {
+      if (!nameVisibility) return;
+      nameVisibility.disabled = visibilitySaving || !s.user;
+      if (!visibilitySaving) nameVisibility.checked = Boolean(s.user?.showInDirectory);
     }
-    directoryToggles.forEach((toggle) => toggle.addEventListener("change", async () => {
-      if (!s.user || directorySaving) return;
-      directorySaving = true;
-      syncDirectory();
+    nameVisibility?.addEventListener("change", async () => {
+      if (!s.user || visibilitySaving) return;
+      visibilitySaving = true;
+      syncNameVisibility();
       try {
         const data = await api("/api/profile/settings/directory", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ showInDirectory: toggle.checked }),
+          body: JSON.stringify({ showInDirectory: nameVisibility.checked }),
         });
         s.user.showInDirectory = data.showInDirectory;
       } catch (error) {
         showModal("Ошибка", error.message || "Не удалось изменить видимость");
       } finally {
-        directorySaving = false;
-        syncDirectory();
+        visibilitySaving = false;
+        syncNameVisibility();
       }
-    }));
+    });
 
     const renderCardEditorCategory = () => {
       s.cardEditorCategory = normalizeCardEditorCategory(s.cardEditorCategory);
@@ -4258,7 +4257,7 @@ Email: ${userEmail}
       }
       if (!editing && el.stTg) el.stTg.value = s.user.telegramUsername ? `@${s.user.telegramUsername}` : "";
       renderTelegramNotificationActions();
-      syncDirectory();
+      syncNameVisibility();
       if (el.verificationStatus) {
         const latest = s.verification?.latestRequest;
         const latestStatus = String(latest?.status || "").toLowerCase();
@@ -7256,7 +7255,7 @@ Email: ${userEmail}
         profileRefreshTimer = null;
       }
       profileRefreshTimer = setTimeout(async () => {
-        if (wallDiscussionPostId || profileRefreshInFlight || directorySaving || hasPendingDraft()) return;
+        if (wallDiscussionPostId || profileRefreshInFlight || visibilitySaving || hasPendingDraft()) return;
         profileRefreshInFlight = true;
         try {
           await load();

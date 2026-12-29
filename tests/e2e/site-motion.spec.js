@@ -208,7 +208,19 @@ for (const width of [393, 768, 1366]) {
   });
 }
 
-test("Directory switches stay in sync and leave unsaved personal details alone", async ({ page }) => {
+test("Admins can open a card directly from the internal directory", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await setup(page);
+  await page.route("**/api/admin/directory-entries?*", route => route.fulfill({
+    json: { items: [{ name: "Амир", slug: "ABC123", excluded: false }], pagination: { total: 1, totalPages: 1 } },
+  }));
+  await page.goto(origin + "/admin/dashboard?tab=directory");
+  const list = page.locator("#tab-directory");
+  await expect(list.getByRole("link", { name: "ABC123" })).toHaveAttribute("href", "/ABC123");
+  await expect(page.locator('a[href="/directory"]')).toHaveCount(0);
+});
+
+test("Name privacy is independent of unsaved personal details", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await setup(page);
   const changes = [];
@@ -228,10 +240,12 @@ test("Directory switches stay in sync and leave unsaved personal details alone",
   await name.fill("Новое имя");
   await expect(name).toHaveValue("Новое имя");
   await page.locator('[data-settings-category="account"]').click();
-  await page.locator("#profile-settings-directory").check();
+  await expect(page.getByText("Показывать в каталоге")).toHaveCount(0);
   await page.locator('[data-settings-category="privacy"]').click();
-  await expect(page.locator('[data-settings-panel="privacy"] [data-directory-toggle]')).toBeChecked();
-  expect(changes).toEqual([{ showInDirectory: true }]);
+  const visibility = page.locator("#profile-name-visibility");
+  await visibility.check();
+  await expect(visibility).toBeEnabled();
+  await expect.poll(() => changes).toEqual([{ showInDirectory: true }]);
   await page.goBack();
   await page.locator(".studio-person").click();
   await expect(name).toHaveValue("Новое имя");
@@ -248,7 +262,7 @@ test("Directory switches stay in sync and leave unsaved personal details alone",
   expect(data).not.toHaveProperty("showInDirectory");
   await expect(page.locator("#profile-save-success-alert")).toBeVisible();
   await expect(page.locator('[data-profile-setting-value="name"]')).toHaveText("Новое имя");
-  await expect(page.locator("#profile-settings-directory")).toBeChecked();
+  await expect(visibility).toBeChecked();
 });
 
 for (const width of [375, 768, 1440]) {

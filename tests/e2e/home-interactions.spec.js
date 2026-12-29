@@ -235,7 +235,7 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
   const menu = page.locator("[data-mobile-menu]");
   await expect(menu).toBeVisible();
   const links = menu.locator(".site-mobile-link");
-  await expect(links).toHaveText(["Резиденты", "UNQ ELITE", "Посты", "P2P", "Карты"]);
+  await expect(links).toHaveText(["UNQ ELITE", "Посты", "P2P", "Карты"]);
   for (const link of await links.all()) await expect(link).toHaveCSS("border-bottom-width", "0px");
   await expect(page.locator(".site-header .site-appearance-trigger:visible")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator("#home-live-stats")).toHaveCSS("border-top-width", "0px");
@@ -283,7 +283,7 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   await expect(phone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.setViewportSize({ width: 320, height: 720 });
   const links = footer.getByRole("navigation").getByRole("link");
-  await expect(links).toHaveCount(6);
+  await expect(links).toHaveText(["Инструкции", "UNQ ELITE", "Условия", "Политика", "Child Safety"]);
   await expect(links.first()).toHaveCSS("min-height", "36px");
   await expect(footer.getByRole("link", { name: "Открыть сайт Ego" })).toBeVisible();
   const lastLink = await links.last().boundingBox();

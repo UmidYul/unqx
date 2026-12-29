@@ -55,7 +55,7 @@ A free reservation stays in **Заявки** until approval or expiry. Use **П�
 
 Run `npm run migrate` before starting the updated server. Migration 156 adds one optional mention per card.
 
-In **Моя визитка → Профиль → Упомянуть аккаунт**, choose an open card, enter a caption of up to 24 characters and save. Use an exact UNQ for accounts outside the directory. The mention follows the account when its avatar or primary UNQ changes. A private, paused or blocked target is hidden from visitors. Use **Убрать** and save to remove the mention.
+In **Моя визитка → Профиль → Упомянуть аккаунт**, choose an open card, enter a caption of up to 24 characters and save. Use an exact UNQ when an account has opted out of name search. The mention follows the account when its avatar or primary UNQ changes. A private, paused or blocked target is hidden from visitors. Use **Убрать** and save to remove the mention.
 
 ## Restricting a card theme
 
@@ -225,7 +225,7 @@ Run `npm run migrate` before restarting the updated app. Keep `TELEGRAM_BOT_TOKE
 
 In the cabinet, open **Настройки → Безопасность → Подключить уведомления**, follow the link, and press **Start** in Telegram. The link expires after ten minutes. Users can pause delivery in the cabinet or disconnect with `/stop` in the bot.
 
-The bot delivers visit alerts and cabinet broadcasts to connected accounts with Telegram notifications enabled. A visitor with an active public card visible in Directory is identified by their public name and card link. Other visitors appear as guests. Duplicate visits and automated previews are filtered from Telegram delivery.
+The bot delivers visit alerts and cabinet broadcasts to connected accounts with Telegram notifications enabled. Visitors who have an active public card and enable **Показывать моё имя** are identified by their public name and card link. Other visitors appear as guests. Duplicate visits and automated previews are filtered from Telegram delivery.
 
 Notes for hosting:
 

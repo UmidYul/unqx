@@ -348,13 +348,13 @@ describe("home page", () => {
 
   test("renders posts link after UNQ ELITE in public navigation", async () => {
     const html = await renderHomeTemplate();
-    const residentsIndex = html.indexOf(">Резиденты</a>");
+    expect(html).not.toContain("/directory");
+    expect(html).not.toContain(">Резиденты</a>");
     const eliteIndex = html.indexOf("UNQ&nbsp;ELITE");
     const postsIndex = html.indexOf('href="/posts"');
     const loginIndex = html.indexOf('data-auth-login');
 
-    expect(residentsIndex).toBeGreaterThan(-1);
-    expect(eliteIndex).toBeGreaterThan(residentsIndex);
+    expect(eliteIndex).toBeGreaterThan(-1);
     expect(postsIndex).toBeGreaterThan(eliteIndex);
     expect(loginIndex).toBeGreaterThan(postsIndex);
   });

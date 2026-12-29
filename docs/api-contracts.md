@@ -526,7 +526,7 @@ Response 200:
 Request body:
 - `displayName` string
 - `notificationsEnabled` boolean
-- `showInDirectory` boolean
+- `showInDirectory` boolean — видимость имени для упоминаний и в Telegram-уведомлениях о визитах.
 - `telegramUsername` string
 - `city` string (обязателен)
 Response 200:
@@ -971,21 +971,8 @@ Response 200:
 Ошибки:
 - `401 AUTH_REQUIRED`
 
-### GET /api/directory
-Комментарий для ИИ: публичный каталог.
-Query:
-- `q` string (поиск)
-- `page` number
-- `limit` number (max 50)
-Response 200:
-- `items` array (`slug`, `name`, `avatarUrl`, `city`, `tag`, `taps`, `subscribed`, `saved`)
-- `page` number
-- `limit` number
-Ошибки:
-- `401 AUTH_REQUIRED`
-
 ### GET /api/directory/:slug
-Комментарий для ИИ: профиль пользователя из каталога.
+Возвращает одну визитку по известному UNQ.
 Response 200:
 ```json
 { "profile": { "slug":"AAA000", "slugs":["AAA000"], "slugPrice":123000, "name":"...", "avatarUrl":null, "city":"...", "tag":"basic", "taps":0, "role":"...", "bio":"...", "email":"...", "phone":"...", "buttons":[], "tags":[], "subscribed":false, "saved":false } }
@@ -1323,6 +1310,7 @@ Response 200:
 - `GET /api/admin/verification-requests` — заявки на верификацию.
 - `POST /api/admin/verification-requests/:id/approve` — апрув.
 - `POST /api/admin/verification-requests/:id/reject` — отклонение.
+- `GET /api/admin/directory-entries` — внутренний каталог резидентов только для администраторов. Параметры запроса — `q`, `page`, `visibility` (`all`, `visible`, `excluded`).
 - `GET /api/admin/directory-exclusions` — исключения из каталога.
 - `POST /api/admin/directory-exclusions` — добавить исключение.
 - `DELETE /api/admin/directory-exclusions/:slug` — удалить исключение.

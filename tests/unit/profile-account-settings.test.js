@@ -123,7 +123,7 @@ describe("profile account settings", () => {
   });
 });
 
-describe("profile directory visibility", () => {
+describe("profile name visibility", () => {
   const express = require("express");
   const request = require("supertest");
   const { env } = require("../../src/config/env");

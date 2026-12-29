@@ -43,7 +43,13 @@
         const row = tbody.insertRow();
         row.className = "admin-table-row border-t";
         appendCell(row, item.name);
-        appendCell(row, item.slug).className = "font-mono";
+        const link = document.createElement("a");
+        link.href = "/" + encodeURIComponent(item.slug);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "font-mono underline";
+        link.textContent = item.slug;
+        appendCell(row, "").append(link);
         appendCell(row, labels[item.sector] || item.sector || "—");
         const state = appendCell(row, "");
         const pill = document.createElement("span");
@@ -84,7 +90,7 @@
         headers: { "Content-Type": "application/json", "X-CSRF-Token": token },
         body: item.excluded ? undefined : JSON.stringify({ slug: item.slug }),
       });
-      if (!response.ok) throw new Error("Не удалось изменить видимость визитки.");
+      if (!response.ok) throw new Error("Не удалось обновить каталог.");
       await load();
     } catch (error) {
       status.textContent = error.message;

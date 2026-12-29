@@ -192,7 +192,6 @@ const DEFAULT_SETTINGS = [
     description: "Системное поле для ручной корректировки счётчика посетителей за текущие UTC-сутки.",
     value: { date: "", amount: 0 },
   },
-  { key: "feature_directory", group: "platform", type: "boolean", label: "Directory включен", value: true },
   { key: "feature_leaderboard", group: "platform", type: "boolean", label: "Лидерборд включен", value: true },
   { key: "feature_referrals", group: "platform", type: "boolean", label: "Рефералы включены", value: true },
   { key: "feature_promo_codes", group: "platform", type: "boolean", label: "Промокоды включены", value: true },
@@ -529,7 +528,7 @@ async function getSettingsByGroup(group) {
           updatedBy: "system",
         };
       });
-      const extra = rows.filter((row) => !DEFAULT_MAP.has(row.key));
+      const extra = rows.filter((row) => row.key !== "feature_directory" && !DEFAULT_MAP.has(row.key));
       return [...merged, ...extra];
     }
   } catch (error) {
