@@ -3560,18 +3560,6 @@
         })
         .filter(Boolean)
       : [];
-    const slugSaleListingsRaw = card.slugSaleListings && typeof card.slugSaleListings === "object"
-      ? card.slugSaleListings
-      : {};
-    const slugSaleListings = Object.fromEntries(
-      Object.entries(slugSaleListingsRaw)
-        .map(([key, value]) => {
-          const slugKey = String(key || "").trim().toUpperCase();
-          const salePrice = Number(value && typeof value === "object" ? value.salePrice : value);
-          return slugKey && Number.isFinite(salePrice) && salePrice > 0 ? [slugKey, { salePrice }] : null;
-        })
-        .filter(Boolean),
-    );
     const initials = name
       .split(/\s+/)
       .filter(Boolean)
@@ -3585,7 +3573,6 @@
           .map((value) => String(value || "").trim().toUpperCase())
           .filter(Boolean)
         : [],
-      slugSaleListings,
       tariff: plan,
       theme: (() => {
         const rawTheme = typeof card.theme === "string" ? card.theme : "";
@@ -4060,16 +4047,7 @@
       placeholder: String(viewerCommentComposerRaw?.placeholder || "").trim() || "Добавьте ответ...",
     };
     const slugItems = card.slugs.length > 0 ? card.slugs : [card.slug];
-    const slugSaleListings = card.slugSaleListings && typeof card.slugSaleListings === "object"
-      ? card.slugSaleListings
-      : {};
     const activeSlugKey = String(card.slug || "").trim().toUpperCase();
-    const activeSaleListing = slugSaleListings[activeSlugKey];
-    const activeSalePrice = Number(activeSaleListing?.salePrice || 0);
-    const slugSaleBubbleText = Number.isFinite(activeSalePrice) && activeSalePrice > 0
-      ? `Владелец выставил на продажу за ${activeSalePrice.toLocaleString("ru-RU")} сум`
-      : "";
-    const slugSaleBubbleHtml = `<div class="unq-ref-sale-bubble" data-slug-sale-bubble${slugSaleBubbleText ? "" : " hidden"}>${esc(slugSaleBubbleText)}</div>`;
     const score = options.score && typeof options.score === "object" ? options.score : null;
     const topBadge = options.topBadge && typeof options.topBadge === "object" ? options.topBadge : null;
     const officialUnqBadge = options.officialUnqBadge && typeof options.officialUnqBadge === "object" ? options.officialUnqBadge : null;
@@ -4709,13 +4687,10 @@
         .map((value) => {
           const normalizedValue = String(value || "").trim().toUpperCase();
           const active = normalizedValue === activeSlugKey;
-          const saleListing = slugSaleListings[normalizedValue];
-          const salePrice = Number(saleListing?.salePrice || 0);
-          return `<a href="/${encodeURIComponent(normalizedValue)}" class="unq-ref-slug-chip${active ? " is-active" : ""}" data-profile-slug-chip data-slug="${esc(normalizedValue)}" data-sale-price="${Number.isFinite(salePrice) && salePrice > 0 ? esc(String(salePrice)) : ""}"># ${esc(normalizedValue)}</a>`;
+          return `<a href="/${encodeURIComponent(normalizedValue)}" class="unq-ref-slug-chip${active ? " is-active" : ""}" data-profile-slug-chip data-slug="${esc(normalizedValue)}"># ${esc(normalizedValue)}</a>`;
         })
         .join("")}
             </div>
-            ${slugSaleBubbleHtml}
           </div>
           <div class="unq-ref-top-actions">
             <button type="button" data-share-card class="unq-ref-share" aria-label="Поделиться">
@@ -4980,27 +4955,6 @@
     return root;
   }
 
-  function updateSaleBubbleForSlug(root, slug, salePrice) {
-    if (!(root instanceof HTMLElement)) return;
-    const normalizedSlug = String(slug || "").trim().toUpperCase();
-    const price = Number(salePrice || 0);
-    const bubble = root.querySelector("[data-slug-sale-bubble]");
-    if (bubble instanceof HTMLElement) {
-      if (normalizedSlug && Number.isFinite(price) && price > 0) {
-        bubble.textContent = `Владелец выставил на продажу за ${price.toLocaleString("ru-RU")} сум`;
-        bubble.hidden = false;
-      } else {
-        bubble.textContent = "";
-        bubble.hidden = true;
-      }
-    }
-    if (normalizedSlug) {
-      root.setAttribute("data-slug", normalizedSlug);
-      const nextShareUrl = `${window.location.origin}/${encodeURIComponent(normalizedSlug)}`;
-      root.setAttribute("data-share-url", nextShareUrl);
-    }
-  }
-
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const chip = target?.closest("[data-profile-slug-chip]");
@@ -5010,11 +4964,12 @@
 
     event.preventDefault();
     const slug = String(chip.getAttribute("data-slug") || "").trim().toUpperCase();
-    const salePrice = Number(chip.getAttribute("data-sale-price") || 0);
+    if (!slug) return;
     root.querySelectorAll("[data-profile-slug-chip]").forEach((node) => {
       node.classList.toggle("is-active", node === chip);
     });
-    updateSaleBubbleForSlug(root, slug, salePrice);
+    root.setAttribute("data-slug", slug);
+    root.setAttribute("data-share-url", `${window.location.origin}/${encodeURIComponent(slug)}`);
 
     const href = chip.getAttribute("href");
     if (href && typeof window !== "undefined" && window.history?.pushState) {

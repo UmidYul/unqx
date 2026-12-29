@@ -21,7 +21,7 @@ async function openCard(page, search, card = {}) {
   await page.goto(origin + "/ABC123");
 }
 
-test("omits the original purchase amount while keeping the owner's current sale listing", async ({ page }) => {
+test("keeps both purchase and legacy sale prices off cards when switching UNQs", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openCard(page, (route) => route.fulfill({ json: { items: [] } }), {
@@ -29,18 +29,23 @@ test("omits the original purchase amount while keeping the owner's current sale 
     theme: "scarlet_portrait",
     slugs: ["ABC123", "DEF456"],
     slugPrice: 320540000,
-    slugSaleListings: { DEF456: { salePrice: 500000 } },
+    slugSaleListings: { ABC123: { salePrice: 500000 }, DEF456: { salePrice: 600000 } },
   });
 
   const card = page.locator("#card-view-root");
   const sale = card.locator("[data-slug-sale-bubble]");
   await expect(card.getByRole("link", { name: "# ABC123" })).toBeVisible();
   await expect(card.locator(".unq-ref-slug-price")).toHaveCount(0);
-  await expect(page.locator("#card-view-data")).not.toContainText("320540000");
-  await expect(sale).toBeHidden();
-  await card.getByRole("link", { name: "# DEF456" }).click();
-  await expect(sale).toHaveText(/Владелец выставил на продажу за 500\s000 сум/);
-  await expect(sale).toBeVisible();
+  await expect(page.locator("#card-view-data")).not.toContainText(/320540000|slugSaleListings|salePrice/);
+  await expect(card.locator("[data-sale-price]")).toHaveCount(0);
+  await expect(sale).toHaveCount(0);
+  const next = card.getByRole("link", { name: "# DEF456" });
+  await next.click();
+  await expect(next).toHaveClass(/is-active/);
+  await expect(card.locator("[data-card-view]")).toHaveAttribute("data-share-url", "http://unqx.test/DEF456");
+  await expect(page).toHaveURL("http://unqx.test/DEF456");
+  await expect(sale).toHaveCount(0);
+  await expect(card).not.toContainText("выставил на продажу");
 });
 
 for (const theme of ["scarlet_portrait", "arctic", "default_dark", "cherry_pop", "arcadia_painted"]) {

@@ -108,7 +108,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     nameSection: document.getElementById("order-modal-name-section"),
     name: document.getElementById("order-modal-name"),
     paymentSection: document.getElementById("order-modal-payment-section"),
-    physicalCardOption: document.getElementById("order-modal-physical-card-option"),
     paymentCash: document.getElementById("order-modal-payment-cash"),
     paymentCredit: document.getElementById("order-modal-payment-credit"),
     creditMonthsWrap: document.getElementById("order-modal-credit-months-wrap"),
@@ -1745,9 +1744,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     const free = !renewalMode && Boolean(pricing) && slugAfterLucky === 0;
     if (free && dom.paymentCash) dom.paymentCash.checked = true;
     dom.paymentSection?.classList.toggle("hidden", renewalMode || free);
-    dom.physicalCardOption?.classList.toggle("hidden", renewalMode || free);
-    dom.physicalCardOption?.classList.toggle("block", !renewalMode && !free);
-    if (free && dom.physicalCardOption) dom.physicalCardOption.querySelector("input").checked = false;
     const creditPlan = !free && creditMode ? buildClientCreditPlan(slugAfterLucky) : null;
     const oneTime = (creditPlan ? creditPlan.downPayment : slugAfterLucky) + planCharge;
     const slugLabel = pricing ? pricing.slug : "___ ___";

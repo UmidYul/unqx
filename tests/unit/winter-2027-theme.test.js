@@ -22,7 +22,7 @@ describe("Winter 2027 profile theme", () => {
     expect(html).toMatch(/<nav class="public-card-navigation"[\s\S]*?<\/nav>\s*<div id="card-view-root"/);
   });
 
-  test("keeps the standard card markup for slugs, sale, music, rank, and profile tabs", () => {
+  test("keeps the standard card markup for slugs, music, rank, and profile tabs", () => {
     const window = { location: { href: "https://unqx.uz/ABC123", origin: "https://unqx.uz" } };
     const document = { documentElement: { classList: { toggle() {} } }, addEventListener() {} };
     const script = fs.readFileSync(path.join(process.cwd(), "public/js/card-view.js"), "utf8");
@@ -42,7 +42,7 @@ describe("Winter 2027 profile theme", () => {
       .replace(/(<div class="unq-ref-card-overlay">)[\s\S]*?(<\/div>)/, "$1$2");
 
     expect(winter.match(/data-profile-slug-chip/g)).toHaveLength(3);
-    expect(winter).toContain("unq-ref-sale-bubble");
+    expect(winter).not.toContain("unq-ref-sale-bubble");
     expect(winter).toContain("data-profile-music-player");
     expect(winter).toContain("Топ #9 этой недели");
     expect(winter).toContain('data-card-tab="wishlist"');

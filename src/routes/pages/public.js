@@ -1051,19 +1051,11 @@ function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity,
     user?.lastLoginAt || user?.last_login_at,
     effectiveProfileCard.updatedAt || effectiveProfileCard.updated_at,
   ));
-  const slugSaleListings = {};
   const normalizedSlugs = Array.isArray(allSlugs)
     ? allSlugs
       .map((value) => {
         if (value && typeof value === "object") {
-          const fullSlug = String(value.fullSlug || value.full_slug || "").trim().toUpperCase();
-          const salePrice = value.salePrice == null && value.sale_price == null
-            ? null
-            : Number(value.salePrice ?? value.sale_price);
-          if (fullSlug && Boolean(value.onSale ?? value.on_sale) && Number.isFinite(salePrice) && salePrice > 0) {
-            slugSaleListings[fullSlug] = { salePrice };
-          }
-          return fullSlug;
+          return String(value.fullSlug || value.full_slug || "").trim().toUpperCase();
         }
         return String(value || "").trim().toUpperCase();
       })
@@ -1072,7 +1064,6 @@ function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity,
   return {
     slug,
     slugs: normalizedSlugs.length ? normalizedSlugs : [slug],
-    slugSaleListings,
     avatarUrl: effectiveProfileCard.avatarUrl || null,
     name: effectiveProfileCard.name,
     wallAuthorLabel: getPublicWallAuthorLabel(user, effectiveProfileCard.name),
@@ -2863,8 +2854,8 @@ async function renderSlugPage(req, res, editorPreview = null) {
               status: { in: PUBLIC_HANDLE_SLUG_STATUSES },
             },
             orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-            select: { fullSlug: true, onSale: true, salePrice: true },
-              }),
+            select: { fullSlug: true },
+          }),
           findLatestApprovedVerificationByUserId(slugRow.ownerId),
           slugRow.status === "active"
             ? listPublicWallPosts({

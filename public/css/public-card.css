@@ -3123,23 +3123,6 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   border-color: var(--theme-email-color, #5f6368);
 }
 
-.unq-ref-sale-bubble {
-  flex: 1 0 100%;
-  width: fit-content;
-  max-width: 100%;
-  margin-top: 4px;
-  border: 1px solid color-mix(in srgb, var(--theme-email-color, #ffffff) 58%, transparent);
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--theme-surface-bg, rgba(255, 255, 255, 0.16)) 72%, transparent);
-  padding: 7px 14px;
-  color: var(--theme-email-color, #ffffff);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-  backdrop-filter: blur(10px);
-}
-
 .unq-ref-share {
   display: inline-flex;
   align-items: center;
@@ -10155,10 +10138,6 @@ body[data-card-theme="manga_rush"] #public-card-layout .unq-ref-top .unq-ref-slu
   border-radius: 6px;
 }
 
-[data-card-theme="manga_rush"] .unq-ref-sale-bubble {
-  background: #fff;
-}
-
 [data-card-theme="manga_rush"] .unq-ref-shell {
   --manga-bleed: -24px;
   --manga-profile-offset: 0px;
@@ -10426,10 +10405,6 @@ body[data-card-theme="street_swing"] #public-card-layout .unq-ref-slug-chip.is-a
   color: var(--public-card-nav-text);
   border-color: var(--public-card-nav-border);
   border-radius: 11px;
-}
-
-[data-card-theme="street_swing"] .unq-ref-sale-bubble {
-  background: #fff6e6;
 }
 
 [data-card-theme="street_swing"] .unq-ref-shell {
@@ -10903,10 +10878,6 @@ body[data-card-theme="sky_etching"] #public-card-layout {
   box-shadow: 0 0 0 5px #123d7e;
 }
 
-[data-card-theme="sky_etching"] .unq-ref-sale-bubble {
-  background: #fff9e9;
-}
-
 /* The upper sky and the lower treeline stay in place even on long cards. */
 [data-card-theme="sky_etching"] .unq-ref-card-overlay {
   --sky-top: calc(var(--meta-shift, 0px) + var(--brand-shift, 0px));
@@ -11144,10 +11115,6 @@ body[data-card-theme="prism_nova"] #public-card-layout {
   outline: 4px solid #151624;
 }
 
-[data-card-theme="prism_nova"] .unq-ref-sale-bubble {
-  background: #171929;
-}
-
 [data-card-theme="prism_nova"] .unq-ref-card-overlay {
   background:
     linear-gradient(#10122561, #0d0d19c9 20%, #0d0d19fa 43% 49%, #10111de8 68%, #11132477),
@@ -11368,7 +11335,6 @@ body[data-card-theme="rose_ink"] #public-card-layout {
 }
 
 [data-card-theme="rose_ink"] .unq-ref-top :is(.unq-ref-share, .unq-ref-slug-chip),
-[data-card-theme="rose_ink"] .unq-ref-sale-bubble,
 [data-card-theme="rose_ink"] .unq-ref-footline > div:not(:empty) {
   color: #30272a;
   background: #fff0dc;
@@ -11707,7 +11673,6 @@ body[data-card-theme="beyond_wall"] #public-card-layout {
 }
 
 [data-card-theme="beyond_wall"] .unq-ref-top :is(.unq-ref-share, .unq-ref-slug-chip),
-[data-card-theme="beyond_wall"] .unq-ref-sale-bubble,
 [data-card-theme="beyond_wall"] .unq-ref-footline > div:not(:empty) {
   color: #302213;
   background: #f5e1bc;
@@ -12018,7 +11983,6 @@ body[data-card-theme="halftone_sky"] #public-card-layout {
 }
 
 [data-card-theme="halftone_sky"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="halftone_sky"] .unq-ref-sale-bubble,
 [data-card-theme="halftone_sky"] .unq-ref-footline > div:not(:empty) {
   color: #fff;
   background: #060606;
@@ -12248,7 +12212,6 @@ body[data-card-theme="pearl_leopard"] #public-card-layout {
 }
 
 [data-card-theme="pearl_leopard"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="pearl_leopard"] .unq-ref-sale-bubble,
 [data-card-theme="pearl_leopard"] .unq-ref-footline > div:not(:empty) {
   color: #fff2ce;
   background: #500714;
@@ -12558,7 +12521,6 @@ body[data-card-theme="polar_atlas"] #public-card-layout {
 }
 
 [data-card-theme="polar_atlas"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="polar_atlas"] .unq-ref-sale-bubble,
 [data-card-theme="polar_atlas"] .unq-ref-footline > div:not(:empty) {
   color: #302615;
   background: #fbefcf;
@@ -12814,7 +12776,6 @@ body[data-card-theme="jade_cat"] #card-view-root.animate-card-enter {
 }
 
 [data-card-theme="jade_cat"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="jade_cat"] .unq-ref-sale-bubble,
 [data-card-theme="jade_cat"] .unq-ref-footline > div:not(:empty) {
   background: #032e28;
   color: #fff4cf;
@@ -13074,7 +13035,6 @@ body[data-card-theme="medusa_ink"] #public-card-layout {
 }
 
 [data-card-theme="medusa_ink"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="medusa_ink"] .unq-ref-sale-bubble,
 [data-card-theme="medusa_ink"] .unq-ref-footline > div:not(:empty) {
   background: #080a06;
   color: #e4fcbc;
@@ -13365,8 +13325,7 @@ body[data-card-theme="carbon_graphite"] #public-card-layout {
   --public-card-nav-hover: #292b2d;
 }
 
-[data-card-theme="carbon_graphite"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="carbon_graphite"] .unq-ref-sale-bubble {
+[data-card-theme="carbon_graphite"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
   color: #efefef;
   background: #141516;
   border-color: #929496;
@@ -13506,7 +13465,6 @@ body[data-card-theme="serpent_noir"] #public-card-layout {
 }
 
 [data-card-theme="serpent_noir"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="serpent_noir"] .unq-ref-sale-bubble,
 [data-card-theme="serpent_noir"] .unq-ref-social-link {
   background: #000;
   color: #ffdf9f;
@@ -13676,8 +13634,7 @@ body[data-card-theme="vice_city"] #public-card-layout {
   --public-card-nav-hover: #2c163a;
 }
 
-[data-card-theme="vice_city"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="vice_city"] .unq-ref-sale-bubble {
+[data-card-theme="vice_city"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
   background: #10091c;
   color: #94f6ff;
   border-color: #589fac;
@@ -13980,8 +13937,7 @@ body[data-card-theme="street_lens"] #public-card-layout {
   --public-card-nav-hover: #1a2521;
 }
 
-[data-card-theme="street_lens"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="street_lens"] .unq-ref-sale-bubble {
+[data-card-theme="street_lens"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
   background: #080d0c;
   color: #ffcd78;
   border-color: #b88340;
@@ -14166,8 +14122,7 @@ body[data-card-theme="intaglio"] #public-card-layout {
   --public-card-nav-hover: #ebe8df;
 }
 
-[data-card-theme="intaglio"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="intaglio"] .unq-ref-sale-bubble {
+[data-card-theme="intaglio"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
   background: #faf8f1;
   color: #171715;
   border-color: #4b4941;
@@ -14312,7 +14267,6 @@ body[data-card-theme="cumulus"] #public-card-layout {
 }
 
 [data-card-theme="cumulus"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="cumulus"] .unq-ref-sale-bubble,
 [data-card-theme="cumulus"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: var(--cumulus-paper);
   color: var(--cumulus-ink);
@@ -14438,7 +14392,6 @@ body[data-card-theme="pony_magic"] #public-card-layout {
 }
 
 [data-card-theme="pony_magic"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="pony_magic"] .unq-ref-sale-bubble,
 [data-card-theme="pony_magic"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: var(--pony-paper);
   color: var(--pony-ink);
@@ -14622,8 +14575,7 @@ body[data-card-theme="suzuka_26"] #public-card-layout {
   --public-card-nav-hover: #351317;
 }
 
-[data-card-theme="suzuka_26"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="suzuka_26"] .unq-ref-sale-bubble {
+[data-card-theme="suzuka_26"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share) {
   background: #100d0e;
   border-color: #d26558;
   color: #fff7e8;
@@ -14839,7 +14791,6 @@ body[data-card-theme="phantom_garden"] #public-card-layout {
 }
 
 [data-card-theme="phantom_garden"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="phantom_garden"] .unq-ref-sale-bubble,
 [data-card-theme="phantom_garden"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: #0c0c1f;
   border-color: #e9aff5;
@@ -14982,7 +14933,6 @@ body[data-card-theme="mr_krabs"] #public-card-layout {
 }
 
 [data-card-theme="mr_krabs"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="mr_krabs"] .unq-ref-sale-bubble,
 [data-card-theme="mr_krabs"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: #141735;
   border-color: #adf8b4;
@@ -15150,7 +15100,6 @@ body[data-card-theme="thunderstrike"] #public-card-layout {
 }
 
 [data-card-theme="thunderstrike"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="thunderstrike"] .unq-ref-sale-bubble,
 [data-card-theme="thunderstrike"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: #051d2f;
   border-color: #79edff;
@@ -15340,7 +15289,6 @@ body[data-card-theme="spider_verse"] #public-card-layout {
 }
 
 [data-card-theme="spider_verse"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="spider_verse"] .unq-ref-sale-bubble,
 [data-card-theme="spider_verse"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: #12101b;
   border-color: #ffda47;
@@ -15501,7 +15449,6 @@ body[data-card-theme="crimson_script"] #public-card-layout {
 }
 
 [data-card-theme="crimson_script"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="crimson_script"] .unq-ref-sale-bubble,
 [data-card-theme="crimson_script"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: #11090c;
   border-color: #ff6675;
@@ -15668,7 +15615,6 @@ body[data-card-theme="celestial_fresco"] #public-card-layout {
 }
 
 [data-card-theme="celestial_fresco"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="celestial_fresco"] .unq-ref-sale-bubble,
 [data-card-theme="celestial_fresco"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   background: #fffaf0;
   border-color: #ba8a47;
@@ -15884,7 +15830,6 @@ body[data-card-theme="star_bolt"] #public-card-layout {
 }
 
 [data-card-theme="star_bolt"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="star_bolt"] .unq-ref-sale-bubble,
 [data-card-theme="star_bolt"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   color: #081d30;
   background: #f5fdff;
@@ -16081,7 +16026,6 @@ body[data-card-theme="one_win"] #public-card-layout {
 }
 
 [data-card-theme="one_win"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),
-[data-card-theme="one_win"] .unq-ref-sale-bubble,
 [data-card-theme="one_win"] .unq-ref-shell-meta .unq-ref-follow-toggle {
   color: #effdff;
   background: #052f40;

@@ -37,7 +37,7 @@ describe("Chess Fairytale theme", () => {
     }
   });
 
-  test("keeps the standard markup for sale, slugs, rank, tabs and contacts", () => {
+  test("keeps the standard markup for slugs, rank, tabs and contacts", () => {
     const window = { location: { href: "https://unqx.uz/AKR129", origin: "https://unqx.uz" } };
     const document = { documentElement: { classList: { toggle() {} } }, addEventListener() {} };
     const script = fs.readFileSync(path.join(process.cwd(), "public/js/card-view.js"), "utf8");
@@ -50,7 +50,7 @@ describe("Chess Fairytale theme", () => {
       .replace(/(<div class="unq-ref-card-overlay">)[\s\S]*?(<\/div>)/, "$1$2");
 
     expect(chess.match(/data-profile-slug-chip/g)).toHaveLength(3);
-    expect(chess).toContain("unq-ref-sale-bubble");
+    expect(chess).not.toContain("unq-ref-sale-bubble");
     expect(chess).toContain("--theme-card-bg:#fff8ed");
     expect(withoutThemePaint(chess)).toBe(withoutThemePaint(standard));
   });

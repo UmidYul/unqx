@@ -151,20 +151,6 @@
     .map((item) => String(item || "").trim().toUpperCase())
     .filter((item) => item.length > 0)
     : [],
-    slugSaleListings: (() => {
-    const listings = pageCardRaw.slugSaleListings && typeof pageCardRaw.slugSaleListings === "object"
-    ? pageCardRaw.slugSaleListings
-    : {};
-    return Object.fromEntries(
-    Object.entries(listings)
-    .map(([key, value]) => {
-    const slugKey = String(key || "").trim().toUpperCase();
-    const salePrice = Number(value && typeof value === "object" ? value.salePrice : value);
-    return slugKey && Number.isFinite(salePrice) && salePrice > 0 ? [slugKey, { salePrice }] : null;
-    })
-    .filter(Boolean),
-    );
-    })(),
     avatarUrl: pageCardRaw.avatarUrl || null,
     mention: pageCardRaw.mention || null,
     name: pageCardRaw.name || "Unknown",

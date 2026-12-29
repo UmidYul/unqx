@@ -71,6 +71,7 @@ test("compact flash sale fits under the header and opens the sale details", asyn
   await sale.click();
   await expect(page.locator("#order-modal-flash-hero")).toBeVisible();
   await expect(page.locator("#order-modal-flash-discount")).toHaveText("-50%");
+  await expect(page.locator('#order-modal-step-form [id*="physical-card"]')).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 580 });
   await page.locator("#order-modal-letters").click();
   await page.locator("#order-modal-letters").fill("LNZ");
@@ -791,7 +792,8 @@ for (const free of [true, false]) {
     await page.locator("#order-modal-digits").fill("123");
     const now = page.locator("#order-modal-total-now");
     await expect(now).toHaveText(/1\s170\s000 сум/);
-    expect(await form.innerText()).not.toMatch(/premium|премиум/i);
+    await expect(form.locator('[id*="physical-card"]')).toHaveCount(0);
+    expect(await form.innerText()).not.toMatch(/premium|премиум|выпустить карту|выпуск карты/i);
     if (free) {
       await page.locator("#order-modal-promo-code").fill("lnzgift");
       await page.locator("#order-modal-promo-check").click();
@@ -802,7 +804,6 @@ for (const free of [true, false]) {
       await page.locator("#order-modal-letters").fill("LNZ");
       await expect(now).toHaveText("0 сум");
       await expect(page.locator("#order-modal-payment-section")).toBeHidden();
-      await expect(page.locator("#order-modal-physical-card-option")).toBeHidden();
       await expect(page.locator("#order-modal-total-slug-value")).toHaveText(/1\s170\s000 сум/);
     }
     await page.locator("#order-modal-submit").click();
