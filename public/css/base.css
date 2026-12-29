@@ -683,6 +683,25 @@ body.motion-ready [data-observe-reveal].is-visible {
     0 10px 24px -16px rgba(17, 17, 17, 0.18);
 }
 
+/* Keep the sale details and checkout in one scroll area on short screens. */
+#order-modal-dialog[data-modal-tone="flash"] {
+  display: block;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#order-modal-dialog[data-modal-tone="flash"] > :first-child {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--site-panel, #fff);
+}
+
+#order-modal-dialog[data-modal-tone="flash"]:has(:is(#order-modal-step-pending, #order-modal-step-success):not(.hidden))
+  > :is(.order-modal-flash-hero, .order-modal-flash-story) {
+  display: none;
+}
+
 #order-modal-root[data-modal-tone="flash"] #order-modal-progress-bar-inner {
   background: linear-gradient(90deg, #111111, #3f3f46);
   box-shadow: 0 12px 24px -18px rgba(17, 17, 17, 0.9);

@@ -5,7 +5,7 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, banners, supportPhone, advertisements } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, activeFlashSale = null, banners, supportPhone, advertisements } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
     title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline, contact_phone: supportPhone },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
@@ -13,7 +13,7 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
       avatarUrl: "/brand/default-avatar.svg",
     })), latestCreatedCards: [], latestPublishedPosts: [], slugTotalLimit: 17576000,
-    activeFlashSale: null, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners, advertisements,
+    activeFlashSale, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners, advertisements,
   });
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -44,6 +44,39 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
   });
   await page.goto(`http://unqx.test/${query}`);
 }
+
+test("compact flash sale fits under the header and opens the sale details", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await openHome(page, {
+    query: "", checkout: { user: { id: "test-user", plan: "none", firstName: "Амир" } },
+    activeFlashSale: {
+      title: "Flash Sale", discountPercent: 50, conditionLabel: "UNQ с цифрами 000",
+      endsAt: new Date(Date.now() + 3600000),
+    },
+  });
+  const sale = page.locator("[data-flash-sale-banner] button");
+  await expect(sale).toContainText("−50%");
+  await expect(sale.locator("[data-flash-countdown]")).toHaveText(/\d\d:\d\d:\d\d/);
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme: width === 390 ? "dark" : "light" });
+    const box = await sale.boundingBox();
+    expect(box.height).toBeLessThanOrEqual(50);
+    expect(box.x).toBeGreaterThanOrEqual(12);
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 12);
+    expect(box.y).toBeGreaterThanOrEqual((await page.locator(".site-header").boundingBox()).height);
+    expect((await page.locator("h1").boundingBox()).y).toBeGreaterThan(box.y + box.height);
+    expect(await sale.locator(".site-flash-sale-title").evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await sale.click();
+  await expect(page.locator("#order-modal-flash-hero")).toBeVisible();
+  await expect(page.locator("#order-modal-flash-discount")).toHaveText("-50%");
+  await page.setViewportSize({ width: 320, height: 580 });
+  await page.locator("#order-modal-letters").click();
+  await page.locator("#order-modal-letters").fill("LNZ");
+  await expect(page.locator("#order-modal-letters")).toBeInViewport();
+  await expect(page.locator("#order-modal-close-top")).toBeInViewport();
+});
 
 const promoBanners = [
   { imageUrl: "/images/card.png", targetUrl: "https://t.me/unqx_uz", alt: "Конкурс в Telegram" },

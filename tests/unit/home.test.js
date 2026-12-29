@@ -367,7 +367,9 @@ describe("home page", () => {
     expect(html).toContain('data-order-source="flash"');
     expect(html).toContain('data-order-offer="flash_sale"');
     expect(html).toContain("data-flash-sale-meta=");
-    expect(html).toMatch(/site-flash-sale-marquee-group"\s+aria-hidden=(?:&#34;|")true(?:&#34;|")/);
+    expect(html).not.toContain("site-flash-sale-marquee");
+    expect(html).toContain("−25%");
+    expect(html).toContain('class="site-flash-sale-title">Summer drop access</span>');
     expect(html).toContain('id="order-modal-flash-hero"');
     expect(html).toContain('id="order-modal-flash-story"');
     expect(html).toContain('id="order-modal-flash-include-list"');

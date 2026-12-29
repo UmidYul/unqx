@@ -270,68 +270,42 @@
           const flashSalePresentationJson = activeFlashSale
             ? JSON.stringify(flashSalePresentation || {}).replace(/</g, "\\u003c")
             : "";
-          const flashSaleTickerItems = activeFlashSale
-            ? [
-              flashSaleTitle,
-              `Скидка ${activeFlashSale.discountPercent}%`,
-              `Условие: ${activeFlashSale.conditionLabel}`,
-              typeof activeFlashSale.slotsLeft === "number"
-                ? `Осталось ${activeFlashSale.slotsLeft.toLocaleString('ru-RU')} UNQ`
-                : null,
-              "Пока идет обратный отсчет",
-              flashSaleSupportCopy,
-            ].filter(Boolean)
-            : [];
         %>
         <% if (activeFlashSale && homeBlockVisible("homepage_flash_sale_visible")) { %>
           <section
-            class="site-flash-sale sticky z-40"
+            class="site-flash-sale"
             data-flash-sale-banner
             data-flash-sale-surface
             data-flash-sale-title="<%= flashSaleTitle %>"
-            data-flash-sale-summary="<%= flashSaleSupportCopy %>"
+            data-flash-sale-summary="<%= flashSaleSupportCopy %><% if (typeof activeFlashSale.slotsLeft === 'number') { %> Осталось <%= activeFlashSale.slotsLeft.toLocaleString('ru-RU') %> UNQ.<% } %>"
             data-flash-sale-discount="<%= activeFlashSale.discountPercent %>"
             data-flash-sale-rule="<%= activeFlashSale.conditionLabel %>"
             data-flash-sale-meta="<%= flashSalePresentationJson %>"
             data-ends-at="<%= activeFlashSale.endsAt.toISOString() %>">
-            <div class="site-flash-sale-inner mx-auto w-full max-w-6xl">
-              <div class="site-flash-sale-head">
-                <div class="site-flash-sale-title-wrap">
-                  <span class="site-flash-sale-kicker">Flash Sale</span>
-                  <p class="site-flash-sale-title">
-                    <%= flashSaleTitle %>
-                  </p>
-                  <p class="site-flash-sale-summary">
-                    <%= flashSaleSupportCopy %>
-                  </p>
-                </div>
-                <div class="site-flash-sale-quick" aria-label="Flash sale highlights">
-                  <span class="site-flash-sale-quick-chip">-<%= activeFlashSale.discountPercent %>%</span>
-                  <span class="site-flash-sale-quick-chip">
-                    До конца
-                    <strong data-flash-countdown>--:--:--</strong>
-                  </span>
-                </div>
-                <button type="button" data-order-link data-order-source="flash" data-order-offer="flash_sale"
-                  class="site-flash-sale-action interactive-btn">Узнать подробнее</button>
-              </div>
-              <div class="site-flash-sale-marquee" aria-label="Flash sale feed">
-                <div class="site-flash-sale-marquee-track">
-                  <% [0, 1].forEach((dupIndex)=> { %>
-                    <div class="site-flash-sale-marquee-group" <%=dupIndex===1 ? 'aria-hidden="true"' : '' %>>
-                      <% flashSaleTickerItems.forEach((item)=> { %>
-                        <span class="site-flash-sale-marquee-item">
-                          <span class="site-flash-sale-marquee-bullet" aria-hidden="true"></span>
-                          <span>
-                            <%= item %>
-                          </span>
-                        </span>
-                        <% }) %>
-                    </div>
-                    <% }) %>
-                </div>
-              </div>
-            </div>
+            <button type="button" data-order-link data-order-source="flash" data-order-offer="flash_sale"
+              class="site-flash-sale-action" aria-haspopup="dialog">
+              <span class="site-flash-sale-discount">
+                <svg width="15" height="16" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true">
+                  <path d="M9.6.8a.8.8 0 0 1 1.4.7L9.6 7h4a.8.8 0 0 1 .6 1.3l-8 9a.8.8 0 0 1-1.4-.7L6.3 11h-4a.8.8 0 0 1-.6-1.3z"/>
+                </svg>
+                −<%= activeFlashSale.discountPercent %>%
+              </span>
+              <span class="site-flash-sale-title"><%= flashSaleTitle %></span>
+              <% if (activeFlashSale.conditionLabel && activeFlashSale.conditionLabel !== flashSaleTitle) { %>
+                <span class="site-flash-sale-rule"><%= activeFlashSale.conditionLabel %></span>
+              <% } %>
+              <span class="site-flash-sale-time">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="8"/><path d="M10 5.5V10l3 2"/>
+                </svg>
+                <span class="sr-only">До конца акции</span>
+                <span data-flash-countdown>--:--:--</span>
+              </span>
+              <span class="sr-only">Узнать подробнее</span>
+              <svg class="site-flash-sale-arrow" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m8 5 5 5-5 5"/>
+              </svg>
+            </button>
           </section>
           <% } %>
 
