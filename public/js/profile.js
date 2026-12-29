@@ -680,14 +680,11 @@ Email: ${userEmail}
       wallComposerDialog: $("#profile-wall-composer-dialog"),
       wallComposer: $("#profile-wall-composer"),
       wallComposerClose: $("#profile-wall-composer-close"),
-      wallComposerCloseTop: $("#profile-wall-composer-close-top"),
       wallEditorTitle: $("#profile-wall-editor-title"),
       wallEditorNote: $("#profile-wall-editor-note"),
       wallEditor: $("#profile-wall-editor"),
       wallCommentsEnabled: $("#profile-wall-comments-enabled"),
-      wallCounter: $("#profile-wall-counter"),
       wallSubmit: $("#profile-wall-submit"),
-      wallCancel: $("#profile-wall-cancel"),
       wallList: $("#profile-wall-list"),
       wallDiscussion: $("#profile-wall-discussion"),
       wallDiscussionContent: $("#profile-wall-discussion-content"),
@@ -1037,14 +1034,7 @@ Email: ${userEmail}
       return items.find((item) => item.id === s.wallEditingId) || null;
     };
 
-    const focusWallEditor = () => {
-      if (!(el.wallEditor instanceof HTMLTextAreaElement)) {
-        return;
-      }
-      el.wallEditor.focus();
-      const cursor = el.wallEditor.value.length;
-      el.wallEditor.setSelectionRange(cursor, cursor);
-    };
+    const wallWriter = createPostComposer(el.wallComposer);
 
     const syncModalOpenClass = () => {
       document.body.classList.toggle("modal-open", modalIsOpen || wallComposerModalOpen || Boolean(wallDiscussionPostId));
@@ -1057,6 +1047,8 @@ Email: ${userEmail}
       el.wallComposerModal.classList.add("hidden");
       el.wallComposerModal.classList.remove("flex");
       wallComposerModalOpen = false;
+      wallWriter.close();
+      if (s.wallEditingId) resetWallComposer();
       syncModalOpenClass();
       if (restoreFocus && wallComposerModalLastFocused instanceof HTMLElement) {
         wallComposerModalLastFocused.focus();
@@ -1088,10 +1080,7 @@ Email: ${userEmail}
       wallComposerModalOpen = true;
       syncModalOpenClass();
       updateWallComposerState();
-      requestAnimationFrame(() => {
-        el.wallComposerDialog?.focus();
-        focusWallEditor();
-      });
+      wallWriter.open();
     };
 
     const replaceWallPost = (nextPost) => {
@@ -1935,6 +1924,7 @@ Email: ${userEmail}
       $$("[data-profile-account-avatar]").forEach((image) => { image.src = photo; });
       const name = s.user.displayName || s.user.firstName || "UNQX User";
       const login = publicHandle ? `@${publicHandle}` : "";
+      el.wallComposer.querySelector("[data-writer-author]").textContent = login || name;
       el.un.textContent = [login, s.user.city].filter(Boolean).join(" · ") || "Личные данные и контакты";
       $$("[data-profile-account-name]").forEach((label) => { label.textContent = name; });
       $$("[data-profile-account-login]").forEach((label) => { label.textContent = login; });
@@ -2831,8 +2821,6 @@ Email: ${userEmail}
       if (!(el.wallEditor instanceof HTMLTextAreaElement)) return;
       const summary = normalizeWallSummary(s.wallSummary);
       const draftValue = String(s.wallDraftContent || "").slice(0, WALL_POST_CONTENT_MAX);
-      const draftPreview = $("#profile-wall-draft-preview");
-      if (draftPreview) draftPreview.textContent = draftValue || "Текст публикации появится здесь.";
       $("#profile-overview-create").hidden = !summary.canUseWall;
       if (el.wallOpenComposer instanceof HTMLButtonElement) {
         el.wallOpenComposer.classList.toggle("hidden", !summary.canUseWall);
@@ -2841,11 +2829,8 @@ Email: ${userEmail}
       if (el.wallEditor.value !== draftValue) {
         el.wallEditor.value = draftValue;
       }
-      if (el.wallCounter instanceof HTMLElement) {
-        el.wallCounter.textContent = `${draftValue.length}/${WALL_POST_CONTENT_MAX}`;
-      }
       if (el.wallEditorTitle instanceof HTMLElement) {
-        el.wallEditorTitle.textContent = s.wallEditingId ? "Редактировать пост" : "Новый пост";
+        el.wallEditorTitle.textContent = s.wallEditingId ? "Правка поста" : "Новый пост";
       }
       if (el.wallEditorNote instanceof HTMLElement) {
         if (s.wallEditingId) {
@@ -2857,7 +2842,7 @@ Email: ${userEmail}
         } else if (summary.canUseWall && !summary.canPostNow) {
           el.wallEditorNote.textContent = `Сегодня лимит уже использован. Следующий пост после ${fht(summary.nextPostAt)}.`;
         } else if (summary.canUseWall) {
-          el.wallEditorNote.textContent = "Короткий текст без фото, до 280 символов.";
+          el.wallEditorNote.textContent = "";
         } else {
           el.wallEditorNote.textContent = "Подключи Премиум, чтобы открыть стену.";
         }
@@ -2871,20 +2856,14 @@ Email: ${userEmail}
         el.wallSubmit.textContent = s.wallEditingId ? "Сохранить" : "Опубликовать";
         el.wallSubmit.disabled = !canSubmit || Boolean(s.wallSaving);
       }
-      if (el.wallCancel instanceof HTMLButtonElement) {
-        el.wallCancel.classList.toggle("hidden", !s.wallEditingId);
-        el.wallCancel.disabled = Boolean(s.wallSaving);
-      }
       if (el.wallComposerClose instanceof HTMLButtonElement) {
         el.wallComposerClose.disabled = Boolean(s.wallSaving);
-      }
-      if (el.wallComposerCloseTop instanceof HTMLButtonElement) {
-        el.wallComposerCloseTop.disabled = Boolean(s.wallSaving);
       }
       if (el.wallComposer instanceof HTMLElement) {
         el.wallComposer.classList.toggle("opacity-60", !summary.canUseWall);
       }
       el.wallEditor.disabled = !summary.canUseWall || Boolean(s.wallSaving);
+      if (wallComposerModalOpen) wallWriter.sync();
     };
 
     const wallCommentCount = (post) => Math.max(Number(post.commentsCount) || 0, post.comments?.length || 0);
@@ -5588,11 +5567,6 @@ Email: ${userEmail}
       closeWallComposerModal();
     });
 
-    el.wallComposerCloseTop?.addEventListener("click", () => {
-      if (s.wallSaving) return;
-      closeWallComposerModal();
-    });
-
     el.wallComposerModal?.addEventListener("click", (event) => {
       if (s.wallSaving) return;
       if (event.target === el.wallComposerModal) {
@@ -5600,14 +5574,9 @@ Email: ${userEmail}
       }
     });
 
-    el.wallSubmit?.addEventListener("click", () => {
-      void submitWallPost();
-    });
-
-    el.wallCancel?.addEventListener("click", () => {
-      resetWallComposer();
-      updateWallComposerState();
-      closeWallComposerModal();
+    el.wallComposer.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!el.wallSubmit.disabled) void submitWallPost();
     });
 
     el.wallLoadMore?.addEventListener("click", () => {

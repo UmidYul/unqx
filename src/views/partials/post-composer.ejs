@@ -1,0 +1,53 @@
+<%
+  const user = typeof userSession !== "undefined" && userSession || {};
+  const handle = String(user.login || user.username || "").trim().replace(/^@+/, "");
+  const authorLabel = handle && !handle.includes("@") ? "@" + handle : user.displayName || user.firstName || "Профиль";
+  const toolIcon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
+%>
+<form id="profile-wall-composer" class="post-writer" method="post"
+  <% if (!inProfile) { %>data-posts-submit data-kind="post" data-endpoint="/api/profile/wall-posts" data-success-href="/posts"<% } %>>
+  <header class="writer-bar">
+    <button type="button" id="profile-wall-composer-close" data-post-close-composer>Отмена</button>
+    <h2 id="profile-wall-editor-title">Новый пост</h2>
+    <button type="button" class="writer-preview" aria-label="Предпросмотр" aria-pressed="false" title="Предпросмотр">
+      <%- toolIcon("eye") %><%- toolIcon("edit") %>
+    </button>
+  </header>
+  <div class="writer-body">
+    <div class="writer-entry">
+      <img class="writer-avatar" data-profile-account-avatar src="<%= avatar %>" alt="" width="44" height="44">
+      <div class="writer-content">
+        <div class="writer-byline">
+          <strong data-writer-author><%= authorLabel %></strong>
+          <span id="profile-wall-counter">0/280</span>
+        </div>
+        <textarea id="profile-wall-editor" name="content" rows="1" maxlength="280" required
+          aria-label="Текст поста" placeholder="Что нового?" dir="auto"></textarea>
+        <p class="writer-rendered" dir="auto" hidden></p>
+        <div class="writer-tools" role="group" aria-label="Инструменты текста">
+          <button type="button" aria-label="Эмодзи" title="Эмодзи" aria-controls="writer-emoji" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.3 4.3 0 0 0 7 0M9 9.5v.3m6-.3v.3"/></svg>
+          </button>
+          <button type="button" data-insert="❤️" aria-label="Добавить сердце" title="Добавить сердце"><%- toolIcon("heart") %></button>
+          <button type="button" data-insert="bullet" aria-label="Пункт списка" title="Пункт списка"><%- toolIcon("list") %></button>
+        </div>
+        <div id="writer-emoji" hidden>
+          <% for (const emoji of ["😊","😂","😍","🥹","😎","🤍","🔥","🤝","👏","👍","🎉","✨"]) { %>
+            <button type="button" data-insert="<%= emoji %>"><%= emoji %></button>
+          <% } %>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="writer-paragraph" data-insert="paragraph">
+      <img data-profile-account-avatar src="<%= avatar %>" alt="" width="16" height="16">Добавить абзац
+    </button>
+  </div>
+  <p id="profile-wall-editor-note" data-posts-form-status role="status"></p>
+  <footer class="writer-footer">
+    <label>
+      <input type="checkbox" id="profile-wall-comments-enabled" name="commentsEnabled" checked aria-label="Разрешить комментарии">
+      <span class="writer-switch" aria-hidden="true"></span>Комментарии
+    </label>
+    <button id="profile-wall-submit" type="submit" disabled>Опубликовать</button>
+  </footer>
+</form>

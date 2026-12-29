@@ -3,9 +3,14 @@
   if (!page) return;
 
   const composer = page.querySelector("[data-post-composer]");
+  const writer = composer && createPostComposer(composer.querySelector("form"));
   if (composer) {
     const open = page.querySelector("[data-post-open-composer]");
-    open.addEventListener("click", () => composer.showModal());
+    open.addEventListener("click", () => {
+      composer.showModal();
+      writer.open();
+    });
+    composer.addEventListener("close", writer.close);
     composer.querySelector("[data-post-close-composer]").addEventListener("click", () => composer.close());
     composer.addEventListener("cancel", event => {
       if (composer.querySelector("form").ariaBusy === "true") event.preventDefault();
@@ -65,6 +70,7 @@
       } finally {
         form.ariaBusy = "false";
         controls.forEach(control => { control.disabled = false; });
+        if (!isComment) writer.sync();
       }
     });
   }

@@ -684,3 +684,38 @@ test("admin social counts can be saved separately for a user and a post", async 
   await expect(page.locator("[data-likes-total]")).toHaveText("24 лайков");
   expect(saves).toEqual([{ followersBoost: 123, followingBoost: 17 }, { postId: "first", likesBoost: 23 }]);
 });
+
+test("Studio uses the shared composer for editing and publishing", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 680 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await setup(page);
+  const wallSummary = { canUseWall: true, canPostNow: true };
+  const post = { id: "old", content: "Первый пост", status: "published", createdAt: "2026-01-01T10:00:00Z" };
+  const changes = [];
+  await page.route("**/api/profile/bootstrap", route => route.fulfill({ json: { user, card, slugs: [], wallSummary } }));
+  await page.route("**/api/profile/wall-posts**", route => {
+    const request = route.request();
+    if (request.method() === "GET") return route.fulfill({ json: { items: [post], wallSummary } });
+    const data = request.postDataJSON();
+    changes.push([request.method(), data]);
+    const id = request.method() === "POST" ? "new" : post.id;
+    return route.fulfill({ json: { ok: true, wallSummary, post: { ...post, ...data, id } } });
+  });
+  await page.goto(origin + "/profile#posts");
+  await page.getByLabel("Действия поста").click();
+  await page.locator('[data-wall-action="edit"]').click();
+  const editor = page.locator("#profile-wall-editor");
+  await expect(editor).toHaveValue(post.content);
+  await editor.fill("Обновлено");
+  await page.locator("#profile-wall-submit").click();
+  await expect(page.locator("#profile-wall-list")).toContainText("Обновлено");
+  await page.locator("#profile-wall-open-composer").click();
+  await expect(editor).toHaveValue("");
+  await editor.fill("Второй пост");
+  await page.locator("#profile-wall-submit").click();
+  await expect(page.locator("#profile-wall-list")).toContainText("Второй пост");
+  expect(changes).toEqual([
+    ["PATCH", { content: "Обновлено", commentsEnabled: true }],
+    ["POST", { content: "Второй пост", commentsEnabled: true }],
+  ]);
+});

@@ -53,21 +53,13 @@
 .posts-filters a { display: grid; place-items: center; min-height: 47px; padding-inline: 2px; color: var(--posts-muted); font-size: 13px; font-weight: 620; }
 .posts-filters a[aria-current] { box-shadow: inset 0 -2px var(--posts-accent); color: var(--posts-ink); font-weight: 720; }
 .posts-filters > span { color: var(--posts-muted); font-size: 11px; white-space: nowrap; }
-.posts-composer { padding-block: 11px; }
-.posts-composer > span { flex: 1; color: var(--posts-muted); font-size: 14px; }
-.posts-page .posts-compose-plus {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--posts-ink);
+.posts-composer {
+  width: 100%; padding-block: 12px; text-align: left; color: var(--posts-ink);
+  background: transparent; cursor: pointer;
 }
-.posts-page .posts-compose-plus:hover { color: var(--site-accent); }
-.posts-compose-plus .posts-icon { width: 25px; height: 25px; }
+.posts-composer > span { flex: 1; color: var(--posts-muted); font-size: 14px; }
+.posts-composer .posts-compose-plus { width: 25px; height: 25px; margin-inline: 9px; }
+.posts-composer:hover .posts-compose-plus { color: var(--site-accent); }
 
 .posts-page .posts-primary, .posts-page .posts-secondary {
   display: inline-flex;
@@ -177,7 +169,7 @@
   line-height: 1;
   border: 0;
   border-radius: 10px;
-  color: #845900;
+  color: var(--posts-muted);
   font-size: 14px;
   font-weight: 670;
   font-variant-numeric: tabular-nums;
@@ -261,29 +253,13 @@
 
 .posts-comment-form .posts-avatar { width: 31px; height: 31px; }
 .posts-comment-form .posts-secondary { grid-column: 1 / -1; width: fit-content; }
-.posts-comment-form textarea, .posts-write-dialog textarea { min-height: 44px; padding: 10px; border: 1px solid #dce5ef; border-radius: 10px; background: white; color: var(--posts-ink); font-size: 14px; }
+.posts-comment-form textarea { min-height: 44px; padding: 10px; border: 1px solid #dce5ef; border-radius: 10px; background: white; color: var(--posts-ink); font-size: 14px; }
 .posts-comment-form textarea { resize: vertical; }
-.posts-comment-form textarea::placeholder, .posts-write-dialog textarea::placeholder { color: #5b6c81; }
+.posts-comment-form textarea::placeholder { color: #5b6c81; }
 .posts-comment-form .posts-send { width: 44px; min-height: 44px; padding: 0; }
 .posts-send .posts-icon { width: 20px; height: 20px; }
 [data-posts-form-status] { grid-column: 1 / -1; color: #862e38; font-size: 13px; }
 [data-posts-form-status]:empty { display: none; }
-
-.posts-write-dialog {
-  width: min(480px, calc(100% - 24px));
-  padding: 18px;
-  border: 1px solid var(--posts-line);
-  border-radius: 16px;
-  background: #fff;
-}
-
-.posts-write-dialog:not([open]) { display: none; }
-.posts-write-dialog::backdrop { background: #1a293962; }
-.posts-write-dialog form { display: grid; gap: 12px; }
-.posts-write-dialog header { display: flex; justify-content: space-between; align-items: center; }
-.posts-write-dialog header h2 { font-size: 19px; font-weight: 720; }
-.posts-write-dialog label { color: var(--posts-muted); font-size: 13px; }
-.posts-write-dialog .posts-primary { justify-self: end; }
 
 @media (max-width: 767px) {
   .posts-shell { padding: 13px 10px 22px; }

@@ -86,7 +86,7 @@ test("shares the mobile header without a public directory on home, posts, cards 
   }
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("[data-public-mobile-header]")).toHaveCSS("background-color", "rgb(26, 32, 42)");
+  await expect(page.locator("[data-public-mobile-header]")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.locator("[data-public-mobile-header]")).toBeHidden();
   await expect(page.locator(".public-site-nav").getByText("UNQ ELITE")).toBeVisible();

@@ -360,7 +360,7 @@
 .profile-workspace.profile-dashboard :is(.profile-card-editor-panel, .profile-settings-section) label:has(input[type="checkbox"]:checked) .transition-colors { background: var(--profile-blue); }
 
 .profile-workspace.profile-dashboard :is(button, a).bg-neutral-900:not([disabled]),
-body[data-page="profile-page"] :is(#profile-modal-confirm, #profile-wall-submit).bg-neutral-900 {
+body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
   background: #244bdc !important;
   color: #fff !important;
 }
@@ -663,9 +663,7 @@ body[data-page="profile-page"] :is(#profile-modal-confirm, #profile-wall-submit)
 .profile-unq-details summary { min-height: 36px; padding: 8px 3px; color: #2447c3; cursor: pointer; font-size: 13px; font-weight: 650; }
 .profile-unq-details summary::marker { color: #6a7aab; }
 
-body[data-page="profile-page"] #profile-wall-composer { padding: 0; border: 0; }
-body[data-page="profile-page"] #profile-wall-editor { min-height: 130px; background: #f7f8fc; border-color: #e4e8f3; }
-body[data-page="profile-page"] :is(#profile-modal-dialog, #profile-wall-composer-dialog) { border-radius: 19px; }
+body[data-page="profile-page"] #profile-modal-dialog { border-radius: 19px; }
 
 @media (max-width: 950px) {
   .profile-unq-grid { grid-template-columns: minmax(0, 1fr); }
@@ -728,21 +726,6 @@ body[data-page="profile-page"] :is(#profile-modal-dialog, #profile-wall-composer
   .profile-workspace.profile-dashboard .profile-workspace-account-row { padding-inline: 9px; }
   .profile-workspace-account-field { padding-left: 12px; }
 }
-
-body[data-page="profile-page"] #profile-wall-composer-dialog { max-width: 800px; }
-.profile-wall-composer-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 15px; align-items: start; }
-.profile-wall-composer-preview { padding-top: 14px; }
-.profile-wall-composer-preview h4 { margin-bottom: 8px; font-size: 14px; font-weight: 700; }
-.profile-wall-composer-preview > div { border: 1px solid #e3e7f1; border-radius: 14px; padding: 12px; background: #f7f8fc; }
-.profile-wall-composer-author { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.profile-wall-composer-author img { flex: none; object-fit: cover; border-radius: 50%; }
-.profile-wall-composer-preview p { margin-top: 9px; font-size: 13px; color: #424d63; white-space: pre-wrap; overflow-wrap: anywhere; }
-
-@media (max-width: 640px) {
-  .profile-wall-composer-grid { grid-template-columns: minmax(0, 1fr); }
-  .profile-wall-composer-preview { display: none; }
-}
-
 
 /* Compact posts and their discussion sheet */
 .profile-workspace.profile-dashboard .profile-wall-post {
