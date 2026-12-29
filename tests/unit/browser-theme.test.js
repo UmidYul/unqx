@@ -58,8 +58,7 @@ describe("browser canvas colors", () => {
     expect(html).toContain('<script nonce="test-nonce" src="/js/site-appearance.js?v=test"></script>');
     expect(html.indexOf("/js/site-appearance.js")).toBeLessThan(html.indexOf("/css/base.css"));
     expect(html).toContain('/css/site-appearance.css?v=test');
-    for (const mode of ["system", "light", "dark"]) {
-      expect(html).toContain(`name="site-appearance" value="${mode}"`);
-    }
+    expect(html).toContain('class="site-appearance-trigger"');
+    expect(html).not.toContain("site-appearance-dialog");
   });
 });

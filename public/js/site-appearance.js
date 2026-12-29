@@ -20,8 +20,8 @@
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", mode);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#11151c" : "#f4f6f9");
 
-    for (const option of document.querySelectorAll('.site-appearance-dialog input[name="site-appearance"]')) {
-      option.checked = option.value === choice;
+    for (const button of document.querySelectorAll(".site-appearance-trigger")) {
+      button.setAttribute("aria-pressed", String(dark));
     }
     if (changed) window.dispatchEvent(new Event("unqx:appearancechange"));
   }
@@ -37,7 +37,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     const template = document.getElementById("site-appearance-controls");
     if (!template) return;
-    const dialog = template.content.querySelector("dialog").cloneNode(true);
     const prototype = template.content.querySelector("button");
     const slots = [...document.querySelectorAll("[data-site-appearance-slot]")];
     if (!slots.length) {
@@ -46,25 +45,17 @@
       document.body.append(floating);
       slots.push(floating);
     }
-    document.body.append(dialog);
     for (const slot of slots) {
       const trigger = prototype.cloneNode(true);
       trigger.addEventListener("click", () => {
-        dialog.showModal();
-        dialog.querySelector("input:checked")?.focus();
+        choice = root.dataset.siteAppearance === "dark" ? "light" : "dark";
+        apply();
+        try {
+          window.localStorage.setItem(key, choice);
+        } catch { }
       });
       slot.append(trigger);
     }
-
-    dialog.addEventListener("change", event => {
-      const value = event.target.value;
-      if (!modes.has(value)) return;
-      choice = value;
-      try {
-        window.localStorage.setItem(key, choice);
-      } catch { }
-      apply();
-    });
     apply();
   });
 })();

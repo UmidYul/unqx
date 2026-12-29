@@ -41,8 +41,6 @@
     cursor: pointer;
   }
 
-  .public-mobile-controls .site-appearance-trigger { background: var(--site-panel); }
-  html[data-site-appearance="dark"] .public-mobile-controls .site-appearance-trigger { background: var(--site-control); }
   .public-mobile-toggle { background: transparent; }
   .public-mobile-toggle[aria-expanded="false"] .public-mobile-close-icon,
   .public-mobile-toggle[aria-expanded="true"] .public-mobile-menu-icon { display: none; }

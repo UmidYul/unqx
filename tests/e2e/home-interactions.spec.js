@@ -292,29 +292,23 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   expect(footerBox.height).toBeLessThan(210);
 });
 
-test("selects and remembers a theme using the visual theme previews", async ({ page }) => {
+test("switches theme in one click and remembers it", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page);
-  const trigger = page.getByRole("button", { name: "Оформление сайта" }).filter({ visible: true });
+  const trigger = page.getByRole("button", { name: "Тёмная тема" }).filter({ visible: true });
+  await expect(trigger).toHaveAttribute("aria-pressed", "true");
+  await expect(trigger).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Оформление сайта" });
-  await expect(dialog.getByRole("radio", { name: "Как на устройстве" })).toBeChecked();
-  await expect(dialog.locator(".site-appearance-preview")).toHaveCount(3);
-  await dialog.getByText("Светлая", { exact: true }).click();
-  await expect(dialog.getByRole("radio", { name: "Светлая" })).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-site-appearance", "light");
-  await dialog.getByRole("button", { name: "Закрыть" }).click();
-  await expect(dialog).toBeHidden();
+  await expect(trigger).toHaveAttribute("aria-pressed", "false");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-site-appearance", "light");
+  await page.setViewportSize({ width: 1280, height: 800 });
   await trigger.click();
-  await page.keyboard.press("ArrowRight");
-  await expect(dialog.getByRole("radio", { name: "Тёмная" })).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-site-appearance", "dark");
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
+  await expect(trigger).toHaveAttribute("aria-pressed", "true");
 });
 
 function priceGate() {

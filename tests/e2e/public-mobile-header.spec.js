@@ -39,7 +39,7 @@ test("shares the mobile header without a public directory on home, posts, cards 
     await page.goto("http://unqx.test" + url);
     const header = page.locator("[data-public-mobile-header]");
     const logo = header.getByRole("link", { name: "Главная UNQX" });
-    const theme = header.getByRole("button", { name: "Оформление сайта" });
+    const theme = header.getByRole("button", { name: "Тёмная тема" });
     const toggle = header.getByRole("button", { name: "Открыть меню" });
     await expect(theme).toBeVisible();
     const layout = await Promise.all([header, logo, theme, toggle].map((element) => element.boundingBox()));
