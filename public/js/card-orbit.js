@@ -5,6 +5,14 @@
     if (!owner || !/^[A-Za-z0-9_-]+$/.test(mention.slug || "")) return;
     const stage = document.createElement("div");
     stage.className = "unq-orbit";
+    // Each card render (including draft theme changes) mounts a fresh orbit.
+    const style = getComputedStyle(root);
+    const palette = window.UNQBrowserTheme.orbitPalette(root.dataset.cardTheme, {
+      cardBg: style.getPropertyValue("--theme-card-bg"),
+      accentColor: style.getPropertyValue("--theme-accent-color"),
+      nameColor: style.getPropertyValue("--theme-name-color"),
+    });
+    for (const [name, value] of Object.entries(palette)) stage.style.setProperty("--orbit-" + name, value);
     stage.innerHTML =
       '<canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><a class="unq-orbit-ball" draggable="false"><span class="unq-orbit-glass"><img alt="" draggable="false"></span><span class="unq-orbit-tag"><span dir="auto"></span></span></a>';
     const [back, front] = Array.from(stage.querySelectorAll("canvas"), (el) => el.getContext("2d"));
@@ -43,6 +51,7 @@
       ballSize,
       tagW,
       mainSize,
+      track,
       stars = [],
       angle = previous?.angle ?? -0.17,
       time = 0,
@@ -73,6 +82,11 @@
         c.canvas.height = Math.round((H + 70) * s);
         c.setTransform(s, 0, 0, s, 0, 0);
       }
+      track = back.createLinearGradient(-R, 0, R, 0);
+      track.addColorStop(0, palette.line);
+      track.addColorStop(0.35, palette.line + "66");
+      track.addColorStop(0.66, palette.line + "80");
+      track.addColorStop(1, palette.highlight);
       let n = 48297;
       const random = () => (n = (n * 16807) % 2147483647) / 2147483647;
       stars = Array.from({ length: Math.round(W * 0.51) }, (_, i) => [
@@ -93,7 +107,7 @@
     }
     function star(c, x, y, s, alpha) {
       c.globalAlpha = Math.min(alpha, 1);
-      c.fillStyle = "#caedff";
+      c.fillStyle = palette.highlight;
       c.beginPath();
       c.moveTo(x - s, y);
       c.quadraticCurveTo(x, y, x, y - s * 1.4);
@@ -121,20 +135,15 @@
           Math.min(1, (H - 18 - py) / 88) *
           Math.min(1, (py + 60) / 70);
         if (spark) star(back, px - cx, py - cy, s * 3.6 + 1.6, alpha);
-        else dot(back, px - cx, py - cy, s, "#d2e4ff", alpha);
+        else dot(back, px - cx, py - cy, s, palette.line, alpha);
       }
 
       for (const c of [back, front]) {
         const fore = c === front;
         c.globalAlpha = fore ? 0.7 : 0.34;
-        const grad = c.createLinearGradient(-R, 0, R, 0);
-        grad.addColorStop(0, "#b4efff");
-        grad.addColorStop(0.35, "#83c1ff55");
-        grad.addColorStop(0.66, "#bdb1ff66");
-        grad.addColorStop(1, "#e5faff");
         c.shadowBlur = 7;
-        c.shadowColor = "#71c6ff8c";
-        c.strokeStyle = grad;
+        c.shadowColor = palette.accent + "8c";
+        c.strokeStyle = track;
         c.lineWidth = fore ? 1.35 : 1;
         c.beginPath();
         c.ellipse(0, 21, R, r, incl, fore ? 0 : pi, fore ? pi : TAU);
@@ -146,14 +155,14 @@
         const t = i / 66,
           q = orbit(angle - 1.47 * t),
           c = q.z > 0 ? front : back;
-        dot(c, q.x, q.y, 2.4 - 1.8 * t, "#9ae3ff", (0.68 - 0.68 * t) * (1 - lift));
+        dot(c, q.x, q.y, 2.4 - 1.8 * t, palette.line, (0.68 - 0.68 * t) * (1 - lift));
         if (i % 6 === 0)
           dot(
             c,
             q.x + 4 * Math.cos(i),
             q.y + 6 * Math.sin(time * 2 + i),
             1.1,
-            "#fff",
+            palette.highlight,
             0.88 * (1 - t) * (1 - lift),
           );
       }
@@ -164,18 +173,18 @@
       const dist = Math.hypot(dx, dy);
       if (dist > 2) {
         front.globalAlpha = Math.min(1, dist / 50) * 0.83;
-        front.strokeStyle = "#b6dfff";
+        front.strokeStyle = palette.highlight;
         front.lineWidth = 1.5;
         front.beginPath();
         front.moveTo(base.x, base.y);
         front.quadraticCurveTo(base.x + dx * 0.5 - dy * 0.09, base.y + dy * 0.5 + dx * 0.09, x, y);
         front.stroke();
-        dot(front, base.x, base.y, 4, "#afe6ff", Math.min(1, dist / 50));
-        dot(front, base.x, base.y, 8, "#abdaff", Math.min(0.23, dist / 100));
+        dot(front, base.x, base.y, 4, palette.highlight, Math.min(1, dist / 50));
+        dot(front, base.x, base.y, 8, palette.line, Math.min(0.23, dist / 100));
       }
       if (ripple < 0.52) {
         front.globalAlpha = (1 - ripple / 0.52) * 0.85;
-        front.strokeStyle = "#b8eeff";
+        front.strokeStyle = palette.line;
         front.lineWidth = 1.5;
         front.beginPath();
         front.arc(x, y, ballSize * 0.5 + 40 * (1 - (1 - ripple / 0.52) ** 2), 0, TAU);

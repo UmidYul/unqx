@@ -104,6 +104,28 @@
     }).join("");
   }
 
+  function orbitPalette(key, { cardBg, accentColor, nameColor }) {
+    const { color, scheme } = resolveBrowserTheme(key, opaqueColor(cardBg, 0.5));
+    const light = scheme === "light";
+    const edge = light ? "#000000" : "#ffffff";
+    const accent = opaqueColor(accentColor, 0.5) || opaqueColor(nameColor, 0.5) || edge;
+    const shade = mix(accent, "#000000", 0.88);
+    const ink = light ? "#ffffff" : shade;
+    // The line doubles as the caption's least contrasting gradient stop.
+    const contrast = (a, b) => (luminance(a) + 0.05) / (luminance(b) + 0.05);
+    const readable = (tone) => light
+      ? contrast(color, tone) >= 3 && contrast(ink, tone) >= 4.5
+      : contrast(tone, color) >= 3 && contrast(tone, ink) >= 4.5;
+    let line = accent;
+    for (let i = 1; i <= 20 && !readable(line); i++) line = mix(accent, edge, i / 20);
+    return {
+      accent, line, shade, ink,
+      highlight: mix(line, edge, 0.5),
+      ambient: light ? mix(accent, "#ffffff", 0.42) : accent,
+      rim: mix(accent, "#ffffff", 0.5),
+    };
+  }
+
   function readingPalette(tokens) {
     const base = opaqueColor(tokens.readingBg || tokens.cardBg, 0.5) || "#ffffff";
     const light = luminance(base) > 0.179;
@@ -162,5 +184,5 @@
     doc.defaultView.addEventListener("pageshow", sync);
   }
 
-  return { THEME_CANVAS, opaqueColor, resolveBrowserTheme, readingPalette, mount };
+  return { THEME_CANVAS, opaqueColor, resolveBrowserTheme, readingPalette, orbitPalette, mount };
 });

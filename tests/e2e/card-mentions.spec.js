@@ -23,6 +23,46 @@ async function render(page, view, pathname, data, api) {
 const card = { slug: "ABC123", name: "Амир", theme: "default_dark", tariff: "premium" };
 const account = { slug: "XYZ123", name: "Амина", targetId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb" };
 
+test("changing the draft theme recolors both orbit arcs, the glass and the caption", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await render(page, "public/card", "/ABC123", {
+    editorPreview: "draft", card: { ...card, theme: "spider_verse", mention: { ...account, label: "Друг" } },
+  });
+  await page.route(origin + "/editor", route => route.fulfill({
+    contentType: "text/html", body: '<iframe width="390" height="800" src="/ABC123"></iframe>',
+  }));
+  await page.route("**/profile/card-preview/theme/*", route => route.fulfill({ json: {} }));
+  await page.goto(origin + "/editor");
+  const stage = page.frameLocator("iframe").locator(".unq-orbit");
+  const colors = () => stage.evaluate(node => ({
+    glass: getComputedStyle(node.querySelector(".unq-orbit-glass")).boxShadow,
+    tag: getComputedStyle(node.querySelector(".unq-orbit-tag")).backgroundImage,
+    ink: getComputedStyle(node.querySelector(".unq-orbit-tag")).color,
+    arcs: [...node.querySelectorAll("canvas")].map(canvas => {
+      const ctx = canvas.getContext("2d");
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let red = 0, blue = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        red += pixels[i] * pixels[i + 3];
+        blue += pixels[i + 2] * pixels[i + 3];
+      }
+      return Math.sign(red - blue);
+    }),
+  }));
+  await expect.poll(async () => (await colors()).arcs).toEqual([1, 1]);
+  const gold = await colors();
+  expect(gold.glass).toContain("rgb(255, 218, 71)");
+  expect(gold.tag).toContain("rgb(255, 218, 71)");
+  await page.locator("iframe").evaluate(frame => frame.contentWindow.postMessage({
+    type: "unqx:card-draft", card: { theme: "sky_etching" },
+  }, location.origin));
+  await expect.poll(async () => (await colors()).arcs).toEqual([-1, -1]);
+  const blue = await colors();
+  expect(blue.glass).toContain("rgb(22, 72, 134)");
+  expect(blue.tag).toContain("rgb(22, 72, 134)");
+  expect(blue.ink).not.toBe(gold.ink);
+});
+
 test("The satellite is draggable, springs back and opens the correct card only on a tap", async ({ page }) => {
   await render(page, "public/card", "/ABC123", {
     card: { ...card, mention: { slug: account.slug, name: account.name, label: "Жена" } },

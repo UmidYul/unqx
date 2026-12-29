@@ -1,4 +1,7 @@
 .unq-orbit {
+  --orbit-halo: color-mix(in srgb, var(--orbit-ambient) 30%, transparent);
+  --orbit-glow: color-mix(in srgb, var(--orbit-ambient) 60%, transparent);
+  --orbit-shadow: color-mix(in srgb, var(--orbit-shade) 40%, transparent);
   position: relative;
   isolation: isolate;
   z-index: 2;
@@ -34,8 +37,8 @@
 .unq-orbit > .unq-ref-avatar-wrap {
   z-index: 2;
   box-shadow:
-    0 0 0 1px #c2e7ff77,
-    0 0 32px #7eaaff55;
+    0 0 0 1px var(--orbit-glow),
+    0 0 32px var(--orbit-halo);
 }
 .unq-orbit-ball {
   display: block;
@@ -56,7 +59,7 @@
   pointer-events: none;
 }
 .unq-orbit-ball:focus-visible {
-  outline: 2px solid #8bceff;
+  outline: 2px solid var(--orbit-line);
   outline-offset: 5px;
 }
 .unq-orbit-shade {
@@ -64,7 +67,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(closest-side, #040614b3 5%, transparent 96%) 50% 50%/72% 72% no-repeat;
+  background: radial-gradient(closest-side, var(--orbit-shadow) 5%, transparent 96%) 50% 50%/72% 72% no-repeat;
   pointer-events: none;
 }
 .unq-orbit-ball:before {
@@ -82,13 +85,13 @@
   border-radius: inherit;
   position: absolute;
   inset: 0;
-  background: #7181ba;
+  background: var(--orbit-rim);
   box-shadow:
-    0 0 0 1.3px #dcf6ff,
-    0 0 0 3.5px #8ba9ff48,
-    0 0 20px #55c5ff96,
-    0 0 41px #649aff54,
-    0 7px 14px #010414a3;
+    0 0 0 1.3px var(--orbit-line),
+    0 0 0 3.5px var(--orbit-halo),
+    0 0 20px var(--orbit-glow),
+    0 0 41px var(--orbit-halo),
+    0 7px 14px var(--orbit-shadow);
   overflow: hidden;
 }
 
@@ -99,27 +102,27 @@
   border-radius: inherit;
   background:
     radial-gradient(ellipse 36% 16% at 30% 11%, #fff9, transparent 80%),
-    radial-gradient(ellipse 42% 19% at 67% 95%, #8ef7ff6e, transparent),
-    radial-gradient(circle at 43% 37%, transparent 46%, #17275988 70%, #8bb6ff 81%);
+    radial-gradient(ellipse 42% 19% at 67% 95%, var(--orbit-glow), transparent),
+    radial-gradient(circle at 43% 37%, transparent 46%, var(--orbit-shadow) 70%, var(--orbit-accent) 81%);
   box-shadow:
     inset 1px 2px 3px #fff9,
-    inset -1px -2px 4px #87ebffaa;
+    inset -1px -2px 4px var(--orbit-rim);
 }
 .unq-orbit-ball.held .unq-orbit-glass {
   box-shadow:
-    0 0 0 2px white,
-    0 0 0 6px #8ba9ff4a,
-    0 0 26px #86dfffde,
-    0 0 60px #649aff99;
+    0 0 0 2px var(--orbit-highlight),
+    0 0 0 6px var(--orbit-halo),
+    0 0 26px var(--orbit-ambient),
+    0 0 60px var(--orbit-glow);
 }
 .unq-orbit-tag {
   position: absolute;
   display: block;
   bottom: calc(100% + 8px);
   left: 50%;
-  border: 1px solid #d5eaff80;
-  background: linear-gradient(150deg, #f3fbff, #c4e7ff);
-  color: #08233c;
+  border: 1px solid var(--orbit-halo);
+  background: linear-gradient(150deg, var(--orbit-highlight), var(--orbit-line) 85%);
+  color: var(--orbit-ink);
   border-radius: 15px;
   padding: 6px 11px;
   font-weight: 700;
@@ -127,8 +130,8 @@
   line-height: 1.1;
   white-space: nowrap;
   box-shadow:
-    0 3px 14px #050c23a8,
-    0 0 16px #6fafff55;
+    0 3px 12px var(--orbit-shadow),
+    0 0 16px var(--orbit-halo);
   pointer-events: auto;
 }
 .unq-orbit-tag:after {
@@ -139,7 +142,7 @@
   transform: translateX(-50%) rotate(45deg);
   width: 8px;
   height: 8px;
-  background: #cceaff;
+  background: var(--orbit-line);
   border-radius: 1px;
 }
 .unq-orbit-tag > span {
