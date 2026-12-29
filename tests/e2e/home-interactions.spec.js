@@ -401,6 +401,31 @@ test.describe("touch focus", () => {
   });
 });
 
+test("carries the flash-sale blue through checkout and ranking in both appearances", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openHome(page, {
+    activeFlashSale: {
+      title: "Flash Sale", discountPercent: 80, conditionLabel: "Все UNQ", endsAt: new Date(Date.now() + 3600000),
+    },
+    price: route => route.fulfill({ json: { price: 234000, basePrice: 1170000, hasFlashSale: true, discountPercent: 80 } }),
+  });
+  const blue = await page.locator(".site-flash-sale-discount").evaluate(node => getComputedStyle(node).backgroundImage);
+  expect(blue).toContain("rgb(36, 107, 224)");
+  expect(blue).toContain("rgb(24, 74, 163)");
+  await expect(page.locator("#calc-flash-final-price")).toHaveText(/234\s000/);
+  for (const [colorScheme, width] of [["light", 1366], ["dark", 390]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await expect(page.locator("html")).toHaveAttribute("data-site-appearance", colorScheme);
+    for (const selector of ["#home-slug-check", ".site-header-cta", ".home-podium-item[data-place='1'] .home-podium-card", "#order-modal-submit"]) {
+      await expect(page.locator(selector)).toHaveCSS("background-image", blue);
+    }
+    expect(await page.locator("#calc-result").evaluate(node => getComputedStyle(node, "::before").backgroundImage)).toBe(blue);
+    await expect(page.locator("#calc-flash-final-price")).toHaveCSS("color", "rgb(216, 255, 232)");
+  }
+});
+
 test("moves the check gradient in both themes and respects reduced motion", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page);
@@ -524,7 +549,7 @@ test("smoothly forms the server price and combination without waiting for recomm
   await expect(loader).toBeHidden();
   expect(await page.evaluate(() => window.quoteStates)).toEqual(["dimming", "revealed"]);
   expect(await page.evaluate(() => window.quoteBorders)).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
-  await expect(card).toHaveCSS("border-top-color", "rgb(46, 53, 65)");
+  await expect(card).toHaveCSS("border-top-color", "rgb(28, 86, 183)");
   await expect(page.locator("#calc-result-slug")).toHaveText("JCH843");
   const values = await page.evaluate(() => window.priceValues.map(Number));
   expect(values.length).toBeGreaterThan(10);

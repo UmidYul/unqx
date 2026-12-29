@@ -35,12 +35,10 @@ html[data-site-appearance="dark"] {
   --site-warning-surface: #3c3020;
   --site-danger: #ffb1bf;
   --site-danger-surface: #42252f;
-  --site-primary: linear-gradient(180deg, #38475a, #293648);
+  --site-primary-border: #457edf;
   --site-quiet-shadow: 0 8px 22px #0003;
   --background: var(--site-canvas);
   --foreground: var(--site-ink);
-  --unqx-graphite-gradient: var(--site-primary);
-  --unqx-graphite-border: var(--site-field-line);
   background: var(--site-canvas);
   color-scheme: dark;
 }
@@ -227,8 +225,7 @@ html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .or
   color: var(--site-ink);
 }
 html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-example-button:is(:hover,:focus-visible) { background: var(--site-control); }
-html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-rule-item::before,
-html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] #order-modal-progress-bar-inner { background: var(--site-accent); }
+html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-rule-item::before { background: var(--site-accent); }
 html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-hero::before { display: none; }
 html[data-site-appearance="dark"] #order-modal-root[data-modal-tone="flash"] .order-modal-flash-eligibility-badge.is-active { background: var(--site-good-surface); color: var(--site-good); }
 html[data-site-appearance="dark"] :is(img[src^="/brand/logojjs.svg"],img[src^="/brand/unq-mark.svg"]):not(.calc-result-logo) { filter: brightness(0) invert(.94); }
@@ -272,7 +269,6 @@ html[data-site-appearance="dark"] body.unqx-home {
   --unq-rule: var(--site-line);
   --unq-control-rule: var(--site-field-line);
   --unq-blue: var(--site-accent);
-  --unq-blue-hover: #bfd7ff;
   --unq-soft-blue: var(--site-accent-surface);
   --unq-shadow: var(--site-quiet-shadow);
   --home-canvas-start: var(--site-panel);
@@ -292,7 +288,6 @@ html[data-site-appearance="dark"] .unqx-home .site-header {
 html[data-site-appearance="dark"] .unqx-home :is(.site-header-login,.site-header-profile) { background: var(--site-panel); color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home :is(#hero-check > div,#calc-letters,#calc-digits):focus-within { box-shadow: 0 0 0 3px #7dafff45 !important; }
 html[data-site-appearance="dark"] .unqx-home :is(#home-slug-input,#calc-letters,#calc-digits)::placeholder { color: var(--site-muted); }
-html[data-site-appearance="dark"] .unqx-home #home-slug-primary-action { background: var(--site-primary) !important; border-color: var(--site-field-line) !important; }
 html[data-site-appearance="dark"] .unqx-home .home-latest-post-card {
   --home-post-ink: var(--site-ink);
   --home-post-muted: var(--site-muted);
@@ -340,7 +335,6 @@ html[data-site-appearance="dark"] .posts-page {
   --posts-line: var(--site-line);
   --posts-accent: var(--site-accent);
   --posts-liked: var(--site-danger);
-  --posts-graphite: var(--site-primary);
   background: var(--site-canvas);
   color: var(--site-ink);
 }
@@ -358,7 +352,6 @@ html[data-site-appearance="dark"] .posts-page :is(.posts-reaction:hover,.posts-i
 html[data-site-appearance="dark"] .posts-page .posts-reaction.is-liked { color: var(--posts-liked); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-comment-form textarea,.posts-write-dialog textarea) { background: var(--site-panel); border-color: var(--site-field-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-comment-form textarea,.posts-write-dialog textarea)::placeholder { color: var(--site-muted); }
-html[data-site-appearance="dark"] .posts-page .posts-primary { background: var(--site-primary); border-color: var(--site-field-line); color: #fff; }
 html[data-site-appearance="dark"] .posts-page [data-posts-form-status] { color: var(--site-danger); }
 
 
@@ -394,8 +387,8 @@ html[data-site-appearance="dark"] .profile-workspace .profile-workspace-settings
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-address,.profile-workspace-sidebar-user,.profile-workspace-row:hover,.profile-theme-summary,.profile-settings-toggle-row,.profile-wall-summary-card) { background: var(--site-raised); border-color: var(--site-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-overview-details .profile-workspace-actions .profile-button,#profile-overview-copy) { background: var(--site-raised); border-color: var(--site-field-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-actions .profile-button:hover,#profile-overview-copy:hover) { background: var(--site-control); }
-html[data-site-appearance="dark"] .profile-workspace :is(.profile-button-primary,button.bg-neutral-900,a.bg-neutral-900) { background: var(--site-primary) !important; border-color: var(--site-field-line) !important; color: #fff !important; }
-html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(#profile-card-save,#profile-wall-open-composer,#profile-settings-save,#profile-add-slug-btn) { background: var(--site-primary) !important; border-color: var(--site-field-line) !important; color: #fff !important; }
+html[data-site-appearance="dark"] .profile-workspace :is(.profile-button-primary,button.bg-neutral-900,a.bg-neutral-900) { background: var(--site-primary) !important; border-color: var(--site-primary-border) !important; color: #fff !important; }
+html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(#profile-card-save,#profile-wall-open-composer,#profile-settings-save,#profile-add-slug-btn) { background: var(--site-primary) !important; border-color: var(--site-primary-border) !important; color: #fff !important; }
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.profile-workspace-tabs,.profile-workspace-segment,.profile-appearance-tabs) { background: var(--site-raised); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.profile-workspace-tabs,.profile-workspace-segment,.profile-appearance-tabs) button { color: var(--site-muted); }
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard :is(.profile-workspace-tabs,.profile-workspace-segment,.profile-appearance-tabs) button[aria-pressed="true"] { color: var(--site-accent); background: var(--site-accent-surface); border-color: var(--site-line); }
@@ -457,7 +450,6 @@ html[data-site-appearance="dark"] body[data-admin-layout="1"] {
   --admin-muted: var(--site-muted);
   --admin-blue: var(--site-accent);
   --admin-blue-soft: var(--site-accent-surface);
-  --admin-graphite: var(--site-primary);
 }
 html[data-site-appearance="dark"] .admin-staff-login { background: var(--site-canvas); color: var(--site-ink); }
 html[data-site-appearance="dark"] .admin-staff-login main > form { background: var(--site-panel); border-color: var(--site-line); }
@@ -532,7 +524,7 @@ html[data-site-appearance="dark"] .broadcast-surface .notice-row.is-unread { bac
 html[data-site-appearance="dark"] .notification-ui .broadcast-field { color: var(--site-ink); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-field :is(input,textarea,select) { background: var(--site-raised); color: var(--site-ink); border-color: var(--site-field-line); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-pill.is-sent { background: var(--site-good-surface); color: var(--site-good); }
-html[data-site-appearance="dark"] .notification-ui .broadcast-button.is-primary { background: var(--site-primary); border-color: var(--site-field-line); color: #fff; }
+html[data-site-appearance="dark"] .notification-ui .broadcast-button.is-primary { background: var(--site-primary); border-color: var(--site-primary-border); color: #fff; }
 html[data-site-appearance="dark"] .unqx-toast { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 html[data-site-appearance="dark"] :is(.unqx-toast.is-success,#profile-save-success-alert) { background: var(--site-good-surface) !important; color: var(--site-good) !important; border-color: #47765f !important; }
 html[data-site-appearance="dark"] .unqx-toast.is-error { background: var(--site-danger-surface); color: var(--site-danger); border-color: #87505d; }

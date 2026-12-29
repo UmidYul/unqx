@@ -98,7 +98,7 @@
     font-weight: 650;
     text-align: center;
   }
-  .public-mobile-account .public-mobile-reserve { background: var(--unqx-graphite-gradient); color: #fff; }
+  .public-mobile-account .public-mobile-reserve { background: var(--site-primary); color: #fff; }
   .public-mobile-account img { flex: none; border-radius: 50%; object-fit: cover; }
   .public-mobile-account .hidden { display: none; }
   .public-mobile-header :is(a, button):focus-visible { outline: 2px solid var(--site-accent); outline-offset: -2px; }

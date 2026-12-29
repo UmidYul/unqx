@@ -7,7 +7,7 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   const items = Array.from({ length: 5 }, (_, index) => ({
-    rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index + 1}`, views: 24 - index, score: 510,
+    rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index + 1}`, views: 24 - index, score: 510, telegramId: String(index + 1),
   }));
   Object.assign(items[3], { ownerName: "Искандаров Давлатбек", isVerified: true, slugs: ["ABC123", "XYZ789"] });
   Object.assign(items[4], { ownerName: "Rozimuhammad", views: 1234567 });
@@ -18,7 +18,7 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
       const html = await ejs.renderFile(path.resolve("src/views/public/leaderboard.ejs"), {
         title: "UNQ ELITE", description: "Рейтинг UNQX", cspNonce: "test", assetVersion: "test", csrfToken: "test",
         period: url.searchParams.get("period") || "day", type: url.searchParams.get("type") || "all",
-        items, userSummary: null, userSession: { userId: "test-user" },
+        items, userSummary: null, userSession: { userId: "test-user", telegramId: "1" },
       });
       return route.fulfill({ contentType: "text/html", body: html });
     }
@@ -36,6 +36,10 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   await expect(active).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(active).toHaveCSS("color", "rgb(237, 242, 248)");
   const cards = page.locator(".leaderboard-podium-card");
+  const winner = page.locator(".leaderboard-podium-card--first");
+  const blue = /linear-gradient\(110deg, rgb\(36, 107, 224\), rgb\(24, 74, 163\)\)/;
+  await expect(winner).toHaveCSS("background-image", blue);
+  await expect(winner.getByRole("button", { name: "Поделиться" })).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(cards.locator(".leaderboard-views svg")).toHaveCount(0);
   await expect(page.locator(".leaderboard-podium")).toHaveCSS("gap", "8px");
   await expect(page.getByRole("columnheader")).toHaveText(["Место", "Владелец", "Просмотры"]);
@@ -66,6 +70,7 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   }
 
   await page.emulateMedia({ colorScheme: "light" });
+  await expect(winner).toHaveCSS("background-image", blue);
   await expect(active).toHaveCSS("color", "rgb(39, 51, 67)");
   await period.selectOption("month");
   await expect(page).toHaveURL(/\?period=month&type=all$/);

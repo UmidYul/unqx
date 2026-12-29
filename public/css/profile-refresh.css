@@ -208,8 +208,8 @@
 .profile-workspace.profile-dashboard :is(button, a).bg-neutral-900:not([disabled]),
 .profile-workspace.profile-dashboard :is(#profile-card-save, #profile-wall-open-composer, #profile-settings-save, #profile-add-slug-btn):not([disabled]),
 .profile-workspace .profile-button-primary {
-  background: #1856b9 !important;
-  border-color: #1856b9 !important;
+  background: var(--site-primary) !important;
+  border-color: var(--site-primary-border) !important;
   color: #fff !important;
   border-radius: 999px !important;
   box-shadow: 0 2px 6px #214b8a22;

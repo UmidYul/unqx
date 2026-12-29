@@ -318,9 +318,9 @@
 .profile-dashboard .profile-avatar-frame-btn.bg-neutral-900,
 .profile-dashboard .profile-avatar-frame-btn[aria-pressed="true"].bg-neutral-900,
 .profile-dashboard .profile-avatar-frame-btn.selected.bg-neutral-900 {
-  border-color: #111111;
-  background: linear-gradient(135deg, #1f1f22 0%, #101012 100%) !important;
-  box-shadow: 0 8px 24px 0 rgba(17, 17, 17, 0.18);
+  border-color: var(--site-primary-border);
+  background: var(--site-primary) !important;
+  box-shadow: 0 8px 24px #184aa32b;
 }
 
 .profile-dashboard .profile-style-choice-btn .block.font-semibold,
@@ -357,7 +357,7 @@
 .profile-dashboard .profile-avatar-frame-btn[aria-pressed="true"] .block.truncate.text-neutral-500,
 .profile-dashboard .profile-avatar-frame-btn.selected .block.truncate.text-neutral-500,
 .profile-dashboard .profile-avatar-frame-btn.bg-neutral-900 .block.truncate.text-neutral-500 {
-  color: rgba(255, 255, 255, 0.72) !important;
+  color: var(--site-on-primary-muted) !important;
 }
 
 .profile-dashboard [data-theme-swatch] {
@@ -982,9 +982,9 @@
 
 .profile-dashboard .profile-card-category-btn.is-active,
 .profile-dashboard .profile-card-category-btn[aria-pressed="true"] {
-  border-color: #111827 !important;
-  background: linear-gradient(135deg, #1f1f22 0%, #101012 100%) !important;
-  box-shadow: 0 10px 26px rgba(17, 17, 17, 0.12);
+  border-color: var(--site-primary-border) !important;
+  background: var(--site-primary) !important;
+  box-shadow: 0 10px 26px #184aa31f;
   color: #f8fafc !important;
 }
 
@@ -1004,7 +1004,7 @@
 
 .profile-dashboard .profile-card-category-btn.is-active .profile-card-category-note,
 .profile-dashboard .profile-card-category-btn[aria-pressed="true"] .profile-card-category-note {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--site-on-primary-muted);
 }
 
 .profile-dashboard .profile-card-editor-panels,

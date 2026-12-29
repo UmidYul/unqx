@@ -7,8 +7,8 @@ html:has(> body[data-page="profile-page"]) { scroll-behavior: auto; }
   --studio-text: #171825;
   --studio-muted: #60647a;
   --studio-rule: #e3e5f0;
-  --studio-accent: #6147dc;
-  --studio-active: #f1edff;
+  --studio-accent: var(--site-accent);
+  --studio-active: var(--site-accent-surface);
   --studio-danger: #be2e45;
   --studio-gap: clamp(18px, 3.3vh, 28px);
 }
@@ -18,8 +18,6 @@ html[data-site-appearance="dark"] .profile-workspace {
   --studio-text: #f7f8ff;
   --studio-muted: #a6aabd;
   --studio-rule: #303341;
-  --studio-accent: #b2a5ff;
-  --studio-active: #292841;
   --studio-danger: #ff7388;
 }
 @media (min-width: 851px) {
@@ -103,7 +101,7 @@ html[data-site-appearance="dark"] .profile-workspace {
 }
 .studio-settings #profile-settings-save-wrap #profile-settings-save,
 .profile-workspace #studio-design-save {
-  background: linear-gradient(#917aff,#6956e8) !important; border: 0 !important; color: white !important;
+  background: var(--site-primary) !important; border: 0 !important; color: white !important;
 }
 .studio-settings #profile-settings-save-wrap #profile-settings-save {
   width: 100%; max-width: none; min-height: 46px; border-radius: 14px;
@@ -432,7 +430,7 @@ body:has(.studio-preview[open]) { overflow: hidden; }
   background: var(--studio-active) !important; color: var(--studio-accent) !important;
 }
 .profile-workspace.profile-dashboard .profile-workspace-content :is(#profile-card-save,#profile-wall-open-composer,#profile-posts-order-btn,#profile-new-request-btn,#profile-credit-new-request,#profile-credit-order-btn,#profile-add-slug-btn,#profile-ref-copy,.profile-request-actions [data-a="pay-request"]):not(:disabled) {
-  background: linear-gradient(#8873fb,#644dda) !important; color: #fff !important; border: none !important;
+  background: var(--site-primary) !important; color: #fff !important; border: none !important;
   box-shadow: none; border-radius: 14px;
 }
 .profile-workspace.profile-dashboard #profile-mobile-preview {
