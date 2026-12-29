@@ -27,6 +27,7 @@ async function processPendingSlugExpirations() {
     },
     select: {
       fullSlug: true,
+      pendingExpiresAt: true,
     },
   });
 
@@ -43,6 +44,8 @@ async function processPendingSlugExpirations() {
       const pendingOrders = await tx.slugRequest.findMany({
         where: {
           slug: slugRow.fullSlug,
+          createdAt: { lte: slugRow.pendingExpiresAt },
+          orderKind: "slug_purchase",
           status: { in: ["new", "contacted", "paid"] },
         },
         select: {
@@ -62,19 +65,21 @@ async function processPendingSlugExpirations() {
       });
 
       if (pendingOrders.length > 0) {
-        await tx.slugRequest.updateMany({
+        const expired = await tx.slugRequest.updateMany({
           where: {
             id: { in: pendingOrders.map((item) => item.id) },
+            status: { in: ["new", "contacted", "paid"] },
           },
           data: {
             status: "expired",
             adminNote: `Истекло автоматически через ${pendingHours} часа ожидания`,
           },
         });
+        if (!expired.count) continue;
       }
 
-      await tx.slug.update({
-        where: { fullSlug: slugRow.fullSlug },
+      const released = await tx.slug.updateMany({
+        where: { fullSlug: slugRow.fullSlug, status: "pending", pendingExpiresAt: slugRow.pendingExpiresAt },
         data: {
           status: "free",
           ownerId: null,
@@ -87,6 +92,7 @@ async function processPendingSlugExpirations() {
         },
       });
 
+      if (!released.count) continue;
       expiredOrdersCount += pendingOrders.length;
       expiredOrders.push(...pendingOrders);
 

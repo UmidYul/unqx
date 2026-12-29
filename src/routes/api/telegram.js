@@ -3,8 +3,8 @@
 const { asyncHandler } = require("../../middleware/async");
 const { env } = require("../../config/env");
 const { prisma } = require("../../db/prisma");
-const { getSetting } = require("../../services/platform-settings");
-const { sendTelegramCallbackAnswer } = require("../../services/telegram");
+const { getOrderOperator } = require("../../services/telegram-order-operator");
+const { sendTelegramCallbackAnswer, buildTelegramOrderKeyboard } = require("../../services/telegram");
 const { handleTelegramPrivateMessage } = require("../../services/telegram-account");
 const { applyOrderStatusTransition } = require("../../services/order-status-transition");
 const { safeSecretEqual } = require("../../utils/secrets");
@@ -19,7 +19,7 @@ function normalizeTelegramAction(value) {
     .toLowerCase();
   if (normalized === "contacted") return "contacted";
   if (normalized === "paid") return "paid";
-  if (normalized === "approved") return "approved";
+  if (normalized === "approved" || normalized === "rejected") return normalized;
   return null;
 }
 
@@ -34,14 +34,11 @@ function canApplyTelegramStatus(currentStatus, nextStatus) {
   if (nextStatus === "paid") {
     return current === "new" || current === "contacted";
   }
-  if (nextStatus === "approved") {
-    return current === "paid";
-  }
-  return false;
+  return nextStatus === "approved" || nextStatus === "rejected";
 }
 
 function parseOrderAction(value) {
-  const match = String(value || "").match(/^ord:(contacted|paid|approved):([a-z0-9-]{1,128})$/i);
+  const match = String(value || "").match(/^ord:(contacted|paid|approved|rejected):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
   if (!match) return null;
   return {
     action: normalizeTelegramAction(match[1]),
@@ -75,78 +72,12 @@ function cleanupProcessedCallbacks() {
   }
 }
 
-function normalizeTelegramHandle(value) {
-  const raw = String(value || "").trim().toLowerCase();
-  if (!raw) return "";
-  return raw.replace(/^@+/, "");
-}
-
-function normalizeTelegramChatNumeric(value) {
-  const raw = String(value || "").trim();
-  if (!raw || !/^-?\d+$/.test(raw)) return "";
-  const abs = raw.replace(/^-/, "");
-  return abs.startsWith("100") ? abs.slice(3) : abs;
-}
-
-async function isAllowedAdminChat(chat) {
-  const configured = String(await getSetting("contact_telegram_chat_id", "")).trim();
-  const fallback = String(env.TELEGRAM_CHAT_ID || "").trim();
-  const allowedRaw = configured || fallback;
-  if (!allowedRaw) return true;
-
-  const allowedChats = allowedRaw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-  if (!allowedChats.length) return true;
-
-  const chatId = String(chat?.id || "").trim();
-  const chatHandle = normalizeTelegramHandle(chat?.username);
-  const chatNumeric = normalizeTelegramChatNumeric(chatId);
-
-  return allowedChats.some((allowed) => {
-    const allowedRawValue = String(allowed || "").trim();
-    if (!allowedRawValue) return false;
-
-    if (allowedRawValue.startsWith("@")) {
-      const allowedHandle = normalizeTelegramHandle(allowedRawValue);
-      return Boolean(chatHandle) && allowedHandle === chatHandle;
-    }
-
-    if (chatId && allowedRawValue === chatId) {
-      return true;
-    }
-
-    const allowedNumeric = normalizeTelegramChatNumeric(allowedRawValue);
-    return Boolean(chatNumeric && allowedNumeric && chatNumeric === allowedNumeric);
-  });
-}
-
-function buildAdminDashboardUrl(orderId) {
-  const base = String(env.APP_URL || "").replace(/\/$/, "");
-  const path = "/admin/dashboard?tab=orders&orderId=" + encodeURIComponent(String(orderId || ""));
-  return base ? `${base}${path}` : path;
-}
-
-function buildTelegramOrderKeyboard(orderId, status) {
-  const current = String(status || "new").trim().toLowerCase();
-  const rows = [];
-
-  if (current === "new") {
-    rows.push([
-      { text: "Contacted", callback_data: "ord:contacted:" + orderId },
-      { text: "Paid", callback_data: "ord:paid:" + orderId },
-    ]);
-    rows.push([{ text: "Activate", callback_data: "ord:approved:" + orderId }]);
-  } else if (current === "contacted") {
-    rows.push([{ text: "Paid", callback_data: "ord:paid:" + orderId }]);
-    rows.push([{ text: "Activate", callback_data: "ord:approved:" + orderId }]);
-  } else if (current === "paid") {
-    rows.push([{ text: "Activate", callback_data: "ord:approved:" + orderId }]);
-  }
-
-  rows.push([{ text: "Open admin", url: buildAdminDashboardUrl(orderId) }]);
-  return rows;
+async function isAllowedOperator(callback) {
+  const chat = callback.message?.chat;
+  if (!env.TELEGRAM_WEBHOOK_SECRET || chat?.type !== "private" || callback.from?.is_bot ||
+      !callback.from?.id || String(chat.id) !== String(callback.from.id)) return false;
+  const operator = await getOrderOperator();
+  return operator?.chatId === String(chat.id);
 }
 
 async function updateTelegramOrderMessageKeyboard({ chatId, messageId, orderId, status }) {
@@ -156,6 +87,7 @@ async function updateTelegramOrderMessageKeyboard({ chatId, messageId, orderId, 
 
   const endpoint = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/editMessageReplyMarkup`;
   const response = await fetch(endpoint, {
+    signal: AbortSignal.timeout(4000),
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -179,6 +111,7 @@ async function applyOrderActionFromTelegram({ orderId, nextStatus, operatorId })
     contacted: "Контакт отмечен через Telegram",
     paid: "Оплата отмечена через Telegram",
     approved: "Активация подтверждена через Telegram",
+    rejected: "Заявка отклонена администратором",
   };
 
   const currentOrder = await prisma.slugRequest.findUnique({
@@ -192,7 +125,7 @@ async function applyOrderActionFromTelegram({ orderId, nextStatus, operatorId })
     return {
       ok: false,
       code: "INVALID_STATUS_TRANSITION",
-      message: `Нельзя сменить статус ${currentOrder.status} -> ${nextStatus}`,
+      message: "Заявка уже обработана или срок действия истёк.",
       status: String(currentOrder.status || "").toLowerCase(),
     };
   }
@@ -202,11 +135,12 @@ async function applyOrderActionFromTelegram({ orderId, nextStatus, operatorId })
     await applyOrderStatusTransition({
       orderId,
       status: nextStatus,
-      adminNote: `${notePrefix} (operator:${operatorId})`,
+      adminNote: notePrefix,
       adminActor: `tg:${operatorId}`,
       source: "telegram_callback",
     });
-    return { ok: true, message: `Статус обновлен: ${nextStatus}`, status: nextStatus };
+    const message = { approved: "Заявка одобрена", rejected: "Заявка отклонена" }[nextStatus] || notePrefix;
+    return { ok: true, message, status: nextStatus };
   } catch (error) {
     if (error?.code === "ORDER_NOT_FOUND") {
       return { ok: false, code: error.code, message: "Заявка не найдена", status: null };
@@ -216,7 +150,7 @@ async function applyOrderActionFromTelegram({ orderId, nextStatus, operatorId })
         ok: false,
         code: error.code,
         message: error.message,
-        status: String(currentOrder.status || "").toLowerCase(),
+        status: null,
       };
     }
     throw error;
@@ -247,14 +181,6 @@ async function handleTelegramWebhook(req, res) {
       misconfiguredSecret: secretState.misconfigured,
       hasHeaderSecret: Boolean(req.get("x-telegram-bot-api-secret-token")),
     });
-    const callbackQueryId = String(callback?.id || "").trim();
-    if (callbackQueryId) {
-      await sendTelegramCallbackAnswer({
-        callbackQueryId,
-        text: "Webhook отклонён: неверный секрет",
-        showAlert: true,
-      }).catch(() => null);
-    }
     res.status(secretState.misconfigured ? 503 : 401).json({ ok: false, error: "Unauthorized webhook" });
     return;
   }
@@ -291,7 +217,7 @@ async function handleTelegramWebhook(req, res) {
     return;
   }
 
-  const allowed = await isAllowedAdminChat(chat);
+  const allowed = await isAllowedOperator(callback);
   if (!allowed) {
     console.warn("[telegram-webhook] rejected: unauthorized chat", { chatId });
     if (callbackQueryId) {
@@ -315,9 +241,18 @@ async function handleTelegramWebhook(req, res) {
 
   if (callbackQueryId) {
     processedCallbacks.set(callbackQueryId, Date.now());
+    try {
+      await sendTelegramCallbackAnswer({
+        callbackQueryId,
+        text: result.message,
+        showAlert: !result.ok,
+      });
+    } catch (error) {
+      console.error("[express-app] failed to answer telegram callback", error);
+    }
   }
 
-  if (result.ok && messageId > 0 && chatId) {
+  if (result.status && messageId > 0 && chatId) {
     try {
       await updateTelegramOrderMessageKeyboard({
         chatId,
@@ -327,18 +262,6 @@ async function handleTelegramWebhook(req, res) {
       });
     } catch (error) {
       console.error("[express-app] failed to update telegram order keyboard", error);
-    }
-  }
-
-  if (callbackQueryId) {
-    try {
-      await sendTelegramCallbackAnswer({
-        callbackQueryId,
-        text: result.message,
-        showAlert: !result.ok,
-      });
-    } catch (error) {
-      console.error("[express-app] failed to answer telegram callback", error);
     }
   }
 

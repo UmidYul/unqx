@@ -2298,15 +2298,18 @@ router.post(
     // A number and a subscription are separate orders, including for older clients.
     const requestedPlan = "none";
     const slugLimit = 3;
-    const userSlugsCount = await withMissingTableFallback("Slug", 0, () =>
-      prisma.slug.count({
+    const ownedSlugs = await withMissingTableFallback("Slug", [], () =>
+      prisma.slug.findMany({
+        select: { fullSlug: true },
+        orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
+        take: slugLimit,
         where: {
           ownerId: user.id,
           status: { in: ["approved", "active", "paused", "private", "resale"] },
         },
       }),
     );
-    if (userSlugsCount >= slugLimit) {
+    if (ownedSlugs.length >= slugLimit) {
       res.status(403).json({
         error: "Достигнут лимит в 3 UNQ на аккаунт.",
         code: "PREMIUM_SLUG_LIMIT_REACHED",
@@ -2623,7 +2626,9 @@ router.post(
     try {
       await sendOrderRequestToTelegram({
         orderId: order.id,
-        name: payload.name,
+        ownedSlugs: ownedSlugs.map((item) => item.fullSlug),
+        pendingExpiryHours,
+        name: fullName,
         telegramId: user.telegramChatId || "",
         email: user.email || "",
         username: user.telegramUsername || "",
@@ -2636,7 +2641,7 @@ router.post(
           planPrice,
           planMonthlyPriceUsd: Number(pricing?.planPremiumMonthlyPriceUsd || 2),
         }),
-        contact: user.login ? `@${user.login}` : `${user.firstName}`,
+        contact: user.login ? `@${user.login}` : "",
         totalOneTimeLabel: toTelegramTotalPriceLabel({
           requestedPlan,
           slugPrice: finalSlugPriceWithLucky,
@@ -2666,7 +2671,9 @@ router.post(
         telegramDelivered = false;
         telegramError = "Failed to deliver request";
       } else {
-        throw error;
+        telegramDelivered = false;
+        telegramError = "Telegram unavailable";
+        console.error("[order-request] Telegram unavailable", error.name);
       }
     }
 
@@ -2829,14 +2836,15 @@ router.post(
 
     // Update order status to rejected. Only release pending purchase slugs;
     // renewal orders reuse the owner's current slug as context and must not free it.
-    await prisma.$transaction(async (tx) => {
-      await tx.slugRequest.update({
-        where: { id: order.id },
+    const cancelled = await prisma.$transaction(async (tx) => {
+      const change = await tx.slugRequest.updateMany({
+        where: { id: order.id, status: order.status },
         data: {
           status: "rejected",
           adminNote: "Отменено пользователем",
         },
       });
+      if (!change.count) return false;
 
       if (!isSubscriptionRenewal) {
         await tx.slug.updateMany({
@@ -2869,7 +2877,9 @@ router.post(
           },
         });
       }
+      return true;
     });
+    if (!cancelled) return res.status(409).json({ error: "Заявка уже обработана или изменилась" });
 
     // Log cancellation event
     try {

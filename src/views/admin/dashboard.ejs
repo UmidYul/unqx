@@ -202,6 +202,18 @@
 
         </section>
         <section id="tab-orders" class="<%= pageActiveTab === 'orders' ? '' : 'hidden' %> space-y-4">
+          <% if (adminSession?.role === "admin") { %>
+            <section class="admin-workspace-panel flex flex-wrap items-center justify-between gap-3" id="telegram-orders">
+              <div>
+                <h2>Заявки в Telegram</h2>
+                <p id="telegram-orders-status" class="mt-1 text-sm text-neutral-500" role="status">Проверяем подключение…</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button class="admin-workspace-button is-primary" id="telegram-orders-link" type="button" disabled>Подключить Telegram</button>
+                <button class="admin-workspace-button" id="telegram-orders-unlink" type="button" hidden>Отключить</button>
+              </div>
+            </section>
+          <% } %>
           <div class="admin-segments" aria-label="Статус заявки">
             <% [["all","Все"],["new","Новые"],["contacted","В работе"],["paid","Оплачены"]].forEach(([value,label]) => { %>
               <button type="button" data-status-for="orders-filters" data-status-value="<%= value %>" aria-pressed="false"><%= label %></button>

@@ -53,6 +53,7 @@ const {
   listLimitedCardBadges,
   revokeLimitedCardBadge,
 } = require("../../services/limited-card-badges");
+const { getOrderOperator, createOrderOperatorLink, unlinkOrderOperator } = require("../../services/telegram-order-operator");
 const { sendTelegramMessage, sendPaymentAlertsToAdmin } = require("../../services/telegram");
 const { recalculateAndRefreshPercentiles } = require("../../services/unq-score");
 const { sendExpoPushToUser, sendExpoPushToUsers } = require("../../services/push");
@@ -2528,6 +2529,24 @@ const requireSubscriptionStorage = asyncHandler(async (_req, res, next) => {
   }
   next();
 });
+
+router.get("/telegram-orders", requireAdminApi, asyncHandler(async (_req, res) => {
+  const operator = await getOrderOperator();
+  res.set("Cache-Control", "no-store").json({
+    linked: Boolean(operator), username: operator?.username || "", linkedAt: operator?.linkedAt || null,
+  });
+}));
+
+router.post("/telegram-orders", requireAdminApi, asyncHandler(async (_req, res) => {
+  const url = await createOrderOperatorLink();
+  if (!url) return res.status(503).json({ error: "Проверьте токен бота, имя бота и секрет вебхука." });
+  res.set("Cache-Control", "no-store").json({ url });
+}));
+
+router.delete("/telegram-orders", requireAdminApi, asyncHandler(async (_req, res) => {
+  await unlinkOrderOperator();
+  res.json({ ok: true });
+}));
 
 router.get("/subscriptions", requireAdminApi, requireSubscriptionStorage, asyncHandler(async (req, res) => {
   const status = ["active", "expiring", "ended"].includes(req.query.status) ? req.query.status : "all";

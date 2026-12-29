@@ -65,7 +65,7 @@ const {
   getSubscriptionSnapshot,
   getSubscriptionRenewalWindow,
 } = require("../../services/subscription");
-const { sendVerificationRequestToAdmin, sendViolationReportToAdmin } = require("../../services/telegram");
+const { sendOrderRequestToTelegram, sendVerificationRequestToAdmin, sendViolationReportToAdmin } = require("../../services/telegram");
 const { createTelegramLink, unlinkTelegram } = require("../../services/telegram-account");
 const { sendAccountDeactivatedEmail } = require("../../services/email");
 const { resolveUzbekistanCity } = require("../../constants/uzbekistan-cities");
@@ -1422,9 +1422,24 @@ router.post(
       totalAmount: planCharge,
     });
 
+    let telegramDelivered = true;
+    try {
+      await sendOrderRequestToTelegram({
+        orderId: order.id, orderKind: order.orderKind, subscriptionMonths,
+        name: normalizeDisplayName(user.displayName, user.firstName),
+        email: user.email, username: user.telegramUsername,
+        contact: user.login ? `@${user.login}` : "",
+        ownedSlugs: user.slugs.map((item) => item.fullSlug),
+        totalOneTimeLabel: `${planCharge.toLocaleString("ru-RU")} сум`,
+      });
+    } catch (error) {
+      telegramDelivered = false;
+      console.error("[subscription/renew] Telegram unavailable", error.name);
+    }
     void logUserActivity({ userId: user.id, userLogin: user.login, action: "slug_purchase", detail: `plan=premium order=${order.id}`, req });
     res.status(201).json({
       ok: true,
+      telegramDelivered,
       order: mapProfileRequest(order, {
         supportTelegram,
         fullName: normalizeDisplayName(user.displayName, user.firstName),

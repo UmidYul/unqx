@@ -210,10 +210,11 @@ unreadable.
 Semi-automatic payments (current mode):
 
 - `payment_provider` in `platform_settings` should be `manual_tg`.
-- New order is sent to admin Telegram chat with action buttons `Связались`, `Оплачено`, `Активировать`.
-- Recommended sequence: `Связались` -> `Оплачено` -> `Активировать`.
+- After migration 161, open **Админка → Заявки → Подключить Telegram** and press **Start** in the intended private bot chat. The single-use link expires in five minutes. Keep it private.
+- New number and Premium orders go only to the paired operator. Until pairing, review requests in the dashboard. Pairing a new chat revokes the previous chat's access.
+- Verify payment before tapping `Одобрить`. Both `Одобрить` and `Отклонить` take effect immediately.
 - Bot webhook endpoint: `POST /api/telegram/webhook`.
-- If `TELEGRAM_WEBHOOK_SECRET` is set, requests must include matching
+- Order management requires `TELEGRAM_WEBHOOK_SECRET` and a matching
 	`x-telegram-bot-api-secret-token` header.
 - To prepare migration to gateways later, configure optional settings now:
 	`payment_click_merchant_id`, `payment_payme_merchant_id`.

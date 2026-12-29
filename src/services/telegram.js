@@ -1,5 +1,6 @@
 ﻿const { env } = require("../config/env");
 const { getManySettings, getSetting } = require("./platform-settings");
+const { getOrderOperator } = require("./telegram-order-operator");
 const { getOrderPaymentReference } = require("./payment-flow");
 
 class TelegramConfigError extends Error {
@@ -35,66 +36,56 @@ function buildAppUrl(pathname) {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function buildTelegramOrderKeyboard(orderId, status = "new") {
+  const rows = [];
+  if (["new", "contacted", "paid"].includes(status)) {
+    rows.push([
+      { text: "✅ Одобрить", callback_data: `ord:approved:${orderId}` },
+      { text: "❌ Отклонить", callback_data: `ord:rejected:${orderId}` },
+    ]);
+  }
+  const label = { approved: "Одобрено", rejected: "Отклонено", expired: "Истекло" }[status];
+  rows.push([{
+    text: label ? `${label} · Открыть в админке` : "Открыть в админке",
+    url: buildAppUrl(`/admin/dashboard?tab=orders&orderId=${encodeURIComponent(orderId)}`),
+  }]);
+  return rows;
+}
+
 async function sendOrderRequestToTelegram(payload) {
-  const settings = await getManySettings(["contact_telegram_chat_id", "pending_expiry_hours"]);
-  const chatId = String(settings.contact_telegram_chat_id || env.TELEGRAM_CHAT_ID || "").trim();
-  const pendingHours = Number(settings.pending_expiry_hours || 24);
-  if (!env.TELEGRAM_BOT_TOKEN || !chatId) {
-    throw new TelegramConfigError("Telegram credentials are not configured");
+  const operator = await getOrderOperator();
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET || !operator?.chatId) {
+    throw new TelegramConfigError("Connect the order operator in the admin dashboard");
   }
-
+  const premium = payload.orderKind === "subscription_renewal";
   const free = payload.payment?.mode === "free";
-  const usernameLabel = payload.username ? `@${escapeHtml(payload.username.replace(/^@/, ""))}` : "@—";
-  const emailLabel = payload.email ? escapeHtml(payload.email) : "—";
-  const paymentReference = getOrderPaymentReference(payload.orderId);
-  const paymentProviderLabel = payload.payment?.providerLabel || "Ручная оплата через Telegram";
-  const paymentInstructions = String(payload.payment?.instructions || "").trim();
+  const numbers = (payload.ownedSlugs || []).map(escapeHtml).join(", ");
   const text = [
-    "<b>НОВАЯ ЗАЯВКА UNQX</b>",
-    "",
-    `<b>Order ID:</b> ${escapeHtml(payload.orderId)}`,
-    free ? "" : `<b>Код оплаты:</b> ${escapeHtml(paymentReference)}`,
-    `${escapeHtml(payload.name)} · ${usernameLabel}`,
-    `Email: ${emailLabel}`,
-    `Telegram: ${usernameLabel}`,
-    `<b>Slug:</b> ${escapeHtml(payload.slug)} · unqx.uz/${escapeHtml(payload.slug)}`,
-    `<b>Цена slug:</b> ${escapeHtml(payload.slugPriceLabel)}`,
+    premium ? "<b>Новая заявка · Premium</b>" : "<b>Новая заявка · Номер UNQ</b>",
+    premium
+      ? `<b>Срок:</b> ${payload.subscriptionMonths === 12 ? "12 месяцев" : "1 месяц"}`
+      : `<b>Номер:</b> ${escapeHtml(payload.slug)}`,
+    numbers ? `<b>Уже есть:</b> ${numbers}` : "",
+    `<b>Клиент:</b> ${escapeHtml(payload.name || "Без имени")}`,
+    payload.contact ? `<b>Логин:</b> ${escapeHtml(payload.contact)}` : "",
+    payload.username ? `<b>Telegram:</b> @${escapeHtml(payload.username.replace(/^@/, ""))}` : "",
+    payload.email ? `<b>Email:</b> ${escapeHtml(payload.email)}` : "",
     payload.promoCode ? `<b>Промокод:</b> ${escapeHtml(payload.promoCode)}` : "",
-    payload.tariff === "premium" ? `<b>Тариф:</b> Премиум · ${escapeHtml(payload.tariffPriceLabel)}` : "",
-    "",
-    `<b>Итого к оплате:</b> ${escapeHtml(payload.totalOneTimeLabel)}`,
-    free ? "Без оплаты. Подтвердите выдачу UNQ." : `<b>Провайдер оплаты:</b> ${escapeHtml(paymentProviderLabel)}`,
-    paymentInstructions ? `Инструкция: ${escapeHtml(paymentInstructions)}` : "",
-    "",
-    `Срок резерва заявки: ${pendingHours} часа`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+    payload.credit ? `<b>В рассрочку:</b> ${payload.credit.termMonths} мес. · ${escapeHtml(payload.slugPriceLabel)}` : "",
+    `<b>${payload.credit ? "Первый взнос" : "К оплате"}:</b> ${escapeHtml(payload.totalOneTimeLabel)}`,
+    free ? "Без оплаты" : `<b>Код оплаты:</b> <code>${escapeHtml(getOrderPaymentReference(payload.orderId))}</code>`,
+    !free && payload.payment?.providerLabel ? `<b>Способ оплаты:</b> ${escapeHtml(payload.payment.providerLabel)}` : "",
+    payload.pendingExpiryHours ? `<b>Резерв:</b> ${payload.pendingExpiryHours} ч.` : "",
+    free ? "" : "Одобряйте после проверки оплаты.",
+    `<b>Заявка:</b> <code>${escapeHtml(payload.orderId)}</code>`,
+  ].filter(Boolean).join("\n");
 
-  const sent = await sendTelegramMessage({
-    chatId,
+  return sendTelegramMessage({
+    chatId: operator.chatId,
     text,
-    parseMode: "HTML",
-    inlineKeyboard: [
-      [
-        { text: "Связались", callback_data: `ord:contacted:${payload.orderId}` },
-        ...(free ? [] : [{ text: "Оплачено", callback_data: `ord:paid:${payload.orderId}` }]),
-      ],
-      [
-        { text: "Активировать", callback_data: `ord:approved:${payload.orderId}` },
-      ],
-      [
-        { text: "Открыть в админке", url: buildAppUrl(`/admin/dashboard?tab=orders&orderId=${encodeURIComponent(payload.orderId)}`) },
-      ],
-    ],
+    disableLinkPreview: true,
+    inlineKeyboard: buildTelegramOrderKeyboard(payload.orderId),
   });
-
-  const chatType = String(sent?.result?.chat?.type || "").toLowerCase();
-  if (chatType === "channel") {
-    console.warn("[telegram] order requests are sent to a channel; callback buttons may not emit callback_query updates. Use private/group/supergroup chat id for interactive status buttons.");
-  }
-
-  return sent;
 }
 
 async function sendTelegramMessage({
@@ -165,6 +156,7 @@ async function sendTelegramCallbackAnswer({ callbackQueryId, text = "Готов�
 
   const endpoint = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`;
   const response = await fetch(endpoint, {
+    signal: AbortSignal.timeout(4000),
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -181,7 +173,14 @@ async function sendTelegramCallbackAnswer({ callbackQueryId, text = "Готов�
   return response.json().catch(() => null);
 }
 
-async function sendSlugApprovedToUser({ telegramId, slug, plan, hasBracelet = false }) {
+async function sendSlugApprovedToUser({ telegramId, slug, plan, hasBracelet = false, subscriptionMonths }) {
+  if (subscriptionMonths) {
+    return sendTelegramMessage({
+      chatId: telegramId,
+      text: `Заявка одобрена. Premium активирован на ${subscriptionMonths === 12 ? "12 месяцев" : "1 месяц"}.`,
+      inlineButtonText: "Открыть профиль", inlineButtonUrl: buildAppUrl("/profile"),
+    });
+  }
   const completionLine = hasBracelet ? "Slug и браслет - всё готово." : "";
   const text = [
     "Заявка одобрена.",
@@ -213,9 +212,9 @@ async function sendSlugAwaitingPaymentToUser({ telegramId, slug }) {
   });
 }
 
-async function sendSlugRejectedToUser({ telegramId, slug, adminNote }) {
+async function sendSlugRejectedToUser({ telegramId, slug, adminNote, premium }) {
   const reason = String(adminNote || "").trim() || "Без указания причины";
-  const text = `Заявка на ${slug} отклонена.\nПричина: ${escapeHtml(reason)}.\nНапиши нам если есть вопросы.`;
+  const text = `Заявка на ${premium ? "Premium" : escapeHtml(slug)} отклонена.\nПричина: ${escapeHtml(reason)}.\nНапиши нам если есть вопросы.`;
   return sendTelegramMessage({
     chatId: telegramId,
     text,
@@ -460,6 +459,7 @@ module.exports = {
   TelegramDeliveryError,
   escapeHtml,
   sendOrderRequestToTelegram,
+  buildTelegramOrderKeyboard,
   sendTelegramMessage,
   sendTelegramCallbackAnswer,
   sendSlugApprovedToUser,

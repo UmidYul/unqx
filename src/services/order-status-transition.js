@@ -29,7 +29,6 @@ function canTransitionOrderStatus(current, next) {
     const nowStatus = String(current || "").toLowerCase();
     const nextStatus = String(next || "").toLowerCase();
 
-    if (nowStatus === nextStatus) return true;
     if (["approved", "rejected", "expired"].includes(nowStatus)) {
         return false;
     }
@@ -76,27 +75,33 @@ async function applyOrderStatusTransition({
     });
     const paymentAuditNote = `${paymentDraft.provider}:${paymentDraft.reference}`;
 
+    const isSubscriptionRenewal = order.orderKind === "subscription_renewal";
     const updated = await prisma.$transaction(async (tx) => {
-        const row = await tx.slugRequest.update({
-            where: { id: order.id },
+        // The first decision wins, even across Telegram, the dashboard and payment callbacks.
+        const change = await tx.slugRequest.updateMany({
+            where: { id: order.id, status: order.status },
             data: {
                 status: nextStatus,
                 adminNote: note || null,
             },
-            select: {
-                id: true,
-                status: true,
-                userId: true,
-                slug: true,
-                adminNote: true,
-            },
         });
+        if (!change.count) {
+            throw makeTransitionError("INVALID_STATUS_TRANSITION", "Заявка уже обработана или изменилась.");
+        }
+        const row = { id: order.id, userId: order.userId, slug: order.slug, status: nextStatus, adminNote: note || null };
 
         if (nextStatus === "approved") {
             const now = new Date();
             const referralSettings = await getReferralV1Settings();
-            const isSubscriptionRenewal = String(order.orderKind || "slug_purchase").toLowerCase() === "subscription_renewal";
             if (!isSubscriptionRenewal) {
+                if (transitionSource === "telegram_callback") {
+                    const [reservation] = await tx.$queryRaw`
+                        SELECT id FROM slugs WHERE full_slug = ${row.slug} AND status = 'pending'
+                        AND (pending_expires_at IS NULL OR pending_expires_at > now())
+                        AND (owner_id IS NULL OR owner_id = ${row.userId}::uuid) FOR UPDATE
+                    `;
+                    if (!reservation) throw makeTransitionError("INVALID_STATUS_TRANSITION", "Резерв номера недоступен. Проверьте заявку в админке.");
+                }
                 await tx.slug.upsert({
                     where: { fullSlug: row.slug },
                     create: {
@@ -341,19 +346,10 @@ async function applyOrderStatusTransition({
             }
         }
 
-        if (nextStatus === "rejected") {
-            await tx.slug.upsert({
-                where: { fullSlug: row.slug },
-                create: {
-                    letters: row.slug.slice(0, 3),
-                    digits: row.slug.slice(3),
-                    fullSlug: row.slug,
-                    status: "free",
-                    ownerId: null,
-                    isPrimary: false,
-                    pendingExpiresAt: null,
-                },
-                update: {
+        if (nextStatus === "rejected" && !isSubscriptionRenewal) {
+            await tx.slug.updateMany({
+                where: { fullSlug: row.slug, status: "pending", OR: [{ ownerId: null }, { ownerId: row.userId }] },
+                data: {
                     ownerId: null,
                     status: "free",
                     isPrimary: false,
@@ -413,6 +409,7 @@ async function applyOrderStatusTransition({
                 slug: updated.slug,
                 plan: Number(order.planPrice) > 0 || order.orderKind === "subscription_renewal" ? "premium" : "none",
                 hasBracelet: Boolean(order.bracelet),
+                subscriptionMonths: isSubscriptionRenewal ? order.subscriptionMonths || 1 : null,
             });
         } catch (error) {
             console.error("[express-app] failed to send approval notification", error);
@@ -443,7 +440,8 @@ async function applyOrderStatusTransition({
             await sendSlugRejectedToUser({
                 telegramId: order.user?.telegramChatId || "",
                 slug: updated.slug,
-                adminNote: updated.adminNote,
+                premium: isSubscriptionRenewal,
+                adminNote: transitionSource === "telegram_callback" ? "" : updated.adminNote,
             });
         } catch (error) {
             console.error("[express-app] failed to send rejection notification", error);

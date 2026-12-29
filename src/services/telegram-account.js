@@ -2,6 +2,7 @@ const { createHash, randomBytes } = require("node:crypto");
 const { prisma } = require("../db/prisma");
 const { env } = require("../config/env");
 const { absoluteUrl } = require("../utils/url");
+const { linkOrderOperator } = require("./telegram-order-operator");
 const { sendTelegramMessage } = require("./telegram");
 
 const LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
@@ -96,6 +97,17 @@ async function handleTelegramPrivateMessage(message) {
     await unlinkTelegram({ chatId });
     text = "<b>Уведомления UNQX отключены</b>\n\nПодключить их снова можно в настройках аккаунта.";
   } else if (/^\/start(?:@[A-Za-z0-9_]+)?$/i.test(command)) {
+    if (parameter?.startsWith("orders_")) {
+      const linked = await linkOrderOperator(parameter.slice(7), chatId, message.from.username);
+      await sendTelegramMessage({
+        chatId,
+        text: linked
+          ? "<b>Заявки UNQX подключены</b>\n\nСюда будут приходить заявки на номера и Premium. Одобряйте платные заявки после проверки оплаты."
+          : "Ссылка истекла или уже использована. Создайте новую в админке UNQX.",
+        disableLinkPreview: true,
+      });
+      return;
+    }
     if (parameter?.startsWith("link_")) {
       const username = /^[A-Za-z0-9_]{1,64}$/.test(message.from.username || "") ? message.from.username : null;
       const result = await confirmTelegramLink(parameter.slice(5), chatId, username);

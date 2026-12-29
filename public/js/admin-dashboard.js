@@ -1959,6 +1959,60 @@
         ${timeline}<div class="admin-record-actions">${contact}${pay}</div></div>` };
   }
 
+  const telegramOrders = document.getElementById("telegram-orders");
+  if (telegramOrders && !isManager) {
+    const status = document.getElementById("telegram-orders-status");
+    const link = document.getElementById("telegram-orders-link");
+    const unlink = document.getElementById("telegram-orders-unlink");
+    let busy = false;
+    let linked = false;
+    async function syncOperator(method = "GET") {
+      if (busy) return;
+      busy = link.disabled = unlink.disabled = true;
+      try {
+        const response = await fetch("/api/admin/telegram-orders", { method, headers: H(), cache: "no-store" });
+        if (!response.ok) throw new Error(await E(response));
+        const data = await response.json();
+        if (method === "POST") {
+          status.textContent = "Нажмите «Запустить» в личном чате с ботом. Ссылка действует 5 минут.";
+          location.assign(data.url);
+          return;
+        }
+        linked = Boolean(data.linked);
+        status.textContent = linked
+          ? "Подключено" + (data.username ? " · @" + data.username : "") + " · Номера и Premium"
+          : "Подключите личный чат для одобрения и отклонения заявок на номера и Premium.";
+        link.textContent = linked ? "Сменить аккаунт" : "Подключить Telegram";
+        unlink.hidden = !linked;
+      } catch (error) {
+        status.textContent = error.message || "Не удалось проверить подключение";
+      } finally {
+        busy = link.disabled = unlink.disabled = false;
+      }
+    }
+    link.addEventListener("click", async () => {
+      if (linked && !await showConfirm("Передать управление новыми заявками другому Telegram-аккаунту?")) return;
+      await syncOperator("POST");
+    });
+    unlink.addEventListener("click", async () => {
+      if (await showConfirm("Отключить заявки и кнопки одобрения в Telegram?")) await syncOperator("DELETE");
+    });
+    const refreshOperator = () => {
+      if (telegramOrders.getClientRects().length) void syncOperator();
+    };
+    window.addEventListener("pageshow", refreshOperator);
+    window.addEventListener("focus", refreshOperator);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refreshOperator();
+    });
+    new IntersectionObserver((entries, observer) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        refreshOperator();
+      }
+    }).observe(telegramOrders);
+  }
+
   const orderFiltersToggle = document.getElementById("orders-filters-toggle");
   orderFiltersToggle?.addEventListener("click", () => {
     const panel = document.getElementById("orders-advanced-filters");
