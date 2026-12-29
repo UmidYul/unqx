@@ -576,3 +576,67 @@ test("Free UNQ requests show approval status without payment reminders", async (
   await expect(page.locator('[data-a="pay-request"]')).toHaveCount(0);
   await expect(page.locator('[data-a="cancel-request"]')).toBeVisible();
 });
+
+test("follow privacy switches save independently and match the public messages", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await setup(page);
+  const hidden = new Set();
+  await page.route("**/api/profile/settings/follow-privacy", route => {
+    const payload = route.request().postDataJSON();
+    if (payload.hidden) hidden.add(payload.list);
+    else hidden.delete(payload.list);
+    return route.fulfill({ json: payload });
+  });
+  await page.goto(origin + "/profile#community");
+  for (const list of ["followers", "following"]) {
+    const toggle = page.locator('[data-tab-panel="community"] [data-follow-privacy="' + list + '"]');
+    await toggle.check();
+    await expect(toggle).toBeEnabled();
+    await expect(page.locator('[data-settings-panel="privacy"] [data-follow-privacy="' + list + '"]')).toBeChecked();
+  }
+  expect([...hidden]).toEqual(["followers", "following"]);
+  await page.route("**/api/cards/ABC123/follows?*", route => {
+    const type = new URL(route.request().url()).searchParams.get("type");
+    return route.fulfill({ json: { hidden: hidden.has(type), items: [] } });
+  });
+  await page.goto(origin + "/ABC123");
+  await page.locator('[data-follow-open="followers"]').click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Пользователь скрыл своих подписчиков.")).toBeVisible();
+  await dialog.locator('[data-follow-tab="following"]').click();
+  await expect(dialog.getByText("Пользователь скрыл свои подписки.")).toBeVisible();
+});
+
+test("admin social counts can be saved separately for a user and a post", async ({ page }) => {
+  await setup(page);
+  await page.setViewportSize({ width: 390, height: 820 });
+  const saves = [];
+  await page.route("**/admin/users/fixture/card", async route => {
+    if (!route.request().isNavigationRequest()) return route.fallback();
+    const body = await ejs.renderFile("src/views/admin/user-card.ejs", {
+      userId: "fixture", cspNonce: "test", csrfToken: "test", assetVersion: "test",
+      adminSession: { role: "admin", name: "Admin" }, siteLoader: false,
+    });
+    return route.fulfill({ contentType: "text/html", body });
+  });
+  await page.route("**/api/admin/users/fixture/wall-posts?*", route => route.fulfill({
+    json: { items: [{ id: "first", content: "Тест", likesCount: 4, likesBoost: 3 }] },
+  }));
+  await page.route("**/api/admin/users/fixture/social-counts", route => {
+    const values = route.request().postDataJSON();
+    saves.push(values);
+    return route.fulfill({ json: { ...values, likesCount: 1 + values.likesBoost } });
+  });
+  await page.goto(origin + "/admin/users/fixture/card#social-counts");
+  const form = page.locator("#social-counts");
+  await form.locator('[name="followersBoost"]').fill("123");
+  await form.locator('[name="followingBoost"]').fill("17");
+  await form.getByRole("button").click();
+  await expect(form.getByRole("status")).toHaveText("Сохранено");
+  const likes = page.locator("[data-likes-form]");
+  await expect(likes.locator("input")).toHaveValue("3");
+  await likes.locator("input").fill("23");
+  await likes.getByRole("button").click();
+  await expect(page.locator("[data-likes-total]")).toHaveText("24 лайков");
+  expect(saves).toEqual([{ followersBoost: 123, followingBoost: 17 }, { postId: "first", likesBoost: 23 }]);
+});

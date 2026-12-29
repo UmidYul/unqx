@@ -6021,6 +6021,40 @@ router.post(
   }),
 );
 
+// Absolute additions keep retries idempotent and never create activity for other accounts.
+router.patch(
+  "/users/:userId/social-counts",
+  requireAdminApi,
+  asyncHandler(async (req, res) => {
+    const { userId } = req.params;
+    const { postId, likesBoost, followersBoost, followingBoost } = req.body || {};
+    const valid = (n) => Number.isInteger(n) && n >= 0 && n <= 1_000_000;
+    if (!isUuid(userId)) return res.status(400).json({ error: "Некорректный аккаунт" });
+    if (postId !== undefined || likesBoost !== undefined) {
+      if (typeof postId !== "string" || !isUuid(postId) || !valid(likesBoost) || followersBoost !== undefined || followingBoost !== undefined) {
+        return res.status(400).json({ error: "Укажите пост и целое число от 0 до 1 000 000" });
+      }
+      // Updating just the counter must not change the post's edited timestamp.
+      const [post] = await prisma.$queryRaw`
+        UPDATE profile_wall_posts SET likes_boost = ${likesBoost}::int
+        WHERE id = ${postId}::uuid AND owner_id = ${userId}::uuid AND status <> 'deleted'
+        RETURNING likes_boost AS "likesBoost",
+          likes_boost + (SELECT COUNT(*)::int FROM profile_wall_post_likes WHERE post_id = profile_wall_posts.id) AS "likesCount"
+      `;
+      if (!post) return res.status(404).json({ error: "Пост не найден" });
+      return res.json(post);
+    }
+    if (!valid(followersBoost) || !valid(followingBoost)) {
+      return res.status(400).json({ error: "Оба значения должны быть целыми от 0 до 1 000 000" });
+    }
+    const updated = await prisma.user.updateMany({
+      where: { id: userId }, data: { followersBoost, followingBoost },
+    });
+    if (!updated.count) return res.status(404).json({ error: "Аккаунт не найден" });
+    res.json({ followersBoost, followingBoost });
+  }),
+);
+
 router.get(
   "/users/:userId/card",
   asyncHandler(async (req, res) => {
@@ -6039,6 +6073,11 @@ router.get(
 
     const userColumns = await getUserColumns();
     const userSelect = {
+      ...(!isManagerSession(req) ? {
+        followersBoost: true,
+        followingBoost: true,
+        _count: { select: { followers: true, following: true } },
+      } : {}),
       id: true,
       firstName: true,
       displayName: true,

@@ -455,6 +455,13 @@ async function markFollowNotificationsRead(userId) {
   return { ok: true, unreadFollowersCount: 0 };
 }
 
+function getSocialSettings(ownerId) {
+  return prisma.user.findUnique({
+    where: { id: ownerId },
+    select: { followersBoost: true, followingBoost: true, hideFollowers: true, hideFollowing: true },
+  });
+}
+
 async function getFollowCounts(ownerId) {
   const normalizedOwnerId = String(ownerId || "").trim();
   if (!normalizedOwnerId) {
@@ -488,6 +495,7 @@ async function listFollowItemsByOwner({
   page = 1,
   pageSize = FOLLOW_LIST_PAGE_SIZE,
   scope = "owner",
+  socialSettings,
 } = {}) {
   const normalizedOwnerId = String(ownerId || "").trim();
   const normalizedViewerUserId = String(viewerUserId || "").trim();
@@ -500,6 +508,17 @@ async function listFollowItemsByOwner({
       items: [],
       pagination: { page: normalizedPage, pageSize: normalizedPageSize, total: 0, hasMore: false },
     };
+  }
+
+  if (normalizedViewerUserId !== normalizedOwnerId) {
+    const settings = socialSettings ?? await getSocialSettings(normalizedOwnerId);
+    if (normalizedType === "followers" ? settings?.hideFollowers : settings?.hideFollowing) {
+      return {
+        hidden: true,
+        items: [],
+        pagination: { page: normalizedPage, pageSize: normalizedPageSize, total: 0, hasMore: false },
+      };
+    }
   }
 
   const where =
@@ -609,10 +628,9 @@ async function listFollowItemsByOwner({
   };
 }
 
-async function getFollowSummaryForOwner({ ownerId, viewerUserId = "", scope = "owner" } = {}) {
+async function getFollowSummaryForOwner({ ownerId, viewerUserId = "", socialSettings } = {}) {
   const normalizedOwnerId = String(ownerId || "").trim();
   const normalizedViewerUserId = String(viewerUserId || "").trim();
-  const normalizedScope = normalizeFollowScope(scope);
   if (!normalizedOwnerId) {
     return {
       counts: { followers: 0, following: 0 },
@@ -622,58 +640,28 @@ async function getFollowSummaryForOwner({ ownerId, viewerUserId = "", scope = "o
     };
   }
 
-  let followersCount = 0;
-  let followingCount = 0;
-  let followingPreviewPayload = { items: [] };
-  let viewerFollowingSet = new Set();
-  let unreadFollowersCount = 0;
-
-  if (normalizedScope === "public") {
-    const [counts, nextViewerFollowingSet, nextFollowingPreviewPayload, nextUnreadFollowersCount] = await Promise.all([
-      getFollowCounts(normalizedOwnerId),
-      getViewerFollowLookup(normalizedViewerUserId, [normalizedOwnerId]),
-      listFollowItemsByOwner({
-        ownerId: normalizedOwnerId,
-        type: "following",
-        viewerUserId: normalizedViewerUserId,
-        page: 1,
-        pageSize: FOLLOW_PREVIEW_LIMIT,
-        scope: normalizedScope,
-      }),
-      normalizedViewerUserId === normalizedOwnerId ? getUnreadFollowNotificationsCount(normalizedOwnerId) : Promise.resolve(0),
-    ]);
-    followersCount = Math.max(0, Number(counts?.followersCount || 0));
-    followingCount = Math.max(0, Number(counts?.followingCount || 0));
-    viewerFollowingSet = nextViewerFollowingSet;
-    followingPreviewPayload = nextFollowingPreviewPayload;
-    unreadFollowersCount = nextUnreadFollowersCount;
-  } else {
-    const [counts, nextViewerFollowingSet, nextFollowingPreviewPayload, nextUnreadFollowersCount] = await Promise.all([
-      getFollowCounts(normalizedOwnerId),
-      getViewerFollowLookup(normalizedViewerUserId, [normalizedOwnerId]),
-      listFollowItemsByOwner({
-        ownerId: normalizedOwnerId,
-        type: "following",
-        viewerUserId: normalizedViewerUserId,
-        page: 1,
-        pageSize: FOLLOW_PREVIEW_LIMIT,
-        scope: "public",
-      }),
-      normalizedViewerUserId === normalizedOwnerId ? getUnreadFollowNotificationsCount(normalizedOwnerId) : Promise.resolve(0),
-    ]);
-    followersCount = Math.max(0, Number(counts?.followersCount || 0));
-    followingCount = Math.max(0, Number(counts?.followingCount || 0));
-    viewerFollowingSet = nextViewerFollowingSet;
-    followingPreviewPayload = nextFollowingPreviewPayload;
-    unreadFollowersCount = nextUnreadFollowersCount;
-  }
+  const settings = socialSettings ?? await getSocialSettings(normalizedOwnerId);
+  const [counts, viewerFollowingSet, followingPreviewPayload, unreadFollowersCount] = await Promise.all([
+    getFollowCounts(normalizedOwnerId),
+    getViewerFollowLookup(normalizedViewerUserId, [normalizedOwnerId]),
+    listFollowItemsByOwner({
+      ownerId: normalizedOwnerId,
+      type: "following",
+      viewerUserId: normalizedViewerUserId,
+      page: 1,
+      pageSize: FOLLOW_PREVIEW_LIMIT,
+      scope: "public",
+      socialSettings: settings,
+    }),
+    normalizedViewerUserId === normalizedOwnerId ? getUnreadFollowNotificationsCount(normalizedOwnerId) : 0,
+  ]);
 
   const requiresAuth = !normalizedViewerUserId;
   const canFollow = normalizedOwnerId !== normalizedViewerUserId;
   return {
     counts: {
-      followers: followersCount,
-      following: followingCount,
+      followers: counts.followersCount + (settings?.followersBoost || 0),
+      following: counts.followingCount + (settings?.followingBoost || 0),
     },
     viewer: {
       isFollowing: viewerFollowingSet.has(normalizedOwnerId),
@@ -843,6 +831,7 @@ module.exports = {
   getUnreadFollowNotificationsCount,
   markFollowNotificationsRead,
   getFollowSummaryForOwner,
+  getSocialSettings,
   listFollowItemsByOwner,
   followUserBySlug,
   unfollowUserBySlug,

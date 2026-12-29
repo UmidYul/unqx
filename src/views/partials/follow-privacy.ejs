@@ -1,0 +1,13 @@
+<div class="studio-block">
+  <h3>Видимость списков</h3>
+  <div class="studio-group studio-options">
+    <% [["followers", "Скрыть подписчиков"], ["following", "Скрыть подписки"]].forEach(([list, label]) => { %>
+      <label class="studio-row">
+        <span class="studio-icon" data-glyph="lock"><%- icon("lock") %></span>
+        <span><%= label %></span>
+        <input class="studio-switch" type="checkbox" role="switch" data-follow-privacy="<%= list %>" disabled>
+      </label>
+    <% }) %>
+  </div>
+  <p>Числа останутся на визитке. Скрытый список увидите только вы.</p>
+</div>

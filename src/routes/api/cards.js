@@ -111,6 +111,7 @@ const {
   FOLLOW_LIST_PAGE_SIZE,
   followUserBySlug,
   unfollowUserBySlug,
+  getSocialSettings,
   listFollowItemsByOwner,
   getFollowSummaryForOwner,
   normalizeFollowListType,
@@ -3310,8 +3311,11 @@ router.get(
     const type = normalizeFollowListType(req.query.type);
     const page = resolveFollowPage(req.query.page);
     const pageSize = resolveFollowListPageSize(req.query.pageSize, FOLLOW_LIST_PAGE_SIZE, 50);
+    res.set("Cache-Control", "private, no-store");
+    const socialSettings = await getSocialSettings(slugRow.ownerId);
     const [payload, summary] = await Promise.all([
       listFollowItemsByOwner({
+        socialSettings,
         ownerId: slugRow.ownerId,
         type,
         viewerUserId,
@@ -3320,6 +3324,7 @@ router.get(
         scope: "public",
       }),
       getFollowSummaryForOwner({
+        socialSettings,
         ownerId: slugRow.ownerId,
         viewerUserId,
         scope: "public",
@@ -3330,6 +3335,7 @@ router.get(
       ok: true,
       slug: requestedSlug,
       type,
+      hidden: payload.hidden === true,
       items: Array.isArray(payload?.items) ? payload.items : [],
       pagination: payload?.pagination || { page, pageSize, total: 0, hasMore: false },
       summary,

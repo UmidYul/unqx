@@ -4016,6 +4016,7 @@
       open: Boolean(dialog.open),
       type,
       title: type === "followers" ? "Подписчики" : "Подписки",
+      hidden: dialog.hidden === true,
       loading: Boolean(dialog.loading),
       error: String(dialog.error || "").trim(),
       items: Array.isArray(dialog.items)
@@ -4754,7 +4755,9 @@
             <div class="unq-follow-dialog-body" aria-busy="${followDialog.loading}">
               <div class="unq-follow-dialog-content">
                 ${followDialog.error ? `<p class="unq-follow-dialog-error" role="alert">${esc(followDialog.error)}</p>` : ""}
-                ${followDialog.items.length
+                ${followDialog.hidden
+                  ? `<p class="unq-follow-dialog-empty" role="status">${followDialog.type === "followers" ? "Пользователь скрыл своих подписчиков." : "Пользователь скрыл свои подписки."}</p>`
+                  : followDialog.items.length
                   ? `<div class="unq-follow-list">
                       ${followDialog.items.map((item) => {
                         const busy = busyFollowSlugs.has(item.primarySlug);

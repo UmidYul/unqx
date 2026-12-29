@@ -2527,6 +2527,7 @@
           menuItems.push(menuItem({ label: "Открыть профиль", icon: "external", attrs: profileLink ? `data-act="open-url" data-url="${profileLink}"` : 'disabled="disabled"' }));
 
           if (!isManager) {
+            menuItems.push(menuItem({ label: "Лайки и подписки", icon: "chart", attrs: `data-act="open-card" data-url="${cardEditorUrl}#social-counts"` }));
             menuItems.push(menuItem({ label: "Добавить просмотры", icon: "eye", attrs: `data-act="uvb" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"` }));
             menuItems.push(menuItem({ label: "Уменьшить просмотры", icon: "xCircle", attrs: `data-act="uvd" data-id="${X(x.telegramId)}" data-name="${X(x.name)}" data-slugs="${X(userSlugsCsv)}"`, danger: true }));
             menuItems.push(menuSeparator());

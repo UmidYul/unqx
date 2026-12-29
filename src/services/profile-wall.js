@@ -196,6 +196,7 @@ function buildEditedFlag(createdAt, updatedAt) {
 function getWallPostBaseSelect() {
   return {
     id: true,
+    likesBoost: true,
     ownerId: true,
     content: true,
     commentsEnabled: true,
@@ -262,6 +263,7 @@ function getWallCommentBaseSelect() {
 function getHomeWallPostSelect() {
   return {
     id: true,
+    likesBoost: true,
     ownerId: true,
     content: true,
     status: true,
@@ -317,6 +319,7 @@ function getHomeWallPostSelect() {
 function getAdminGlobalWallPostSelect() {
   return {
     id: true,
+    likesBoost: true,
     ownerId: true,
     content: true,
     commentsEnabled: true,
@@ -508,9 +511,13 @@ async function listWallCommentsByPostIds({ postIds, viewerUserId = "", ownerId =
   return grouped;
 }
 
+function displayedLikes(row) {
+  return Math.max(0, Number(row?._count?.likes || 0)) + (row?.likesBoost || 0);
+}
+
 function mapWallPostItem(row, options = {}) {
   if (!row) return null;
-  const likesCount = Number(row?._count?.likes || 0);
+  const likesCount = displayedLikes(row);
   const viewerLikedPostIds = options.viewerLikedPostIds instanceof Set ? options.viewerLikedPostIds : new Set();
   const commentsByPostId = options.commentsByPostId instanceof Map ? options.commentsByPostId : new Map();
   const viewerUserId = String(options.viewerUserId || "").trim();
@@ -529,6 +536,7 @@ function mapWallPostItem(row, options = {}) {
     hiddenAt: row.hiddenAt || null,
     deletedAt: row.deletedAt || null,
     likesCount,
+    ...(options.includeBoost ? { likesBoost: row.likesBoost || 0 } : {}),
     commentsCount: comments.length,
     comments,
     viewerHasLiked: viewerLikedPostIds.has(postId),
@@ -539,6 +547,7 @@ function mapWallPostItem(row, options = {}) {
 
 async function listWallPostsByOwner({
   ownerId,
+  includeBoost = false,
   viewerUserId = "",
   page = 1,
   pageSize = WALL_OWNER_PAGE_SIZE,
@@ -592,7 +601,7 @@ async function listWallPostsByOwner({
 
   return {
     items: rows
-      .map((row) => mapWallPostItem(row, { viewerUserId, viewerLikedPostIds, commentsByPostId }))
+      .map((row) => mapWallPostItem(row, { viewerUserId, viewerLikedPostIds, commentsByPostId, includeBoost }))
       .filter(Boolean),
     pagination: {
       page: normalizedPage,
@@ -657,7 +666,7 @@ async function listLatestHomeWallPosts({ limit = 3 } = {}) {
       content: String(row.content || ""),
       createdAt: row.createdAt || null,
       updatedAt: row.updatedAt || null,
-      likesCount: Math.max(0, Number(row?._count?.likes || 0)),
+      likesCount: displayedLikes(row),
       commentsCount: Math.max(0, Number(row?._count?.comments || 0)),
       postHref: `${publicHandle.href}#wall-post-${encodeURIComponent(String(row.id || "").trim())}`,
       author: {
@@ -749,7 +758,7 @@ async function listPublicSiteWallPosts({ page = 1, pageSize = 12, followedBy = "
       content: String(row.content || ""),
       createdAt: row.createdAt || null,
       updatedAt: row.updatedAt || null,
-      likesCount: Math.max(0, Number(row?._count?.likes || 0)),
+      likesCount: displayedLikes(row),
       commentsCount: Math.max(0, Number(row?._count?.comments || 0)),
       recentCommenters: [...previewAuthors.values()],
       postHref: `${publicHandle.href}#wall-post-${encodeURIComponent(String(row.id || "").trim())}`,
@@ -789,6 +798,7 @@ async function listAdminWallPosts({
     page,
     pageSize: resolveWallPageSize(pageSize, WALL_ADMIN_PAGE_SIZE, 50),
     statuses: WALL_ADMIN_VISIBLE_STATUSES,
+    includeBoost: true,
   });
 }
 
@@ -831,7 +841,7 @@ function mapAdminGlobalWallPost(row) {
   const publicHandle = getActivePublicHandle(owner);
   const authorName =
     String(owner?.profileCard?.name || owner?.displayName || owner?.firstName || owner?.login || owner?.username || "UNQX User").trim() || "UNQX User";
-  const likesCount = Math.max(0, Number(row?._count?.likes || 0));
+  const likesCount = displayedLikes(row);
   const commentsCount = Math.max(0, Number(row?._count?.comments || 0));
   const postId = String(row.id || "").trim();
   return {
@@ -1158,7 +1168,7 @@ async function updateWallPostAsAdmin({ postId, ownerId, content, status }) {
       viewerUserId: "",
       ownerId,
     });
-    return mapWallPostItem(current, { commentsByPostId });
+    return mapWallPostItem(current, { commentsByPostId, includeBoost: true });
   }
 
   data.updatedAt = new Date();
@@ -1173,7 +1183,7 @@ async function updateWallPostAsAdmin({ postId, ownerId, content, status }) {
     viewerUserId: "",
     ownerId,
   });
-  return mapWallPostItem(updated, { commentsByPostId });
+  return mapWallPostItem(updated, { commentsByPostId, includeBoost: true });
 }
 
 async function getWallPostItem({ ownerId, postId, viewerUserId = "", statuses = [WALL_PUBLIC_STATUS] }) {

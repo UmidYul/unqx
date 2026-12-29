@@ -204,6 +204,11 @@ html[data-site-appearance="dark"] .studio-icon { color: var(--tint); }
 .studio-identity a { color: var(--studio-accent); font-weight: 550; font-size: 15px; }
 .studio-identity a:not(.hidden) + small { display: none; }
 .profile-workspace .studio-settings .profile-workspace-account-row > strong { font-size: inherit; font-weight: inherit; }
+#profile-community-summary + .studio-block { margin-top: var(--studio-gap, 20px); }
+.profile-workspace.profile-dashboard .studio-block .studio-row:has([data-follow-privacy]) > span:not(.studio-icon) {
+  font-size: 15px;
+  color: var(--studio-text);
+}
 .studio-block { display: grid; gap: 10px; min-width: 0; }
 .studio-block :is(h3,p) { padding-inline: 17px; font-size: 13px; color: var(--studio-muted); line-height: 1.4; }
 .studio-block h3 { font-size: 14px; font-weight: 550; }

@@ -4133,6 +4133,41 @@ Email: ${userEmail}
       el.stSaveWrap.classList.toggle("hidden", !["personal", "security"].includes(activeCategory));
     };
 
+    const privacyToggles = $$("[data-follow-privacy]");
+    const privacyPending = new Set();
+    const privacyField = (list) => list === "followers" ? "hideFollowers" : "hideFollowing";
+    function syncFollowPrivacy() {
+      for (const toggle of privacyToggles) {
+        const list = toggle.dataset.followPrivacy;
+        toggle.disabled = !s.user || privacyPending.has(list);
+        toggle.checked = Boolean(s.user?.[privacyField(list)]);
+      }
+    }
+    privacyToggles.forEach((toggle) => toggle.addEventListener("change", async () => {
+      const list = toggle.dataset.followPrivacy;
+      if (!s.user || privacyPending.has(list)) return;
+      const key = privacyField(list);
+      const previous = Boolean(s.user[key]);
+      const hidden = toggle.checked;
+      privacyPending.add(list);
+      s.user[key] = hidden;
+      syncFollowPrivacy();
+      try {
+        const data = await api("/api/profile/settings/follow-privacy", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ list, hidden }),
+        });
+        s.user[key] = data.hidden;
+      } catch (error) {
+        s.user[key] = previous;
+        showModal("Ошибка", error.message || "Не удалось изменить видимость списка");
+      } finally {
+        privacyPending.delete(list);
+        syncFollowPrivacy();
+      }
+    }));
+
     let directorySaving = false;
     const directoryToggles = $$("[data-directory-toggle]");
     function syncDirectory() {
@@ -4847,6 +4882,7 @@ Email: ${userEmail}
         const prevAvatarUrl = s.card?.avatarUrl || "";
         const payload = await api("/api/profile/bootstrap");
         s.user = payload.user || null;
+        syncFollowPrivacy();
         if (typeof window !== "undefined") {
           window.UNQProfileUser = s.user;
           window.UNQProfileSubscription = payload.subscription || null;

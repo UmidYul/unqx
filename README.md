@@ -37,6 +37,12 @@ npm run start
 
 Default URL: `http://127.0.0.1:3100`
 
+## Profile counters and list privacy
+
+Run `npm run prisma:generate` and `npm run migrate` before restarting the app. Migration 159 adds independent privacy flags and zero-default adjustments to the follower, following and post like counts.
+
+Admins can set or clear each adjustment under **Пользователи → Лайки и подписки**. Only real activity creates list entries, affects feed membership and triggers notifications. Users can hide either list under **Сообщество** or **Доступ к визитке**. Counts stay visible, and the owner retains access.
+
 ## UNQ checkout and promo codes
 
 Run `npm run prisma:generate` and `npm run migrate` before restarting the server. Migration 157 adds optional promo targets. Existing codes apply to all numbers. Migration 158 registers **1win** with an empty account list.

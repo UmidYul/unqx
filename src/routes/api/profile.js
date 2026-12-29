@@ -789,6 +789,8 @@ async function getCurrentUser(req) {
       verifiedCompany: true,
       verifiedAt: true,
       showInDirectory: true,
+      hideFollowers: true,
+      hideFollowing: true,
       directorySector: true,
       welcomeDismissed: true,
       planPurchasedAt: true,
@@ -1163,6 +1165,8 @@ router.get(
         isVerified: Boolean(user.isVerified),
         verifiedCompany: user.verifiedCompany || "",
         verifiedAt: user.verifiedAt || null,
+        hideFollowers: Boolean(user.hideFollowers),
+        hideFollowing: Boolean(user.hideFollowing),
         showInDirectory: typeof user.showInDirectory === "boolean" ? user.showInDirectory : true,
         directorySector: normalizeDirectorySector(user.directorySector),
         freeProfileCode: user.freeProfileCode || "",
@@ -3299,6 +3303,25 @@ router.patch(
     });
 
     res.json({ ok: true, welcomeDismissed: true });
+  }),
+);
+
+router.patch(
+  "/settings/follow-privacy",
+  asyncHandler(async (req, res) => {
+    const user = await getCurrentUser(req);
+    if (!assertUserActive(user, res)) return;
+    const { list, hidden } = req.body || {};
+    if (!["followers", "following"].includes(list) || typeof hidden !== "boolean") {
+      return res.status(400).json({ error: "Укажите список и его видимость" });
+    }
+    const key = list === "followers" ? "hideFollowers" : "hideFollowing";
+    const updated = await prisma.user.update({
+      where: { id: user.id },
+      data: { [key]: hidden },
+      select: { [key]: true },
+    });
+    res.json({ list, hidden: updated[key] });
   }),
 );
 

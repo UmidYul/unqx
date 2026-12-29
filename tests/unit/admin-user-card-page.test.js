@@ -14,6 +14,14 @@ async function renderAdminUserCardPage(locals = {}) {
   });
 }
 
+test("only admins see the social counter editor", async () => {
+  const admin = await renderAdminUserCardPage();
+  const manager = await renderAdminUserCardPage({ adminSession: { role: "manager" } });
+  expect(admin).toContain('name="followersBoost"');
+  expect(admin).toContain('name="followingBoost"');
+  expect(manager).not.toContain('id="social-counts"');
+});
+
 describe("admin user card pets", () => {
   test("renders pets management section", async () => {
     const html = await renderAdminUserCardPage();

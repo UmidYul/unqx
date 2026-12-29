@@ -531,6 +531,67 @@
     }
   }
 
+  const counters = $("#social-counts");
+  function previewCounts() {
+    for (const key of ["followers", "following"]) {
+      const field = counters.elements.namedItem(key + "Boost");
+      const real = Number(state.user?._count?.[key] || 0);
+      const total = real + (field.validity.valid ? field.valueAsNumber : 0);
+      counters.querySelector(`[data-count-preview="${key}"]`).textContent =
+        `Реальных ${real.toLocaleString("ru-RU")} · На визитке ${total.toLocaleString("ru-RU")}`;
+    }
+  }
+  function loadCounters() {
+    if (!counters) return;
+    for (const input of counters.querySelectorAll("input")) {
+      input.value = String(state.user[input.name] || 0);
+      input.disabled = false;
+    }
+    counters.querySelector("button").disabled = false;
+    previewCounts();
+    if (location.hash === "#social-counts") counters.scrollIntoView({ block: "center" });
+  }
+  counters?.addEventListener("input", () => {
+    counters.querySelector('[role="status"]').textContent = "";
+    previewCounts();
+  });
+  async function saveCounterForm(event) {
+    const form = event.target;
+    if (!counters || !(form instanceof HTMLFormElement) || !form.matches("#social-counts, [data-likes-form]")) return;
+    event.preventDefault();
+    const button = form.querySelector("button");
+    if (button.disabled) return;
+    const status = form.querySelector('[role="status"]');
+    const postId = form.dataset.likesForm;
+    const values = postId ? { postId, likesBoost: form.elements.likesBoost.valueAsNumber } : {
+      followersBoost: form.elements.followersBoost.valueAsNumber,
+      followingBoost: form.elements.followingBoost.valueAsNumber,
+    };
+    const controls = form.querySelectorAll("input,button");
+    controls.forEach((node) => { node.disabled = true; });
+    status.textContent = "Сохраняем…";
+    try {
+      const data = await api(`/api/admin/users/${encodeURIComponent(userId)}/social-counts`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values),
+      });
+      if (postId) {
+        const item = state.wallItems.find((item) => item.id === postId);
+        if (item) Object.assign(item, data);
+        form.closest("article").querySelector("[data-likes-total]").textContent =
+          Number(data.likesCount).toLocaleString("ru-RU") + " лайков";
+      } else {
+        Object.assign(state.user, data);
+      }
+      status.textContent = "Сохранено";
+    } catch (error) {
+      status.textContent = error.message || "Не удалось сохранить";
+    } finally {
+      controls.forEach((node) => { node.disabled = false; });
+    }
+  }
+  counters?.addEventListener("submit", saveCounterForm);
+  el.wallList?.addEventListener("submit", saveCounterForm);
+
   function renderWallList() {
     if (!(el.wallList instanceof HTMLElement)) return;
     const items = Array.isArray(state.wallItems) ? state.wallItems : [];
@@ -566,10 +627,18 @@
                 <p class="mt-1 text-xs text-neutral-500">Создан: ${esc(formatWallDateTime(item.createdAt))}${item.isEdited ? ` • Обновлён: ${esc(formatWallDateTime(item.updatedAt))}` : ""}</p>
               </div>
               <div class="text-right text-xs text-neutral-500">
-                <p>${Number(item.likesCount || 0).toLocaleString("ru-RU")} лайков</p>
+                <p data-likes-total>${Number(item.likesCount || 0).toLocaleString("ru-RU")} лайков</p>
               </div>
             </div>
             <div class="mt-3 whitespace-pre-line text-sm leading-6 text-neutral-800">${esc(item.content)}</div>
+            ${counters && canModerate ? `<form class="mt-4 flex flex-wrap items-center gap-2" data-likes-form="${esc(item.id)}">
+              <label class="text-sm">Добавить лайки
+                <input type="number" inputmode="numeric" min="0" max="1000000" step="1" required name="likesBoost"
+                  class="w-28 rounded-xl border border-neutral-300 px-3 py-2" value="${Number(item.likesBoost || 0)}">
+              </label>
+              <button type="submit" class="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Сохранить</button>
+              <span class="text-xs text-neutral-500" role="status"></span>
+            </form>` : ""}
             <div class="mt-4 flex flex-wrap gap-2">
               ${canModerate ? `<button type="button" data-wall-action="edit" data-wall-post-id="${esc(item.id)}" class="rounded-lg border border-neutral-300 px-3 py-2 text-xs font-semibold transition hover:bg-neutral-100">Редактировать</button>` : ""}
               ${canModerate ? `<button type="button" data-wall-action="${item.status === "hidden" ? "unhide" : "hide"}" data-wall-post-id="${esc(item.id)}" class="rounded-lg border border-neutral-300 px-3 py-2 text-xs font-semibold transition hover:bg-neutral-100">${item.status === "hidden" ? "Показать" : "Скрыть"}</button>` : ""}
@@ -689,6 +758,7 @@
       renderPetsEditor();
       updateLimits();
       renderWall();
+      loadCounters();
     } catch (error) {
       setError(error.message || "Не удалось загрузить визитку");
     } finally {

@@ -142,7 +142,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=5'], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=6'], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -772,6 +772,7 @@
 
           <article data-tab-panel="community" class="profile-tab-panel profile-workspace-flat studio-section hidden min-w-0">
             <div id="profile-community-summary" class="studio-metrics studio-group"></div>
+            <%- include('../partials/follow-privacy', { icon }) %>
             <div id="profile-community-filters" class="mt-4 flex flex-wrap gap-2"></div>
             <div id="profile-community-list" class="unq-follow-list mt-4"></div>
             <div class="mt-4 flex justify-center">

@@ -961,6 +961,7 @@
       ...state.followDialog,
       open: true,
       loading: true,
+      hidden: false,
       error: "",
       type,
       items: append ? state.followDialog.items.slice(0) : [],
@@ -991,7 +992,8 @@
         loading: false,
         error: "",
         type,
-        items: append ? state.followDialog.items.concat(items) : items,
+        hidden: data.hidden === true,
+        items: data.hidden ? [] : append ? state.followDialog.items.concat(items) : items,
         pagination: data.pagination && typeof data.pagination === "object"
           ? {
             page: Math.max(1, Number(data.pagination.page || nextPage)),

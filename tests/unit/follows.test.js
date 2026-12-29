@@ -94,6 +94,21 @@ describe("follows service", () => {
     mockPrisma.$executeRaw.mockResolvedValue(1);
   });
 
+  test("hidden lists do not expose names or page totals to visitors", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      hideFollowers: true, hideFollowing: true, followersBoost: 6, followingBoost: 2,
+    });
+    mockPrisma.userFollow.count.mockResolvedValue(1);
+    const summary = await followsService.getFollowSummaryForOwner({ ownerId: "owner", scope: "public" });
+    expect(summary.counts).toEqual({ followers: 7, following: 3 });
+    expect(summary.previews.following).toEqual([]);
+    for (const type of ["followers", "following"]) {
+      const list = await followsService.listFollowItemsByOwner({ ownerId: "owner", type, scope: "public", page: 2 });
+      expect(list).toMatchObject({ hidden: true, items: [], pagination: { total: 0, hasMore: false } });
+    }
+    expect(mockPrisma.userFollow.findMany).not.toHaveBeenCalled();
+  });
+
   test("followUserBySlug creates social follow and returns summary", async () => {
     mockPrisma.slug.findUnique.mockResolvedValue({
       fullSlug: "TWO222",
