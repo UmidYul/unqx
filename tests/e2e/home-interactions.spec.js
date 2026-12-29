@@ -418,11 +418,17 @@ test("carries the flash-sale blue through checkout and ranking in both appearanc
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await expect(page.locator("html")).toHaveAttribute("data-site-appearance", colorScheme);
-    for (const selector of ["#home-slug-check", ".site-header-cta", ".home-podium-item[data-place='1'] .home-podium-card", "#order-modal-submit"]) {
+    for (const selector of ["#home-slug-check", ".site-header-cta", ".home-podium-item[data-place='1'] .home-podium-card", "#order-modal-submit", "#calc-reserve-link"]) {
       await expect(page.locator(selector)).toHaveCSS("background-image", blue);
     }
-    expect(await page.locator("#calc-result").evaluate(node => getComputedStyle(node, "::before").backgroundImage)).toBe(blue);
-    await expect(page.locator("#calc-flash-final-price")).toHaveCSS("color", "rgb(216, 255, 232)");
+    await expect(page.locator("#calc-reserve-link")).toHaveCSS("color", "rgb(255, 255, 255)");
+    const surface = await page.locator("#calc-result").evaluate(node => {
+      const style = getComputedStyle(node, "::before");
+      return { image: style.backgroundImage, color: style.backgroundColor };
+    });
+    expect(surface.image).toBe("none");
+    await expect(page.locator('[data-page="public-home"]')).toHaveCSS("background-color", surface.color);
+    await expect(page.locator("#calc-flash-final-price")).toHaveCSS("color", colorScheme === "light" ? "rgb(4, 120, 87)" : "rgb(149, 228, 188)");
   }
 });
 
@@ -549,7 +555,7 @@ test("smoothly forms the server price and combination without waiting for recomm
   await expect(loader).toBeHidden();
   expect(await page.evaluate(() => window.quoteStates)).toEqual(["dimming", "revealed"]);
   expect(await page.evaluate(() => window.quoteBorders)).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
-  await expect(card).toHaveCSS("border-top-color", "rgb(28, 86, 183)");
+  await expect(card).toHaveCSS("border-top-color", "rgb(220, 225, 232)");
   await expect(page.locator("#calc-result-slug")).toHaveText("JCH843");
   const values = await page.evaluate(() => window.priceValues.map(Number));
   expect(values.length).toBeGreaterThan(10);
