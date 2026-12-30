@@ -52,7 +52,10 @@
         <a class="studio-row" href="#slugs" data-tab-target="slugs">
           <%- tile("numbers") %><span>Мои UNQ</span><span class="studio-value" data-primary-handle></span><%- icon("chevron") %>
         </a>
-        <label class="studio-row">
+        <a id="telegram-connect" class="studio-row" target="_blank" rel="noopener noreferrer" role="button" tabindex="0">
+          <%- tile("bell") %><span>Подключить уведомления<small>@<%= telegramBotUsername || "unqx_bot" %></small></span><%- icon("chevron") %>
+        </a>
+        <label class="studio-row hidden" id="telegram-notification-row">
           <%- tile("bell") %><span>Уведомления от бота</span>
           <input id="profile-settings-notifications" class="studio-switch" type="checkbox" role="switch" disabled>
         </label>

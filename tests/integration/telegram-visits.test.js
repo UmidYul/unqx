@@ -62,12 +62,18 @@ suite("personal Telegram notifications", () => {
   });
 
   it("links a private chat, delivers guest and named visits, and honors /stop", async () => {
+    const first = await profile("link/start").send({}).expect(200);
     const { body } = await profile("link/start").send({}).expect(200);
+    await command("/start " + new URL(first.body.url).searchParams.get("start"));
+    expect(messages.at(-1).text).toContain("истекла");
     const start = "/start " + new URL(body.url).searchParams.get("start");
     await command(start);
     expect(messages.at(-1).text).toContain("Telegram подключён");
     const status = () => profile("link/status", "get").expect(200).then(r => r.body);
     expect(await status()).toEqual({ telegramLinked: true, notificationsEnabled: true });
+    const linked = await profile("link/start").send({}).expect(200);
+    expect(linked.body.telegramLinked).toBe(true);
+    expect(linked.body.url).toBeUndefined();
     await command(start, chat + 1);
     expect(messages.at(-1).text).toContain("истекла");
     await visit(owner);
@@ -89,6 +95,8 @@ suite("personal Telegram notifications", () => {
     expect(await status()).toEqual({ telegramLinked: true, notificationsEnabled: false });
     await command("/stop");
     expect(await status()).toEqual({ telegramLinked: false, notificationsEnabled: false });
+    await command(start);
+    expect(messages.at(-1).text).toContain("истекла");
     expect((await prisma.user.findUnique({ where: { id: owner } })).telegramChatId).toBeNull();
   });
 });

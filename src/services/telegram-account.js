@@ -1,5 +1,5 @@
 const { createHash, randomBytes } = require("node:crypto");
-const { prisma } = require("../db/prisma");
+const { prisma, prismaPool } = require("../db/prisma");
 const { env } = require("../config/env");
 const { absoluteUrl } = require("../utils/url");
 const { linkOrderOperator } = require("./telegram-order-operator");
@@ -9,81 +9,91 @@ const LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 const SETTINGS_URL = "/profile#overview/security";
 const tokenHash = (token) => createHash("sha256").update(token).digest("hex");
 
+// Use the existing account id as a stable key for one pending invitation.
+// pg infers parameter types from the columns on both UUID and older text schemas.
 async function createTelegramLink(userId) {
   const username = String(env.TELEGRAM_BOT_USERNAME || "").replace(/^@+/, "").trim();
-  if (!env.TELEGRAM_BOT_TOKEN || (env.NODE_ENV === "production" && !env.TELEGRAM_WEBHOOK_SECRET) || !/^[A-Za-z0-9_]{5,32}$/.test(username)) return null;
+  if (!env.TELEGRAM_BOT_TOKEN || (env.NODE_ENV === "production" && !env.TELEGRAM_WEBHOOK_SECRET)
+    || !/^[A-Za-z0-9_]{5,32}$/.test(username)) return null;
 
   const token = randomBytes(24).toString("base64url");
-  return prisma.$transaction(async (tx) => {
-    const [user] = await tx.$queryRaw`
-      SELECT id FROM users WHERE id = ${userId}::uuid AND status = 'active' FOR UPDATE
-    `;
-    if (!user) return null;
-    await tx.$executeRaw`DELETE FROM telegram_link_tokens WHERE user_id = ${userId}::uuid`;
-    await tx.$executeRaw`
-      INSERT INTO telegram_link_tokens (user_id, token, expires_at)
-      VALUES (${userId}::uuid, ${tokenHash(token)}, now() + interval '10 minutes')
-    `;
-    return `https://t.me/${username}?start=link_${token}`;
-  });
+  const store = () => prismaPool.query(`
+    INSERT INTO telegram_link_tokens (id, user_id, token, created_at, expires_at)
+    SELECT $1, $2, $3, now(), now() + interval '10 minutes'
+    FROM users WHERE id = $4 AND status = 'active' AND telegram_notifications_linked_at IS NULL
+    ON CONFLICT (id) DO UPDATE SET token = excluded.token, created_at = now(),
+      expires_at = excluded.expires_at, used_at = NULL
+    WHERE telegram_link_tokens.user_id = excluded.user_id
+  `, [userId, userId, tokenHash(token), userId]);
+  let result;
+  try {
+    result = await store();
+  } catch (error) {
+    if (error.code !== "42P01" || !error.message.includes("telegram_link_tokens")) throw error;
+    // Older installations may lack the auxiliary table from migration 011.
+    await prismaPool.query(`
+      CREATE TABLE IF NOT EXISTS telegram_link_tokens (
+        id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token varchar(120) NOT NULL UNIQUE, expires_at timestamptz NOT NULL,
+        used_at timestamptz, created_at timestamptz NOT NULL DEFAULT now()
+      )
+    `);
+    result = await store();
+  }
+  return result.rowCount ? `https://t.me/${username}?start=link_${token}` : null;
 }
 
 async function confirmTelegramLink(token, chatId, username) {
   if (!LINK_TOKEN.test(token)) return "expired";
-  const hash = tokenHash(token);
   try {
-    return await prisma.$transaction(async (tx) => {
-      const [link] = await tx.$queryRaw`
-        SELECT user_id AS "userId" FROM telegram_link_tokens
-        WHERE token = ${hash} AND expires_at > now()
-      `;
-      if (!link) return "expired";
-      const [owner] = await tx.$queryRaw`
-        SELECT telegram_chat_id AS "chatId", telegram_notifications_linked_at AS "linkedAt"
-        FROM users WHERE id = ${link.userId}::uuid AND status = 'active' FOR UPDATE
-      `;
-      if (!owner) return "expired";
-      const [pending] = await tx.$queryRaw`
-        SELECT used_at AS "usedAt" FROM telegram_link_tokens
-        WHERE token = ${hash} AND expires_at > now()
-      `;
-      if (!pending) return "expired";
-      if (pending.usedAt) return owner.chatId === chatId && owner.linkedAt ? "linked" : "expired";
-
-      const [other] = await tx.$queryRaw`
-        SELECT id FROM users WHERE telegram_chat_id = ${chatId} AND id <> ${link.userId}::uuid
-      `;
-      if (other) return "occupied";
-
-      await tx.$executeRaw`
-        UPDATE users SET telegram_chat_id = ${chatId},
-          telegram_username = COALESCE(NULLIF(telegram_username, ''), ${username}),
+    // Lock and consume the invitation in the same statement that links the chat.
+    const { rows: [result] } = await prismaPool.query(`
+      WITH invitation AS (
+        SELECT id, user_id, used_at FROM telegram_link_tokens
+        WHERE token = $1 AND expires_at > now() FOR UPDATE
+      ), linked AS (
+        UPDATE users AS u SET telegram_chat_id = $2,
+          telegram_username = COALESCE(NULLIF(u.telegram_username, ''), $3),
           telegram_notifications_linked_at = now(), notifications_enabled = true, updated_at = now()
-        WHERE id = ${link.userId}::uuid
-      `;
-      await tx.$executeRaw`UPDATE telegram_link_tokens SET used_at = now() WHERE token = ${hash}`;
-      return "linked";
-    });
+        FROM invitation AS i
+        WHERE u.id::text = i.user_id::text AND u.status = 'active'
+          AND u.telegram_notifications_linked_at IS NULL AND i.used_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM users WHERE telegram_chat_id = $2 AND id <> u.id)
+        RETURNING i.id
+      ), consumed AS (
+        UPDATE telegram_link_tokens SET used_at = now()
+        WHERE id IN (SELECT id FROM linked) RETURNING id
+      )
+      SELECT CASE
+        WHEN EXISTS (SELECT 1 FROM consumed) THEN 'linked'
+        WHEN i.used_at IS NOT NULL AND u.telegram_chat_id = $2
+          AND u.telegram_notifications_linked_at IS NOT NULL THEN 'linked'
+        WHEN i.used_at IS NULL AND EXISTS (SELECT 1 FROM users WHERE telegram_chat_id = $2) THEN 'occupied'
+        ELSE 'expired'
+      END AS status
+      FROM invitation i JOIN users u ON u.id::text = i.user_id::text AND u.status = 'active'
+    `, [tokenHash(token), chatId, username]);
+    return result?.status || "expired";
   } catch (error) {
-    if (error.code === "P2002" || error.meta?.code === "23505") return "occupied";
+    if (error.code === "23505") return "occupied";
     throw error;
   }
 }
 
 async function unlinkTelegram({ userId = null, chatId = null }) {
   if (!userId && !chatId) return false;
-  return prisma.$transaction(async (tx) => {
-    const [user] = await tx.$queryRaw`
+  const result = await prismaPool.query(`
+    WITH unlinked AS (
       UPDATE users SET telegram_chat_id = NULL, telegram_notifications_linked_at = NULL,
         notifications_enabled = false, updated_at = now()
-      WHERE (${userId}::uuid IS NOT NULL AND id = ${userId}::uuid)
-         OR (${chatId}::text IS NOT NULL AND telegram_chat_id = ${chatId})
+      WHERE ${userId ? "id" : "telegram_chat_id"} = $1
       RETURNING id
-    `;
-    if (!user) return false;
-    await tx.$executeRaw`DELETE FROM telegram_link_tokens WHERE user_id = ${user.id}::uuid`;
-    return true;
-  });
+    ), revoked AS (
+      DELETE FROM telegram_link_tokens WHERE user_id::text IN (SELECT id::text FROM unlinked)
+    )
+    SELECT id FROM unlinked
+  `, [userId || chatId]);
+  return result.rowCount > 0;
 }
 
 async function handleTelegramPrivateMessage(message) {

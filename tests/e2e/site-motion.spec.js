@@ -373,13 +373,11 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
-test("Telegram switch opens the bot, keeps the draft and confirms linking", async ({ page }) => {
+test("Telegram link opens the bot, keeps the draft and confirms linking", async ({ page, context }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await setup(page);
   const url = "https://t.me/unqx_bot?start=link_" + "a".repeat(32);
-  await page.addInitScript(() => {
-    window.open = () => ({ location: { replace: url => { window.openedBot = url; } } });
-  });
+  await context.route("https://t.me/**", route => route.fulfill({ body: "Start" }));
   let linked = false;
   await page.route("**/api/profile/telegram/link/start", r => r.fulfill({ json: { url } }));
   await page.route("**/api/profile/telegram/link/status", r => r.fulfill({ json: {
@@ -387,8 +385,14 @@ test("Telegram switch opens the bot, keeps the draft and confirms linking", asyn
   } }));
   await page.goto(origin + "/profile");
   const toggle = page.locator("#profile-settings-notifications");
-  await toggle.click();
-  await expect.poll(() => page.evaluate(() => window.openedBot)).toBe(url);
+  const connect = page.locator("#telegram-connect");
+  await expect(toggle).toBeHidden();
+  await expect(connect).toHaveAttribute("href", url);
+  const opened = context.waitForEvent("page");
+  await connect.click();
+  const bot = await opened;
+  await expect(bot).toHaveURL(url);
+  await bot.close();
   await expect(page.locator("#telegram-link-copy")).toBeVisible();
   await page.locator("#profile-settings-telegram").fill("@draft");
   linked = true;
@@ -398,6 +402,22 @@ test("Telegram switch opens the bot, keeps the draft and confirms linking", asyn
   await expect(page.locator("#profile-settings-telegram")).toHaveValue("@draft");
   await page.locator('[data-settings-category="account"]').click();
   await expect(toggle).toBeChecked();
+  await expect(toggle).toBeVisible();
+  await expect(connect).toBeHidden();
+});
+
+test("Telegram retries a failed preload without a blank window", async ({ page }) => {
+  await setup(page);
+  const url = "https://t.me/unqx_bot?start=link_" + "b".repeat(32);
+  let attempts = 0;
+  await page.route("**/api/profile/telegram/link/start", r => ++attempts === 1
+    ? r.fulfill({ status: 500, json: { error: "Internal Server Error" } })
+    : r.fulfill({ json: { url } }));
+  await page.route("https://t.me/**", r => r.fulfill({ body: "Start" }));
+  await page.goto(origin + "/profile#overview/security");
+  await expect.poll(() => attempts).toBe(1);
+  await page.locator("#profile-settings-link-telegram").click();
+  await expect(page).toHaveURL(url);
 });
 
 test("Old Telegram settings links open account controls and return to the profile", async ({ page }) => {

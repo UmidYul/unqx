@@ -3427,31 +3427,39 @@ router.patch(
   }),
 );
 
+async function telegramAccount(req) {
+  const id = getUserSession(req)?.userId;
+  if (!id) return null;
+  return prisma.user.findUnique({
+    where: { id },
+    select: { id: true, status: true, telegramChatId: true, telegramNotificationsLinkedAt: true, notificationsEnabled: true },
+  });
+}
+
 router.post(
   "/telegram/link/start",
   asyncHandler(async (req, res) => {
-    const user = await getCurrentUser(req);
-    if (!assertUserActive(user, res)) {
-      return;
+    res.set("Cache-Control", "no-store");
+    try {
+      const user = await telegramAccount(req);
+      if (!assertUserActive(user, res)) return;
+      if (user.telegramChatId && user.telegramNotificationsLinkedAt) {
+        return res.json({ ok: true, telegramLinked: true, notificationsEnabled: user.notificationsEnabled });
+      }
+      const url = await createTelegramLink(user.id);
+      if (url) return res.json({ ok: true, url });
+      res.status(503).json({ error: "Бот временно недоступен. Попробуй позже.", code: "TELEGRAM_BOT_NOT_CONFIGURED" });
+    } catch (error) {
+      console.error("[telegram] cannot prepare account link", { code: error.code, column: error.column, table: error.table });
+      res.status(503).json({ error: "Не удалось подготовить ссылку. Попробуй ещё раз.", code: "TELEGRAM_LINK_UNAVAILABLE" });
     }
-
-    const url = await createTelegramLink(user.id);
-    if (!url) {
-      res.status(503).json({
-        error: "Подключение Telegram сейчас недоступно",
-        code: "TELEGRAM_BOT_NOT_CONFIGURED",
-      });
-      return;
-    }
-
-    res.set("Cache-Control", "no-store").json({ ok: true, url });
   }),
 );
 
 router.get(
   "/telegram/link/status",
   asyncHandler(async (req, res) => {
-    const user = await getCurrentUser(req);
+    const user = await telegramAccount(req);
     if (!assertUserActive(user, res)) return;
     const telegramLinked = Boolean(user.telegramChatId && user.telegramNotificationsLinkedAt);
     res.set("Cache-Control", "no-store").json({
@@ -3464,7 +3472,7 @@ router.get(
 router.post(
   "/telegram/link/unlink",
   asyncHandler(async (req, res) => {
-    const user = await getCurrentUser(req);
+    const user = await telegramAccount(req);
     if (!assertUserActive(user, res)) {
       return;
     }
@@ -3477,7 +3485,7 @@ router.post(
 router.patch(
   "/telegram/notifications",
   asyncHandler(async (req, res) => {
-    const user = await getCurrentUser(req);
+    const user = await telegramAccount(req);
     if (!assertUserActive(user, res)) return;
 
     const { enabled } = req.body || {};
