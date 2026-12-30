@@ -1670,15 +1670,17 @@ Email: ${userEmail}
       return el.panels.some((panel) => panel.dataset.tabPanel === raw) ? raw : "overview";
     };
 
-    let previousEditorCategory = "main";
+    // The Studio shortcut opens a separate screen without changing the editor's selected tab.
+    const isDesignScreen = () => location.hash === "#card/design";
+    const cardEditorCategory = () => isDesignScreen() ? "design" : normalizeCardEditorCategory(s.cardEditorCategory);
     const compactCardLayout = window.matchMedia("(max-width: 625px)");
     let previewScrollPosition = 0;
     let previewOpener = null;
 
     const updateCardHeading = () => {
       const viewingPreview = el.cLayout?.classList.contains("is-preview-open");
-      const editingAppearance = s.cardEditorCategory === "design";
-      const title = viewingPreview ? "Предпросмотр" : editingAppearance ? "Дизайн визитки" : "";
+      const editingAppearance = cardEditorCategory() === "design";
+      const title = viewingPreview ? "Предпросмотр" : isDesignScreen() ? "Дизайн визитки" : "";
       if (s.user && !editingAppearance) renderPreview();
       if (el.cHeading) el.cHeading.textContent = compactCardLayout.matches && title ? title : "Моя визитка";
       el.cPreviewBack?.setAttribute("aria-label", editingAppearance ? "Назад к оформлению" : "Назад к визитке");
@@ -1724,7 +1726,7 @@ Email: ${userEmail}
 
     const setTab = () => {
       const active = currentTab();
-      if (active !== "card" || location.hash === "#card/design") closeCardPreview(false);
+      if (active !== "card" || isDesignScreen()) closeCardPreview(false);
       if (active !== "posts" && wallDiscussionPostId) closeWallDiscussion(false);
       if (active !== "posts" && wallComposerModalOpen) {
         closeWallComposerModal({ restoreFocus: false });
@@ -1746,8 +1748,6 @@ Email: ${userEmail}
         renderSettingsCategory();
       }
       if (active === "card") {
-        if (location.hash === "#card/design") s.cardEditorCategory = "design";
-        else if (s.cardEditorCategory === "design") s.cardEditorCategory = previousEditorCategory;
         restoreDraft();
         renderCardEditorCategory();
       }
@@ -2472,7 +2472,7 @@ Email: ${userEmail}
     }
 
     const sendCardDraft = () => {
-      if (currentTab() !== "card" || s.cardEditorCategory === "design" || !s.user || !el.cPrev?.getAttribute("src")) return;
+      if (currentTab() !== "card" || cardEditorCategory() === "design" || !s.user || !el.cPrev?.getAttribute("src")) return;
       el.cPrev.contentWindow?.postMessage({
         type: "unqx:card-draft", card: buildPreviewCardData(),
       }, location.origin);
@@ -2494,7 +2494,7 @@ Email: ${userEmail}
       const qr = $("#studio-qr");
       qr.hidden = !href || getCurrentPlan() !== "premium";
       qr.dataset.slug = handle?.value || "";
-      if (currentTab() === "card" && s.cardEditorCategory !== "design" && el.cPrev && href) {
+      if (currentTab() === "card" && cardEditorCategory() !== "design" && el.cPrev && href) {
         const src = `/profile/card-preview${href}?draft=1&v=${publishedPreviewRevision}`;
         if (el.cPrev.getAttribute("src") !== src) el.cPrev.setAttribute("src", src);
         else sendCardDraft();
@@ -4136,8 +4136,8 @@ Email: ${userEmail}
     });
 
     const renderCardEditorCategory = () => {
-      s.cardEditorCategory = normalizeCardEditorCategory(s.cardEditorCategory);
-      const activeCategory = s.cardEditorCategory;
+      const activeCategory = cardEditorCategory();
+      el.cLayout?.classList.toggle("is-design-screen", isDesignScreen());
       el.cLayout?.classList.toggle("is-design", activeCategory === "design");
       updateCardHeading();
 
@@ -5015,7 +5015,7 @@ Email: ${userEmail}
           console.error("[profile] reload after card save failed", loadError);
         }
         closeCardPreview();
-        if (location.hash === "#card/design") exitDesign();
+        if (isDesignScreen()) exitDesign();
         showSaveAlert(PROFILE_SAVE_SUCCESS_MESSAGE);
       } catch (error) {
         if (error.code === "UPGRADE_REQUIRED") {
@@ -5043,38 +5043,23 @@ Email: ${userEmail}
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const size = Math.round(canvas.width * 0.22);
-      const x = Math.round((canvas.width - size) / 2);
-      const y = Math.round((canvas.height - size) / 2);
-      const pad = Math.max(6, Math.round(size * 0.14));
-      const boxX = x - pad;
-      const boxY = y - pad;
-      const boxSize = size + pad * 2;
-      const radius = Math.max(8, Math.round(boxSize * 0.18));
-
       const logo = await new Promise((resolve) => {
         const img = new Image();
         img.onload = () => resolve(img);
         img.onerror = () => resolve(null);
-        img.src = "/brand/logo.PNG";
+        img.src = "/brand/logojjs.svg";
       });
       if (!logo) return;
 
+      const width = Math.round(canvas.width * 0.28);
+      const height = Math.round(width * logo.naturalHeight / logo.naturalWidth);
+      const x = Math.round((canvas.width - width) / 2);
+      const y = Math.round((canvas.height - height) / 2);
+      const pad = Math.round(canvas.width * 0.012);
       ctx.save();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath();
-      ctx.moveTo(boxX + radius, boxY);
-      ctx.lineTo(boxX + boxSize - radius, boxY);
-      ctx.quadraticCurveTo(boxX + boxSize, boxY, boxX + boxSize, boxY + radius);
-      ctx.lineTo(boxX + boxSize, boxY + boxSize - radius);
-      ctx.quadraticCurveTo(boxX + boxSize, boxY + boxSize, boxX + boxSize - radius, boxY + boxSize);
-      ctx.lineTo(boxX + radius, boxY + boxSize);
-      ctx.quadraticCurveTo(boxX, boxY + boxSize, boxX, boxY + boxSize - radius);
-      ctx.lineTo(boxX, boxY + radius);
-      ctx.quadraticCurveTo(boxX, boxY, boxX + radius, boxY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.drawImage(logo, x, y, size, size);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(x - pad, y - pad, width + 2 * pad, height + 2 * pad);
+      ctx.drawImage(logo, x, y, width, height);
       ctx.restore();
     };
 
@@ -5094,8 +5079,10 @@ Email: ${userEmail}
         el.qrBox.innerHTML = "";
         if (typeof QRCode !== "undefined" && payload.url) {
           await new Promise((resolve) => {
-            QRCode.toCanvas(payload.url, { width: 300, margin: 2, errorCorrectionLevel: "H" }, async (error, canvas) => {
+            QRCode.toCanvas(payload.url, { width: 900, margin: 4, errorCorrectionLevel: "H" }, async (error, canvas) => {
               if (!error && canvas instanceof HTMLCanvasElement && el.qrBox) {
+                canvas.style.width = "min(300px, 100%)";
+                canvas.style.height = "auto";
                 await applyLogoToQrCanvas(canvas);
                 el.qrBox.innerHTML = "";
                 el.qrBox.appendChild(canvas);
@@ -5184,12 +5171,16 @@ Email: ${userEmail}
       if (current?.dataset.tabPanel === tab) {
         if (tab === "overview") {
           const next = normalizeSettingsCategory(location.hash.split("/")[1]);
+          if ((next === "personal" && s.settingsCategory === "account") ||
+              (next === "account" && s.settingsCategory === "personal")) {
+            return move(render, { back });
+          }
           if (next === "account" && !$(".studio-settings").classList.contains("is-detail")) {
             window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
           }
           return switchPanel("settings-panel", next, render);
         }
-        if (tab !== "card" || (location.hash === "#card/design") === (s.cardEditorCategory === "design")) return render();
+        if (tab !== "card" || isDesignScreen() === el.cLayout.classList.contains("is-design-screen")) return render();
       }
       return move(render, { back });
     };
@@ -5956,11 +5947,6 @@ Email: ${userEmail}
 
       if (action === "card-editor-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-card-editor-category") : "";
-        if (nextCategory === "design") {
-          previousEditorCategory = s.cardEditorCategory;
-          openWorkspaceTab("card/design");
-          return;
-        }
         switchPanel("card-editor-panel", nextCategory, () => {
           s.cardEditorCategory = nextCategory;
           renderCardEditorCategory();

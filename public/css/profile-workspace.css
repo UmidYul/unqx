@@ -472,19 +472,20 @@ body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
 
   .profile-workspace.profile-dashboard [data-tab-panel="card"]:not(.hidden) { transform: none; }
 
-  .profile-workspace:has([data-tab-panel="card"] .is-design) [data-profile-intro="card"] { margin-bottom: 8px; }
-  .profile-workspace:has([data-tab-panel="card"] .is-design) [data-profile-intro="card"] h1 { font-size: 30px; }
-  .profile-workspace.profile-dashboard .profile-card-editor-layout.is-design { gap: 8px; }
+  .profile-workspace:has([data-tab-panel="card"] .is-design-screen) [data-profile-intro="card"] { margin-bottom: 8px; }
+  .profile-workspace:has([data-tab-panel="card"] .is-design-screen) [data-profile-intro="card"] h1 { font-size: 30px; }
+  .profile-workspace.profile-dashboard .profile-card-editor-layout.is-design-screen { gap: 8px; }
+  .profile-workspace:has([data-tab-panel="card"] .is-design) #profile-mobile-preview { visibility: hidden; }
   .profile-workspace .is-design .profile-workspace-design { gap: 9px; }
 
-  .profile-workspace:has([data-tab-panel="card"] .is-design) [data-profile-intro="card"] p,
+  .profile-workspace:has([data-tab-panel="card"] .is-design-screen) [data-profile-intro="card"] p,
   .profile-workspace:has([data-tab-panel="card"] .is-preview-open) [data-profile-intro="card"] p,
-  .profile-workspace:has([data-tab-panel="card"] :is(.is-design, .is-preview-open)) #profile-mobile-preview,
+  .profile-workspace:has([data-tab-panel="card"] .is-preview-open) #profile-mobile-preview,
   .profile-workspace .is-design [data-card-editor-panel="design"] .profile-card-editor-panel-head,
   .profile-workspace .is-preview-open :is(.profile-card-categories, .profile-card-editor-panels, [data-profile-editor-subnav]),
   .profile-workspace .is-preview-open .profile-card-editor-savehint { display: none; }
 
-  .profile-workspace.profile-dashboard :is(.is-design, .is-preview-open) .profile-card-editor-main {
+  .profile-workspace.profile-dashboard :is(.is-design-screen, .is-preview-open) .profile-card-editor-main {
     border: 0;
     padding: 0;
     gap: 0;

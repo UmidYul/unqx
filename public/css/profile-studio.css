@@ -33,10 +33,10 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
 }
 .profile-workspace-top-actions { margin-left: auto; }
 /* The design editor and full-screen preview have their own return controls. */
-.profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design,.is-preview-open)) .profile-workspace-top {
+.profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design-screen,.is-preview-open)) .profile-workspace-top {
   position: static;
 }
-.profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design,.is-preview-open)) #profile-section-back {
+.profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design-screen,.is-preview-open)) #profile-section-back {
   display: none;
 }
 @media (max-width: 1060px) {
@@ -53,7 +53,7 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
   .profile-workspace-content :is(button, a, input, select, textarea, summary) {
     scroll-margin-top: calc(76px + var(--studio-top-inset));
   }
-  .profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design,.is-preview-open)) .profile-workspace-top,
+  .profile-workspace-main:has([data-tab-panel="card"]:not(.hidden) #profile-card-content:not(.hidden) :is(.is-design-screen,.is-preview-open)) .profile-workspace-top,
   .profile-workspace-main:has(.studio-settings.is-detail:not(.hidden)) .profile-workspace-top { display: none; }
 }
 @media (max-width: 850px) and (prefers-reduced-motion: no-preference) {
@@ -71,7 +71,7 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
   color: var(--studio-text);
 }
 .profile-workspace-content:has(.studio-settings.is-detail) [data-profile-intro="overview"],
-.profile-workspace-content:has(#profile-card-content:not(.hidden) .is-design) [data-profile-intro="card"],
+.profile-workspace-content:has(#profile-card-content:not(.hidden) .is-design-screen) [data-profile-intro="card"],
 [data-profile-intro="overview"] p,
 .studio-design-nav, #studio-qr[hidden], .studio-public-link:has(a.hidden),
 .studio-settings [hidden], #studio-themes-back[hidden] { display: none; }
@@ -205,7 +205,7 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
 .studio-block h3 { font-size: 14px; font-weight: 550; }
 .studio-passwords { padding: 0 16px 16px; }
 .studio-passwords p { padding: 0; }
-.studio-nav:not([hidden],.studio-design-nav), .is-design .studio-design-nav {
+.studio-nav:not([hidden],.studio-design-nav), .is-design-screen .studio-design-nav {
   display: grid; align-items: center; grid-template-columns: 44px minmax(0,1fr) 44px;
   gap: 8px; text-align: center; min-height: 48px;
 }
@@ -250,16 +250,25 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
 }
 .studio-nav-button:active { transform: scale(.94); }
 
-/* The design screen starts with the gallery. The card editor keeps its own preview. */
+/* Only the standalone gallery replaces the editor toolbar and save button. */
 #profile-card-content .is-design {
   display: grid;
   grid-template-columns: minmax(0,1fr);
+}
+#profile-card-content .is-design-screen {
   gap: 16px;
   max-width: 760px;
   margin: 0 auto;
 }
-#profile-card-content .is-design :is(#profile-card-categories,.profile-card-editor-panel-head,.profile-card-editor-savebar,.profile-card-preview-column),
+#profile-card-content .is-design-screen :is(#profile-card-categories,.profile-card-editor-savebar,.studio-inline-themes),
+#profile-card-content .is-design :is(.profile-card-editor-panel-head,.profile-card-preview-column),
+.profile-workspace-design:has([data-profile-design-panel="themes"]:not(.hidden)) .studio-inline-themes,
 #profile-card-content #studio-qr[hidden] { display: none; }
+.profile-workspace-design .studio-inline-themes {
+  display: inline-flex; align-items: center; gap: 4px; justify-self: start;
+  min-height: 40px; color: var(--studio-muted); font-size: 14px; font-weight: 550;
+}
+.studio-inline-themes .profile-icon { width: 16px; height: 16px; transform: rotate(180deg); }
 #profile-card-content .is-design .profile-card-editor-main {
   border: none; background: transparent; padding: 0; box-shadow: none;
 }
@@ -509,7 +518,7 @@ body:has(.studio-preview[open]) { overflow: hidden; }
   .profile-card-preview-address .profile-icon { display: none; }
 }
 @media (max-width: 850px) {
-  #profile-card-content .profile-card-editor-layout:not(.is-preview-open,.is-design) .profile-card-editor-savebar {
+  #profile-card-content .profile-card-editor-layout:not(.is-preview-open,.is-design-screen) .profile-card-editor-savebar {
     flex-direction: row; align-items: center; gap: 8px;
     position: sticky; bottom: var(--profile-safe-bottom); z-index: 4; padding: 6px 7px 6px 11px;
     border: 1px solid var(--studio-rule); border-radius: 18px; background: var(--studio-surface);

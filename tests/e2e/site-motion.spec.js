@@ -66,6 +66,53 @@ async function checkMotion(page, scope, direction, animation) {
 }
 
 for (const width of [390, 1366]) {
+  test("personal details slide like a screen and design stays in the card tabs at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await setup(page);
+    await page.goto(origin + "/profile");
+    await expect(page.locator(".studio-person strong")).toHaveText(card.name);
+    await page.locator(".studio-person").click();
+    await expect(page.locator('[data-settings-panel="personal"]')).toBeVisible();
+    await checkMotion(page, "screen", "forward", "unqx-push");
+    await page.locator('[data-settings-category="account"]').click();
+    await checkMotion(page, "screen", "back", "unqx-pop");
+    await page.locator('.studio-home [data-tab-target="card"]').click();
+    await checkMotion(page, "screen", "forward", "unqx-push");
+
+    const tabs = page.locator("#profile-card-categories");
+    const name = page.locator("#profile-card-name");
+    await name.fill("Черновик");
+    await tabs.getByText("Контакты").click();
+    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    const top = (await tabs.boundingBox()).y;
+    await tabs.getByText("Дизайн").click();
+    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    await expect(page).toHaveURL(origin + "/profile#card");
+    await expect(tabs.getByText("Дизайн")).toHaveAttribute("aria-pressed", "true");
+    expect((await tabs.boundingBox()).y).toBeCloseTo(top, 0);
+    await expect(page.locator("#profile-card-save")).toBeVisible();
+    await expect(page.locator("#studio-design-save")).toBeHidden();
+    await expect(page.locator("#profile-section-back")).toBeVisible();
+    await expect(page.locator(".studio-inline-themes")).toBeHidden();
+    await page.locator('[data-profile-design-tab="colors"]').click();
+    await page.locator(".studio-inline-themes").click();
+    await expect(page.locator('[data-profile-design-panel="themes"]')).toBeVisible();
+    await tabs.getByText("Дополнения").click();
+    await expect(page.locator('[data-card-editor-panel="music"]')).toBeVisible();
+    await tabs.getByText("Данные").click();
+    await expect(name).toHaveValue("Черновик");
+    await tabs.getByText("Дизайн").click();
+    await expect(tabs.getByText("Дизайн")).toHaveAttribute("aria-pressed", "true");
+    const save = page.waitForRequest(req => req.method() === "PUT" && req.url() === origin + "/api/profile/card");
+    await page.locator("#profile-card-save").click();
+    expect((await save).postDataJSON().name).toBe("Черновик");
+    await expect(page.locator("#profile-save-success-alert")).toBeVisible();
+    await expect(tabs.getByText("Дизайн")).toHaveAttribute("aria-pressed", "true");
+    await page.goBack();
+    await expect(page.locator(".studio-person")).toBeVisible();
+  });
+
   test("profile screens, settings and Back preserve the draft at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: width === 390 ? "dark" : "light" });
@@ -311,7 +358,12 @@ for (const width of [393, 768, 1366]) {
     await page.locator('#profile-card-color-theme-options [data-theme="color_blue"]').click();
     await expect(page.locator('#profile-card-color-theme-options [data-theme="color_blue"]')).toHaveAttribute("aria-pressed", "true");
     await page.locator("#studio-themes-back").click();
+    await page.route("**/api/profile/slugs/ABC123/qr", route => route.fulfill({ json: { url: "https://unqx.uz/ABC123" } }));
     await page.locator("#studio-qr").click();
+    const qr = page.locator("#profile-qr-box canvas");
+    await expect(qr).toBeVisible();
+    expect((await qr.boundingBox()).width).toBeLessThanOrEqual(300);
+    expect(await qr.evaluate(canvas => canvas.width)).toBe(900);
     await expect(page.locator("#profile-qr-modal")).toBeVisible();
     await page.locator("#profile-qr-close").click();
     const save = page.waitForRequest(req => req.method() === "PUT" && req.url() === origin + "/api/profile/card");
