@@ -1015,7 +1015,7 @@
     </main>
 
     <script defer nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
-    <script defer nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
+    <script defer nonce="<%= cspNonce %>" src="/js/official-unq-letters.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
     <script defer nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
     <script defer nonce="<%= cspNonce %>" src="/js/public-home-search.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
     <script defer nonce="<%= cspNonce %>" src="/js/public-realtime.js"></script>

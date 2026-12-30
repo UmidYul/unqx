@@ -608,7 +608,6 @@ Email: ${userEmail}
     const el = {
       tabs: $$("[data-tab-target]"),
       panels: $$(".profile-tab-panel"),
-      communityTabUnread: $("#profile-community-tab-unread"),
       welcomeBanner: $("#profile-welcome-banner"),
       welcomeDismiss: $("#profile-welcome-dismiss"),
       upg: $("#profile-upgrade-banner"),
@@ -1785,14 +1784,6 @@ Email: ${userEmail}
       if (active !== "posts" && wallComposerModalOpen) {
         closeWallComposerModal({ restoreFocus: false });
       }
-      el.tabs.forEach((button) => {
-        const on = button.getAttribute("data-tab-target") === active;
-        if (button.classList.contains("profile-tab-btn")) {
-          button.classList.toggle("profile-tab-btn--active", on);
-          if (on) button.setAttribute("aria-current", "page");
-          else button.removeAttribute("aria-current");
-        }
-      });
       el.panels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.tabPanel !== active));
       let heading = "";
       $$("[data-profile-intro]").forEach((intro) => {
@@ -3088,13 +3079,8 @@ Email: ${userEmail}
     };
 
     const renderCommunityTabBadge = () => {
-      if (!(el.communityTabUnread instanceof HTMLElement)) {
-        return;
-      }
       const unread = Math.max(0, Number(s.followSummary?.unreadFollowersCount || 0));
       setStudioCount("#studio-community", unread);
-      el.communityTabUnread.textContent = unread > 99 ? "99+" : String(unread || "");
-      el.communityTabUnread.classList.toggle("hidden", unread <= 0);
       if (el.overviewFollowers) {
         el.overviewFollowers.textContent = normalizeFollowSummary(s.followSummary).counts.followers.toLocaleString("ru-RU");
       }

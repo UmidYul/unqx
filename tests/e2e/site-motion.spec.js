@@ -325,6 +325,7 @@ for (const width of [375, 768, 1440]) {
     await setup(page);
     await page.route("**/api/profile/bootstrap", route => route.fulfill({ json: {
       user, card, slugs: [{ fullSlug: card.slug, status: "active", stats: { views: 212, clicks: 25 } }],
+      followSummary: { unreadFollowersCount: 3 },
       wallSummary: { canUseWall: true, canPostNow: true },
     } }));
     await page.route("**/api/profile/wall-posts?*", route => route.fulfill({ json: {
@@ -333,13 +334,20 @@ for (const width of [375, 768, 1440]) {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(origin + "/profile");
-    const nav = page.locator(".profile-workspace-sidebar");
+    const logo = page.locator(".profile-workspace-top .profile-workspace-brand");
     const back = page.locator("#profile-section-back");
     await expect(back).toBeHidden();
     await expect(page.locator(".profile-workspace-mobile, #profile-more-dialog")).toHaveCount(0);
     const home = page.locator(".studio-home");
-    await expect(nav.locator('[data-tab-target="settings"]')).toHaveCount(0);
-    await expect(nav.locator('[aria-current="page"]')).toHaveText("Профиль");
+    await expect(page.locator(".profile-workspace-sidebar")).toHaveCount(0);
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveAttribute("href", "/");
+    const icons = home.locator(".studio-icon");
+    expect(await icons.count()).toBeGreaterThan(10);
+    expect(await icons.evaluateAll(nodes => [...new Set(nodes.map(n => getComputedStyle(n).color))]))
+      .toEqual([width === 768 ? "rgb(89, 89, 89)" : "rgb(161, 161, 161)"]);
+    await expect(home.locator("#studio-community")).toHaveText("3");
+    await expect(home.locator("#studio-community")).toBeVisible();
     await expect(home.locator("#profile-header-stat-views")).toHaveText("212");
     await expect(home.locator("#profile-overview-last-post")).toHaveText("Моя первая запись");
     await home.locator("#studio-preview-open").click();
@@ -357,6 +365,7 @@ for (const width of [375, 768, 1440]) {
     await back.click();
     await home.locator('.studio-row[data-tab-target="analytics"]').click();
     await expect(page.locator('[data-tab-panel="analytics"]')).toBeVisible();
+    if (width > 850) await expect(logo).toBeVisible();
     await back.click();
     await expect(home).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -381,9 +390,10 @@ test("The mobile profile lists every workspace section and returns to the same r
   await expect(page).toHaveURL(origin + "/profile#overview");
   const home = page.locator(".studio-home");
   const back = page.locator("#profile-section-back");
-  const keys = selector => page.locator(selector).evaluateAll(els => els.map(el => el.dataset.tabTarget).sort());
-  const sections = await keys('.profile-workspace-links [data-tab-target]:not([data-tab-target="overview"])');
-  expect(await keys(".studio-home .studio-row[data-tab-target]")).toEqual(sections);
+  const sections = await page.locator('[data-tab-panel]:not([data-tab-panel="overview"])')
+    .evaluateAll(nodes => nodes.map(node => node.dataset.tabPanel).sort());
+  expect(await home.locator(".studio-row[data-tab-target]")
+    .evaluateAll(nodes => nodes.map(node => node.dataset.tabTarget).sort())).toEqual(sections);
   for (const key of sections) {
     const row = home.locator(`.studio-row[data-tab-target="${key}"]`);
     await row.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -571,7 +581,7 @@ test("Mobile profile keeps one opaque header above scrolling content", async ({ 
   await setup(page);
   await page.goto(origin + "/profile");
   const top = page.locator(".profile-workspace-top");
-  const logo = top.locator(".profile-workspace-mobile-brand img");
+  const logo = top.locator(".profile-workspace-brand img");
   const checkHeader = async header => {
     await expect(header).toBeInViewport({ ratio: 1 });
     const style = await header.evaluate(node => {

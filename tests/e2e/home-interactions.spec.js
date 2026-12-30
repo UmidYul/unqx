@@ -395,17 +395,30 @@ test.describe("touch focus", () => {
   });
 });
 
-test("official series notice fits the calculator in both appearances", async ({ page }) => {
+test("official series uses the compact neutral notice in search and calculator", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page, { query: "?calcSlug=UZB525" });
-  const notice = page.locator("#calc-official-notice .official-purchase");
-  await expect(notice.locator(".official-purchase-title")).toBeVisible();
-  await expect(notice.locator(".official-purchase-copy")).toContainText("согласования");
+  await page.locator("#home-slug-input").fill("UZB525");
+  await page.locator("#home-slug-check").click();
+  const notices = page.locator(".home-official-unq-notice .official-purchase");
+  await expect(notices).toHaveCount(2);
   for (const [width, colorScheme] of [[320, "light"], [390, "dark"], [1366, "dark"]]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    await expect(notice).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(27, 27, 27)" : "rgb(255, 255, 255)");
-    expect(await notice.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await page.emulateMedia({ colorScheme });
+    for (const notice of await notices.all()) {
+      await expect(notice.locator(".official-purchase-title")).toBeVisible();
+      await expect(notice.locator(".official-purchase-copy")).toContainText("согласования");
+      await expect(notice).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(27, 27, 27)" : "rgb(255, 255, 255)");
+      await expect(notice).toHaveCSS("background-image", "none");
+      await expect(notice).toHaveCSS("border-top-width", "0px");
+      await expect(notice.locator(".official-purchase-icon")).toHaveCSS("width", "16px");
+      expect(await notice.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    }
   }
+  await page.locator("#home-slug-input").fill("ABC123");
+  await page.locator("#home-slug-check").click();
+  await expect(page.locator("#home-slug-official-notice")).toBeHidden();
 });
 
 test("keeps checkout blue and all ranking cards neutral in both appearances", async ({ page }) => {

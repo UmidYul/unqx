@@ -62,7 +62,7 @@ describe("profile page", () => {
 
   test("renders community panel and unread badge shell", async () => {
     const html = await renderProfileTemplate();
-    expect(html).toContain('id="profile-community-tab-unread"');
+    expect(html).toContain('id="studio-community"');
     expect(html).toContain('data-tab-panel="community"');
     expect(html).toContain('id="profile-community-summary"');
     expect(html).toContain('id="profile-community-filters"');
@@ -189,7 +189,7 @@ describe("profile page", () => {
     expect(source).toContain("/api/profile/follows/notifications/read-all");
     expect(source).toContain("data-community-follow-toggle");
     expect(source).toContain("renderCommunity");
-    expect(source).toContain("profile-community-tab-unread");
+    expect(source).toContain("studio-community");
     expect(source).toContain("patchCommunityFollowingCount");
     expect(source).toContain("patchCommunityItemsFollowState");
     expect(source).toContain("wallComposerModalOpen");

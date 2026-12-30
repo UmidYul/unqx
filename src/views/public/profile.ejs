@@ -142,7 +142,7 @@
   <head>
     <%- include('../partials/head', { title: title || "Мой профиль | UNQX" , description: typeof description==='string'
       ? description : undefined, image: typeof image==='string' ? image : undefined, styles:
-      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=6', '/css/post-composer.css'], noindex: true }) %>
+      ['/css/public-card.css', '/css/profile-dashboard.css?workspace=2', '/css/profile-workspace.css?appearance=3', '/css/profile-refresh.css?mention=3', '/css/notification-ui.css?studio=1', '/css/profile-studio.css?hub=7', '/css/post-composer.css'], noindex: true }) %>
       <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
   </head>
 
@@ -152,12 +152,6 @@
     data-bwignore="true" data-lpignore="true" data-1p-ignore="true">
     <%
       const icon = (name) => `<svg class="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
-      const groups = [
-        ["Кабинет", [["overview", "Профиль", "user"], ["slugs", "Мои UNQ", "numbers"], ["card", "Визитка", "card"],
-          ["posts", "Посты", "posts"], ["wishlist", "Список желаний", "heart"], ["community", "Сообщество", "people"], ["notifications", "Уведомления", "bell"]]],
-        ["Управление", [["analytics", "Аналитика", "chart"], ["requests", "Заявки", "list"],
-          ["credit", "Кредит", "wallet"], ["referrals", "Приглашения", "gift"], ["payment-cards", "Оплата", "card"]]],
-      ];
       const featuredThemeKeys = ["default_dark", "crimson_script", "celestial_fresco", "one_win", "star_bolt", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens", "vice_city", "serpent_noir", "carbon_graphite", "medusa_ink", "jade_cat", "polar_atlas", "pearl_leopard", "halftone_sky", "beyond_wall", "rose_ink", "prism_nova", "sky_etching", "ruby_carpet", "street_swing", "manga_rush", "cherry_pop", "chess_fairytale", "scarlet_portrait", "arcadia_painted", "maftun", "marble"];
       const featuredThemes = featuredThemeKeys.map((key) => signatureThemes.find((theme) => theme.id === key)).filter(Boolean);
       const remainingThemes = signatureThemes.filter((theme) => !featuredThemes.includes(theme));
@@ -178,15 +172,14 @@
     %>
     <main class="profile-dashboard profile-workspace">
       <%- include('../partials/profile-icons') %>
-      <%- include('../partials/profile-navigation', { groups, icon }) %>
       <div class="profile-workspace-main">
         <header class="profile-workspace-top">
+          <a class="profile-workspace-brand" href="/" aria-label="UNQX · На главную">
+            <img src="/brand/logojjs.svg" alt="UNQX" width="90" height="36">
+          </a>
           <button type="button" id="profile-section-back" class="hidden">
             <%- icon("chevron") %>Назад
           </button>
-          <a class="profile-workspace-mobile-brand" href="/" aria-label="UNQX · На главную">
-            <img src="/brand/logojjs.svg" alt="UNQX" width="90" height="36">
-          </a>
           <div class="profile-workspace-crumb">Личный кабинет <span aria-hidden="true">/</span> <strong id="profile-workspace-crumb">Профиль</strong></div>
           <div class="profile-workspace-top-actions">
             <span data-site-appearance-slot></span>
@@ -1339,7 +1332,7 @@
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
       <script nonce="<%= cspNonce %>" src="/js/post-composer.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
-      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=7"></script>
+      <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=8"></script>
   </body>
 
   </html>

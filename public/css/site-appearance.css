@@ -294,13 +294,10 @@ html[data-site-appearance="dark"] :is(.profile-workspace,.profile-wall-discussio
   --cab-shadow: var(--site-quiet-shadow);
   color: var(--site-ink);
 }
-html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-sidebar,.profile-workspace-top,.profile-workspace-surface,.profile-workspace-note,.profile-workspace-settings-user,.profile-card-editor-main,.profile-card-preview-shell,.profile-settings-section) { background: var(--site-panel); border-color: var(--site-line); color: var(--site-ink); }
+html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-top,.profile-workspace-surface,.profile-workspace-note,.profile-workspace-settings-user,.profile-card-editor-main,.profile-card-preview-shell,.profile-settings-section) { background: var(--site-panel); border-color: var(--site-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard [data-tab-panel]:not(.profile-overview,.profile-workspace-flat) { background: var(--site-panel); border-color: var(--site-line); color: var(--site-ink); }
-html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-crumb,.profile-workspace-crumb span,.profile-workspace-brand span,.profile-nav-group > p,.profile-workspace-links .profile-tab-btn .profile-icon) { color: var(--site-muted); }
-html[data-site-appearance="dark"] .profile-workspace :is(.profile-tab-btn,.profile-workspace-account-row,.profile-workspace-row,.profile-workspace-actions .profile-overview-edit) { color: var(--site-ink); }
-html[data-site-appearance="dark"] .profile-workspace .profile-workspace-links .profile-tab-btn:hover { background: var(--site-control) !important; }
-html[data-site-appearance="dark"] .profile-workspace .profile-workspace-links .profile-tab-btn[aria-current="page"] { background: var(--site-accent-surface) !important; color: var(--site-accent) !important; }
-html[data-site-appearance="dark"] .profile-workspace .profile-workspace-links .profile-tab-btn[aria-current="page"] .profile-icon,
+html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-crumb,.profile-workspace-crumb span) { color: var(--site-muted); }
+html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-account-row,.profile-workspace-row,.profile-workspace-actions .profile-overview-edit) { color: var(--site-ink); }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-button-text,.profile-workspace-top-actions .profile-workspace-public) { color: var(--site-accent) !important; }
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-person #profile-sidebar-name { color: var(--site-ink) !important; }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-metric strong,.profile-overview-public-link strong) { color: var(--site-ink); }
@@ -309,7 +306,7 @@ html[data-site-appearance="dark"] .profile-workspace :is(#profile-overview-verif
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-tile-green,#profile-sidebar-plan[data-plan="premium"]) { background: var(--site-good-surface); color: var(--site-good); }
 html[data-site-appearance="dark"] .profile-workspace .profile-workspace-tile-rose { background: var(--site-danger-surface); color: var(--site-danger); }
 html[data-site-appearance="dark"] .profile-workspace .profile-workspace-settings-plan[data-plan="premium"] { background: var(--site-warning-surface); color: var(--site-warning); }
-html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-address,.profile-workspace-sidebar-user,.profile-workspace-row:hover,.profile-theme-summary,.profile-settings-toggle-row,.profile-wall-summary-card) { background: var(--site-raised); border-color: var(--site-line); color: var(--site-ink); }
+html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-address,.profile-workspace-row:hover,.profile-theme-summary,.profile-settings-toggle-row,.profile-wall-summary-card) { background: var(--site-raised); border-color: var(--site-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-overview-details .profile-workspace-actions .profile-button,#profile-overview-copy) { background: var(--site-raised); border-color: var(--site-field-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-workspace-actions .profile-button:hover,#profile-overview-copy:hover) { background: var(--site-control); }
 html[data-site-appearance="dark"] .profile-workspace :is(.profile-button-primary,button.bg-neutral-900,a.bg-neutral-900) { background: var(--site-primary) !important; border-color: var(--site-primary-border) !important; color: #fff !important; }
@@ -332,14 +329,6 @@ html[data-site-appearance="dark"] .profile-workspace :is(.profile-settings-dange
 html[data-site-appearance="dark"] body[data-page="profile-page"] #profile-modal-dialog { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-wall-discussion .profile-wall-discussion-sheet { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
 
-html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-links .profile-tab-btn { color: var(--site-muted) !important; }
-html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-links
-.profile-tab-btn[aria-current="page"] {
-  background: var(--site-accent-surface) !important;
-  color: var(--site-accent) !important;
-  border-color: var(--site-line) !important;
-  box-shadow: none;
-}
 html[data-site-appearance="dark"] .profile-workspace .profile-workspace-row + .profile-workspace-row { border-color: var(--site-line); }
 html[data-site-appearance="dark"] .profile-workspace .site-appearance-trigger { color: var(--site-accent); }
 
@@ -356,7 +345,7 @@ html[data-site-appearance="dark"] .profile-dashboard :is(.profile-wall-comments-
 html[data-site-appearance="dark"] .profile-dashboard.profile-workspace .profile-wall-comments-trigger:hover { background: var(--site-accent-surface); }
 html[data-site-appearance="dark"] .profile-dashboard :is(.profile-card-category-btn,.profile-settings-category-btn) { color: var(--site-muted) !important; }
 html[data-site-appearance="dark"] .profile-dashboard :is(.profile-card-category-btn,.profile-settings-category-btn)[aria-pressed="true"] { color: var(--site-accent) !important; background: var(--site-accent-surface) !important; }
-html[data-site-appearance="dark"] .profile-dashboard :is(.profile-unq-pill,.profile-nav-count) { color: var(--site-accent); background: var(--site-accent-surface); }
+html[data-site-appearance="dark"] .profile-dashboard .profile-unq-pill { color: var(--site-accent); background: var(--site-accent-surface); }
 html[data-site-appearance="dark"] .profile-dashboard .profile-unq-pill.is-active { color: var(--site-good); background: var(--site-good-surface); }
 html[data-site-appearance="dark"] .profile-dashboard .profile-unq-pill.is-paused { color: var(--site-warning); background: var(--site-warning-surface); }
 html[data-site-appearance="dark"] .profile-dashboard .profile-unq-pill.is-private { color: #d7c0ff; background: #352b48; }

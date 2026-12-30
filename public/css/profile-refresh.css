@@ -10,30 +10,7 @@
   --cab-shadow: 0 5px 18px #2030450a, 0 1px 3px #25385508;
 }
 
-.profile-workspace {
-  grid-template-columns: 212px minmax(0, 1fr);
-  background: var(--profile-canvas) !important;
-}
-.profile-workspace-sidebar {
-  background: var(--site-panel);
-  border-right-color: var(--site-line);
-  padding: 18px 13px 12px;
-}
-.profile-workspace-brand { margin-bottom: 21px; }
-.profile-workspace-brand span { color: #616d7f; }
-.profile-workspace-links { gap: 15px; }
-.profile-workspace.profile-dashboard .profile-nav-group > a.profile-tab-btn {
-  min-height: 38px !important;
-  border-radius: 11px !important;
-}
-.profile-workspace-links .profile-tab-btn { color: #364254; }
-.profile-workspace-links .profile-tab-btn .profile-icon { color: #607388; }
-.profile-workspace-links .profile-tab-btn[aria-current="page"] {
-  background: #e8f0fc !important;
-  color: #164b9e !important;
-}
-.profile-workspace-links .profile-tab-btn[aria-current="page"] .profile-icon { color: #1856b9; }
-.profile-workspace-top { background: var(--site-panel)eb; border-bottom-color: var(--site-line); }
+.profile-workspace-top { background: var(--site-panel); border-bottom-color: var(--site-line); }
 .profile-workspace-top-actions .profile-workspace-public { color: #1856b9 !important; }
 .profile-workspace-intro h1 {
   color: var(--profile-ink);
@@ -251,7 +228,6 @@
 .profile-workspace .profile-workspace-account-row { color: #253044; }
 
 @media (max-width: 850px) {
-  .profile-workspace { display: block; }
   .profile-workspace-intro h1 { font-size: 33px; }
 }
 

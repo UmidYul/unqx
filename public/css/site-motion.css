@@ -45,8 +45,7 @@
     box-shadow: none;
   }
 
-  /* The dock and header belong to the workspace, not to an individual tab. */
-  :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-sidebar { view-transition-name: unqx-sidebar; }
+  /* The header stays in place between profile sections. */
   :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-top { view-transition-name: unqx-top; }
   @media (max-width: 767px) {
     .public-mobile-bar { view-transition-name: unqx-top; }
@@ -124,7 +123,7 @@
   #mention-toggle > .profile-icon {
     transition: transform var(--unqx-motion-panel) var(--unqx-motion-ease);
   }
-  .profile-workspace :is(.profile-tab-btn, .profile-workspace-tabs button, .profile-workspace-segment button),
+  .profile-workspace :is(.profile-workspace-tabs button, .profile-workspace-segment button),
   .unq-wall-tab, .public-site-nav a {
     transition: background-color var(--unqx-motion-quick) ease, color var(--unqx-motion-quick) ease;
   }

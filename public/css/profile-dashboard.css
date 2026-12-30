@@ -1241,24 +1241,6 @@
 }
 
 
-.profile-dashboard .profile-tab-btn {
-  border: none !important;
-  border-radius: 0 !important;
-  color: #888888 !important;
-  background: transparent !important;
-  border-bottom: 2px solid transparent !important;
-  min-height: auto !important;
-  padding: 0.5rem 0.25rem 0.55rem !important;
-  font-size: 14px !important;
-  white-space: nowrap;
-}
-
-.profile-dashboard .profile-tab-btn.profile-tab-btn--active {
-  color: #111111 !important;
-  border-bottom-color: #111111 !important;
-  font-weight: 700;
-}
-
 .profile-dashboard .interactive-btn,
 .profile-dashboard button,
 .profile-dashboard [role="button"] {
