@@ -102,7 +102,7 @@ async function handleTelegramPrivateMessage(message) {
       await sendTelegramMessage({
         chatId,
         text: linked
-          ? "<b>Заявки UNQX подключены</b>\n\nСюда будут приходить заявки на номера и Premium. Одобряйте платные заявки после проверки оплаты."
+          ? "<b>Заявки UNQX подключены</b>\n\nСюда будут приходить заявки на номера и Premium, а также уведомления о новых аккаунтах. Одобряйте платные заявки после проверки оплаты."
           : "Ссылка истекла или уже использована. Создайте новую в админке UNQX.",
         disableLinkPreview: true,
       });

@@ -764,6 +764,15 @@ router.post(
       throw new Error("Failed to create user");
     }
 
+    sendNewAccountToAdmin({
+      firstName: user.firstName,
+      login: user.login,
+      email: user.email,
+      city: user.city,
+      profileType: user.profileType,
+      freeProfileCode: user.freeProfileCode,
+    }).catch((err) => console.error("[telegram] failed to notify admin about new account:", err));
+
     const codePayload = email ? await setVerificationOtp(user.id) : null;
     let emailDelivery = { sent: false, error: "" };
     if (req.session?.pendingRefCode) {
@@ -788,15 +797,6 @@ router.post(
     }
     await loginUserSession(req, userToSessionPayload(user), { rememberMe: true });
     await setOwnerSlugsCookie(req, res, user.id);
-
-    sendNewAccountToAdmin({
-      firstName: user.firstName,
-      login: user.login,
-      email: user.email,
-      city: user.city,
-      profileType: user.profileType,
-      freeProfileCode: user.freeProfileCode,
-    }).catch((err) => console.error("[telegram] failed to notify admin about new account:", err));
 
     res.json({
       ok: true,

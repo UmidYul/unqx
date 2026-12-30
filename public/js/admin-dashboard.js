@@ -1980,8 +1980,8 @@
         }
         linked = Boolean(data.linked);
         status.textContent = linked
-          ? "Подключено" + (data.username ? " · @" + data.username : "") + " · Номера и Premium"
-          : "Подключите личный чат для одобрения и отклонения заявок на номера и Premium.";
+          ? "Подключено" + (data.username ? " · @" + data.username : "") + " · Номера, Premium и регистрации"
+          : "Подключите личный чат для обработки заявок и уведомлений о новых аккаунтах.";
         link.textContent = linked ? "Сменить аккаунт" : "Подключить Telegram";
         unlink.hidden = !linked;
       } catch (error) {
@@ -1991,11 +1991,11 @@
       }
     }
     link.addEventListener("click", async () => {
-      if (linked && !await showConfirm("Передать управление новыми заявками другому Telegram-аккаунту?")) return;
+      if (linked && !await showConfirm("Передать заявки и уведомления о регистрациях другому Telegram-аккаунту?")) return;
       await syncOperator("POST");
     });
     unlink.addEventListener("click", async () => {
-      if (await showConfirm("Отключить заявки и кнопки одобрения в Telegram?")) await syncOperator("DELETE");
+      if (await showConfirm("Отключить заявки и уведомления о регистрациях в Telegram?")) await syncOperator("DELETE");
     });
     const refreshOperator = () => {
       if (telegramOrders.getClientRects().length) void syncOperator();

@@ -424,11 +424,11 @@ async function sendPaymentAlertsToAdmin(alerts) {
 }
 
 async function sendNewAccountToAdmin(payload) {
-  const settings = await getManySettings(["contact_telegram_chat_id"]);
-  const chatId = String(settings.contact_telegram_chat_id || env.TELEGRAM_CHAT_ID || "").trim();
-  if (!env.TELEGRAM_BOT_TOKEN || !chatId) {
-    throw new TelegramConfigError("Telegram credentials are not configured");
-  }
+  // Registration details belong in the paired admin chat, never a stale contact chat.
+  if (!env.TELEGRAM_BOT_TOKEN) return;
+  const operator = await getOrderOperator();
+  if (!operator?.chatId) return;
+  const chatId = operator.chatId;
 
   const profileTypeLabel = payload.profileType === "business" ? "Бизнес" : "Личный";
   const emailLine = payload.email ? `Email: ${escapeHtml(payload.email)}` : "Email: не указан";
@@ -439,9 +439,8 @@ async function sendNewAccountToAdmin(payload) {
     `Имя: ${escapeHtml(payload.firstName)}`,
     `Логин: @${escapeHtml(payload.login)}`,
     emailLine,
-    freeCode ? `<a href="${buildAppUrl(`/${freeCode}`)}">${escapeHtml(freeCode)}</a>` : null,
-    freeCode ? `Фри слаг: ${escapeHtml(freeCode)}` : null,
-    `Город: ${escapeHtml(payload.city)}`,
+    freeCode ? `Профиль: <a href="${escapeHtml(buildAppUrl(`/${encodeURIComponent(freeCode)}`))}">${escapeHtml(freeCode)}</a>` : null,
+    payload.city ? `Город: ${escapeHtml(payload.city)}` : null,
     `Тип: ${profileTypeLabel}`,
   ].filter(Boolean).join("\n");
 
@@ -449,6 +448,7 @@ async function sendNewAccountToAdmin(payload) {
     chatId,
     text,
     parseMode: "HTML",
+    disableLinkPreview: true,
     inlineButtonText: "Открыть пользователей",
     inlineButtonUrl: buildAppUrl("/admin/dashboard?tab=users"),
   });

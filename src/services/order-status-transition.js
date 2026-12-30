@@ -35,6 +35,59 @@ function canTransitionOrderStatus(current, next) {
     return ["new", "contacted", "paid", "approved", "rejected", "expired"].includes(nextStatus);
 }
 
+async function activateOrderSlug(tx, order, now) {
+    // The order is already locked. A released hold can still be approved while
+    // the order is open, but never overwrite a subsequent reservation or sale.
+    const activation = {
+        ownerId: order.userId,
+        status: "active",
+        approvedAt: now,
+        activatedAt: now,
+        pendingExpiresAt: null,
+        price: order.slugPrice,
+    };
+    const claimed = await tx.slug.updateMany({
+        where: {
+            fullSlug: order.slug,
+            status: { in: ["free", "pending"] },
+            onSale: false,
+            OR: [{ ownerId: null }, { ownerId: order.userId }],
+        },
+        data: activation,
+    });
+    if (!claimed.count) {
+        // An unlisted number is available too. A concurrent insert wins.
+        const created = await tx.slug.createMany({
+            data: [{
+                letters: order.slug.slice(0, 3),
+                digits: order.slug.slice(3),
+                fullSlug: order.slug,
+                requestedAt: order.createdAt,
+                ...activation,
+            }],
+            skipDuplicates: true,
+        });
+        if (!created.count) {
+            throw makeTransitionError("INVALID_STATUS_TRANSITION", "Номер уже занят или недоступен для выдачи.");
+        }
+    }
+
+    // Checkout leaves owner_id empty until approval. Check the order history
+    // after taking the number lock so a concurrent checkout cannot be missed.
+    const newer = await tx.slugRequest.findFirst({
+        where: {
+            slug: order.slug,
+            orderKind: "slug_purchase",
+            id: { not: order.id },
+            createdAt: { gte: order.createdAt },
+        },
+        select: { id: true },
+    });
+    if (newer) {
+        throw makeTransitionError("INVALID_STATUS_TRANSITION", "На этот номер уже есть более новая заявка.");
+    }
+}
+
 async function applyOrderStatusTransition({
     orderId,
     status,
@@ -94,38 +147,7 @@ async function applyOrderStatusTransition({
             const now = new Date();
             const referralSettings = await getReferralV1Settings();
             if (!isSubscriptionRenewal) {
-                if (transitionSource === "telegram_callback") {
-                    const [reservation] = await tx.$queryRaw`
-                        SELECT id FROM slugs WHERE full_slug = ${row.slug} AND status = 'pending'
-                        AND (pending_expires_at IS NULL OR pending_expires_at > now())
-                        AND (owner_id IS NULL OR owner_id = ${row.userId}::uuid) FOR UPDATE
-                    `;
-                    if (!reservation) throw makeTransitionError("INVALID_STATUS_TRANSITION", "Резерв номера недоступен. Проверьте заявку в админке.");
-                }
-                await tx.slug.upsert({
-                    where: { fullSlug: row.slug },
-                    create: {
-                        letters: row.slug.slice(0, 3),
-                        digits: row.slug.slice(3),
-                        fullSlug: row.slug,
-                        ownerId: row.userId,
-                        status: "active",
-                        approvedAt: now,
-                        activatedAt: now,
-                        requestedAt: order.createdAt,
-                        pendingExpiresAt: null,
-                        isPrimary: false,
-                        price: order.slugPrice,
-                    },
-                    update: {
-                        ownerId: row.userId,
-                        status: "active",
-                        approvedAt: now,
-                        activatedAt: now,
-                        pendingExpiresAt: null,
-                        price: order.slugPrice,
-                    },
-                });
+                await activateOrderSlug(tx, order, now);
             }
 
             const existingUser = await lockSubscriptionOwner(tx, row.userId);
