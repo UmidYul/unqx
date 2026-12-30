@@ -177,9 +177,7 @@
           <a class="profile-workspace-brand" href="/" aria-label="UNQX · На главную">
             <img src="/brand/logojjs.svg" alt="UNQX" width="90" height="36">
           </a>
-          <button type="button" id="profile-section-back" class="hidden">
-            <%- icon("chevron") %>Назад
-          </button>
+          <button type="button" id="profile-section-back" class="unqx-back hidden" aria-label="Назад"></button>
           <div class="profile-workspace-crumb">Личный кабинет <span aria-hidden="true">/</span> <strong id="profile-workspace-crumb">Профиль</strong></div>
           <div class="profile-workspace-top-actions">
             <span data-site-appearance-slot></span>
@@ -270,7 +268,8 @@
             <div id="profile-card-content">
               <div class="profile-card-editor-layout mt-4">
                 <header class="studio-nav studio-design-nav">
-                  <button type="button" class="studio-nav-button" id="studio-design-back" aria-label="Назад"><%- icon("chevron") %></button>
+                  <button type="button" class="unqx-back" id="studio-design-back" aria-label="Назад"></button>
+                  <button type="button" class="unqx-back" data-profile-design-tab="themes" id="studio-themes-back" aria-label="Назад к темам визитки" hidden></button>
                   <h2>Дизайн визитки</h2>
                   <button type="button" class="studio-nav-button" id="studio-design-save" aria-label="Сохранить визитку"><%- icon("check") %></button>
                 </header>
@@ -495,9 +494,6 @@
                         </div>
 
                         <div class="profile-workspace-design">
-                          <button type="button" data-profile-design-tab="themes" id="studio-themes-back" hidden>
-                            <%- icon("chevron") %> Темы визитки
-                          </button>
                           <div id="profile-card-theme-wrap">
                             <div data-profile-design-panel="themes">
                               <div class="profile-workspace-section-head">
@@ -636,9 +632,7 @@
                       </section>
                     </div>
                     <div class="profile-card-editor-savebar">
-                      <button type="button" id="profile-card-preview-back" class="profile-button profile-button-text">
-                        <%- icon("edit") %> <span data-profile-preview-back-label>К оформлению</span>
-                      </button>
+                      <button type="button" id="profile-card-preview-back" class="unqx-back" aria-label="Назад к оформлению"></button>
                       <p class="profile-card-editor-savehint" id="profile-card-save-status" role="status">Все изменения сохранены</p>
                       <button id="profile-card-save" type="button"
                         class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">
@@ -1088,11 +1082,10 @@
               class="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm" />
           </div>
           <p id="profile-email-modal-error-verify" class="hidden text-xs text-red-700"></p>
-          <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+          <div class="mt-3 flex items-center gap-2">
+            <button id="profile-email-modal-back" type="button" class="unqx-back" aria-label="Назад"></button>
             <button id="profile-email-modal-verify" type="button"
               class="interactive-btn min-h-11 rounded-lg bg-neutral-900 px-3 py-2 text-sm font-semibold text-white sm:min-w-[160px]">Подтвердить</button>
-            <button id="profile-email-modal-back" type="button"
-              class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-semibold sm:min-w-[120px]">Назад</button>
           </div>
         </div>
       </div>

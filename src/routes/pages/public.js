@@ -74,7 +74,7 @@ const {
 } = require("../../services/public-handle");
 
 const router = express.Router();
-const defaultSocialImage = absoluteUrl("/brand/logo.PNG");
+const defaultSocialImage = absoluteUrl("/brand/unqx-gray.jpg");
 const CARD_THEMES = PROFILE_THEMES;
 const LEGAL_DOCS_DIR = path.join(env.EXPRESS_APP_DIR, "docs");
 const PUBLIC_ONLINE_WINDOW_MS = 5 * 60 * 1000;
@@ -2605,6 +2605,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
               const ownerHandle = getPublicUserHandle(owner);
               res.status(200).render("public/slug-private", {
                 title: `${slug} | Закрытая визитка`,
+                image: defaultSocialImage,
                 slug,
                 ownerSlugs,
                 ownerName: effectiveProfileCard.name,
@@ -2721,7 +2722,6 @@ async function renderSlugPage(req, res, editorPreview = null) {
           allSlugs: ownerSlugs,
           seasonalTheme,
         });
-        const image = card.avatarUrl ? absoluteUrl(card.avatarUrl) : absoluteUrl("/brand/logo.PNG");
         const score = null;
         if (!editorPreview) {
           try {
@@ -2769,7 +2769,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
         res.render("public/card", {
           title: `${card.name} | UNQX`,
           description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
-          image,
+          image: defaultSocialImage,
           card: { ...card, mention },
           wishlist,
           customTheme,

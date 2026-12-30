@@ -3,7 +3,7 @@ const { createHash } = require("node:crypto");
 const express = require("express");
 
 const { canUseTheme } = require("../../services/theme-configs");
-const { createActivity } = require("../../services/cabinet-notifications");
+const { recordVisitActivity } = require("../../services/telegram-notifications");
 const { prisma } = require("../../db/prisma");
 const { asyncHandler } = require("../../middleware/async");
 const { getUserSession } = require("../../middleware/auth");
@@ -435,6 +435,7 @@ function buildSeries(rows, days) {
 }
 
 async function createTapEvent({
+  notifyTelegram,
   ownerSlug,
   ownerId,
   visitorUserId,
@@ -470,7 +471,7 @@ async function createTapEvent({
       RETURNING id
     `;
     if (tap) {
-      await createActivity(prisma, { ownerId, actorId: visitorUserId, type: "tap", tapId: tap.id, ownerSlug, visitorSlug, source });
+      await recordVisitActivity({ ownerId, actorId: visitorUserId, tapId: tap.id, ownerSlug, visitorSlug, source, notifyTelegram });
     }
 
     if (ownerId && visitorUserId && ownerId !== visitorUserId && visitorSlug) {
@@ -1714,6 +1715,7 @@ router.post(
       });
       try {
         await createTapEvent({
+          notifyTelegram: ownerSlugRow?.status === "active",
           ownerSlug: slug,
           ownerId: ownerSlugRow?.ownerId || null,
           visitorUserId: userId,
@@ -1768,6 +1770,7 @@ router.post(
 
     try {
       await createTapEvent({
+        notifyTelegram: ownerSlugRow.status === "active",
         ownerSlug,
         ownerId: ownerSlugRow.ownerId || null,
         visitorUserId: userId,

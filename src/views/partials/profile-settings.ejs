@@ -1,7 +1,7 @@
 <% const tile = (name) => '<span class="studio-icon" data-glyph="' + name + '">' + icon(name) + '</span>'; %>
 <article data-tab-panel="overview" class="profile-tab-panel profile-workspace-flat studio-settings min-w-0">
   <header class="studio-nav" id="profile-settings-categories" hidden>
-    <button type="button" class="studio-nav-button" data-a="settings-category" data-settings-category="account" aria-label="Назад в профиль"><%- icon("chevron") %></button>
+    <button type="button" class="unqx-back" data-a="settings-category" data-settings-category="account" aria-label="Назад в профиль"></button>
     <h2 tabindex="-1" id="studio-settings-title"></h2>
   </header>
   <div class="profile-settings-stack">
@@ -97,7 +97,11 @@
             class="interactive-btn profile-settings-action-btn hidden rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold">Отключить
             уведомления</button>
         </div>
-        <p id="profile-settings-telegram-status" class="profile-settings-card-text mt-2" role="status">Telegram не подключён. Открой бота и нажми Start, чтобы получать уведомления.</p>
+        <p id="profile-settings-telegram-status" class="profile-settings-card-text mt-2" role="status">Бот сообщит о просмотрах визитки.</p>
+        <div id="telegram-link-fallback" hidden>
+          <p class="profile-settings-card-text mt-2">Нет кнопки «Старт»? Отправь команду только в личный чат с @<%= telegramBotUsername %>. Она действует 10 минут.</p>
+          <button type="button" id="telegram-link-copy" class="min-h-11 text-sm font-semibold underline">Скопировать команду</button>
+        </div>
       </div>
     </section>
 

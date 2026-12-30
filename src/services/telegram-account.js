@@ -6,12 +6,12 @@ const { linkOrderOperator } = require("./telegram-order-operator");
 const { sendTelegramMessage } = require("./telegram");
 
 const LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
-const SETTINGS_URL = "/profile?settings=security#settings";
+const SETTINGS_URL = "/profile#overview/security";
 const tokenHash = (token) => createHash("sha256").update(token).digest("hex");
 
 async function createTelegramLink(userId) {
   const username = String(env.TELEGRAM_BOT_USERNAME || "").replace(/^@+/, "").trim();
-  if (!env.TELEGRAM_BOT_TOKEN || !/^[A-Za-z0-9_]{5,32}$/.test(username)) return null;
+  if (!env.TELEGRAM_BOT_TOKEN || (env.NODE_ENV === "production" && !env.TELEGRAM_WEBHOOK_SECRET) || !/^[A-Za-z0-9_]{5,32}$/.test(username)) return null;
 
   const token = randomBytes(24).toString("base64url");
   return prisma.$transaction(async (tx) => {
@@ -123,7 +123,7 @@ async function handleTelegramPrivateMessage(message) {
       });
       text = user?.notificationsEnabled
         ? "<b>Уведомления UNQX подключены</b>\n\nЗдесь будут появляться визиты и объявления. Чтобы отключить доставку, отправь /stop."
-        : "<b>Уведомления UNQX</b>\n\nВойди в свой аккаунт и нажми «Подключить уведомления» в разделе «Настройки → Безопасность».";
+        : "<b>Уведомления UNQX</b>\n\nОткрой «Профиль → Telegram», нажми «Подключить уведомления», затем «Старт» в этом чате.";
     }
   }
   if (!text) return;
@@ -131,7 +131,7 @@ async function handleTelegramPrivateMessage(message) {
   await sendTelegramMessage({
     chatId,
     text,
-    inlineButtonText: "Настройки UNQX",
+    inlineButtonText: "Настройки Telegram в UNQX",
     inlineButtonUrl: absoluteUrl(SETTINGS_URL),
     disableLinkPreview: true,
   });

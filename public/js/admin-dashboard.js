@@ -1289,9 +1289,9 @@
 
     const prev = document.createElement("button");
     prev.type = "button";
-    prev.textContent = "← Назад";
+    prev.setAttribute("aria-label", "Назад");
     prev.disabled = page <= 1;
-    prev.className = "rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50";
+    prev.className = "unqx-back";
     prev.addEventListener("click", () => onPage(page - 1));
 
     const next = document.createElement("button");
@@ -4259,7 +4259,7 @@
       : '<div class="admin-event-card-shell text-sm font-semibold text-neutral-600">Публикаций карт пока нет.</div>';
     if (page > 1 || payload.hasMore) {
       list.insertAdjacentHTML("beforeend", `<nav class="flex items-center gap-4" aria-label="Страницы карт">
-        ${page > 1 ? '<button type="button" data-act="event-card-page" data-direction="-1">Назад</button>' : ''}
+        ${page > 1 ? '<button type="button" data-act="event-card-page" data-direction="-1" class="unqx-back" aria-label="Назад"></button>' : ''}
         <span>Страница ${page}</span>
         ${payload.hasMore ? '<button type="button" data-act="event-card-page" data-direction="1">Дальше</button>' : ''}
       </nav>`);
@@ -4414,7 +4414,9 @@
         items.some((item) => item.seasonal) && "После удаления сезонных тем вернётся предыдущее доступное оформление.",
         items.some((item) => item.shadow) && "Удаление кастомной копии не затронет встроенный оригинал.",
       ].filter(Boolean).join(" ");
-      deletionCancel.textContent = "Назад";
+      deletionCancel.className = "unqx-back";
+      deletionCancel.textContent = "";
+      deletionCancel.setAttribute("aria-label", "Назад");
       deletionDialog.showModal();
       deletionList.scrollTop = 0;
     } catch (error) {
@@ -4441,6 +4443,8 @@
       if (deletionDialog.open || selectionDialog?.open || !button.isConnected) return;
       deletionTarget = { url, item, frames };
       deletionList.hidden = true;
+      deletionCancel.className = "admin-theme-ghost-btn";
+      deletionCancel.removeAttribute("aria-label");
       deletionCancel.textContent = "Отмена";
       document.getElementById("theme-deletion-title").textContent = `Удалить «${item.title}» навсегда?`;
       document.getElementById("theme-deletion-count").textContent = `Затронуто визиток — ${item.count.toLocaleString("ru-RU")}`;

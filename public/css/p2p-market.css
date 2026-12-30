@@ -54,7 +54,7 @@ html[data-site-appearance="dark"] .p2p-page {
   border-bottom: 1px solid var(--p2p-border);
 }
 
-.p2p-header-brand, .p2p-header-actions, .p2p-row, .p2p-back, .p2p-feature-open {
+.p2p-header-brand, .p2p-header-actions, .p2p-row, .p2p-feature-open {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -78,8 +78,6 @@ html[data-site-appearance="dark"] .p2p-page {
 .p2p-brand { display: inline-flex; align-items: center; min-height: 42px; flex: none; }
 .p2p-brand img { display: block; object-fit: contain; }
 html[data-site-appearance="dark"] .p2p-brand img { filter: invert(1); }
-.p2p-back { color: var(--p2p-accent); font-size: 13px; font-weight: 650; text-decoration: none; min-height: 42px; }
-.p2p-back svg { transform: scaleX(-1); }
 .p2p-admin-name { font-size: 13px; font-weight: 650; line-height: 1.2; }
 .p2p-site-nav { display: none; }
 

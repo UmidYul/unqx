@@ -4750,11 +4750,7 @@
           <div class="unq-follow-dialog-card" role="dialog" aria-modal="true" aria-label="${esc(followDialog.title)}" tabindex="-1">
             <div class="unq-follow-dialog-head">
               <div class="unq-follow-dialog-heading">
-                <button type="button" class="unq-follow-dialog-close" data-follow-close aria-label="Назад">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 5-7 7 7 7" />
-                  </svg>
-                </button>
+                <button type="button" class="unqx-back" data-follow-close aria-label="Назад"></button>
                 <h3 class="unq-follow-dialog-title">${esc(card.wallAuthorLabel)}</h3>
               </div>
               <div class="unq-follow-dialog-tabs" role="group" aria-label="Списки профиля">

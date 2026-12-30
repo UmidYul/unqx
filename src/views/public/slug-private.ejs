@@ -37,7 +37,7 @@
     ? String(rawAvatarFrame || "").trim().toLowerCase()
     : "none";
   const pageLockedReason = typeof lockedReason === "string" ? lockedReason : "";
-  const pageImage = pageOwnerAvatar || (typeof image === "string" ? image : null);
+  const pageImage = typeof image === "string" ? image : null;
   const ownerSlugsRaw = typeof ownerSlugs !== "undefined" ? ownerSlugs : [];
   const pageOwnerSlugs = Array.from(
     new Set(
@@ -889,13 +889,7 @@
         >
           Открыть
         </button>
-        <a
-          id="private-card-back"
-          href="/"
-          class="interactive-btn private-card-back inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold"
-        >
-          Назад
-        </a>
+        <a id="private-card-back" href="/" class="unqx-back" aria-label="Назад"></a>
       </form>
       <p id="private-card-error" class="mt-3 hidden text-center text-sm font-semibold"></p>
     </section>

@@ -1364,22 +1364,6 @@ body > [data-follow-dialog-portal] {
   color: inherit;
 }
 
-.unq-follow-dialog-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.unq-follow-dialog-close:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-.unq-follow-dialog-close svg { transform: scaleX(var(--follow-back-direction, 1)); }
-[dir="rtl"] .unq-follow-dialog-close { --follow-back-direction: -1; }
 .unq-follow-dialog-tabs button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 .unq-follow-dialog-error {
@@ -7019,7 +7003,6 @@ body[data-card-theme] main.private-card-screen {
 .private-card-lock-circle,
 #private-card-expired,
 .private-card-submit,
-.private-card-back,
 .private-card-slug-chip,
 .private-card-field-wrap input {
   border-color: var(--theme-card-border, rgba(255, 255, 255, 0.25));
@@ -7055,14 +7038,9 @@ body[data-card-theme] main.private-card-screen {
   color: var(--theme-button-primary-text, #111111);
 }
 
-.private-card-back,
 .private-card-slug-chip {
   background: var(--theme-button-secondary-bg, rgba(255, 255, 255, 0.07));
   text-decoration: none;
-}
-
-.private-card-back {
-  color: var(--theme-name-color, #ffffff);
 }
 
 .private-card-slug-chip {

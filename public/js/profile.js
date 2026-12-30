@@ -1735,8 +1735,7 @@ Email: ${userEmail}
       const title = viewingPreview ? "Предпросмотр" : editingAppearance ? "Дизайн визитки" : "";
       if (s.user && !editingAppearance) renderPreview();
       if (el.cHeading) el.cHeading.textContent = compactCardLayout.matches && title ? title : "Моя визитка";
-      const backLabel = el.cPreviewBack?.querySelector("[data-profile-preview-back-label]");
-      if (backLabel) backLabel.textContent = editingAppearance ? "К оформлению" : "К визитке";
+      el.cPreviewBack?.setAttribute("aria-label", editingAppearance ? "Назад к оформлению" : "Назад к визитке");
     };
 
     const closeCardPreview = (restorePosition = true) => {
@@ -3721,22 +3720,50 @@ Email: ${userEmail}
       el.reqBanner.classList.add("hidden");
     };
 
+    const telegramFallback = $("#telegram-link-fallback");
+    let telegramLink = null;
+    let telegramTimer;
     const renderTelegramNotificationActions = () => {
       const linked = Boolean(s.user?.telegramLinked);
       const enabled = linked && Boolean(s.user?.notificationsEnabled);
-      $("#studio-telegram").textContent = linked ? "Подключён" : "Не подключён";
-      if (linked) s.telegramLinkPending = false;
-      el.stLinkTelegram?.classList.toggle("hidden", linked);
-      el.stUnlinkTelegram?.classList.toggle("hidden", !linked);
-      if (el.stNotif) {
-        el.stNotif.disabled = !linked || Boolean(s.telegramSettingsSaving);
-        el.stNotif.checked = enabled;
+      if (linked || !telegramLink || Date.now() >= telegramLink.expires) {
+        clearTimeout(telegramTimer);
+        telegramLink = null;
       }
-      if (el.stTelegramStatus) {
-        el.stTelegramStatus.textContent = linked
-          ? (enabled ? "Telegram подключён. Уведомления включены." : "Telegram подключён. Уведомления приостановлены.")
-          : (s.telegramLinkPending ? "Нажми Start в Telegram и вернись в кабинет."
-            : "Telegram не подключён. Открой бота и нажми Start, чтобы получать уведомления.");
+      $("#studio-telegram").textContent = linked ? "Подключён" : telegramLink ? "Ждём Start" : "Не подключён";
+      telegramFallback.hidden = !telegramLink;
+      el.stLinkTelegram.classList.toggle("hidden", linked);
+      el.stLinkTelegram.textContent = telegramLink ? "Открыть бота снова" : "Подключить уведомления";
+      el.stUnlinkTelegram.classList.toggle("hidden", !linked);
+      el.stNotif.disabled = Boolean(s.telegramSettingsSaving);
+      el.stNotif.checked = enabled;
+      el.stTelegramStatus.textContent = linked
+        ? (enabled ? "Telegram подключён. Уведомления включены." : "Telegram подключён. Уведомления приостановлены.")
+        : (telegramLink ? "Нажми «Старт» в Telegram. Подключение подтвердится здесь автоматически."
+          : "Бот сообщит о просмотрах визитки. Для открытых профилей покажет имя и ссылку.");
+    };
+
+    const checkTelegramLink = async () => {
+      clearTimeout(telegramTimer);
+      const link = telegramLink;
+      if (!link || document.hidden || link.checking) return;
+      if (Date.now() >= link.expires) {
+        renderTelegramNotificationActions();
+        return;
+      }
+      link.checking = true;
+      try {
+        const status = await api("/api/profile/telegram/link/status", { cache: "no-store" });
+        if (link === telegramLink && status.telegramLinked && s.user) {
+          s.user.telegramLinked = true;
+          s.user.notificationsEnabled = status.notificationsEnabled;
+          renderTelegramNotificationActions();
+        }
+      } catch {
+        // A temporary connection loss while switching apps should not invalidate the link.
+      } finally {
+        link.checking = false;
+        if (link === telegramLink) telegramTimer = setTimeout(checkTelegramLink, 4000);
       }
     };
 
@@ -5447,6 +5474,7 @@ Email: ${userEmail}
       const key = button.dataset.profileDesignTab;
       switchPanel("profile-design-panel", key, () => {
         $("#studio-themes-back").hidden = key === "themes";
+        $("#studio-design-back").hidden = key !== "themes";
         designTabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
         designPanels.forEach((panel) => panel.classList.toggle("hidden", panel.dataset.profileDesignPanel !== key));
         $("#profile-card-theme-wrap")?.classList.toggle("hidden", !["themes", "colors"].includes(key));
@@ -6858,6 +6886,12 @@ Email: ${userEmail}
     });
 
     el.stNotif?.addEventListener("change", async () => {
+      if (!s.user?.telegramLinked) {
+        el.stNotif.checked = false;
+        openWorkspaceTab("overview/security");
+        el.stLinkTelegram.click();
+        return;
+      }
       const enabled = el.stNotif.checked;
       s.telegramSettingsSaving = true;
       el.stNotif.disabled = true;
@@ -6934,23 +6968,39 @@ Email: ${userEmail}
       const btn = el.stLinkTelegram;
       if (!(btn instanceof HTMLButtonElement)) return;
       btn.disabled = true;
+      // Reserve a tab during the tap so the profile stays open while Telegram starts.
+      const tab = window.open("about:blank", "_blank");
+      if (tab) tab.opener = null;
       try {
-        const payload = await api("/api/profile/telegram/link/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        });
-        const url = String(payload?.url || "").trim();
-        if (!/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=link_[A-Za-z0-9_-]{32}$/.test(url)) {
-          throw new Error("Не удалось получить ссылку Telegram");
+        if (!telegramLink || Date.now() >= telegramLink.expires) {
+          const payload = await api("/api/profile/telegram/link/start", { method: "POST" });
+          const url = String(payload?.url || "").trim();
+          if (!/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=link_[A-Za-z0-9_-]{32}$/.test(url)) {
+            throw new Error("Не удалось получить ссылку Telegram");
+          }
+          telegramLink = { url, expires: Date.now() + 10 * 60 * 1000 };
         }
-        s.telegramLinkPending = true;
         renderTelegramNotificationActions();
-        window.location.assign(url);
+        clearTimeout(telegramTimer);
+        telegramTimer = setTimeout(checkTelegramLink, 2000);
+        if (tab && !tab.closed) tab.location.replace(telegramLink.url);
+        else window.location.assign(telegramLink.url);
       } catch (error) {
+        tab?.close();
         showModal("Ошибка", error.message || "Не удалось подключить Telegram");
       } finally {
         btn.disabled = false;
+      }
+    });
+
+    $("#telegram-link-copy").addEventListener("click", async () => {
+      if (!telegramLink || Date.now() >= telegramLink.expires) return renderTelegramNotificationActions();
+      try {
+        const start = new URL(telegramLink.url).searchParams.get("start");
+        await navigator.clipboard.writeText("/start " + start);
+        el.stTelegramStatus.textContent = "Отправь скопированную команду только нашему боту в личном чате.";
+      } catch {
+        el.stTelegramStatus.textContent = "Не удалось скопировать команду. Открой бота снова и нажми «Старт».";
       }
     });
 
@@ -7232,12 +7282,15 @@ Email: ${userEmail}
       refreshProfileSoon(80);
     });
 
+    window.addEventListener("pageshow", checkTelegramLink);
     window.addEventListener("focus", () => {
+      if (telegramLink) return void checkTelegramLink();
       refreshProfileSoon(150);
     });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
+        if (telegramLink) return void checkTelegramLink();
         refreshProfileSoon(150);
       }
     });

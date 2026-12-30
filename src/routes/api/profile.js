@@ -3444,7 +3444,20 @@ router.post(
       return;
     }
 
-    res.json({ ok: true, url });
+    res.set("Cache-Control", "no-store").json({ ok: true, url });
+  }),
+);
+
+router.get(
+  "/telegram/link/status",
+  asyncHandler(async (req, res) => {
+    const user = await getCurrentUser(req);
+    if (!assertUserActive(user, res)) return;
+    const telegramLinked = Boolean(user.telegramChatId && user.telegramNotificationsLinkedAt);
+    res.set("Cache-Control", "no-store").json({
+      telegramLinked,
+      notificationsEnabled: telegramLinked && user.notificationsEnabled,
+    });
   }),
 );
 

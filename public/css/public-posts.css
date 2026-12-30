@@ -183,7 +183,7 @@
 .posts-reaction.is-liked .posts-icon { fill: currentColor; }
 .posts-reaction:disabled, .posts-primary:disabled { opacity: .55; }
 
-.posts-page :is(.posts-comment-preview, .posts-pagination a) {
+.posts-page :is(.posts-comment-preview, .posts-pagination a:not(.unqx-back)) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -214,7 +214,7 @@
   font-size: 12px;
 }
 
-.posts-pagination a { min-height: 44px; padding-inline: 5px; }
+.posts-pagination a:not(.unqx-back) { min-height: 44px; padding-inline: 5px; }
 .posts-reader { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain; }
 .posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); background: var(--site-raised); }
 .posts-reader-bar h2 { font-size: 16px; font-weight: 710; letter-spacing: -.025em; }
@@ -284,8 +284,7 @@
   .posts-page .posts-reaction { padding-inline: 5px; }
   .posts-reader-bar { padding: 2px 11px; }
   .posts-reader-bar :is(h2, .posts-close) { display: none; }
-  .posts-page .posts-back { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: #3e597a; font-size: 13px; font-weight: 670; }
-  .posts-back .posts-icon { width: 17px; height: 17px; transform: scaleX(-1); }
+  .posts-page .posts-back { display: inline-flex; }
   .posts-reader-post, .posts-discussion { padding-inline: 13px; }
   .posts-reader-text { font-size: 21px; }
   .posts-comment-form { padding: 9px 10px; }

@@ -30,7 +30,7 @@
 
 .cards-heading-catalogue { flex-wrap: wrap; }
 
-.cards-heading-detail :is(.cards-back-link, .cards-id) {
+.cards-heading-detail .cards-id {
   padding-bottom: 4px;
   line-height: 18px;
 }
@@ -134,19 +134,6 @@
   white-space: nowrap;
 }
 
-.cards-back-link {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: flex-end;
-  gap: 6px;
-  color: var(--site-accent);
-  font-size: 14px;
-  font-weight: 650;
-}
-
-@media (pointer: coarse) {
-  .cards-back-link { min-height: 44px; }
-}
 
 .cards-catalogue {
   display: grid;

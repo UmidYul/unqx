@@ -8,7 +8,7 @@ const PAGE_SIZE = 25;
 const localDate = new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Tashkent", dateStyle: "short" });
 const amountFormat = new Intl.NumberFormat("ru-RU");
 
-async function createActivity(db, { ownerId, actorId, type, postId, commentId, tapId, ownerSlug, visitorSlug, source, notifyTelegram = false }) {
+async function createActivity(db, { ownerId, actorId, type, postId, commentId, tapId, ownerSlug, visitorSlug, source, notifyTelegram = false, guestKey }) {
   if (!ownerId || ownerId === actorId) return;
   const eventKey = tapId
     ? `visit:${tapId}`
@@ -22,7 +22,7 @@ async function createActivity(db, { ownerId, actorId, type, postId, commentId, t
   }[type];
   const data = JSON.stringify({ actorId, postId, ownerSlug, visitorSlug, source });
 
-  await db.$executeRaw`
+  return db.$executeRaw`
     WITH created AS (
       INSERT INTO notifications (user_id, type, title, body, data, event_key)
       SELECT owner.id, ${type}, ${title},
@@ -44,10 +44,10 @@ async function createActivity(db, { ownerId, actorId, type, postId, commentId, t
     )
     INSERT INTO telegram_notification_outbox (notification_id, chat_id, linked_at, dedupe_key)
     SELECT created.id, owner.telegram_chat_id, owner.telegram_notifications_linked_at,
-      'visit:' || owner.id || ':' || CASE
+      'visit:' || owner.id || ':' || ${ownerSlug || ""} || ':' || CASE
         WHEN actor.id IS NULL OR ${visitorSlug || null}::text IS NULL THEN
-          'guest:' || floor(extract(epoch FROM now()) / 900)::text
-        ELSE ${ownerSlug || ""} || ':' || actor.id || ':' || floor(extract(epoch FROM now()) / 1800)::text
+          'guest:' || ${guestKey || "anonymous"} || ':' || floor(extract(epoch FROM now()) / 900)::text
+        ELSE actor.id || ':' || floor(extract(epoch FROM now()) / 1800)::text
       END
     FROM created
     JOIN users owner ON owner.id = created.user_id

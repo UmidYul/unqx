@@ -1,7 +1,7 @@
 const { createHash, randomUUID } = require("node:crypto");
 const { Prisma } = require("@prisma/client");
 
-const { createActivity } = require("./cabinet-notifications");
+const { recordVisitActivity } = require("./telegram-notifications");
 const { prisma } = require("../db/prisma");
 const { getUserSession } = require("../middleware/auth");
 const { detectDevice } = require("./ua");
@@ -182,10 +182,10 @@ async function resolveCityForView({ viewerUserId, visitorIp }) {
   return geo.city || "unknown";
 }
 
-async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId, source, visitorIp, resolvedCity, notifyTelegram }) {
-  const visitorSlug = viewerUserId ? await getPrimarySlugForUser(viewerUserId) : null;
-
+async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId, source, visitorIp, resolvedCity, notifyTelegram, guestKey }) {
+  let visitorSlug;
   try {
+    visitorSlug = viewerUserId ? await getPrimarySlugForUser(viewerUserId) : null;
     const geo = resolvedCity && resolvedCity !== "unknown"
       ? { city: resolvedCity, country: "" }
       : await resolveGeoByIp(visitorIp);
@@ -222,7 +222,7 @@ async function runPostCommitSideEffects({ req, ownerSlug, ownerId, viewerUserId,
       RETURNING id
     `;
     if (tap) {
-      await createActivity(prisma, { ownerId, actorId: viewerUserId, type: "tap", tapId: tap.id, ownerSlug, visitorSlug, source, notifyTelegram });
+      await recordVisitActivity({ ownerId, actorId: viewerUserId, tapId: tap.id, ownerSlug, visitorSlug, source, notifyTelegram, guestKey });
     }
   } catch (error) {
     console.error("[tap-tracker] failed to write tap event", {
@@ -408,7 +408,9 @@ async function recordView({ req, res, ownerSlug, ownerId, sourceInput, trackTele
     source,
     visitorIp,
     resolvedCity,
-    notifyTelegram: trackTelegram && persisted.inserted && isTelegramVisit(req),
+    // Analytics can merge accounts on the same device. The outbox deduplicates by account instead.
+    notifyTelegram: trackTelegram && isTelegramVisit(req),
+    guestKey: fingerprint || createHash("sha256").update(sessionId).digest("hex"),
   });
 
   return {

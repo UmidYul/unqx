@@ -88,10 +88,7 @@
           <div class="flex gap-2">
             <a
               href="<%= pageBuildLogsUrl(Math.max(1, pageNumber - 1)) %>"
-              class="rounded-lg border border-neutral-300 px-3 py-1.5 transition hover:bg-neutral-100"
-            >
-              Назад
-            </a>
+              class="unqx-back" aria-label="Назад"></a>
             <a
               href="<%= pageBuildLogsUrl(Math.min(pageTotalPages, pageNumber + 1)) %>"
               class="rounded-lg border border-neutral-300 px-3 py-1.5 transition hover:bg-neutral-100"

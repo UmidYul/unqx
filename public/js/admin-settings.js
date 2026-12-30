@@ -838,8 +838,8 @@
     if (totalPages > 1) {
       const prev = document.createElement("button");
       prev.type = "button";
-      prev.className = "rounded-lg border border-neutral-300 px-2.5 py-1 text-xs font-semibold text-neutral-700";
-      prev.textContent = "← Назад";
+      prev.className = "unqx-back";
+      prev.setAttribute("aria-label", "Назад");
       prev.disabled = current <= 1;
       prev.addEventListener("click", () => void loadChanges(current - 1));
       const next = document.createElement("button");

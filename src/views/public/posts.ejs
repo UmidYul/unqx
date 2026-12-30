@@ -135,7 +135,7 @@
 
           <% if (paging.totalPages > 1) { %>
             <nav class="posts-pagination" aria-label="Пагинация постов">
-              <% if (paging.page > 1) { %><a href="<%= feedHref({ page: paging.page - 1 }) %>">Назад</a><% } %>
+              <% if (paging.page > 1) { %><a href="<%= feedHref({ page: paging.page - 1 }) %>" class="unqx-back" aria-label="Назад"></a><% } %>
               <span><%= paging.page %> / <%= paging.totalPages %></span>
               <% if (paging.page < paging.totalPages) { %><a href="<%= feedHref({ page: paging.page + 1 }) %>">Показать ещё<%- icon("chevron") %></a><% } %>
             </nav>
@@ -154,7 +154,7 @@
         %>
           <section id="post-discussion" class="posts-surface posts-reader" aria-label="Открытый пост" data-snow-ledge>
             <header class="posts-reader-bar">
-              <a href="<%= backHref %>" class="posts-back"><%- icon("chevron") %>К постам</a>
+              <a href="<%= backHref %>" class="posts-back unqx-back" aria-label="Назад к постам"></a>
               <h2>Публикация</h2>
               <a href="<%= listHref %>" class="posts-close posts-icon-button" aria-label="Закрыть публикацию"><%- icon("close") %></a>
             </header>

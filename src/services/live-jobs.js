@@ -272,6 +272,9 @@ async function processDeactivatedAccountLifecycle() {
 }
 
 async function runJobsOnce() {
+  void prisma.$executeRaw`
+    DELETE FROM telegram_notification_outbox WHERE created_at < now() - interval '1 day'
+  `.catch(error => console.error("[telegram] outbox cleanup failed", { code: error.code }));
   void processTelegramNotifications().catch((error) => {
     console.error("[telegram] notification queue failed", error);
   });

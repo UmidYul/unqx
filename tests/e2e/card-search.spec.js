@@ -70,8 +70,10 @@ for (const theme of ["scarlet_portrait", "arctic", "default_dark", "cherry_pop",
       await expect(dialog.getByRole("heading", { name: "@resident" })).toBeVisible();
       const close = dialog.getByRole("button", { name: "Назад", exact: true });
       await expect(close).toHaveCSS("border-top-width", "0px");
-      await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-      await expect(close.locator("svg")).toHaveCSS("width", "28px");
+      await expect(close).toHaveCSS("background-color", "rgb(48, 48, 48)");
+      await expect(close).toHaveCSS("border-radius", "50%");
+      await expect(close).toHaveCSS("width", "44px");
+      await expect(close).toHaveCSS("height", "44px");
       const row = rows.first();
       const name = row.getByRole("link", { name: "Резидент с очень длинным именем" });
       const badge = row.getByRole("img", { name: "Подтверждённый профиль" });

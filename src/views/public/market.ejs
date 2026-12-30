@@ -31,7 +31,7 @@
         <% } %>
         <% if (adminView) { %><span class="p2p-admin-name">Управление P2P</span><% } %>
         <% if (!brandedHeader) { %>
-          <a href="<%= headerBack %>" class="p2p-back<%= wide ? ' p2p-mobile' : '' %>"><%- icon("chevron") %><%= ["deal", "manage"].includes(view) ? "Мои сделки" : "Рынок" %></a>
+          <a href="<%= headerBack %>" class="unqx-back<%= wide ? ' p2p-mobile' : '' %>" aria-label="Назад · <%= ["deal", "manage"].includes(view) ? "Мои сделки" : "Рынок" %>"></a>
         <% } %>
       </div>
       <% if (adminView) { %>
@@ -324,7 +324,7 @@
 
       <% } else { %>
         <div class="p2p-intro"><h1><%= title %></h1><p role="alert"><%= message %></p></div>
-        <a class="p2p-button p2p-secondary p2p-full" href="<%= back %>">Вернуться</a>
+        <a class="unqx-back" aria-label="Назад" href="<%= back %>"></a>
       <% } %>
     </main>
   </div>

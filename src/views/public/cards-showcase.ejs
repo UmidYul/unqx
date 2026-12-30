@@ -22,7 +22,7 @@
   <main class="cards-showcase-main<%= card?.id ? ' cards-showcase-main--detail' : '' %>">
     <div class="cards-heading<%= card?.id ? ' cards-heading-detail' : ' cards-heading-catalogue' %>">
       <% if (card?.id) { %>
-        <a class="cards-back-link" href="<%= typeof backPath === 'string' ? backPath : '/cards' %>"><span aria-hidden="true">←</span> Назад к картам</a>
+        <a class="unqx-back" aria-label="Назад к картам" href="<%= typeof backPath === 'string' ? backPath : '/cards' %>"></a>
       <% } else { %>
         <h1>Карты</h1>
       <% } %>
@@ -97,7 +97,7 @@
       <% if (!cards.length) { %><p class="cards-empty">В этой категории пока нет карт.</p><% } %>
       <% if (hasMore || page > 1) { %>
         <nav class="cards-pages" aria-label="Страницы каталога">
-          <% if (page > 1) { %><a href="<%= cataloguePath(activeCategory, page - 1) %>" rel="prev">Назад</a><% } %>
+          <% if (page > 1) { %><a href="<%= cataloguePath(activeCategory, page - 1) %>" rel="prev" class="unqx-back" aria-label="Назад"></a><% } %>
           <span>Страница <%= page %></span>
           <% if (hasMore) { %><a href="<%= cataloguePath(activeCategory, page + 1) %>" rel="next">Дальше</a><% } %>
         </nav>

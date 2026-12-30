@@ -373,6 +373,33 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
+test("Telegram switch opens the bot, keeps the draft and confirms linking", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 780 });
+  await setup(page);
+  const url = "https://t.me/unqx_bot?start=link_" + "a".repeat(32);
+  await page.addInitScript(() => {
+    window.open = () => ({ location: { replace: url => { window.openedBot = url; } } });
+  });
+  let linked = false;
+  await page.route("**/api/profile/telegram/link/start", r => r.fulfill({ json: { url } }));
+  await page.route("**/api/profile/telegram/link/status", r => r.fulfill({ json: {
+    telegramLinked: linked, notificationsEnabled: linked,
+  } }));
+  await page.goto(origin + "/profile");
+  const toggle = page.locator("#profile-settings-notifications");
+  await toggle.click();
+  await expect.poll(() => page.evaluate(() => window.openedBot)).toBe(url);
+  await expect(page.locator("#telegram-link-copy")).toBeVisible();
+  await page.locator("#profile-settings-telegram").fill("@draft");
+  linked = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator("#profile-settings-unlink-telegram")).toBeVisible();
+  await expect(page.locator("#telegram-link-copy")).toBeHidden();
+  await expect(page.locator("#profile-settings-telegram")).toHaveValue("@draft");
+  await page.locator('[data-settings-category="account"]').click();
+  await expect(toggle).toBeChecked();
+});
+
 test("Old Telegram settings links open account controls and return to the profile", async ({ page }) => {
   await setup(page);
   await page.goto(origin + "/profile?settings=security#settings");
@@ -471,6 +498,12 @@ for (const colorScheme of ["dark", "light"]) {
     } }));
     await page.goto(origin + "/profile#overview/personal");
     await expect(page.locator("#profile-settings-display-name")).toHaveValue(user.displayName);
+    const back = page.getByRole("button", { name: "Назад в профиль" });
+    await expect(back).toHaveCSS("width", "44px");
+    await expect(back).toHaveCSS("height", "44px");
+    await expect(back).toHaveCSS("border-radius", "50%");
+    await expect(back).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(48, 48, 48)" : "rgb(238, 238, 238)");
+    await expect(back).toHaveCSS("backdrop-filter", "none");
     for (const id of ["display-name", "login", "city"]) {
       const field = page.locator("#profile-settings-" + id);
       await field.locator("xpath=ancestor::details/summary").click();
