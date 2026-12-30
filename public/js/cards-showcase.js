@@ -1,4 +1,4 @@
-(() => {
+function initCardViewer() {
   const status = document.querySelector("[data-card-status]");
   const setStatus = (message = "") => {
     if (!status) return;
@@ -168,4 +168,100 @@
     rotateTo(targetPitch + offset[0], targetYaw + offset[1]);
   });
   area.disabled = false;
-})();
+}
+
+function initCatalogue(nav) {
+  const main = nav.closest("main");
+  const links = [...nav.querySelectorAll("a[data-category]")];
+  const indicator = nav.querySelector(".cards-category-indicator");
+  const error = main.querySelector("[data-catalogue-error]");
+  let results = main.querySelector(".cards-results");
+  let loadedUrl = location.href;
+  let pending;
+
+  function placeIndicator() {
+    const current = nav.querySelector("[aria-current]");
+    if (!current) return;
+    indicator.style.width = current.offsetWidth + "px";
+    indicator.style.transform = `translateX(${current.offsetLeft}px)`;
+  }
+
+  function select(category) {
+    for (const link of links) {
+      if (link.dataset.category === category) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    placeIndicator();
+  }
+
+  placeIndicator();
+  nav.classList.add("has-indicator");
+  if ("ResizeObserver" in window) {
+    const resize = new ResizeObserver(placeIndicator);
+    for (const link of links) resize.observe(link);
+  } else {
+    window.addEventListener("resize", placeIndicator);
+  }
+
+  async function navigate(url, { fromHistory = false, paging = false } = {}) {
+    pending?.abort();
+    error.hidden = true;
+    const category = url.searchParams.get("category") || "general";
+    select(category);
+    if (category === results.dataset.category && (url.searchParams.get("page") || "1") === results.dataset.page) {
+      results.removeAttribute("aria-busy");
+      if (fromHistory) loadedUrl = url.href;
+      else if (location.href !== loadedUrl) history.pushState(null, "", loadedUrl);
+      return;
+    }
+
+    pending = new AbortController();
+    const { signal } = pending;
+    results.setAttribute("aria-busy", "true");
+    try {
+      const response = await fetch(url, { signal, headers: { "X-UNQX-Catalogue": "1" } });
+      if (!response.ok) throw new Error("catalogue_failed");
+      const template = document.createElement("template");
+      template.innerHTML = await response.text();
+      if (signal.aborted) return;
+      const next = template.content.querySelector(".cards-results");
+      if (!next || next.dataset.category !== category) throw new Error("invalid_catalogue");
+
+      if (!fromHistory) history.pushState(null, "", response.url);
+      else if (response.redirected) history.replaceState(null, "", response.url);
+      loadedUrl = location.href;
+      next.classList.add("is-entering");
+      results.replaceWith(next);
+      results = next;
+      if (results.querySelector("[data-cards-viewer]")) initCardViewer();
+      if (paging) {
+        nav.querySelector("[aria-current]")?.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }
+    } catch {
+      if (signal.aborted) return;
+      select(results.dataset.category);
+      if (location.href !== loadedUrl) history.replaceState(null, "", loadedUrl);
+      error.textContent = "Не удалось загрузить карты. Попробуйте ещё раз.";
+      error.hidden = false;
+    } finally {
+      if (!signal.aborted) {
+        results.removeAttribute("aria-busy");
+        pending = null;
+      }
+    }
+  }
+
+  main.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest(".cards-categories a, .cards-pages a");
+    if (!link || link.target || link.origin !== location.origin) return;
+    event.preventDefault();
+    navigate(new URL(link.href), { paging: Boolean(link.closest(".cards-pages")) });
+  });
+  window.addEventListener("popstate", () => navigate(new URL(location.href), { fromHistory: true }));
+}
+
+const categories = document.querySelector(".cards-categories");
+if (categories) initCatalogue(categories);
+initCardViewer();

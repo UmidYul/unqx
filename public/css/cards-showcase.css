@@ -28,7 +28,7 @@
   margin-bottom: 0;
 }
 
-.cards-heading-catalogue { flex-wrap: wrap; }
+.cards-heading-catalogue { flex-wrap: wrap; margin-bottom: 24px; }
 
 .cards-heading-detail .cards-id {
   padding-bottom: 4px;
@@ -61,24 +61,76 @@
 }
 
 .cards-categories {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 6px;
 }
 
 .cards-categories a {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 36px;
   padding: 0 9px;
   border-radius: 999px;
   color: var(--site-muted);
   font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .cards-categories a[aria-current="page"],
-.cards-categories a:hover { background: var(--site-accent-surface); color: var(--site-accent); }
+.cards-categories a:hover { color: var(--site-accent); }
+
+.cards-categories:not(.has-indicator) a[aria-current="page"],
+.cards-category-indicator { background: var(--site-accent-surface); }
+
+.cards-category-indicator {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.cards-categories.has-indicator .cards-category-indicator::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--site-accent);
+  border-width: 2px 0 0 2px;
+  border-radius: 1px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.cards-results[aria-busy] { opacity: .55; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cards-categories.has-indicator .cards-category-indicator {
+    transition: transform 320ms cubic-bezier(.22,.8,.28,1), width 320ms cubic-bezier(.22,.8,.28,1);
+  }
+  .cards-categories a { transition: color 180ms ease; }
+  .cards-results[aria-busy] { transition: opacity 160ms ease 120ms; }
+  .cards-results.is-entering { animation: cards-rise 340ms cubic-bezier(.22,.8,.28,1); }
+}
+
+@keyframes cards-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 540px) {
+  .cards-categories { width: 100%; gap: 2px; }
+  .cards-categories a {
+    flex: 1 0 auto;
+    padding-inline: clamp(2px, 1vw, 6px);
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+}
+
 .cards-empty, .cards-status { color: var(--site-muted); font-size: 13px; }
 
 .cards-detail-copy { margin-bottom: 12px; }

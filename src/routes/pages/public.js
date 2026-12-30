@@ -1475,7 +1475,9 @@ router.get("/cards", asyncHandler(async (req, res) => {
     imageFrontUrl: "/images/nfc-cards/vvv051-front.webp",
     imageBackUrl: "/images/nfc-cards/vvv051-back.webp",
   } : null;
-  res.render("public/cards-showcase", {
+  res.vary("X-UNQX-Catalogue");
+  const view = req.get("X-UNQX-Catalogue") === "1" ? "partials/nfc-card-content" : "public/cards-showcase";
+  res.render(view, {
     title: "Карты | UNQX", noindex: true, cards, selected, page, hasMore: rows.length > cards.length,
     category, categories: EVENT_CARD_CATEGORIES, cataloguePath: getNfcCataloguePath,
     purchase: selected ? await getNfcCardPurchase(selected) : null,
