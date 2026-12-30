@@ -5,7 +5,7 @@
   if (activeTab !== "settings") return;
 
   const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
-  const groups = ["pricing", "algorithm", "contacts", "platform", "homepage", "official_unq"];
+  const groups = ["pricing", "algorithm", "contacts", "platform", "homepage", "info", "official_unq"];
   const uiConfig = {
     hiddenByGroup: {
       pricing: new Set([
@@ -306,7 +306,7 @@
   }
 
   const panelByGroup = Object.fromEntries(
-    ["pricing", "algorithm", "contacts", "platform", "homepage", "official_unq", "changes"].map((group) => [group, resolveSettingsPanel(group)]),
+    [...groups, "changes"].map((group) => [group, resolveSettingsPanel(group)]),
   );
 
   function esc(value) {

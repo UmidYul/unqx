@@ -49,6 +49,7 @@ const {
   setPrivateAccessCookie,
   clearPrivateAccessCookie,
 } = require("../../services/private-access");
+const { getPublicInfo } = require("../../services/public-info");
 const { seoHub, getSeoPage } = require("../../content/seo-pages");
 const { isReservedSlugPath, isValidSlug } = require("../../services/slug");
 const {
@@ -1981,6 +1982,34 @@ router.get(
       slug: "drops",
       adminSession: getAdminSession(req),
     });
+  }),
+);
+
+router.get(
+  "/info",
+  asyncHandler(async (_req, res) => {
+    const info = await getPublicInfo();
+    const canonical = absoluteUrl("/info");
+    const title = info.copy.info_heading + " — цены на UNQ и Premium";
+    const description = info.copy.info_intro;
+    const jsonLd = [
+      {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        name: title, description, url: canonical,
+        about: {
+          "@type": "Service", name: "UNQX", url: absoluteUrl("/"),
+          provider: { "@type": "Organization", name: "UNQX", url: absoluteUrl("/") },
+          offers: [
+            { "@type": "Offer", name: "Premium на месяц", price: info.monthly, priceCurrency: "UZS" },
+            { "@type": "Offer", name: "Premium на год", price: info.yearly, priceCurrency: "UZS" },
+          ],
+        },
+      },
+      buildFaqJsonLd(info.faqs),
+    ];
+    res.set("Cache-Control", "no-cache");
+    res.render("public/info", { ...info, title, description, canonical, image: defaultSocialImage, jsonLd });
   }),
 );
 

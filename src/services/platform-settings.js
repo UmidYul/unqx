@@ -180,6 +180,32 @@ const DEFAULT_SETTINGS = [
   { key: "contact_address", group: "contacts", type: "text", label: "Адрес", value: "Ташкент, Узбекистан" },
   { key: "contact_response_time", group: "contacts", type: "text", label: "Время ответа", value: "в течение 15 минут" },
   { key: "contact_error_fallback", group: "contacts", type: "text", label: "Фоллбек ошибки", value: "Напиши нам напрямую: @unqx_uz" },
+  { key: "info_heading", group: "info", type: "text", label: "Заголовок", value: "Цифровая визитка UNQX" },
+  {
+    key: "info_intro", group: "info", type: "textarea", label: "О платформе и описание для поиска",
+    value: "UNQX объединяет ваши контакты, ссылки и посты в одной цифровой визитке. Отправьте короткую ссылку или покажите QR-код. Если смените номер телефона, достаточно обновить его в профиле.",
+  },
+  {
+    key: "info_identity", group: "info", type: "textarea", label: "Уникальность и личный бренд",
+    value: "Для фотографа это могут быть инициалы и год первой выставки. Для владельца бизнеса — три буквы бренда и номер первого офиса. Такой адрес легко продиктовать на встрече, поставить на упаковку или повторить в подписи к письму.",
+  },
+  {
+    key: "info_scarcity", group: "info", type: "textarea", label: "Редкость и статус",
+    value: "Для коллекционера короткий адрес с любимыми цифрами может быть таким же знаком статуса, как именной автомобильный номер. Ценность здесь личная. Из тысяч вариантов именно этот узнают друзья, клиенты и партнёры.",
+  },
+  {
+    key: "info_fomo", group: "info", type: "textarea", label: "Как работает FOMO",
+    value: "Один и тот же UNQ нельзя закрепить за двумя владельцами одновременно. Когда человек находит «свой» номер, мысль, что его может выбрать кто-то ещё, иногда ускоряет решение. В маркетинге это называют FOMO — страхом упустить возможность.",
+  },
+  {
+    key: "info_faq_question", group: "info", type: "text", label: "Дополнительный вопрос",
+    value: "Как поделиться визиткой на встрече?",
+  },
+  {
+    key: "info_faq_answer", group: "info", type: "textarea", label: "Ответ",
+    value: "Откройте QR-код своей визитки и покажите его собеседнику. Он сможет открыть профиль в браузере и сохранить ваши контакты.",
+  },
+  { key: "info_show_scenarios", group: "info", type: "boolean", label: "Показывать условный расчёт выручки за первый год", value: true },
   { key: "platform_name", group: "platform", type: "text", label: "Название платформы", value: "UNQX" },
   { key: "platform_tagline", group: "platform", type: "text", label: "Слоган", value: "Твой UNQ. Твой бренд. Навсегда." },
   { key: "platform_hero_subtitle", group: "platform", type: "textarea", label: "Подзаголовок hero", value: "Цифровая визитка за 1 минуту - одна ссылка вместо тысячи слов." },

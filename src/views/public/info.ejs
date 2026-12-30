@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <%- include("../partials/head", { title, description, canonical, image, jsonLd, siteLoader: false, styles: ["/css/info.css"] }) %>
+</head>
+<% const number = n => n.toLocaleString("ru-RU"); %>
+<body class="info-page">
+  <div class="info-shell">
+    <header class="info-bar">
+      <a href="/" aria-label="UNQX — на главную"><img src="/brand/logojjs.svg" width="94" height="38" alt="UNQX"></a>
+      <div data-site-appearance-slot></div>
+      <a class="info-cta" href="/#calculator">Подобрать UNQ <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section class="info-intro">
+        <h1><%= copy.info_heading %></h1>
+        <p><%= copy.info_intro %></p>
+      </section>
+      <section class="info-panel" id="prices">
+        <h2>Сколько стоит UNQ</h2>
+        <p>Цена зависит от сочетания букв и цифр. Сравните два номера одной серии и номер с тремя одинаковыми буквами и тремя нулями.</p>
+        <dl class="info-list">
+          <% for (const quote of quotes) { %>
+            <div>
+              <dt><a href="/?calcSlug=<%= quote.slug %>#calculator"><%= quote.slug %> <span aria-hidden="true">↗</span></a></dt>
+              <dd>
+                <% if (quote.hasDiscount) { %><s><%= number(quote.basePrice) %> сум</s> <small>−<%= quote.discountPercent %>%</small><% } %>
+                <strong><%= number(quote.finalPrice) %> сум</strong>
+              </dd>
+            </div>
+          <% } %>
+        </dl>
+        <p class="info-note">Примеры расчёта без личных промокодов. Нажмите на номер, чтобы проверить, свободен ли он.</p>
+        <% if (promotions.length) { %>
+          <h3>Действующие скидки</h3>
+          <ul>
+            <% for (const promo of promotions) { %>
+              <li><strong>−<%= promo.percent %>%</strong> · <%= promo.label %> · до <%= promo.until %> по Ташкенту</li>
+            <% } %>
+          </ul>
+          <p class="info-note">Если для номера подходят несколько акций, калькулятор применит наибольшую скидку.</p>
+        <% } %>
+      </section>
+      <section class="info-panel" id="premium">
+        <h2>Подписка Premium</h2>
+        <p>Базовой визиткой можно пользоваться бесплатно. Premium открывает дополнительные темы и расширенную аналитику.</p>
+        <dl class="info-list">
+          <div><dt>Premium на месяц</dt><dd><%= number(monthly) %> сум</dd></div>
+          <div><dt>Premium на год</dt><dd><%= number(yearly) %> сум</dd></div>
+        </dl>
+      </section>
+      <p class="info-note">Цены на <%= checkedAt %> по Ташкенту</p>
+      <section class="info-story">
+        <h2>Почему выбирают свой номер</h2>
+        <p><%= copy.info_identity %></p>
+        <p><%= copy.info_scarcity %></p>
+        <h3>Как работает FOMO</h3>
+        <p><%= copy.info_fomo %></p>
+      </section>
+      <section class="info-story">
+        <h2>Сколько комбинаций в UNQX</h2>
+        <p>Три латинские буквы и три цифры дают <strong><%= number(capacity) %> комбинаций</strong> от AAA000 до ZZZ999. Всего 17 576 буквенных серий по 1 000 номеров в каждой.</p>
+        <p>Всего активных UNQ у владельцев с учётом всех форматов — <strong><%= number(activeCount) %></strong>.</p>
+        <% if (scenarios.length) { %>
+          <% const half = scenarios.find(row => row.percent === 50); %>
+          <div class="info-model">
+            <h3>Сценарии выручки за первый год</h3>
+            <p>Рассмотрим условный пример. В начале года каждый покупатель берёт один номер за $1 и все 12 месяцев платит по $2 за подписку. Получается $25 на человека за год.</p>
+            <table>
+              <thead><tr><th scope="col">Доля номеров</th><th scope="col">Покупатели</th><th scope="col">Выручка за год</th></tr></thead>
+              <tbody>
+                <% for (const row of scenarios) { %>
+                  <tr><th scope="row"><%= row.percent %>%</th><td><%= number(row.buyers) %></td><td>$<%= number(row.revenue) %></td></tr>
+                <% } %>
+              </tbody>
+            </table>
+            <p>Если бы <%= number(half.buyers) %> человек купили по одному номеру, они заняли бы половину всех комбинаций. В таком сценарии выручка составила бы <strong>$<%= number(half.revenue / 1000000) %> млн</strong> за первый год.</p>
+            <p class="info-note">Модель использует условные цены и предполагает, что все покупатели сохраняют подписку. Она не учитывает расходы, скидки и налоги. По этим расчётам нельзя судить о фактических доходах, прогнозе продаж или рыночной стоимости UNQX.</p>
+          </div>
+        <% } %>
+      </section>
+      <section class="info-story">
+        <h2>Частые вопросы</h2>
+        <% for (const faq of faqs) { %>
+          <details>
+            <summary><%= faq.question %></summary>
+            <p><%= faq.answer %></p>
+          </details>
+        <% } %>
+      </section>
+    </main>
+    <footer class="info-bar"><a href="/">UNQX</a><a href="/guides">Инструкции ↗</a></footer>
+  </div>
+</body>
+</html>

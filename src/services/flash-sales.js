@@ -361,15 +361,18 @@ async function getActiveFlashSale() {
 }
 
 async function getActiveFlashSaleForSlug(slug) {
-  if (!prisma.flashSale || typeof prisma.flashSale.findMany !== "function") {
-    return null;
-  }
   const normalized = normalizeSlug(slug);
   if (!SLUG_PATTERN.test(normalized)) {
     return null;
   }
+  const sales = await listActiveFlashSales();
+  return selectBestFlashSaleForSlug(sales, normalized);
+}
+
+async function listActiveFlashSales() {
+  if (!prisma.flashSale?.findMany) return [];
   const now = new Date();
-  const sales = await prisma.flashSale.findMany({
+  return prisma.flashSale.findMany({
     where: {
       isActive: true,
       startsAt: { lte: now },
@@ -378,7 +381,6 @@ async function getActiveFlashSaleForSlug(slug) {
     orderBy: [{ discountPercent: "desc" }, { startsAt: "desc" }],
     take: 50,
   });
-  return selectBestFlashSaleForSlug(sales, normalized);
 }
 
 function selectBestFlashSaleForSlug(sales, slug) {
@@ -494,6 +496,7 @@ module.exports = {
   normalizeSlug,
   getActiveFlashSale,
   getActiveFlashSaleForSlug,
+  listActiveFlashSales,
   selectBestFlashSaleForSlug,
   getFlashSaleSlotsLeft,
   isSlugMatchedByFlashSale,

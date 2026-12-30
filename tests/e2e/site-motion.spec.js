@@ -244,6 +244,24 @@ test("Dark Studio lets a signed-in user set one new password", async ({ page }) 
   expect(changes).toEqual([{ newPassword: "test-password" }]);
 });
 
+test("admin can edit the public info page and switch off revenue scenarios", async ({ page }) => {
+  await setup(page);
+  await page.route("**/api/admin/settings/info", route => route.fulfill({ json: {
+    items: [
+      { key: "info_intro", type: "textarea", label: "О платформе", value: "UNQX" },
+      { key: "info_show_scenarios", type: "boolean", label: "Расчёт", value: true },
+    ],
+  } }));
+  await page.goto(origin + "/admin/dashboard?tab=settings&setting=info");
+  const panel = page.locator('[data-settings-panel="info"]');
+  await expect(panel.locator("a")).toHaveAttribute("href", "/info");
+  await panel.locator('[name="info_intro"]').fill("Новый текст");
+  await panel.locator('[name="info_show_scenarios"]').uncheck();
+  const sent = page.waitForRequest(req => req.method() === "PATCH" && req.url().endsWith("/settings/info"));
+  await panel.locator('[data-settings-save="info"]').click();
+  expect((await sent).postDataJSON()).toEqual({ info_intro: "Новый текст", info_show_scenarios: false });
+});
+
 test("admin settings and payment tabs transition once per click", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await setup(page);

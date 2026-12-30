@@ -33,7 +33,7 @@ const router = express.Router();
 router.use(adminApiRateLimit);
 router.use(requireAdminApi);
 
-const SETTINGS_GROUPS = new Set(["pricing", "algorithm", "contacts", "platform", "homepage", "official_unq"]);
+const SETTINGS_GROUPS = new Set(["pricing", "algorithm", "contacts", "platform", "homepage", "info", "official_unq"]);
 const FLASH_CONDITION_TYPES = new Set(["all", "pattern_000", "pattern_aaa", "sequential_digits", "custom"]);
 const FLASH_SLUG_RE = /^[A-Z]{3}[0-9]{3}$/;
 const FLASH_FULL_MASK_RE = /^[A-Z0-9*?]{6}$/;
@@ -45,6 +45,7 @@ const GROUP_KEY_PREFIX = {
   contacts: ["contact_"],
   platform: ["platform_", "feature_", "pending_", "score_", "leaderboard_", "referral_", "promo_", "maintenance_"],
   homepage: ["homepage_"],
+  info: ["info_"],
   official_unq: ["official_unq_"],
 };
 
@@ -59,6 +60,13 @@ function isKeyAllowedForGroup(group, key) {
 
 function validateSettingValue(key, value) {
   const k = String(key || "");
+  if (k.startsWith("info_")) {
+    const field = getDefaultSettingDef(k);
+    if (field?.group !== "info") return "Неизвестная настройка";
+    if (field.type === "boolean") return typeof value === "boolean" ? null : "Выберите значение переключателя";
+    const max = field.type === "text" ? 120 : 1000;
+    if (typeof value !== "string" || !value.trim() || value.length > max) return `Введите от 1 до ${max} символов`;
+  }
   if (k.endsWith("_price") || k === "slug_base_price") {
     const n = Number(value);
     if (!Number.isFinite(n) || n < 0) return "Цена не может быть отрицательной";

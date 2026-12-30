@@ -14,6 +14,7 @@ const RESERVED_SLUG_PATHS = new Set([
   "FAQ",
   "FORGOT-PASSWORD",
   "GUIDES",
+  "INFO",
   "LEADERBOARD",
   "LOGIN",
   "LOGOUT",

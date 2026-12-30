@@ -34,6 +34,7 @@ router.get(
     const nowIso = new Date().toISOString();
     const homeUrl = `<url><loc>${base}/</loc><lastmod>${nowIso}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`;
     const seoUrls = [
+      "/info",
       "/guides",
       "/guides/digital-business-card",
       "/guides/nfc-business-card",
