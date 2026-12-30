@@ -13,7 +13,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <%- include('../partials/head', { title: title + " · UNQX", noindex, siteLoader: false, styles: ['/css/p2p-market.css'] }) %>
+  <%- include('../partials/head', { saveButtons: view === "manage", title: title + " · UNQX", noindex, siteLoader: false, styles: ['/css/p2p-market.css'] }) %>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&amp;display=swap">
   <% if (view === "market" || view === "sell") { %>
     <script defer src="/js/p2p-market.js<%= typeof assetVersion === 'string' ? '?v=' + encodeURIComponent(assetVersion) : '' %>"></script>
@@ -260,7 +260,7 @@
             <label>Цена в сумах<input name="price" value="<%= listing.price %>" required inputmode="numeric" maxlength="18"></label>
             <label>Карта для выплаты<input name="card" type="text" placeholder="•••• <%= listing.payoutLast4 %>" inputmode="numeric" maxlength="25" aria-describedby="p2p-card-help"></label>
             <small id="p2p-card-help">Введите новый номер карты, если её нужно заменить.</small>
-            <button class="p2p-button p2p-full" type="submit" name="action" value="update">Сохранить изменения</button>
+            <button class="p2p-button p2p-full" type="submit" name="action" value="update" data-save-button="native">Сохранить изменения</button>
           </form>
           <form method="post" action="<%= manageLink(listing.id) %>">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">

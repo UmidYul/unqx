@@ -165,12 +165,14 @@
     event.preventDefault();
     if (busy) return;
     const reviewing = event.submitter?.value === "review";
+    const draftButton = form.querySelector('[value="draft"]');
     if (reviewing && !currentCount) return;
     confirmedCount = currentCount;
     const data = { ...formData(), id: draftId, revision };
     busy = true;
     status.textContent = "";
     const controls = Array.from(form.querySelectorAll("input, select, textarea, button"));
+    if (!reviewing) draftButton?.setAttribute("aria-busy", "true");
     controls.forEach((control) => { control.disabled = true; });
     try {
       const saved = await request("", data);
@@ -188,6 +190,7 @@
       status.textContent = error.message;
     } finally {
       busy = false;
+      draftButton?.removeAttribute("aria-busy");
       controls.forEach((control) => { control.disabled = false; });
       setCount(currentCount);
     }

@@ -565,6 +565,7 @@
     };
     const controls = form.querySelectorAll("input,button");
     controls.forEach((node) => { node.disabled = true; });
+    button.setAttribute("aria-busy", "true");
     status.textContent = "Сохраняем…";
     try {
       const data = await api(`/api/admin/users/${encodeURIComponent(userId)}/social-counts`, {
@@ -582,6 +583,7 @@
     } catch (error) {
       status.textContent = error.message || "Не удалось сохранить";
     } finally {
+      button.setAttribute("aria-busy", "false");
       controls.forEach((node) => { node.disabled = false; });
     }
   }
@@ -632,7 +634,7 @@
                 <input type="number" inputmode="numeric" min="0" max="1000000" step="1" required name="likesBoost"
                   class="w-28 rounded-xl border border-neutral-300 px-3 py-2" value="${Number(item.likesBoost || 0)}">
               </label>
-              <button type="submit" class="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Сохранить</button>
+              <button type="submit" class="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white" data-save-button>Сохранить</button>
               <span class="text-xs text-neutral-500" role="status"></span>
             </form>` : ""}
             <div class="mt-4 flex flex-wrap gap-2">
@@ -1055,6 +1057,7 @@
     const postId = String(state.wallEditingId || "").trim();
     const content = String(state.wallDraftContent || "").trim();
     if (!postId || !content) return;
+    el.wallEditorSave.setAttribute("aria-busy", "true");
     try {
       state.wallLoading = true;
       renderWall();
@@ -1073,6 +1076,7 @@
     } catch (error) {
       await showAlert(error.message || "Не удалось сохранить пост");
     } finally {
+      el.wallEditorSave.setAttribute("aria-busy", "false");
       state.wallLoading = false;
       renderWall();
     }
@@ -1282,10 +1286,7 @@
     state.theme = el.theme.value || "default_dark";
   });
 
-  el.profileForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    void saveProfile();
-  });
+  el.profileForm?.addEventListener("submit", window.UNQSave.submit(saveProfile));
 
   el.slugAdd?.addEventListener("click", () => {
     void addUserSlug();
@@ -1312,7 +1313,7 @@
     }
   });
 
-  el.save?.addEventListener("click", saveCard);
+  el.save?.addEventListener("click", () => window.UNQSave.run(el.save, saveCard));
 
   el.avatarFile?.addEventListener("change", () => {
     const file = el.avatarFile?.files && el.avatarFile.files[0];
@@ -1335,7 +1336,7 @@
     }
     el.setPasswordStatus.textContent = "Сохранение...";
     el.setPasswordStatus.style.color = "";
-    if (el.setPasswordSave instanceof HTMLButtonElement) el.setPasswordSave.disabled = true;
+    window.UNQSave.setBusy(el.setPasswordSave, true);
     try {
       await api(`/api/admin/users/${encodeURIComponent(userId)}/password`, {
         method: "PATCH",
@@ -1349,7 +1350,7 @@
       el.setPasswordStatus.textContent = err.message || "Ошибка при сохранении пароля.";
       el.setPasswordStatus.style.color = "#dc2626";
     } finally {
-      if (el.setPasswordSave instanceof HTMLButtonElement) el.setPasswordSave.disabled = false;
+      window.UNQSave.setBusy(el.setPasswordSave, false);
     }
   }
 

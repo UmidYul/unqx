@@ -82,6 +82,10 @@
 <link rel="stylesheet" href="<%= withAssetVersion('/css/site-appearance.css') %>" />
 <% } %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/back-button.css') %>" />
+<% if (typeof saveButtons !== 'undefined' && saveButtons) { %>
+<link rel="stylesheet" href="<%= withAssetVersion('/css/save-button.css') %>" />
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/save-button.js') %>"></script>
+<% } %>
 <% if (typeof publicMobileHeader !== "undefined" && publicMobileHeader) { %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/public-mobile-header.css') %>" />
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/public-mobile-header.js') %>" defer></script>

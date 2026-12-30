@@ -977,8 +977,6 @@
 
     const formData = new FormData();
     formData.append("file", blob, "avatar.webp");
-    el.avatarUpload.disabled = true;
-    el.avatarUpload.textContent = "Загрузка...";
 
     try {
       const payload = await api(`/api/admin/cards/${encodeURIComponent(cardId)}/avatar`, {
@@ -998,9 +996,6 @@
       setSaveStatus("Аватар обновлён", "success");
     } catch (error) {
       showFormError(error.message || "Не удалось загрузить аватар");
-    } finally {
-      el.avatarUpload.disabled = false;
-      el.avatarUpload.textContent = "Сохранить аватар";
     }
   }
 
@@ -1113,7 +1108,7 @@
   async function saveCard() {
     showPageError("");
     showFormError("");
-    if (!(el.saveButton instanceof HTMLButtonElement)) {
+    if (!(el.saveButton instanceof HTMLButtonElement) || el.saveButton.disabled) {
       return;
     }
     const payload = buildSavePayload();
@@ -1123,7 +1118,7 @@
       renderCategories();
       return;
     }
-    el.saveButton.disabled = true;
+    window.UNQSave.setBusy(el.saveButton, true);
     setSaveStatus("Сохраняем...");
 
     try {
@@ -1139,7 +1134,7 @@
       showFormError(error.message || "Не удалось сохранить визитку");
       setSaveStatus("Сохранение не удалось", "error");
     } finally {
-      el.saveButton.disabled = false;
+      window.UNQSave.setBusy(el.saveButton, false);
     }
   }
 
@@ -1399,7 +1394,7 @@
 
   if (el.avatarUpload instanceof HTMLButtonElement) {
     el.avatarUpload.addEventListener("click", () => {
-      void uploadAvatar();
+      void window.UNQSave.run(el.avatarUpload, uploadAvatar);
     });
   }
 

@@ -52,7 +52,7 @@
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : []), '/css/admin-refresh.css', '/css/seasonal-themes.css'] }) %>
+    <%- include('../partials/head', { saveButtons: true, title: pageTitle, styles: ['/css/admin.css', ...(pageActiveTab === 'broadcasts' ? ['/css/notification-ui.css'] : []), '/css/admin-refresh.css', '/css/seasonal-themes.css'] }) %>
   </head>
 
   <body class="antialiased" data-admin-layout="1" data-page="admin-dashboard"
@@ -538,7 +538,7 @@
             </section>
             <div class="md:col-span-2">
               <button type="submit"
-                class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">Сохранить
+                class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800" data-save-button>Сохранить
                 тарифы</button>
             </div>
           </form>
@@ -683,7 +683,7 @@
                     <button id="payment-card-delete" type="button"
                       class="hidden min-h-11 rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50">Удалить</button>
                     <button type="submit"
-                      class="interactive-btn min-h-11 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">Сохранить</button>
+                      class="interactive-btn min-h-11 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800" data-save-button>Сохранить</button>
                   </div>
                 </div>
 
@@ -886,7 +886,7 @@
                 <input type="number" min="0" step="1" name="priceOverride" placeholder="Цена override"
                   class="min-h-11 rounded-xl border border-neutral-300 bg-neutral-50 px-3 py-2 text-sm font-semibold text-neutral-900 shadow-sm transition placeholder:text-neutral-400 focus:border-neutral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-200" />
                 <button type="submit"
-                  class="inline-flex min-h-11 w-full items-center justify-center justify-self-start rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 md:w-auto">Сохранить
+                  class="inline-flex min-h-11 w-full items-center justify-center justify-self-start rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 md:w-auto" data-save-button>Сохранить
                   цену</button>
                 <button type="button" id="slugs-price-override-reset"
                   class="inline-flex min-h-11 w-full items-center justify-center justify-self-start rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 md:w-auto">Сбросить
@@ -1105,7 +1105,7 @@
 
                   <div class="flex items-end">
                     <button type="submit"
-                      class="interactive-btn min-h-11 w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">
+                      class="interactive-btn min-h-11 w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800" data-save-button>
                       Сохранить
                     </button>
                   </div>
@@ -1290,7 +1290,7 @@
                   </div>
                   <div class="flex justify-end">
                     <button type="submit"
-                      class="rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100">Сохранить правила</button>
+                      class="rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100" data-save-button>Сохранить правила</button>
                   </div>
                 </form>
               </section>
@@ -1371,7 +1371,7 @@
                   <div class="flex flex-wrap items-center justify-end gap-3">
                     <button type="button" id="promo-cancel-edit" class="hidden rounded-xl px-4 py-2 text-sm font-semibold">Отмена</button>
                     <button type="submit"
-                      class="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">Создать промокод</button>
+                      class="rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800" data-save-button>Создать промокод</button>
                   </div>
                 </form>
               </section>
@@ -1647,7 +1647,7 @@
                 <p id="theme-access-note" role="alert"></p>
                 <div class="theme-access-actions">
                   <button type="button" class="admin-theme-ghost-btn" id="theme-access-cancel">Отмена</button>
-                  <button type="button" class="admin-theme-primary-btn" id="theme-access-save">Сохранить</button>
+                  <button type="button" class="admin-theme-primary-btn" id="theme-access-save" data-save-button>Сохранить</button>
                 </div>
               </dialog>
               <dialog id="theme-selection-dialog" class="seasonal-admin-dialog" aria-labelledby="theme-selection-title">
@@ -1696,7 +1696,7 @@
                 </label>
                 <div class="admin-style-name-actions">
                   <button type="button" class="admin-theme-ghost-btn" data-style-name-close>Отмена</button>
-                  <button type="submit" class="admin-theme-primary-btn">Сохранить</button>
+                  <button type="submit" class="admin-theme-primary-btn" data-save-button>Сохранить</button>
                 </div>
               </form>
             </div>
@@ -1715,7 +1715,7 @@
                   <div data-banner-list class="space-y-4"></div>
                   <div class="flex flex-wrap items-center gap-3">
                     <button type="button" data-banner-add class="interactive-btn min-h-11 rounded-xl border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-700">Добавить баннер</button>
-                    <button type="submit" class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Сохранить баннеры</button>
+                    <button type="submit" class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white" data-save-button>Сохранить баннеры</button>
                     <a href="/" target="_blank" rel="noopener noreferrer" class="interactive-btn inline-flex min-h-11 items-center rounded-xl px-4 py-2 text-sm font-semibold text-neutral-700">Открыть главную</a>
                   </div>
                 </fieldset>
@@ -1843,7 +1843,7 @@
                 </div>
                 <small data-event-card-image-hint hidden>Загрузите новую сторону, если её нужно заменить.</small>
                 <div class="admin-event-card-actions">
-                  <button type="submit" class="interactive-btn admin-event-card-submit">Опубликовать карту</button>
+                  <button type="submit" class="interactive-btn admin-event-card-submit" data-save-button>Опубликовать карту</button>
                   <button type="button" class="interactive-btn admin-event-card-cancel" data-act="event-card-edit-cancel" hidden>Отмена</button>
                 </div>
                 <p data-event-card-status role="status" hidden></p>
@@ -2144,7 +2144,7 @@
                     <input name="file" type="file" accept="image/svg+xml,image/png,.svg,.png" class="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" />
                   </label>
                   <div class="flex gap-2 self-end">
-                    <button type="submit" class="interactive-btn min-h-11 rounded-xl border border-neutral-300 bg-neutral-900 px-4 py-2 text-sm font-semibold text-white" data-pet-form-submit>Добавить</button>
+                    <button type="submit" class="interactive-btn min-h-11 rounded-xl border border-neutral-300 bg-neutral-900 px-4 py-2 text-sm font-semibold text-white" data-pet-form-submit data-save-button>Добавить</button>
                     <button type="button" class="interactive-btn hidden min-h-11 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-900" data-act="profile-pet-form-reset">Отмена</button>
                   </div>
                 </form>
@@ -2363,7 +2363,7 @@
                     <h2 class="text-base font-bold text-neutral-900">Тарифы</h2>
                     <form id="settings-form-pricing" class="mt-4 grid gap-3 md:grid-cols-2"></form>
                     <div class="mt-3"><button type="button" data-settings-save="pricing"
-                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Сохранить
+                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800" data-save-button>Сохранить
                         тарифы</button></div>
                   </article>
                   <article data-settings-panel="algorithm"
@@ -2371,7 +2371,7 @@
                     <h2 class="text-base font-bold text-neutral-900">Алгоритм цены slug</h2>
                     <form id="settings-form-algorithm" class="mt-4 grid gap-3 md:grid-cols-2"></form>
                     <div class="mt-3"><button type="button" data-settings-save="algorithm"
-                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Сохранить
+                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800" data-save-button>Сохранить
                         алгоритм</button></div>
                     <div id="settings-algorithm-preview"
                       class="mt-4 overflow-hidden rounded-xl border border-neutral-200">
@@ -2383,7 +2383,7 @@
                     <h2 class="text-base font-bold text-neutral-900">Контакты</h2>
                     <form id="settings-form-contacts" class="mt-4 grid gap-3 md:grid-cols-2"></form>
                     <div class="mt-3"><button type="button" data-settings-save="contacts"
-                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Сохранить
+                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800" data-save-button>Сохранить
                         контакты</button></div>
                   </article>
                   <article data-settings-panel="platform"
@@ -2391,7 +2391,7 @@
                     <h2 class="text-base font-bold text-neutral-900">Платформа</h2>
                     <form id="settings-form-platform" class="mt-4 grid gap-3 md:grid-cols-2"></form>
                     <div class="mt-3"><button type="button" data-settings-save="platform"
-                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Сохранить
+                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800" data-save-button>Сохранить
                         платформу</button></div>
                   </article>
                   <article data-settings-panel="info" class="hidden rounded-2xl border border-neutral-200 bg-white p-4">
@@ -2399,7 +2399,7 @@
                     <p class="mt-1 text-sm text-neutral-600">Страница доступна по прямой ссылке и попадает в карту сайта. Тарифы, скидки и цены примеров берутся из калькулятора.</p>
                     <a href="/info" target="_blank" rel="noopener" class="inline-block py-3 text-sm underline">Открыть /info ↗</a>
                     <form id="settings-form-info" class="grid gap-3 md:grid-cols-2"></form>
-                    <button type="button" data-settings-save="info" class="interactive-btn mt-3 min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white">Сохранить страницу</button>
+                    <button type="button" data-settings-save="info" class="interactive-btn mt-3 min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white" data-save-button>Сохранить страницу</button>
                   </article>
                   <article data-settings-panel="homepage"
                     class="hidden rounded-2xl border border-neutral-200 bg-white p-4">
@@ -2407,7 +2407,7 @@
                     <p class="mt-1 text-sm text-neutral-600">Включайте и скрывайте секции главной без правки кода.</p>
                     <form id="settings-form-homepage" class="mt-4 grid gap-3 md:grid-cols-2"></form>
                     <div class="mt-3"><button type="button" data-settings-save="homepage"
-                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Сохранить
+                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800" data-save-button>Сохранить
                         главную</button></div>
                   </article>
                   <article id="admin-settings-panel-official-unq" data-settings-panel="official_unq"
@@ -2419,7 +2419,7 @@
                     </p>
                     <form id="settings-form-official-unq" class="mt-4 grid gap-3 md:grid-cols-2"></form>
                     <div class="mt-3"><button type="button" data-settings-save="official_unq"
-                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800">Сохранить</button>
+                        class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800" data-save-button>Сохранить</button>
                     </div>
                   </article>
                   <article data-settings-panel="changes"
@@ -2587,7 +2587,7 @@
                   Закрыть
                 </button>
                 <button type="submit"
-                  class="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700">
+                  class="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700" data-save-button>
                   Сохранить изменения
                 </button>
               </div>
@@ -2707,7 +2707,7 @@
                   class="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm" required></textarea>
               </label>
               <button type="submit"
-                class="w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700">Сохранить</button>
+                class="w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700" data-save-button>Сохранить</button>
             </form>
           </div>
         </div>
@@ -2848,7 +2848,7 @@
               </fieldset>
               <p id="user-verification-error" class="hidden text-xs text-red-700"></p>
               <button type="submit"
-                class="w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700">Сохранить</button>
+                class="w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700" data-save-button>Сохранить</button>
             </form>
           </div>
         </div>
@@ -2903,7 +2903,7 @@
               </fieldset>
               <p id="user-badge-error" class="hidden text-xs text-red-700"></p>
               <button type="submit"
-                class="w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700">Сохранить</button>
+                class="w-full rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-700" data-save-button>Сохранить</button>
             </form>
           </div>
         </div>

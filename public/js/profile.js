@@ -437,6 +437,13 @@
       };
     };
 
+    let cardSavePending = false;
+    const renderCardSaveStatus = () => {
+      const status = $("#profile-card-save-status");
+      if (status) status.textContent = cardSavePending ? "Сохраняем…"
+        : s.cardDraftDirty ? "Есть несохранённые изменения" : "Все изменения сохранены";
+    };
+
     const syncCardDraftState = () => {
       const savedState = getSavedCardDraftState();
       const currentState = getCurrentCardDraftState();
@@ -445,8 +452,7 @@
         JSON.stringify(savedState) !== JSON.stringify(currentState);
       s.cardDraftDirty = dirty;
       el.cLayout.classList.toggle("is-dirty", dirty);
-      const status = $("#profile-card-save-status");
-      if (status) status.textContent = dirty ? "Есть несохранённые изменения" : "Все изменения сохранены";
+      renderCardSaveStatus();
       const previewStatus = $("#profile-preview-status");
       if (previewStatus) previewStatus.textContent = dirty ? "Черновик" : "Сохранено";
       return dirty;
@@ -1334,9 +1340,7 @@ Email: ${userEmail}
       if (el.privatePasswordChangeNew instanceof HTMLInputElement) el.privatePasswordChangeNew.value = "";
       if (el.privatePasswordChangeMeta instanceof HTMLElement) el.privatePasswordChangeMeta.textContent = "";
       setPrivatePasswordChangeError("");
-      if (el.privatePasswordChangeSubmit instanceof HTMLButtonElement) {
-        el.privatePasswordChangeSubmit.disabled = false;
-      }
+      window.UNQSave.setBusy(el.privatePasswordChangeSubmit, false);
     };
 
     const openPrivatePasswordChangeModal = (passwordId) => {
@@ -1440,7 +1444,7 @@ Email: ${userEmail}
       if (el.passwordNew) el.passwordNew.type = "password";
       el.passwordReveal?.setAttribute("aria-pressed", "false");
       setPasswordModalError("");
-      if (el.passwordModalSubmit instanceof HTMLButtonElement) el.passwordModalSubmit.disabled = false;
+      window.UNQSave.setBusy(el.passwordModalSubmit, false);
     };
 
     const openPasswordModal = () => {
@@ -1560,9 +1564,7 @@ Email: ${userEmail}
         return;
       }
 
-      if (el.passwordModalSubmit instanceof HTMLButtonElement) {
-        el.passwordModalSubmit.disabled = true;
-      }
+      window.UNQSave.setBusy(el.passwordModalSubmit, true);
       try {
         await api("/api/auth/change-password", {
           method: "POST",
@@ -1574,9 +1576,7 @@ Email: ${userEmail}
       } catch (error) {
         setPasswordModalError(error.message || "Не удалось изменить пароль");
       } finally {
-        if (el.passwordModalSubmit instanceof HTMLButtonElement) {
-          el.passwordModalSubmit.disabled = false;
-        }
+        window.UNQSave.setBusy(el.passwordModalSubmit, false);
       }
     };
 
@@ -1632,9 +1632,7 @@ Email: ${userEmail}
         return;
       }
 
-      if (el.privatePasswordChangeSubmit instanceof HTMLButtonElement) {
-        el.privatePasswordChangeSubmit.disabled = true;
-      }
+      window.UNQSave.setBusy(el.privatePasswordChangeSubmit, true);
       try {
         await api(`/api/profile/privacy/passwords/${encodeURIComponent(passwordId)}/change`, {
           method: "POST",
@@ -1647,9 +1645,7 @@ Email: ${userEmail}
       } catch (error) {
         setPrivatePasswordChangeError(error.message || "Не удалось сменить пароль");
       } finally {
-        if (el.privatePasswordChangeSubmit instanceof HTMLButtonElement) {
-          el.privatePasswordChangeSubmit.disabled = false;
-        }
+        window.UNQSave.setBusy(el.privatePasswordChangeSubmit, false);
       }
     };
 
@@ -2032,7 +2028,7 @@ Email: ${userEmail}
             .join("")}
             </div>
             ${visibility.status === "paused"
-            ? `<div class="mt-3 flex gap-2"><input data-card-pm value="${esc(pauseMessage)}" placeholder="Скоро вернусь · Пишите в Telegram" class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"><button data-a="save-card-pm" class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Сохранить сообщение</button></div>`
+            ? `<div class="mt-3 flex gap-2"><input data-card-pm value="${esc(pauseMessage)}" placeholder="Скоро вернусь · Пишите в Telegram" class="w-full rounded-lg border border-neutral-200 px-3 py-2 text-sm"><button data-a="save-card-pm" data-save-button class="interactive-btn min-h-11 rounded-lg border border-neutral-300 px-3 py-2 text-sm">Сохранить сообщение</button></div>`
             : ""}
           </section>
         `;
@@ -2839,6 +2835,7 @@ Email: ${userEmail}
         const canSubmit = summary.canUseWall && draftValue.trim().length > 0 && (s.wallEditingId || summary.canPostNow);
         el.wallSubmit.textContent = s.wallEditingId ? "Сохранить" : "Опубликовать";
         el.wallSubmit.disabled = !canSubmit || Boolean(s.wallSaving);
+        el.wallSubmit.setAttribute("aria-busy", String(Boolean(s.wallSaving)));
       }
       if (el.wallComposerClose instanceof HTMLButtonElement) {
         el.wallComposerClose.disabled = Boolean(s.wallSaving);
@@ -3352,7 +3349,7 @@ Email: ${userEmail}
       const summary = normalizeWallSummary(s.wallSummary);
       const content = String(s.wallDraftContent || "").trim();
       const commentsEnabled = s.wallDraftCommentsEnabled !== false;
-      if (!summary.canUseWall || !content) {
+      if (s.wallSaving || !summary.canUseWall || !content) {
         return;
       }
       if (!s.wallEditingId && !summary.canPostNow) {
@@ -4810,7 +4807,7 @@ Email: ${userEmail}
       event.preventDefault();
       move(pcHideEditor, { back: true });
     });
-    el.pcSave?.addEventListener("click", () => pcSave());
+    el.pcSave?.addEventListener("click", () => window.UNQSave.run(el.pcSave, pcSave));
 
     el.pcMethodAdd?.addEventListener("click", () => {
       if (s.pcMethods.length >= PC_METHOD_LIMIT) {
@@ -4858,7 +4855,7 @@ Email: ${userEmail}
 
     const setLoading = (loading) => {
       el.panels.forEach((panel) => {
-        panel.classList.toggle("opacity-60", loading);
+        panel.classList.toggle("opacity-60", loading && !panel.querySelector('[data-save-button][aria-busy="true"]'));
         panel.classList.toggle("pointer-events-none", loading);
       });
       if (loading && el.slugs) {
@@ -4993,7 +4990,13 @@ Email: ${userEmail}
       }
     };
 
-    let cardSavePending = false;
+    const setCardSaving = (busy) => {
+      cardSavePending = busy;
+      window.UNQSave.setBusy(el.cSave, busy);
+      window.UNQSave.setBusy($("#studio-design-save"), busy);
+      renderCardSaveStatus();
+    };
+
     const saveCard = async () => {
       if (cardSavePending) return;
       if ((el.cName?.value || "").trim().length === 0) {
@@ -5013,9 +5016,7 @@ Email: ${userEmail}
         return;
       }
       const mentionChanged = JSON.stringify(mention) !== JSON.stringify(mentionValue(s.card?.mention));
-      cardSavePending = true;
-      if (el.cSave) el.cSave.disabled = true;
-      $("#studio-design-save").disabled = true;
+      setCardSaving(true);
       try {
         await api("/api/profile/card", {
           method: "PUT",
@@ -5070,9 +5071,7 @@ Email: ${userEmail}
         }
         showModal("Ошибка", error.message || "Не удалось сохранить визитку");
       } finally {
-        cardSavePending = false;
-        if (el.cSave) el.cSave.disabled = false;
-        $("#studio-design-save").disabled = false;
+        setCardSaving(false);
       }
     };
 
@@ -6092,6 +6091,7 @@ Email: ${userEmail}
         const input = document.querySelector("[data-card-pm]");
         const message = input instanceof HTMLInputElement ? String(input.value || "").trim() : "";
 
+        window.UNQSave.setBusy(actionNode, true);
         try {
           await Promise.all(
             pausedSlugs.map((item) =>
@@ -6110,6 +6110,8 @@ Email: ${userEmail}
           showSaveAlert(PROFILE_SAVE_SUCCESS_MESSAGE);
         } catch (error) {
           showModal("Ошибка", error.message || "Не удалось сохранить сообщение паузы");
+        } finally {
+          window.UNQSave.setBusy(actionNode, false);
         }
         return;
       }
@@ -6742,6 +6744,7 @@ Email: ${userEmail}
     el.cAvCropSave?.addEventListener("click", async () => {
       if (!avatarCropper) return;
 
+      window.UNQSave.setBusy(el.cAvCropSave, true);
       try {
         const canvas = avatarCropper.getCroppedCanvas({
           width: 512,
@@ -6768,6 +6771,8 @@ Email: ${userEmail}
         await load();
       } catch (error) {
         showModal("Ошибка", error.message || "Не удалось загрузить аватар");
+      } finally {
+        window.UNQSave.setBusy(el.cAvCropSave, false);
       }
     });
 
@@ -6823,7 +6828,7 @@ Email: ${userEmail}
     el.stSave?.addEventListener("click", async () => {
       if (!el.stStatus || el.stSave.disabled) return;
       el.stStatus.textContent = "";
-      el.stSave.disabled = true;
+      window.UNQSave.setBusy(el.stSave, true);
 
       try {
         const loginGuard = await ensureSettingsLoginReadyForSubmit();
@@ -6887,7 +6892,7 @@ Email: ${userEmail}
         el.stStatus.textContent = `${error.message}`;
         el.stStatus.className = "text-sm text-red-700";
       } finally {
-        el.stSave.disabled = false;
+        window.UNQSave.setBusy(el.stSave, false);
       }
     });
 

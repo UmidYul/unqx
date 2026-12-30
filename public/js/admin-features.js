@@ -606,8 +606,7 @@
     ).then((rows) => rows.join(""));
   }
 
-  document.getElementById("leaderboard-settings-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  document.getElementById("leaderboard-settings-form")?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const enabled = form.elements.namedItem("enabled");
@@ -625,7 +624,7 @@
       }),
     });
     await loadLeaderboardAdmin();
-  });
+  }));
 
   document.getElementById("referrals-settings-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -650,8 +649,7 @@
     await loadReferralsAdmin();
   });
 
-  document.getElementById("promocodes-settings-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  document.getElementById("promocodes-settings-form")?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const promoCodesEnabled = form.elements.namedItem("promoCodesEnabled");
@@ -665,7 +663,7 @@
       }),
     });
     await loadPromoCodesAdmin();
-  });
+  }));
 
   promoForm?.addEventListener("submit", async event => {
     event.preventDefault();
@@ -673,7 +671,7 @@
     const id = promoForm.dataset.id;
     const free = fd.get("discountType") === "free";
     const button = promoForm.querySelector('[type="submit"]');
-    button.disabled = true;
+    window.UNQSave.setBusy(button, true);
     try {
       await jsonFetch(id ? `/api/admin/promocodes/${encodeURIComponent(id)}` : "/api/admin/promocodes", {
         method: id ? "PATCH" : "POST",
@@ -693,7 +691,7 @@
     } catch (error) {
       showAlert(error.message || "Не удалось сохранить промокод");
     } finally {
-      button.disabled = false;
+      window.UNQSave.setBusy(button, false);
     }
   });
 
@@ -720,8 +718,7 @@
     }
   });
 
-  flashEditForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  flashEditForm?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const id = form.elements.namedItem("id");
@@ -741,7 +738,7 @@
     } catch (error) {
       await showAlert(error.message || "Не удалось сохранить flash sale.");
     }
-  });
+  }));
 
   document.getElementById("flash-sale-edit-close-btn")?.addEventListener("click", () => {
     closeFlashEditModal();

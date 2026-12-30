@@ -1,0 +1,64 @@
+/* The original label stays in flow throughout the request, including icon-only buttons. */
+button[data-save-button] {
+  position: relative;
+  touch-action: manipulation;
+  -webkit-text-fill-color: currentColor;
+  transition: filter 160ms ease, box-shadow 180ms ease, opacity 180ms ease, -webkit-text-fill-color 100ms ease;
+}
+
+button[data-save-button]:active {
+  transform: none !important;
+  filter: brightness(.91);
+}
+
+button[data-save-button]:focus-visible {
+  outline: 2px solid var(--site-accent, #246be0);
+  outline-offset: 3px;
+}
+
+button[data-save-button][aria-busy="true"] {
+  cursor: progress;
+  opacity: 1 !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+
+button[data-save-button] > svg { transition: opacity 100ms ease; }
+button[data-save-button][aria-busy="true"] > * { opacity: 0; }
+
+button[data-save-button][aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 19px;
+  height: 19px;
+  border: 2px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  border-right-color: currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: unqx-save-spin .74s linear infinite, unqx-save-appear .14s ease-out;
+}
+
+@keyframes unqx-save-spin { to { transform: rotate(360deg); } }
+@keyframes unqx-save-appear { from { opacity: 0; } to { opacity: 1; } }
+
+@media (hover: hover) {
+  button[data-save-button]:enabled:hover:not(:active) { filter: brightness(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button[data-save-button], button[data-save-button] > svg { transition: none; }
+  button[data-save-button][aria-busy="true"]::after {
+    animation: none;
+    content: "•••";
+    width: auto;
+    height: auto;
+    border: 0;
+    display: grid;
+    place-items: center;
+    letter-spacing: 2px;
+    -webkit-text-fill-color: currentColor;
+  }
+}

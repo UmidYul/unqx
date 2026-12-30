@@ -891,7 +891,7 @@
     btn.addEventListener("click", async () => {
       const group = btn.getAttribute("data-settings-save");
       if (!group) return;
-      await saveGroup(group);
+      await window.UNQSave.run(btn, () => saveGroup(group));
     });
   });
 

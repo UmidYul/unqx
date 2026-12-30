@@ -934,8 +934,7 @@
     syncUserVerificationFields();
     setUserVerificationError("");
   });
-  userVerificationForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  userVerificationForm?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     if (!(userVerificationForm instanceof HTMLFormElement)) return;
     const userIdField = userVerificationForm.elements.namedItem("userId");
     const statusField = userVerificationForm.elements.namedItem("status");
@@ -1010,9 +1009,8 @@
     await showAlert(status === "verified" ? "Верификация активирована." : "Верификация снята.");
     void loadUsers();
     closeAllRowMenus();
-  });
-  userBadgeForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  }));
+  userBadgeForm?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     if (!(userBadgeForm instanceof HTMLFormElement)) return;
     const userIdField = userBadgeForm.elements.namedItem("userId");
     if (!(userIdField instanceof HTMLInputElement)) return;
@@ -1050,7 +1048,7 @@
     await showAlert("Бейджи обновлены.");
     void loadUsers();
     closeAllRowMenus();
-  });
+  }));
   userCreateForm?.addEventListener("input", (event) => {
     if (!(userCreateForm instanceof HTMLFormElement)) return;
     const slug = userCreateForm.elements.namedItem("slug");
@@ -4604,7 +4602,8 @@
 
     save.addEventListener("click", async () => {
       if (!state || saving) return;
-      saving = controls.disabled = cancel.disabled = save.disabled = true;
+      saving = controls.disabled = cancel.disabled = true;
+      window.UNQSave.setBusy(save, true);
       lookup?.abort();
       note.textContent = "Сохраняем…";
       try {
@@ -4630,7 +4629,8 @@
       } catch (error) {
         note.textContent = error.message;
       } finally {
-        saving = controls.disabled = cancel.disabled = save.disabled = false;
+        saving = controls.disabled = cancel.disabled = false;
+        window.UNQSave.setBusy(save, false);
       }
     });
 
@@ -5015,8 +5015,7 @@
   tem?.addEventListener("click", (e) => {
     if (e.target === tem) closeTe();
   });
-  tef?.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  tef?.addEventListener("submit", window.UNQSave.submit(async (e) => {
     if (!(tef instanceof HTMLFormElement)) return;
     const id = tef.elements.namedItem("id");
     const name = tef.elements.namedItem("name");
@@ -5028,7 +5027,7 @@
     if (!r.ok) return showAlert(await E(r));
     closeTe();
     void loadTestimonials();
-  });
+  }));
   document.addEventListener("click", (e) => {
     const target = e.target;
     const toggle = target instanceof Element ? target.closest("[data-kebab-toggle]") : null;
@@ -6295,8 +6294,7 @@
     updateHomepageBannerRows();
   });
 
-  homepageBannerForm?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  homepageBannerForm?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     if (savingHomepageBanners || homepageBannerFields.disabled) return;
     const inputs = [...homepageBannerList.children].map((row) => ({
       file: row.querySelector('[name="file"]'),
@@ -6343,7 +6341,7 @@
       savingHomepageBanners = false;
       homepageBannerFields.disabled = false;
     }
-  });
+  }));
   eventCardForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const form = e.currentTarget;
@@ -6352,7 +6350,7 @@
     const submit = form.querySelector('button[type="submit"]');
     const status = form.querySelector("[data-event-card-status]");
     form.setAttribute("aria-busy", "true");
-    submit.disabled = true;
+    window.UNQSave.setBusy(submit, true);
     status.hidden = false;
     status.textContent = editing ? "Сохраняем изменения…" : "Загружаем и сжимаем изображения…";
     try {
@@ -6371,7 +6369,7 @@
       status.textContent = error.message || "Не удалось опубликовать карту.";
     } finally {
       form.removeAttribute("aria-busy");
-      submit.disabled = false;
+      window.UNQSave.setBusy(submit, false);
     }
   });
   document.getElementById("music-track-form")?.addEventListener("submit", async (e) => {
@@ -6413,8 +6411,7 @@
   document.getElementById("visual-style-name-modal")?.addEventListener("click", (event) => {
     if (event.target === event.currentTarget) closeVisualStyleModal();
   });
-  document.getElementById("visual-style-name-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  document.getElementById("visual-style-name-form")?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const editing = visualStyleState.editing || {};
@@ -6438,10 +6435,9 @@
     closeVisualStyleModal();
     await loadVisualStyles();
     await showAlert("Имя обновлено.");
-  });
+  }));
 
-  document.getElementById("pricing-settings-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  document.getElementById("pricing-settings-form")?.addEventListener("submit", window.UNQSave.submit(async (e) => {
     const form = e.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const body = {
@@ -6462,7 +6458,7 @@
       await loadPricingSettings();
       showAlert("Тарифы обновлены");
     }
-  });
+  }));
   document.getElementById("pricing-markup-comments-toggle")?.addEventListener("click", () => {
     const panel = document.getElementById("pricing-markup-comments-panel");
     const nextOpen = panel instanceof HTMLElement ? panel.classList.contains("hidden") : true;
@@ -6545,10 +6541,7 @@
     paymentCardsState.methods.splice(index, 1);
     renderPaymentMethods();
   });
-  document.getElementById("payment-card-editor")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    void savePaymentCard();
-  });
+  document.getElementById("payment-card-editor")?.addEventListener("submit", window.UNQSave.submit(savePaymentCard));
   document.getElementById("payment-card-delete")?.addEventListener("click", async () => {
     const form = document.getElementById("payment-card-editor");
     if (!(form instanceof HTMLFormElement)) return;
@@ -6607,14 +6600,13 @@
     void loadManagers();
   });
   document.getElementById("slugs-filters")?.addEventListener("submit", (e) => { e.preventDefault(); const f = e.currentTarget; if (f instanceof HTMLFormElement) setFormValue(f, "page", "1"); void loadSlugs(); });
-  document.getElementById("slugs-price-override-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
+  document.getElementById("slugs-price-override-form")?.addEventListener("submit", window.UNQSave.submit(async (e) => {
     const form = e.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const slug = getFormValue(form, "slug", "");
     const priceOverride = getFormValue(form, "priceOverride", "");
     await applySlugPriceOverride(slug, priceOverride);
-  });
+  }));
   document.getElementById("slugs-price-override-reset")?.addEventListener("click", async () => {
     const form = document.getElementById("slugs-price-override-form");
     if (!(form instanceof HTMLFormElement)) return;
@@ -6690,8 +6682,7 @@
     void loadLimitedCards();
   });
   document.getElementById("pets-filters")?.addEventListener("submit", (e) => { e.preventDefault(); const f = e.currentTarget; if (f instanceof HTMLFormElement) setFormValue(f, "page", "1"); void loadPetRequests(); });
-  document.getElementById("profile-pet-library-form")?.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  document.getElementById("profile-pet-library-form")?.addEventListener("submit", window.UNQSave.submit(async (event) => {
     const form = event.currentTarget;
     if (!(form instanceof HTMLFormElement)) return;
     const rawId = getFormValue(form, "id", "").trim();
@@ -6726,7 +6717,7 @@
     resetProfilePetLibraryForm();
     await loadProfilePetLibrary();
     await showAlert(id ? "Питомец обновлен." : "Питомец добавлен.");
-  });
+  }));
   document.getElementById("pets-filters")?.elements?.namedItem?.("status")?.addEventListener?.("change", (e) => {
     const target = e.currentTarget;
     const form = document.getElementById("pets-filters");

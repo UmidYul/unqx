@@ -182,8 +182,8 @@
   .profile-workspace-metric .profile-icon { width: 12px; height: 12px; }
 }
 
-.profile-workspace.profile-dashboard :is(button, a).bg-neutral-900:not([disabled]),
-.profile-workspace.profile-dashboard :is(#profile-card-save, #profile-wall-open-composer, #profile-settings-save, #profile-add-slug-btn):not([disabled]),
+.profile-workspace.profile-dashboard :is(button, a).bg-neutral-900:is(:not([disabled]), [data-save-button]),
+.profile-workspace.profile-dashboard :is(#profile-card-save, #profile-wall-open-composer, #profile-settings-save, #profile-add-slug-btn):is(:not([disabled]), [data-save-button]),
 .profile-workspace .profile-button-primary {
   background: var(--site-primary) !important;
   border-color: var(--site-primary-border) !important;

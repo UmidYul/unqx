@@ -90,7 +90,7 @@ body[data-admin-layout="1"] {
 .admin-main :is(section,article,form,div).rounded-2xl.border-neutral-200 {
   border-color: var(--admin-line); border-radius: 18px; box-shadow: 0 4px 14px #243c580b;
 }
-.admin-main :is(a,button).bg-neutral-900:not([disabled]),
+.admin-main :is(a,button).bg-neutral-900:is(:not([disabled]), [data-save-button]),
 .admin-main :is(.broadcast-button.is-primary,.admin-workspace-button.is-primary) {
   background: var(--site-primary) !important; border-color: var(--site-primary-border); color: #fff; border-radius: 11px;
 }

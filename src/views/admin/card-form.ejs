@@ -138,7 +138,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <%- include('../partials/head', { title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', '/css/admin-card-editor.css', '/css/admin-refresh.css'] }) %>
+  <%- include('../partials/head', { saveButtons: true, title: pageTitle, styles: ['/css/admin.css', '/css/public-card.css', '/css/admin-card-editor.css', '/css/admin-refresh.css'] }) %>
   <link rel="stylesheet" href="/vendor/cropperjs/cropper.min.css" />
 </head>
 <body
@@ -373,7 +373,7 @@
                     </div>
 
                     <div class="admin-card-avatar-actions">
-                      <button type="button" id="admin-card-avatar-upload" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">
+                      <button type="button" id="admin-card-avatar-upload" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800" data-save-button>
                         Сохранить аватар
                       </button>
                       <button type="button" id="admin-card-avatar-remove" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50">
@@ -526,7 +526,7 @@
 
                 <div class="admin-card-save-row">
                   <p id="admin-card-save-status" class="admin-card-save-status"></p>
-                  <button type="submit" id="save-card-btn" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800">
+                  <button type="submit" id="save-card-btn" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-neutral-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800" data-save-button>
                     Сохранить визитку
                   </button>
                 </div>

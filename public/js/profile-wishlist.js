@@ -57,7 +57,7 @@
   function setControls() {
     addButton.disabled = !loaded || saving || items.length >= limit;
     saveButton.disabled = !loaded || saving;
-    saveButton.textContent = saving ? "Сохраняем…" : "Сохранить";
+    saveButton.setAttribute("aria-busy", String(saving));
     fields.disabled = saving;
     list.inert = saving;
     list.setAttribute("aria-busy", String(loading || saving));

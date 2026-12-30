@@ -869,3 +869,56 @@ test("Studio uses the shared composer for editing and publishing", async ({ page
     ["POST", { content: "Второй пост", commentsEnabled: true }],
   ]);
 });
+
+for (const width of [320, 1366]) {
+  test("save button keeps its shape through a slow request and retry at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: width === 320 ? "dark" : "light" });
+    await setup(page);
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    let requests = 0;
+    await page.route("**/api/profile/card", async route => {
+      requests++;
+      if (requests === 1) {
+        await pending;
+        return route.fulfill({ status: 400, json: { error: "Повторите попытку" } });
+      }
+      return route.fulfill({ json: { card } });
+    });
+    await page.goto(origin + "/profile#card");
+    const name = page.locator("#profile-card-name");
+    await expect(name).toHaveValue(card.name);
+    await name.fill("Проверка");
+    const save = page.locator("#profile-card-save");
+    await save.scrollIntoViewIfNeeded();
+    const geometry = () => save.evaluate(button => {
+      const { x, width, height } = button.getBoundingClientRect();
+      const { borderRadius, backgroundImage } = getComputedStyle(button);
+      return { x, width, height, borderRadius, backgroundImage };
+    });
+    const initial = await geometry();
+    await save.click();
+    await expect(save).toBeDisabled();
+    await expect(save).toHaveAttribute("aria-busy", "true");
+    await expect(page.locator("#profile-card-save-status")).toHaveText("Сохраняем…");
+    expect(await geometry()).toEqual(initial);
+    const indicator = () => save.evaluate(button => getComputedStyle(button, "::after").animationName);
+    expect(await indicator()).toContain("unqx-save-spin");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    expect(await indicator()).toBe("none");
+    await save.evaluate(button => button.click());
+    release();
+    await expect(page.locator("#profile-modal-close-top")).toBeVisible();
+    await page.locator("#profile-modal-close-top").click();
+    await expect(save).toBeEnabled();
+    await expect(name).toHaveValue("Проверка");
+    expect(requests).toBe(1);
+    expect(await geometry()).toEqual(initial);
+    await save.click();
+    await expect(page.locator("#profile-save-success-alert")).toBeVisible();
+    await expect(save).toHaveAttribute("aria-busy", "false");
+    expect(await geometry()).toEqual(initial);
+    expect(requests).toBe(2);
+  });
+}
