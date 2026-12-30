@@ -483,7 +483,6 @@
     let wallComposerModalLastFocused = null;
     let wallComposerModalOpen = false;
     let wallDiscussionPostId = "";
-    let saveAlertTimer = null;
     let profileRefreshTimer = null;
     let profileRefreshInFlight = false;
     let emailModalLastFocused = null;
@@ -1649,53 +1648,7 @@ Email: ${userEmail}
       }
     };
 
-    const showSaveAlert = (message) => {
-      let node = document.getElementById("profile-save-success-alert");
-      if (!(node instanceof HTMLElement)) {
-        node = document.createElement("div");
-        node.id = "profile-save-success-alert";
-        node.setAttribute("role", "status");
-        node.setAttribute("aria-live", "polite");
-        document.body.appendChild(node);
-      }
-      node.className = "";
-      node.style.position = "fixed";
-      node.style.right = "16px";
-      node.style.bottom = "var(--profile-toast-bottom, 16px)";
-      node.style.zIndex = "9999";
-      node.style.pointerEvents = "none";
-      node.style.maxWidth = "min(92vw, 420px)";
-      node.style.border = "1px solid #6ee7b7";
-      node.style.borderRadius = "12px";
-      node.style.background = "#ecfdf5";
-      node.style.padding = "12px 14px";
-      node.style.color = "#065f46";
-      node.style.fontSize = "14px";
-      node.style.fontWeight = "600";
-      node.style.boxShadow = "0 10px 30px rgba(6, 95, 70, 0.18)";
-      node.style.opacity = "0";
-      node.style.transform = "translateY(10px) scale(0.98)";
-      node.style.transition = "opacity 180ms ease, transform 180ms ease";
-      node.style.display = "block";
-      node.style.visibility = "visible";
-      node.textContent = message;
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        node.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
-          { duration: 240, easing: "ease-out" });
-      }
-      node.style.opacity = "1";
-      node.style.transform = "translateY(0) scale(1)";
-      if (saveAlertTimer) clearTimeout(saveAlertTimer);
-      saveAlertTimer = setTimeout(() => {
-        if (!node) return;
-        node.style.opacity = "0";
-        node.style.transform = "translateY(10px) scale(0.98)";
-        window.setTimeout(() => {
-          if (!node) return;
-          node.style.visibility = "hidden";
-        }, 180);
-      }, 4000);
-    };
+    const showSaveAlert = (message) => window.UNQToast.show(message);
 
     const destroyCropper = () => {
       if (avatarCropper) {

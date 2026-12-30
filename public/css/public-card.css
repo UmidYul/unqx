@@ -1242,36 +1242,6 @@
   background: #16a34a;
 }
 
-.public-card-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 22px;
-  transform: translate(-50%, 10px);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 80;
-  border-radius: 9999px;
-  border: 1px solid #171717;
-  background: #171717;
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
-  padding: 10px 14px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.public-card-toast.is-visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.public-card-toast.is-error {
-  border-color: #dc2626;
-  background: #dc2626;
-}
-
 body > [data-follow-dialog-portal] {
   position: fixed;
   inset: 0;

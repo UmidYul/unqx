@@ -346,9 +346,6 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
 #profile-settings-status:empty,
 .studio-settings:has([data-settings-panel="personal"]:not(.hidden)):not(:has(details[open])) #profile-settings-save-wrap:not(.is-dirty) { display: none; }
 .profile-workspace .studio-settings #profile-settings-status { text-align: center; }
-@media (prefers-reduced-motion: reduce) {
-  #profile-save-success-alert { transition: none !important; transform: none !important; }
-}
 
 /* Profile overview */
 .studio-summary .studio-person strong { display: flex; align-items: center; gap: 5px; }
@@ -519,9 +516,6 @@ body:has(.studio-preview[open]) { overflow: hidden; }
     box-shadow: 0 6px 20px #11112621;
   }
   #profile-card-content .profile-card-editor-savehint { font-size: 11.5px; color: var(--studio-muted); }
-  body[data-page="profile-page"]:has([data-tab-panel="card"]:not(.hidden)) {
-    --profile-toast-bottom: calc(var(--profile-safe-bottom) + 120px);
-  }
   #profile-card-content :is(input, textarea, select) { scroll-margin-bottom: calc(var(--profile-safe-bottom) + 75px); }
 }
 @media (max-width: 625px) {

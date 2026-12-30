@@ -225,6 +225,7 @@
     </main>
   </div>
   <script nonce="<%= cspNonce %>" src="/vendor/html2canvas/html2canvas.min.js"></script>
+  <%- include('../partials/toast', { toastId: 'unqx-toast-container' }) %>
   <script nonce="<%= cspNonce %>" src="/js/public-home-search.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
   <% if (signedIn) { %><script nonce="<%= cspNonce %>" src="/js/post-composer.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script><% } %>
   <script nonce="<%= cspNonce %>" src="/js/public-posts.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>

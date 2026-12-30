@@ -433,6 +433,7 @@
       <% if (pageCard.mention || pageEditorPreview === "draft") { %>
         <script nonce="<%= cspNonce %>" src="/js/card-orbit.js?v=<%= encodeURIComponent(assetVersion || '') %>" defer></script>
       <% } %>
+      <%- include('../partials/toast', { toastId: 'public-card-toast' }) %>
       <script nonce="<%= cspNonce %>" src="/js/public-card.js?v=<%= encodeURIComponent(assetVersion || '') %>&preview=2&search=2&orbit=1&motion=1" defer></script>
       <% if (!pageEditorPreview) { %>
         <script nonce="<%= cspNonce %>" src="/js/public-private-access-session.js"></script>

@@ -1317,6 +1317,7 @@
         frames: avatarFrames.map((item) => item.id),
       }) %></script>
       <script nonce="<%= cspNonce %>" src="/js/post-composer.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
+      <%- include('../partials/toast', { toastId: 'profile-save-success-alert' }) %>
       <script nonce="<%= cspNonce %>" src="/js/profile.js?v=<%= encodeURIComponent(assetVersion || '') %>&appearance=2&mention=2&motion=1&studio=8"></script>
   </body>
 

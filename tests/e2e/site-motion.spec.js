@@ -922,3 +922,34 @@ for (const width of [320, 1366]) {
     expect(requests).toBe(2);
   });
 }
+
+test("compact notifications replace one another, clear on demand and respect reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await setup(page);
+  await page.goto(origin + "/profile#card");
+  const save = page.locator("#profile-card-save");
+  await page.locator("#profile-card-name").fill("Новый текст");
+  await save.click();
+  const toast = page.locator("[data-toast]");
+  await expect(toast).toHaveText("Изменения сохранены");
+  await expect(toast).toBeVisible();
+  await expect(toast).toHaveAttribute("data-tone", "success");
+  await expect(toast).toHaveCSS("transition-duration", "0s");
+  const box = await toast.boundingBox();
+  expect(box.height).toBeLessThanOrEqual(48);
+  expect(box.y + box.height).toBeLessThan((await save.boundingBox()).y);
+  await page.evaluate(() => {
+    window.UNQToast.show("Подождите", "info");
+    window.UNQToast.show("Не удалось отправить комментарий. Повторите попытку.", "error");
+  });
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toHaveAttribute("data-tone", "error");
+  await expect(toast.getByRole("status")).toContainText("Не удалось");
+  expect((await toast.boundingBox()).width).toBeLessThan(320);
+  await toast.getByRole("button", { name: "Закрыть уведомление" }).click();
+  await expect(toast).toBeHidden();
+  await page.evaluate(() => window.UNQToast.show("Готово"));
+  await expect(toast).toBeVisible();
+  await expect(toast).toBeHidden({ timeout: 5000 });
+});

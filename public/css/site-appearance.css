@@ -426,9 +426,6 @@ html[data-site-appearance="dark"] .notification-ui .broadcast-field { color: var
 html[data-site-appearance="dark"] .notification-ui .broadcast-field :is(input,textarea,select) { background: var(--site-raised); color: var(--site-ink); border-color: var(--site-field-line); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-pill.is-sent { background: var(--site-good-surface); color: var(--site-good); }
 html[data-site-appearance="dark"] .notification-ui .broadcast-button.is-primary { background: var(--site-primary); border-color: var(--site-primary-border); color: #fff; }
-html[data-site-appearance="dark"] .unqx-toast { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
-html[data-site-appearance="dark"] :is(.unqx-toast.is-success,#profile-save-success-alert) { background: var(--site-good-surface) !important; color: var(--site-good) !important; border-color: #47765f !important; }
-html[data-site-appearance="dark"] .unqx-toast.is-error { background: var(--site-danger-surface); color: var(--site-danger); border-color: #87505d; }
 html[data-site-appearance="dark"] #qr-box:has(canvas) { background-color: #fff; border-color: #fff; }
 #qr-box { max-width: 100%; }
 #qr-box canvas { max-width: 100%; height: auto; }

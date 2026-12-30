@@ -2633,42 +2633,5 @@ function initHomeMotion() {
 }
 
 function showToast(message, tone = "neutral") {
-  if (!message) {
-    return;
-  }
-  let container = document.getElementById("unqx-toast-container");
-  if (!(container instanceof HTMLElement)) {
-    container = document.createElement("div");
-    container.id = "unqx-toast-container";
-    container.style.position = "fixed";
-    container.style.right = "16px";
-    container.style.top = "16px";
-    container.style.zIndex = "80";
-    container.style.display = "flex";
-    container.style.flexDirection = "column";
-    container.style.gap = "8px";
-    container.style.maxWidth = "92vw";
-    document.body.appendChild(container);
-  }
-
-  const toast = document.createElement("div");
-  toast.className = "unqx-toast";
-  if (tone === "error") {
-    toast.classList.add("is-error");
-  }
-  if (tone === "success") {
-    toast.classList.add("is-success");
-  }
-  toast.textContent = message;
-  container.appendChild(toast);
-  requestAnimationFrame(() => {
-    toast.classList.add("is-visible");
-  });
-
-  window.setTimeout(() => {
-    toast.classList.remove("is-visible");
-    window.setTimeout(() => {
-      toast.remove();
-    }, 200);
-  }, 3200);
+  window.UNQToast.show(message, tone);
 }

@@ -306,7 +306,6 @@ body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
 @media (max-width: 850px) {
   body[data-page="profile-page"] {
     --profile-safe-bottom: calc(10px + env(safe-area-inset-bottom));
-    --profile-toast-bottom: calc(var(--profile-safe-bottom) + 6px);
   }
 
   .profile-workspace { padding-bottom: var(--profile-safe-bottom); }
@@ -469,11 +468,6 @@ body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
   .profile-workspace.profile-dashboard .profile-workspace-theme-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-workspace.profile-dashboard:has([data-tab-panel="card"]:not(.hidden) .is-preview-open) {
     padding-bottom: calc(var(--profile-safe-bottom) + 56px);
-  }
-
-  body[data-page="profile-page"]:has([data-tab-panel="card"]:not(.hidden) .is-preview-open) {
-    --profile-safe-bottom: calc(10px + env(safe-area-inset-bottom));
-    --profile-toast-bottom: calc(var(--profile-safe-bottom) + 62px);
   }
 
   .profile-workspace.profile-dashboard [data-tab-panel="card"]:not(.hidden) { transform: none; }

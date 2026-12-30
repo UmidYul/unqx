@@ -169,7 +169,7 @@
             </section>
             <% } %>
       </main>
-      <div id="leaderboard-toast-region" aria-live="polite" class="sr-only"></div>
+      <%- include('../partials/toast', { toastId: 'leaderboard-toast-region' }) %>
 
       <script nonce="<%= cspNonce %>" src="/js/leaderboard.js?v=<%= encodeURIComponent(typeof assetVersion === 'string' ? assetVersion : '') %>"></script>
 </body>

@@ -9,7 +9,6 @@
   const cards = Array.from(document.querySelectorAll("[data-drop-card]")).filter((node) => node instanceof HTMLElement);
   const cardsById = new Map(cards.map((card) => [String(card.getAttribute("data-drop-id") || ""), card]));
   const poolHost = document.getElementById("drops-live-pool");
-  const toastRegion = document.getElementById("drops-toast-region");
 
   function escapeHtml(value) {
     return String(value || "")
@@ -20,33 +19,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  function showToast(message, tone = "neutral") {
-    if (!(toastRegion instanceof HTMLElement)) return;
-    const text = String(message || "").trim();
-    if (!text) return;
-
-    toastRegion.textContent = text;
-    toastRegion.classList.remove("hidden");
-    toastRegion.classList.remove("border-red-200", "bg-red-50", "text-red-700");
-    toastRegion.classList.remove("border-emerald-200", "bg-emerald-50", "text-emerald-700");
-    toastRegion.classList.remove("border-neutral-200", "bg-white", "text-neutral-700");
-
-    if (tone === "error") {
-      toastRegion.classList.add("border-red-200", "bg-red-50", "text-red-700");
-    } else if (tone === "success") {
-      toastRegion.classList.add("border-emerald-200", "bg-emerald-50", "text-emerald-700");
-    } else {
-      toastRegion.classList.add("border-neutral-200", "bg-white", "text-neutral-700");
-    }
-
-    if (showToast.timer) {
-      window.clearTimeout(showToast.timer);
-    }
-    showToast.timer = window.setTimeout(() => {
-      toastRegion.classList.add("hidden");
-    }, 2800);
-  }
-  showToast.timer = null;
+  const showToast = (message, tone = "neutral") => window.UNQToast.show(message, tone);
 
   function formatCountdown(diffMs) {
     const total = Math.max(0, Math.floor(diffMs / 1000));
