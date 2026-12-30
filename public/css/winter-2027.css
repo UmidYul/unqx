@@ -15,10 +15,6 @@ body[data-card-theme="winter_2027"] main::after {
   background-position: right max(-110px, -13vw) top 7vh, left max(-140px, -21vw) bottom -150px;
 }
 
-body[data-card-theme="winter_2027"] .site-snow {
-  z-index: 0;
-}
-
 [data-card-view][data-card-theme="winter_2027"] .unq-ref-card-overlay {
   background: url("/assets/themes/winter-2027/reindeer.svg") right -56px top 12px / clamp(184px, 52vw, 268px) auto no-repeat;
   opacity: .25;

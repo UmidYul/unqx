@@ -4,7 +4,7 @@
   {};
   const pageSeasonalTheme = ["winter_2027", "doomsday_2026"].includes(pageCardRaw.seasonalTheme)
     && pageCardRaw.theme === pageCardRaw.seasonalTheme ? pageCardRaw.seasonalTheme : null;
-  const winterSnow = pageSeasonalTheme === "winter_2027";
+  const isWinterTheme = pageSeasonalTheme === "winter_2027";
   const pageCustomThemeRaw=typeof customTheme==="object" && customTheme ? customTheme : null; const pageBaseUrl=typeof baseUrl==="string" && baseUrl ? baseUrl : "" ; const pageCanonicalUrl=typeof
   canonicalUrl==="string" && canonicalUrl ? canonicalUrl : `${pageBaseUrl}/${pageCardRaw.slug || "unknown" }`; const
   pageShareUrl=pageCanonicalUrl.includes("?") ? `${pageCanonicalUrl}&src=share` : `${pageCanonicalUrl}?src=share`; const
@@ -364,13 +364,13 @@
           ...(pageCard.mention || pageEditorPreview === 'draft' ? ['/css/card-orbit.css'] : []),
           ...(pageEditorPreview === 'draft' ? ['/css/profile-draft.css'] : []),
           ...(!pageEditorPreview ? ['/css/public-card-navigation.css'] : []),
-          ...(winterSnow ? ['/css/winter-2027.css'] : []),
+          ...(isWinterTheme ? ['/css/winter-2027.css'] : []),
           ...(pageSeasonalTheme === 'doomsday_2026' ? ['/css/doomsday-2026.css'] : []),
-        ], ogType: 'profile' , jsonLd: pageJsonLd, viewportFitCover: true, seasonalSnow: winterSnow, browserThemeKey: pageCardTheme, browserThemeBackground: [pageCustomTheme?.config?.pageBg, pageCustomTheme?.config?.cardBg].filter(Boolean).join(' '), noindex: typeof noindex==='boolean' ? noindex
+        ], ogType: 'profile' , jsonLd: pageJsonLd, viewportFitCover: true, browserThemeKey: pageCardTheme, browserThemeBackground: [pageCustomTheme?.config?.pageBg, pageCustomTheme?.config?.cardBg].filter(Boolean).join(' '), noindex: typeof noindex==='boolean' ? noindex
         : false }) %>
     </head>
 
-    <body class="antialiased" data-card-theme="<%= pageCardTheme %>"<% if (winterSnow) { %> data-seasonal-card-snow="<%= pageSeasonalTheme %>"<% } %><% if (pageEditorPreview) { %> data-card-editor-preview="<%= pageEditorPreview %>"<% } %>>
+    <body class="antialiased" data-card-theme="<%= pageCardTheme %>"<% if (pageEditorPreview) { %> data-card-editor-preview="<%= pageEditorPreview %>"<% } %>>
       <main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-12">
         <div id="public-card-layout" class="relative z-10 w-full max-w-[640px]">
           <% if (!pageEditorPreview) { %>

@@ -11,14 +11,14 @@ function renderCard(appearance) {
 }
 
 describe("Winter 2027 profile theme", () => {
-  test("loads the winter theme and falling snow on an eligible free card", async () => {
+  test("keeps winter artwork without falling snow on an eligible free card", async () => {
     const html = await renderCard({ theme: "winter_2027", seasonalTheme: "winter_2027" });
 
     expect(html).toContain('data-card-theme="winter_2027"');
-    expect(html).toContain('data-seasonal-card-snow="winter_2027"');
+    expect(html).not.toContain("data-seasonal-card-snow");
     expect(html).toContain('"seasonalTheme":"winter_2027"');
     expect(html).toContain("/css/winter-2027.css");
-    expect(html).toContain("/js/site-snow.js");
+    expect(html).not.toContain("site-snow");
     expect(html).toMatch(/<nav class="public-card-navigation"[\s\S]*?<\/nav>\s*<div id="card-view-root"/);
   });
 
