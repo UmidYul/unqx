@@ -58,7 +58,7 @@
               </article>
               <% } %>
             <% topThree.forEach((item) => { %>
-              <article class="leaderboard-podium-card<%= item.rank === 1 ? ' leaderboard-podium-card--first' : '' %>" data-snow-ledge>
+              <article class="leaderboard-podium-card" data-snow-ledge>
                 <div class="leaderboard-podium-identity">
                   <% if (isMissingAvatar(item.avatarUrl)) { %>
                     <span class="leaderboard-podium-avatar leaderboard-podium-avatar--empty" aria-hidden="true">

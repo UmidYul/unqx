@@ -36,10 +36,15 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   await expect(active).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(active).toHaveCSS("color", "rgb(250, 250, 250)");
   const cards = page.locator(".leaderboard-podium-card");
-  const winner = page.locator(".leaderboard-podium-card--first");
-  const blue = /linear-gradient\(110deg, rgb\(36, 107, 224\), rgb\(24, 74, 163\)\)/;
-  await expect(winner).toHaveCSS("background-image", blue);
-  await expect(winner.getByRole("button", { name: "Поделиться" })).toHaveCSS("color", "rgb(255, 255, 255)");
+  const checkPodium = async (background) => {
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) {
+      await expect(card).toHaveCSS("background-image", "none");
+      await expect(card).toHaveCSS("background-color", background);
+    }
+  };
+  await checkPodium("rgb(27, 27, 27)");
+  await expect(cards.first().getByRole("button", { name: "Поделиться" })).toHaveCSS("color", "rgb(155, 193, 255)");
   await expect(cards.locator(".leaderboard-views svg")).toHaveCount(0);
   await expect(page.locator(".leaderboard-podium")).toHaveCSS("gap", "8px");
   await expect(page.getByRole("columnheader")).toHaveText(["Место", "Владелец", "Просмотры"]);
@@ -70,7 +75,7 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   }
 
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(winner).toHaveCSS("background-image", blue);
+  await checkPodium("rgb(255, 255, 255)");
   await expect(active).toHaveCSS("color", "rgb(32, 32, 32)");
   await period.selectOption("month");
   await expect(page).toHaveURL(/\?period=month&type=all$/);

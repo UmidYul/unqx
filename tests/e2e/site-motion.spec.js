@@ -9,7 +9,7 @@ const user = {
   hasPublicProfile: true, publicHandle: { type: "slug", value: card.slug, href: "/ABC123", status: "active" },
 };
 
-async function setup(page, themePresets = {}) {
+async function setup(page, themePresets = {}, limitedCardBadge = null) {
   await page.addInitScript(() => {
     if (window !== window.top) return;
     window.transitions = [];
@@ -43,7 +43,7 @@ async function setup(page, themePresets = {}) {
         title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test",
         userSession: null, publicSettings: {}, siteLoader: false, themePresets,
         telegramBotUsername: "unqx_bot", reactivationWindowDays: 30, baseUrl: origin,
-        canonicalUrl: origin + url.pathname, card, editorPreview: draft ? "draft" : null,
+        canonicalUrl: origin + url.pathname, card, limitedCardBadge, editorPreview: draft ? "draft" : null,
         wishlist: [{ id: "one", title: "Книга", priceUsd: 12, isVisible: true }],
       });
       return route.fulfill({ contentType: "text/html", body });
@@ -116,6 +116,23 @@ for (const width of [390, 1366]) {
     expect(await page.evaluate(() => window.transitions.length)).toBe(count);
   });
 }
+
+test("limited edition stays compact without overlapping its serial number", async ({ page }) => {
+  await setup(page, {}, { eventName: "#1 Crystal-Like Drops", cardName: "Limited Card", editionLabel: "1 из 50" });
+  await page.goto(origin + "/ABC123");
+  const badge = page.locator(".unq-ref-limited-card-badge");
+  await expect(badge).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1366, 430, 390, 375, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    const box = await badge.boundingBox();
+    expect(box.height).toBeLessThanOrEqual(width > 500 ? 60 : 70);
+    const details = await badge.locator(".unq-ref-limited-card-details").boundingBox();
+    const edition = await badge.getByText("1 из 50", { exact: true }).boundingBox();
+    expect(details.x + details.width).toBeLessThan(edition.x);
+    expect(edition.x + edition.width).toBeLessThan(box.x + box.width);
+  }
+});
 
 test("public tabs slide without replacing the card, including on browser Back", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });

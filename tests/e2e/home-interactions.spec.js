@@ -395,7 +395,20 @@ test.describe("touch focus", () => {
   });
 });
 
-test("carries the flash-sale blue through checkout and ranking in both appearances", async ({ page }) => {
+test("official series notice fits the calculator in both appearances", async ({ page }) => {
+  await openHome(page, { query: "?calcSlug=UZB525" });
+  const notice = page.locator("#calc-official-notice .official-purchase");
+  await expect(notice.locator(".official-purchase-title")).toBeVisible();
+  await expect(notice.locator(".official-purchase-copy")).toContainText("согласования");
+  for (const [width, colorScheme] of [[320, "light"], [390, "dark"], [1366, "dark"]]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await expect(notice).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(27, 27, 27)" : "rgb(255, 255, 255)");
+    expect(await notice.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  }
+});
+
+test("keeps checkout blue and all ranking cards neutral in both appearances", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page, {
@@ -412,8 +425,14 @@ test("carries the flash-sale blue through checkout and ranking in both appearanc
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await expect(page.locator("html")).toHaveAttribute("data-site-appearance", colorScheme);
-    for (const selector of ["#home-slug-check", ".site-header-cta", ".home-podium-item[data-place='1'] .home-podium-card", "#order-modal-submit", "#calc-reserve-link"]) {
+    for (const selector of ["#home-slug-check", ".site-header-cta", "#order-modal-submit", "#calc-reserve-link"]) {
       await expect(page.locator(selector)).toHaveCSS("background-image", blue);
+    }
+    const podium = page.locator(".home-podium-card");
+    await expect(podium).toHaveCount(3);
+    for (const card of await podium.all()) {
+      await expect(card).toHaveCSS("background-image", "none");
+      await expect(card).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(27, 27, 27)" : "rgb(255, 255, 255)");
     }
     await expect(page.locator("#calc-reserve-link")).toHaveCSS("color", "rgb(255, 255, 255)");
     const surface = await page.locator("#calc-result").evaluate(node => {

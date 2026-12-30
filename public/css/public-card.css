@@ -3401,141 +3401,93 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 
 .unq-ref-limited-card-badge {
   box-sizing: border-box;
-  position: relative;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   max-width: 420px;
   margin: 0 auto 14px;
+  padding: 7px 12px;
+  min-height: 55px;
   border: 1px solid transparent;
-  border-radius: 18px;
+  border-radius: 15px;
   background:
-    linear-gradient(#0a0a0c, #0a0a0c) padding-box,
-    linear-gradient(132deg, rgba(255, 255, 255, 0.84), rgba(145, 238, 255, 0.46) 22%, rgba(238, 199, 255, 0.5) 46%, rgba(255, 235, 166, 0.62) 72%, rgba(112, 255, 214, 0.42)) border-box;
-  box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.28),
-    0 0 22px rgba(161, 226, 255, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  padding: 15px 16px 14px;
+    radial-gradient(ellipse 120px 100px at 4% 0, #82e4fc26, transparent) padding-box,
+    radial-gradient(ellipse 110px 80px at 97% 100%, #d0a1ff1c, transparent) padding-box,
+    linear-gradient(112deg, #191f27, #151519 65%, #21212a) padding-box,
+    linear-gradient(110deg, #b6eefa, #515661 28%, #474350 66%, #d0bcdf) border-box;
+  box-shadow: 0 4px 12px #0002;
   text-align: left;
-  overflow: hidden;
+  font-family: Inter, system-ui, sans-serif;
   overflow-wrap: anywhere;
-  word-wrap: break-word;
-  isolation: isolate;
 }
 
-.unq-ref-limited-card-badge::before {
-  content: "";
-  position: absolute;
-  inset: -42%;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 18% 22%, rgba(143, 231, 255, 0.28), transparent 28%),
-    radial-gradient(circle at 76% 10%, rgba(255, 217, 154, 0.22), transparent 27%),
-    radial-gradient(circle at 88% 86%, rgba(176, 121, 255, 0.24), transparent 31%),
-    conic-gradient(from 124deg, rgba(255, 255, 255, 0.04), rgba(75, 232, 255, 0.16), rgba(255, 195, 229, 0.13), rgba(255, 235, 167, 0.15), rgba(99, 255, 205, 0.12), rgba(255, 255, 255, 0.04));
-  filter: blur(16px) saturate(1.28);
-  opacity: 0.72;
-  transform: rotate(-8deg);
-  z-index: -2;
-}
-
-.unq-ref-limited-card-badge::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    linear-gradient(115deg, transparent 0 18%, rgba(255, 255, 255, 0.1) 20%, transparent 24% 100%),
-    repeating-linear-gradient(62deg, rgba(255, 255, 255, 0.032) 0 1px, transparent 1px 9px),
-    radial-gradient(circle at 50% 112%, rgba(255, 255, 255, 0.13), transparent 42%);
-  mix-blend-mode: screen;
-  opacity: 0.58;
-  z-index: -1;
-}
-
-.unq-ref-limited-card-badge-kicker,
-.unq-ref-limited-card-badge-line,
-.unq-ref-limited-card-badge-dot,
-.unq-ref-limited-card-badge-card-name,
-.unq-ref-limited-card-badge-edition {
-  position: relative;
-  z-index: 1;
-}
-
+.unq-ref-limited-card-gem { flex: none; }
+.unq-ref-limited-card-details { flex: 1; min-width: 0; }
 .unq-ref-limited-card-badge-kicker {
   margin: 0;
-  max-width: 100%;
-  font-family: Montserrat, Inter, system-ui, sans-serif;
   font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.16em;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: .09em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 0 12px rgba(172, 230, 255, 0.18);
+  color: #c5cbd6;
 }
 
 .unq-ref-limited-card-badge-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 5px;
-  margin: 9px 74px 0 0;
-  max-width: calc(100% - 74px);
-  font-family: Montserrat, Inter, system-ui, sans-serif;
+  margin: 3px 0 0;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 650;
   line-height: 1.35;
-  color: rgba(255, 255, 255, 0.96);
+  color: #fff;
 }
 
-.unq-ref-limited-card-badge-dot {
-  color: rgba(255, 255, 255, 0.48);
-}
-
+.unq-ref-limited-card-badge-dot { color: #858597; }
 .unq-ref-limited-card-badge-card-name {
-  font-family: "Dancing Script", "Playfair Display", cursive;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0;
-  color: transparent;
-  background: linear-gradient(105deg, #ffffff 0%, #92ecff 18%, #f7d4ff 42%, #fff1a6 68%, #89ffd8 100%);
+  display: inline-block;
+  max-width: 100%;
+  font: 700 18px/1.1 "Dancing Script", "Playfair Display", cursive;
+  color: #c6efff;
+  background: linear-gradient(105deg, #a4edff, #edd0ff, #ffedc1);
   background-clip: text;
   -webkit-background-clip: text;
-  text-shadow: 0 0 18px rgba(172, 230, 255, 0.2);
+  -webkit-text-fill-color: transparent;
 }
 
 .unq-ref-limited-card-badge-edition {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 56px;
-  min-height: 30px;
+  flex: none;
+  max-width: 32%;
   margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 10px;
-  padding: 5px 9px;
-  font-family: Montserrat, Inter, system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.92);
-  background:
-    linear-gradient(#111114, #111114) padding-box,
-    linear-gradient(120deg, rgba(255, 255, 255, 0.74), rgba(119, 232, 255, 0.5), rgba(255, 222, 156, 0.62)) border-box;
-  box-shadow: 0 0 18px rgba(146, 236, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: linear-gradient(115deg, #b6e8f9, #edf5ff 37%, #e6dbff 68%, #ffebc4);
+  color: #191922;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-wrap: balance;
 }
 
-.unq-ref-limited-card-badge-edition span {
-  background: linear-gradient(95deg, #ffffff, #dff8ff 34%, #fff0bd 70%, #ffffff);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+@container (max-width: 370px) {
+  .unq-ref-limited-card-gem { width: 26px; }
+  .unq-ref-limited-card-badge-kicker { text-transform: none; font-size: 10px; letter-spacing: 0; font-weight: 500; }
+  .unq-ref-limited-card-badge-line { margin-top: 1px; line-height: 1.25; }
+  .unq-ref-limited-card-badge-dot { display: none; }
+  .unq-ref-limited-card-badge-card-name { display: block; font-size: 16px; }
+  .unq-ref-limited-card-badge-edition { padding-inline: 7px; }
+}
+
+@container (max-width: 296px) {
+  .unq-ref-limited-card-badge-kicker { font-size: 9.5px; }
+  .unq-ref-limited-card-badge-edition { font-size: 11px; padding-inline: 6px; }
+}
+
+@container (max-width: 276px) {
+  .unq-ref-limited-card-gem { display: none; }
+  .unq-ref-limited-card-badge-kicker { font-size: 9px; letter-spacing: -.02em; }
 }
 
 .unq-ref-brand {

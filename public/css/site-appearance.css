@@ -207,14 +207,8 @@ html[data-site-appearance="dark"] .home-rating {
   --muted: var(--site-muted);
   --focus: var(--site-accent);
 }
-html[data-site-appearance="dark"] .home-podium-item:not([data-place="1"]) {
-  --tile-fill: var(--site-panel);
-  --tile-line: var(--site-line);
-  --tile-type: var(--site-ink);
-  --tile-muted: var(--site-muted);
-  --photo-line: var(--site-line);
+html[data-site-appearance="dark"] .home-podium-item {
   --metric-fill: var(--site-control);
-  --metric-number: var(--site-ink);
 }
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-unq-name,.home-auction-bid-panel strong,.home-auction-history strong) { color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-unq-avatar-fallback,.home-auction-card,.home-auction-bid-panel,.home-auction-history) { background: var(--site-panel); color: var(--site-ink); border-color: var(--site-line); }
@@ -224,6 +218,50 @@ html[data-site-appearance="dark"] .unqx-home .home-auction-timebox { background:
 html[data-site-appearance="dark"] .unqx-home :is(.home-auction-bid-panel small,.home-tagline) { color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-domain,.home-auction-kicker) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home .home-auction-timebox span { color: var(--site-muted); }
+
+/* Shared by the availability result, calculator and checkout dialog. */
+.official-purchase {
+  --official-gold: var(--site-warning, #885611);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 12px;
+  align-items: center;
+  padding: 13px 15px;
+  border: 1px solid var(--site-line);
+  border-color: color-mix(in srgb, var(--official-gold) 16%, var(--site-line));
+  border-radius: 16px;
+  background: radial-gradient(ellipse 170px 110px at 0 0, #dba44316, transparent), var(--site-panel);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.official-purchase-icon {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--site-warning-surface, #fcf0d9);
+  color: var(--official-gold);
+}
+.official-purchase-title {
+  margin: 0;
+  color: var(--site-ink);
+  font: 650 14px/1.35 Inter, system-ui, sans-serif;
+  letter-spacing: -.015em;
+}
+.official-purchase-copy {
+  margin: 0;
+  color: var(--site-muted);
+  font: 400 13px/1.45 Inter, system-ui, sans-serif;
+  text-wrap: pretty;
+}
+@media (max-width: 540px) {
+  .official-purchase { padding: 12px; gap: 8px 9px; }
+  .official-purchase-icon { grid-row: auto; width: 30px; height: 30px; border-radius: 9px; }
+  .official-purchase-copy { grid-column: 1 / -1; }
+}
 
 /* Feed and discussion */
 html[data-site-appearance="dark"] .posts-page {

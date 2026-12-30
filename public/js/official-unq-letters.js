@@ -60,16 +60,15 @@
     }
 
     function renderPurchaseNoticeHtml() {
-      return (
-        '<div class="rounded-xl border border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-amber-50/50 px-4 py-3 shadow-sm ring-1 ring-amber-950/5">' +
-        '<p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/85">' +
-        escHtml(purchaseTitle) +
-        "</p>" +
-        '<p class="mt-2 text-sm leading-relaxed text-stone-800">' +
-        escHtml(purchaseBody) +
-        "</p>" +
-        "</div>"
-      );
+      return `<div class="official-purchase">
+        <span class="official-purchase-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M2.5 7 12 2.5 21.5 7v1H2.5zM5 11v6m4.67-6v6m4.66-6v6M19 11v6M3.5 19.5h17M2 22h20"/>
+          </svg>
+        </span>
+        <p class="official-purchase-title">${escHtml(purchaseTitle)}</p>
+        <p class="official-purchase-copy">${escHtml(purchaseBody)}</p>
+      </div>`;
     }
 
     return {

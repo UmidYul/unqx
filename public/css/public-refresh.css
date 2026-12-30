@@ -129,21 +129,6 @@
   background: var(--site-panel);
   color: var(--podium-ink);
 }
-.leaderboard-podium-card--first {
-  --podium-ink: #fff;
-  --podium-muted: var(--site-on-primary-muted);
-  --podium-accent: #fff;
-  --podium-tint: #0b327a59;
-  background: var(--site-primary);
-  box-shadow: 0 6px 18px #184aa322, inset 0 1px #ffffff26;
-}
-.leaderboard-podium-card--first .leaderboard-podium-place {
-  background: #fff1ce;
-  color: #664206;
-}
-.leaderboard-podium-card--first .leaderboard-podium-share:hover {
-  background: #0b327a85;
-}
 .leaderboard-podium-identity {
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) auto;
@@ -187,8 +172,6 @@
 .leaderboard-views-fill { background: var(--site-accent); }
 .leaderboard-podium-track { height: 4px; margin-top: 5px; border-radius: 5px; overflow: hidden; }
 .leaderboard-podium-track .leaderboard-views-fill { height: 100%; border-radius: inherit; }
-.leaderboard-podium-card--first .leaderboard-views-track { background: #ffffff23; }
-.leaderboard-podium-card--first .leaderboard-views-fill { background: #d8ebff; }
 .leaderboard-table-shell {
   margin-top: 16px;
   overflow-x: auto;

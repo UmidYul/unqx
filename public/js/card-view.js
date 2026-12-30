@@ -4212,13 +4212,25 @@
     const limitedCardBadgeHtml =
       limitedCardBadge && (limitedCardEvent || limitedCardName || limitedCardEdition)
         ? `<div class="unq-ref-limited-card-badge" role="status">
-            <p class="unq-ref-limited-card-badge-kicker">${esc(limitedCardTitle || "Обладатель лимитированной карты")}</p>
-            <p class="unq-ref-limited-card-badge-line">
-              ${limitedCardEvent ? `<span>${esc(limitedCardEvent)}</span>` : ""}
-              ${limitedCardEvent && limitedCardName ? `<span class="unq-ref-limited-card-badge-dot">·</span>` : ""}
-              ${limitedCardName ? `<span class="unq-ref-limited-card-badge-card-name">${esc(limitedCardName)}</span>` : ""}
-            </p>
-            ${limitedCardEdition ? `<p class="unq-ref-limited-card-badge-edition"><span>${esc(limitedCardEdition)}</span></p>` : ""}
+            <svg class="unq-ref-limited-card-gem" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#e5faff" d="M1 12 8 4h16l7 8-15 16Z"/>
+              <path fill="#91dfff" d="m1 12 7-8 3 8 5 16Z"/>
+              <path fill="#c6b4ff" d="m31 12-7-8-3 8-5 16Z"/>
+              <path fill="#b6cffa" d="m8 4 3 8 5-8Z"/>
+              <path fill="#ffe6c5" d="m16 4 5 8 3-8Z"/>
+              <path fill="#6aa8d8" d="M1 12h10l5 16Z"/>
+              <path fill="#e5c5f3" d="M31 12H21l-5 16Z"/>
+              <path fill="#fff" d="M16 4l-5 8h10Z"/>
+            </svg>
+            <div class="unq-ref-limited-card-details">
+              <p class="unq-ref-limited-card-badge-kicker">${esc(limitedCardTitle)}</p>
+              <p class="unq-ref-limited-card-badge-line">
+                ${limitedCardEvent ? `<span>${esc(limitedCardEvent)}</span>` : ""}
+                ${limitedCardEvent && limitedCardName ? `<span class="unq-ref-limited-card-badge-dot">·</span>` : ""}
+                ${limitedCardName ? `<span class="unq-ref-limited-card-badge-card-name">${esc(limitedCardName)}</span>` : ""}
+              </p>
+            </div>
+            ${limitedCardEdition ? `<p class="unq-ref-limited-card-badge-edition">${esc(limitedCardEdition)}</p>` : ""}
           </div>`
         : "";
     const useCustomColor = Boolean(card.customColor);
