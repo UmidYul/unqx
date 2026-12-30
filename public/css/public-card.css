@@ -3459,11 +3459,8 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   flex: none;
   max-width: 32%;
   margin: 0;
-  padding: 6px 10px;
-  border-radius: 9px;
-  background: linear-gradient(115deg, #b6e8f9, #edf5ff 37%, #e6dbff 68%, #ffebc4);
-  color: #191922;
-  font-size: 12px;
+  color: #f4efff;
+  font-size: 13px;
   line-height: 1.25;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -3477,12 +3474,11 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   .unq-ref-limited-card-badge-line { margin-top: 1px; line-height: 1.25; }
   .unq-ref-limited-card-badge-dot { display: none; }
   .unq-ref-limited-card-badge-card-name { display: block; font-size: 16px; }
-  .unq-ref-limited-card-badge-edition { padding-inline: 7px; }
 }
 
 @container (max-width: 296px) {
   .unq-ref-limited-card-badge-kicker { font-size: 9.5px; }
-  .unq-ref-limited-card-badge-edition { font-size: 11px; padding-inline: 6px; }
+  .unq-ref-limited-card-badge-edition { font-size: 12px; }
 }
 
 @container (max-width: 276px) {

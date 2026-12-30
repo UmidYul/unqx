@@ -122,13 +122,16 @@ test("limited edition stays compact without overlapping its serial number", asyn
   await page.goto(origin + "/ABC123");
   const badge = page.locator(".unq-ref-limited-card-badge");
   await expect(badge).toBeVisible();
+  const serial = badge.getByText("1 из 50", { exact: true });
+  await expect(serial).toHaveCSS("background-image", "none");
+  await expect(serial).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1366, 430, 390, 375, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const box = await badge.boundingBox();
     expect(box.height).toBeLessThanOrEqual(width > 500 ? 60 : 70);
     const details = await badge.locator(".unq-ref-limited-card-details").boundingBox();
-    const edition = await badge.getByText("1 из 50", { exact: true }).boundingBox();
+    const edition = await serial.boundingBox();
     expect(details.x + details.width).toBeLessThan(edition.x);
     expect(edition.x + edition.width).toBeLessThan(box.x + box.width);
   }
