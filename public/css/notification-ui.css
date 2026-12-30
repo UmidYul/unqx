@@ -1,8 +1,8 @@
 .notification-ui {
-  --notice-panel: #fff;
-  --notice-ink: #263344;
-  --notice-muted: #536174;
-  --notice-line: #dce4ed;
+  --notice-panel: var(--site-panel);
+  --notice-ink: var(--site-ink);
+  --notice-muted: var(--site-muted);
+  --notice-line: var(--site-line);
   --notice-accent: #1856b9;
   --notice-soft: #eaf1fc;
   --notice-shadow: 0 4px 16px #243c580a;

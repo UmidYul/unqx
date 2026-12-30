@@ -34,7 +34,7 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
   const active = page.locator(".public-site-nav").getByText("UNQ ELITE");
   await expect(active).toHaveAttribute("aria-current", "page");
   await expect(active).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(active).toHaveCSS("color", "rgb(237, 242, 248)");
+  await expect(active).toHaveCSS("color", "rgb(250, 250, 250)");
   const cards = page.locator(".leaderboard-podium-card");
   const winner = page.locator(".leaderboard-podium-card--first");
   const blue = /linear-gradient\(110deg, rgb\(36, 107, 224\), rgb\(24, 74, 163\)\)/;
@@ -71,7 +71,7 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
 
   await page.emulateMedia({ colorScheme: "light" });
   await expect(winner).toHaveCSS("background-image", blue);
-  await expect(active).toHaveCSS("color", "rgb(39, 51, 67)");
+  await expect(active).toHaveCSS("color", "rgb(32, 32, 32)");
   await period.selectOption("month");
   await expect(page).toHaveURL(/\?period=month&type=all$/);
   await type.selectOption("company");

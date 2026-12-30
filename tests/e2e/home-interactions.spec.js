@@ -138,10 +138,10 @@ test("highlights scxr against the dark intro background", async ({ page }) => {
   const loader = page.locator(".unqx-site-loader");
   const credit = loader.locator(".unqx-site-loader__credit");
   await expect(credit).toHaveCSS("opacity", "1");
-  await expect(loader).toHaveCSS("background-color", "rgb(17, 21, 28)");
-  await expect(credit).toHaveCSS("color", "rgb(180, 192, 208)");
+  await expect(loader).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(credit).toHaveCSS("color", "rgb(170, 170, 170)");
   await expect(credit.locator("strong")).toHaveText("scxr");
-  await expect(credit.locator("strong")).toHaveCSS("color", "rgb(237, 242, 248)");
+  await expect(credit.locator("strong")).toHaveCSS("color", "rgb(250, 250, 250)");
 });
 
 test("keeps a single uploaded banner clickable without carousel controls", async ({ page }) => {
@@ -193,7 +193,7 @@ test("uses compact theme-aware dots on one continuous homepage background", asyn
   await expect(dots.last()).toHaveAttribute("aria-current", "true");
   const dotColor = (dot) => dot.evaluate((button) => getComputedStyle(button, "::before").backgroundColor);
   await expect.poll(() => dotColor(dots.last())).toBe("rgb(255, 255, 255)");
-  await expect.poll(() => dotColor(dots.first())).toBe("rgb(119, 131, 145)");
+  await expect.poll(() => dotColor(dots.first())).toBe("rgb(133, 133, 133)");
 
   const assertLayout = async (canvasColor) => {
     const layout = await page.evaluate(() => {
@@ -220,10 +220,10 @@ test("uses compact theme-aware dots on one continuous homepage background", asyn
       expect(section).toEqual(["rgba(0, 0, 0, 0)", "none"]);
     }
   };
-  await assertLayout("rgb(17, 21, 28)");
+  await assertLayout("rgb(16, 16, 16)");
   await page.emulateMedia({ colorScheme: "light" });
-  await expect.poll(() => dotColor(dots.last())).toBe("rgb(28, 30, 34)");
-  await assertLayout("rgb(246, 247, 249)");
+  await expect.poll(() => dotColor(dots.last())).toBe("rgb(32, 32, 32)");
+  await assertLayout("rgb(245, 245, 245)");
 });
 
 test("keeps the mobile menu and highlighted homepage elements free of decorative borders", async ({ page }) => {
@@ -461,18 +461,18 @@ test("keeps the purchase dialog and the daily view count readable in both themes
   await openHome(page, { checkout: {} });
   const count = page.locator('[data-place="2"] .home-view-count');
   const views = page.locator('[data-place="2"] .home-views');
-  await expect(count).toHaveCSS("color", "rgb(237, 242, 248)");
+  await expect(count).toHaveCSS("color", "rgb(250, 250, 250)");
   await expect(views).toHaveCSS("border-top-width", "0px");
   await page.evaluate(() => window.UNQOrderModal.open({ slug: "JCH843", plan: "premium" }));
   const modal = page.locator("#order-modal-dialog");
   await expect(page.locator("#order-modal-step-auth")).toBeVisible();
-  await expect(modal).toHaveCSS("background-color", "rgb(26, 32, 42)");
+  await expect(modal).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await page.locator("#order-modal-root").evaluate((element) => { element.dataset.modalTone = "flash"; });
   await expect(modal).toHaveCSS("background-image", "none");
-  await expect(page.locator("#order-modal-step-auth")).toHaveCSS("background-color", "rgb(26, 32, 42)");
+  await expect(page.locator("#order-modal-step-auth")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(count).toHaveCSS("color", "rgb(39, 49, 66)");
-  await expect(modal).toHaveCSS("color", "rgb(32, 38, 49)");
+  await expect(count).toHaveCSS("color", "rgb(32, 32, 32)");
+  await expect(modal).toHaveCSS("color", "rgb(32, 32, 32)");
 });
 
 test("selects Premium month and year directly and updates the renewal total", async ({ page }) => {
@@ -511,10 +511,10 @@ test("smoothly forms the server price and combination without waiting for recomm
   const home = page.locator('[data-page="public-home"]');
   const matrix = loader.locator(".calc-quote-matrix");
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(home).toHaveCSS("background-color", "rgb(17, 21, 28)");
+  await expect(home).toHaveCSS("background-color", "rgb(16, 16, 16)");
   const darkDots = await matrix.evaluate((node) => getComputedStyle(node).backgroundColor);
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(home).toHaveCSS("background-color", "rgb(246, 247, 249)");
+  await expect(home).toHaveCSS("background-color", "rgb(245, 245, 245)");
   await expect(matrix).not.toHaveCSS("background-color", darkDots);
   await expect(page.locator("#calc-status-text")).toBeEmpty();
   await page.evaluate(() => {
@@ -549,7 +549,7 @@ test("smoothly forms the server price and combination without waiting for recomm
   await expect(loader).toBeHidden();
   expect(await page.evaluate(() => window.quoteStates)).toEqual(["dimming", "revealed"]);
   expect(await page.evaluate(() => window.quoteBorders)).toEqual(["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"]);
-  await expect(card).toHaveCSS("border-top-color", "rgb(220, 225, 232)");
+  await expect(card).toHaveCSS("border-top-color", "rgb(222, 222, 222)");
   await expect(page.locator("#calc-result-slug")).toHaveText("JCH843");
   const values = await page.evaluate(() => window.priceValues.map(Number));
   expect(values.length).toBeGreaterThan(10);

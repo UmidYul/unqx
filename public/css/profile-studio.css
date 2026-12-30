@@ -2,37 +2,23 @@
 /* The screen transition owns the movement. Don't carry a scroll animation into the next section. */
 html:has(> body[data-page="profile-page"]) { scroll-behavior: auto; }
 .profile-workspace {
-  --studio-bg: #f4f5fa;
-  --studio-surface: #fff;
-  --studio-text: #171825;
-  --studio-muted: #60647a;
-  --studio-rule: #e3e5f0;
+  --studio-bg: var(--site-canvas);
+  --studio-surface: var(--site-panel);
+  --studio-text: var(--site-ink);
+  --studio-muted: var(--site-muted);
+  --studio-rule: var(--site-line);
   --studio-accent: var(--site-accent);
   --studio-active: var(--site-accent-surface);
   --studio-danger: #be2e45;
   --studio-gap: clamp(18px, 3.3vh, 28px);
 }
 html[data-site-appearance="dark"]:has(> body[data-page="profile-page"]) {
-  --site-canvas: #101010;
   --site-panel: #1e1e1e;
   --site-raised: #252525;
-  --site-control: #303030;
-  --site-line: #363636;
-  --site-field-line: #606060;
-  --site-ink: #fafafa;
   --site-muted: #a1a1a1;
   --site-accent: #f5f5f5;
-  --site-accent-surface: #303030;
-  --site-chart-grid: #363636;
 }
-html[data-site-appearance="dark"] .profile-workspace {
-  --studio-bg: var(--site-canvas);
-  --studio-surface: var(--site-panel);
-  --studio-text: var(--site-ink);
-  --studio-muted: var(--site-muted);
-  --studio-rule: var(--site-line);
-  --studio-danger: #ff7388;
-}
+html[data-site-appearance="dark"] .profile-workspace { --studio-danger: #ff7388; }
 html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-workspace-top {
   background: var(--studio-bg);
 }

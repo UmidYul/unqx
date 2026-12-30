@@ -18,7 +18,7 @@
     const changed = root.dataset.siteAppearance !== mode;
     root.dataset.siteAppearance = mode;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", mode);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#11151c" : "#f4f6f9");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101010" : "#f5f5f5");
 
     for (const button of document.querySelectorAll(".site-appearance-trigger")) {
       button.setAttribute("aria-pressed", String(dark));

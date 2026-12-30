@@ -2,10 +2,10 @@ body[data-admin-layout="1"] {
   --admin-sidebar-width: 216px;
   --admin-sidebar-width-collapsed: 62px;
   --admin-topbar-height: 58px;
-  --admin-paper: #f4f6f9;
-  --admin-line: #dce4ed;
-  --admin-ink: #1c2532;
-  --admin-muted: #526276;
+  --admin-paper: var(--site-canvas);
+  --admin-line: var(--site-line);
+  --admin-ink: var(--site-ink);
+  --admin-muted: var(--site-muted);
   --admin-blue: #1856b9;
   --admin-blue-soft: #eaf1fd;
   color: var(--admin-ink);
@@ -14,7 +14,7 @@ body[data-admin-layout="1"] {
 .admin-shell { background: var(--admin-paper); }
 .admin-shell [hidden] { display: none !important; }
 .admin-shell .admin-glyph { display: block; width: 18px; height: 18px; flex: none; }
-.admin-sidebar { background: #fcfdfe; border-color: var(--admin-line); height: 100dvh; }
+.admin-sidebar { background: var(--site-panel); border-color: var(--admin-line); height: 100dvh; }
 .admin-sidebar-head { min-height: var(--admin-topbar-height); border: 0; padding: 12px 16px; }
 .admin-sidebar-head .admin-brand-mark, .admin-topbar .admin-topbar-brand-mark {
   width: 75px; height: 30px; border: 0; border-radius: 0; object-fit: contain; background: transparent;
@@ -37,7 +37,7 @@ body[data-admin-layout="1"] {
 .admin-sidebar-footer { border-color: var(--admin-line); }
 .admin-sidebar-avatar { background: var(--site-primary); color: #fff; }
 .admin-main-wrap, .admin-main-inner, .admin-main-inner > *, .admin-main :is(section, article, form, label, .grid, .flex) { min-width: 0; }
-.admin-topbar { border-color: var(--admin-line); background: #fbfcfef0; backdrop-filter: blur(18px); }
+.admin-topbar { border-color: var(--admin-line); background: #fafafaf0; backdrop-filter: blur(18px); }
 .admin-topbar-inner { padding-inline: 24px; }
 .admin-breadcrumb { font-size: 13px; color: var(--admin-muted); }
 .admin-breadcrumb span { margin-inline: 4px; color: #708199; }
@@ -100,7 +100,7 @@ body[data-admin-layout="1"] {
 .admin-shell :is(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--admin-blue); outline-offset: 2px; }
 .admin-main .overflow-x-auto { border-radius: inherit; scrollbar-gutter: auto; padding-bottom: 0; }
 .admin-main .admin-adaptive-table { width: 100%; min-width: 0 !important; overflow-wrap: anywhere; margin: 0; }
-.admin-adaptive-table thead { background: #f8fafc; color: var(--admin-muted); }
+.admin-adaptive-table thead { background: var(--site-raised); color: var(--admin-muted); }
 .admin-adaptive-table :is(th,td) { padding-inline: 12px; max-width: 38ch; white-space: normal; }
 .admin-adaptive-table th { text-transform: none; letter-spacing: 0; }
 .admin-adaptive-table tbody tr { border-top-color: #e8edf3; }
@@ -147,7 +147,7 @@ body[data-admin-layout="1"] {
     position: fixed; z-index: 61; left: 9px; right: 9px; bottom: calc(9px + env(safe-area-inset-bottom));
     display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; padding: 4px;
     min-height: 59px; border: 1px solid #d8e2ef; border-radius: 26px;
-    background: #fbfcfef2; box-shadow: 0 5px 16px #263d602e; backdrop-filter: blur(14px);
+    background: #fafafaf2; box-shadow: 0 5px 16px #263d602e; backdrop-filter: blur(14px);
   }
   .admin-dock :is(a,button) { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 47px; padding-inline: 2px; border-radius: 21px; color: #526781; font-size: clamp(9px, 2.6vw, 11px); font-weight: 640; }
   .admin-dock :is([aria-current="page"],.is-current) { color: var(--admin-blue); background: var(--admin-blue-soft); }
@@ -314,7 +314,7 @@ body[data-page="admin-dashboard"] section[id^="tab-"] > .admin-users-filter { pa
   .admin-users-filter .admin-workspace-button { padding-inline: 7px; font-size: 11px; }
   .admin-users-filter .admin-workspace-button .admin-glyph { width: 13px; height: 13px; }
 }
-.admin-staff-login { background: #f4f6f9; color: #1c2532; }
+.admin-staff-login { background: var(--site-canvas); color: var(--site-ink); }
 .admin-staff-login main > form { border-color: #dce4ed; box-shadow: 0 12px 28px #213c5e12; }
 .admin-staff-login button[type="submit"] { min-height: 44px; background: var(--site-primary); }
 

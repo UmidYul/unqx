@@ -1,12 +1,12 @@
 .posts-page {
-  --posts-ink: #202631;
-  --posts-muted: #576477;
-  --posts-line: #e4e9f0;
+  --posts-ink: var(--site-ink);
+  --posts-muted: var(--site-muted);
+  --posts-line: var(--site-line);
   --posts-accent: #526e94;
   --posts-liked: #a52f53;
   margin: 0;
   min-height: 100vh;
-  background: #f4f6f9;
+  background: var(--site-canvas);
   color: var(--posts-ink);
   font-family: Inter, system-ui, sans-serif;
 }
@@ -21,7 +21,7 @@
   height: 40px;
   border-radius: 50%;
   object-fit: cover;
-  background: #e8edf5;
+  background: var(--site-control);
 }
 
 .posts-initials { display: grid; place-items: center; color: #465d78; font-size: 14px; font-weight: 700; }
@@ -34,7 +34,7 @@
 
 .posts-surface {
   min-width: 0;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--site-line);
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 3px 10px #22395208;
@@ -48,7 +48,7 @@
   border-bottom: 1px solid var(--posts-line);
 }
 
-.posts-filters { justify-content: space-between; border-radius: 17px 17px 0 0; background: #fafbfd; }
+.posts-filters { justify-content: space-between; border-radius: 17px 17px 0 0; background: var(--site-raised); }
 .posts-filters nav { display: flex; gap: 13px; }
 .posts-filters a { display: grid; place-items: center; min-height: 47px; padding-inline: 2px; color: var(--posts-muted); font-size: 13px; font-weight: 620; }
 .posts-filters a[aria-current] { box-shadow: inset 0 -2px var(--posts-accent); color: var(--posts-ink); font-weight: 720; }
@@ -87,8 +87,8 @@
   padding: 12px 14px 9px;
 }
 
-.posts-item + .posts-item { border-top: 1px solid #e7ecf2; }
-.posts-item.is-selected { background: #f2f6fb; box-shadow: inset 2px 0 var(--posts-accent); }
+.posts-item + .posts-item { border-top: 1px solid var(--site-line); }
+.posts-item.is-selected { background: var(--site-raised); box-shadow: inset 2px 0 var(--posts-accent); }
 .posts-item[data-post-href] { cursor: pointer; }
 .posts-author-avatar { position: relative; align-self: stretch; }
 .posts-item.is-selected .posts-author-avatar::after {
@@ -139,7 +139,7 @@
   display: grid;
   min-width: 158px;
   padding: 4px;
-  border: 1px solid #dce4ef;
+  border: 1px solid var(--site-line);
   border-radius: 10px;
   background: white;
   box-shadow: 0 8px 20px #22395218;
@@ -150,7 +150,7 @@
 }
 
 .posts-menu-links :is(a, button) { padding: 8px; text-align: left; font-size: 13px; }
-.posts-menu-links :is(a, button):hover, .posts-icon-button:hover, .posts-reaction:hover { background: #edf2f8; }
+.posts-menu-links :is(a, button):hover, .posts-icon-button:hover, .posts-reaction:hover { background: var(--site-control); }
 
 .posts-item-text, .posts-reader-text, .posts-reply p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .posts-item-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 2px; font-size: 15px; line-height: 1.44; }
@@ -209,14 +209,14 @@
   padding: 4px 10px;
   border-top: 1px solid var(--posts-line);
   border-radius: 0 0 17px 17px;
-  background: #fcfdff;
+  background: var(--site-panel);
   color: var(--posts-muted);
   font-size: 12px;
 }
 
 .posts-pagination a { min-height: 44px; padding-inline: 5px; }
 .posts-reader { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain; }
-.posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); background: #fafbfd; }
+.posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); background: var(--site-raised); }
 .posts-reader-bar h2 { font-size: 16px; font-weight: 710; letter-spacing: -.025em; }
 .posts-reader-bar .posts-close { width: 44px; height: 44px; background: transparent; }
 .posts-reader-bar .posts-close:hover { color: var(--site-accent); }
@@ -248,7 +248,7 @@
   padding: 11px 14px;
   border-top: 1px solid var(--posts-line);
   border-radius: 0 0 17px 17px;
-  background: #fafbfd;
+  background: var(--site-raised);
 }
 
 .posts-comment-form .posts-avatar { width: 31px; height: 31px; }

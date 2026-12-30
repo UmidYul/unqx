@@ -182,6 +182,9 @@ test("admin settings and payment tabs transition once per click", async ({ page 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await setup(page);
   await page.goto(origin + "/admin/dashboard?tab=settings");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator(".admin-shell")).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(page.locator(".admin-sidebar")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await page.locator('[data-settings-subtab="contacts"]').click();
   await expect(page.locator('[data-settings-panel="contacts"]')).toBeVisible();
   await checkMotion(page, "panel", "forward", "unqx-panel-next");

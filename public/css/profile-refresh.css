@@ -1,12 +1,12 @@
 /* Applies to the existing UNQX workspace and preserves its controls. */
 .profile-workspace, .profile-wall-discussion {
-  --profile-ink: #1c1e22;
-  --profile-muted: #535f6f;
-  --profile-border: #dce2ea;
-  --profile-canvas: #f5f7fa;
+  --profile-ink: var(--site-ink);
+  --profile-muted: var(--site-muted);
+  --profile-border: var(--site-line);
+  --profile-canvas: var(--site-canvas);
   --profile-blue: #1856b9;
   --profile-blue-soft: #e8f0fc;
-  --profile-surface: #fff;
+  --profile-surface: var(--site-panel);
   --cab-shadow: 0 5px 18px #2030450a, 0 1px 3px #25385508;
 }
 
@@ -15,8 +15,8 @@
   background: var(--profile-canvas) !important;
 }
 .profile-workspace-sidebar {
-  background: #fcfdfe;
-  border-right-color: #e0e5ec;
+  background: var(--site-panel);
+  border-right-color: var(--site-line);
   padding: 18px 13px 12px;
 }
 .profile-workspace-brand { margin-bottom: 21px; }
@@ -33,7 +33,7 @@
   color: #164b9e !important;
 }
 .profile-workspace-links .profile-tab-btn[aria-current="page"] .profile-icon { color: #1856b9; }
-.profile-workspace-top { background: #fcfdfeeb; border-bottom-color: #e0e5ec; }
+.profile-workspace-top { background: var(--site-panel)eb; border-bottom-color: var(--site-line); }
 .profile-workspace-top-actions .profile-workspace-public { color: #1856b9 !important; }
 .profile-workspace-intro h1 {
   color: var(--profile-ink);

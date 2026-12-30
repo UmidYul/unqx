@@ -37,6 +37,8 @@ test("shares the mobile header without a public directory on home, posts, cards 
   let homeLayout;
   for (const url of routes.keys()) {
     await page.goto("http://unqx.test" + url);
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(245, 245, 245)");
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f5f5f5");
     const header = page.locator("[data-public-mobile-header]");
     const logo = header.getByRole("link", { name: "Главная UNQX" });
     const theme = header.getByRole("button", { name: "Тёмная тема" });
@@ -86,6 +88,8 @@ test("shares the mobile header without a public directory on home, posts, cards 
   }
 
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#101010");
   await expect(page.locator("[data-public-mobile-header]")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.locator("[data-public-mobile-header]")).toBeHidden();

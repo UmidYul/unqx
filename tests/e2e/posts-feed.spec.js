@@ -40,7 +40,7 @@ test("post headers and reaction icons stay aligned in the feed", async ({ page }
     const icons = first.locator(".posts-reaction svg");
     await expect(icons).toHaveCount(3);
     for (const icon of await icons.all()) {
-      await expect(icon).toHaveCSS("color", width === 320 ? "rgb(87, 100, 119)" : "rgb(170, 170, 170)");
+      await expect(icon).toHaveCSS("color", width === 320 ? "rgb(89, 89, 89)" : "rgb(170, 170, 170)");
     }
     const centers = await icons.evaluateAll(nodes => nodes.map(node => {
       const rect = node.getBoundingClientRect();

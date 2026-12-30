@@ -1,5 +1,5 @@
 [data-page="drops-page"] {
-  background: #f5f5f5;
+  background: var(--site-canvas);
 }
 
 [data-page="drops-page"] main {
@@ -8,14 +8,14 @@
 
 [data-page="drops-page"] header.rounded-2xl {
   border-color: rgba(17, 24, 39, 0.1);
-  background: #ffffff;
+  background: var(--site-panel);
   backdrop-filter: blur(10px);
   box-shadow: 0 22px 46px rgba(15, 23, 42, 0.08);
 }
 
 [data-page="drops-page"] [data-drop-card] {
   border-color: rgba(15, 23, 42, 0.12);
-  background: #ffffff;
+  background: var(--site-panel);
   box-shadow: 0 16px 34px rgba(15, 23, 42, 0.07);
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
@@ -36,14 +36,14 @@
 
 [data-page="drops-page"] #drop-order {
   border-color: rgba(17, 24, 39, 0.1);
-  background: #ffffff;
+  background: var(--site-panel);
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.09);
 }
 
 [data-page="drops-page"] #drops-live-pool > div,
 [data-page="drops-page"] .drops-live-row {
   border-color: rgba(15, 23, 42, 0.14);
-  background: #ffffff;
+  background: var(--site-panel);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
 }
 
@@ -57,12 +57,12 @@
 
 [data-page="drops-page"] [data-order-link].interactive-btn {
   border-color: rgba(17, 24, 39, 0.2);
-  background: #ffffff;
+  background: var(--site-panel);
 }
 
 [data-page="drops-page"] [data-order-link].interactive-btn:hover {
   border-color: rgba(17, 24, 39, 0.34);
-  background: #fafafa;
+  background: var(--site-raised);
 }
 
 [data-page="drops-page"] [data-drop-open-live] {

@@ -1,6 +1,6 @@
 ﻿[data-page="unqx-game"] {
-  background: #fafafa;
-  color: #171717;
+  background: var(--site-canvas);
+  color: var(--site-ink);
   font-family: "Sora", "Manrope", "Space Grotesk", sans-serif;
 }
 
@@ -9,12 +9,12 @@
 }
 
 .unqx-lucky-card {
-  background: #ffffff;
+  background: var(--site-panel);
   box-shadow: none;
 }
 
 .unqx-game-reel {
-  background: #fcfcfc;
+  background: var(--site-raised);
   box-shadow: none;
   transition: border-color 180ms ease;
 }
@@ -36,8 +36,8 @@
   min-height: 58px;
   border-radius: 12px;
   border: 1px solid rgba(31, 41, 55, 0.24);
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--site-panel);
+  color: var(--site-ink);
   font-size: 1.72rem;
   font-weight: 900;
   letter-spacing: 0.06em;
@@ -61,7 +61,7 @@
 .unqx-game-history-item {
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--site-panel);
   padding: 11px 12px;
   display: grid;
   grid-template-columns: minmax(100px, 1fr) minmax(120px, 1fr) auto auto;
@@ -77,16 +77,16 @@
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.09em;
-  color: #111827;
+  color: var(--site-ink);
 }
 
 .unqx-game-history-winner {
   font-size: 0.8rem;
-  color: #4b5563;
+  color: var(--site-muted);
 }
 
 .unqx-game-history-winner-link {
-  color: #111827;
+  color: var(--site-ink);
   border-bottom: 1px dashed rgba(17, 24, 39, 0.35);
   font-weight: 700;
 }
@@ -96,19 +96,19 @@
 }
 
 .unqx-game-history-winner-name {
-  color: #4b5563;
+  color: var(--site-muted);
   font-weight: 500;
 }
 
 .unqx-game-history-price {
   font-size: 0.86rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--site-ink);
 }
 
 .unqx-game-history-time {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: var(--site-muted);
   text-align: right;
 }
 
@@ -131,7 +131,7 @@
   width: min(100%, 420px);
   border-radius: 18px;
   border: 1px solid rgba(17, 24, 39, 0.24);
-  background: #ffffff;
+  background: var(--site-panel);
   padding: 18px;
 }
 
@@ -141,7 +141,7 @@
   border-radius: 999px;
   border: 1px solid rgba(15, 23, 42, 0.22);
   background: transparent;
-  color: #111827;
+  color: var(--site-ink);
   font-size: 20px;
   line-height: 1;
 }
@@ -150,12 +150,12 @@
   margin-top: 2px;
   font-size: 1.25rem;
   font-weight: 900;
-  color: #111827;
+  color: var(--site-ink);
 }
 
 .unqx-game-modal-message {
   margin-top: 8px;
-  color: #374151;
+  color: var(--site-muted);
   font-size: 0.94rem;
   line-height: 1.55;
 }
@@ -164,8 +164,8 @@
   min-height: 40px;
   border-radius: 11px;
   border: 1px solid rgba(15, 23, 42, 0.2);
-  background: #111827;
-  color: #ffffff;
+  background: var(--site-ink);
+  color: var(--site-panel);
   font-weight: 700;
   padding: 0 14px;
 }
