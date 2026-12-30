@@ -212,8 +212,9 @@
                 </button>
               <% } %>
               <% if (key === "card") { %>
-                <button type="button" id="profile-mobile-preview" class="profile-button" data-profile-preview-open aria-expanded="false" aria-controls="profile-card-preview-column">
-                  <%- icon("eye") %> Предпросмотр
+                <button type="button" id="profile-mobile-preview" data-profile-preview-open
+                  aria-label="Предпросмотр визитки" title="Предпросмотр" aria-expanded="false" aria-controls="profile-card-preview-column">
+                  <%- icon("eye") %>
                 </button>
               <% } %>
             </header>
@@ -636,13 +637,13 @@
                 <div class="profile-card-preview-column" id="profile-card-preview-column" tabindex="-1">
                   <div class="profile-card-preview-shell">
                     <div class="profile-card-preview-head">
-                      <div class="min-w-0">
-                        <p class="profile-card-preview-eyebrow">Предпросмотр</p>
+                      <div class="profile-card-preview-address" title="Предпросмотр визитки">
+                        <%- icon("eye") %>
                         <p id="profile-preview-slug-label" class="profile-card-preview-slug">Черновик визитки</p>
                       </div>
                       <span class="profile-preview-status" id="profile-preview-status">Черновик</span>
                       <a id="profile-preview-open-link" href="#" target="_blank" rel="noopener noreferrer"
-                        class="profile-button profile-button-text">Открыть</a>
+                        aria-label="Открыть визитку в новой вкладке" title="Открыть визитку в новой вкладке"><%- icon("external") %></a>
                     </div>
                     <div class="profile-card-preview-body">
                       <iframe id="profile-card-live-preview" title="Предпросмотр черновика визитки" loading="lazy"></iframe>

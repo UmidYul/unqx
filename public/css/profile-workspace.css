@@ -190,7 +190,6 @@
 .profile-workspace.profile-dashboard .profile-card-preview-shell { border: 1px solid var(--profile-border); padding: 12px; }
 .profile-workspace.profile-dashboard .profile-card-preview-head { margin-bottom: 8px; }
 .profile-workspace.profile-dashboard .profile-card-preview-body { max-height: none; overflow: visible; padding: 0; }
-.profile-workspace.profile-dashboard .profile-card-preview-eyebrow { color: var(--profile-ink); font-size: 16px; font-weight: 700; text-transform: none; letter-spacing: 0; }
 .profile-workspace.profile-dashboard .profile-card-preview-slug { color: var(--profile-muted); font-size: 12px; }
 
 .profile-workspace.profile-dashboard .profile-workspace-tabs {
@@ -328,7 +327,7 @@ body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
   .profile-workspace.profile-dashboard .profile-card-editor-main,
   .profile-workspace.profile-dashboard .profile-settings-section { padding: 13px; }
   .profile-workspace.profile-dashboard .profile-card-editor-savebar { flex-direction: row; align-items: center; }
-  .profile-workspace #profile-mobile-preview { display: inline-flex; flex: none; padding-inline: 8px; font-size: 11px; }
+  .profile-workspace #profile-mobile-preview { display: inline-flex; }
   .profile-workspace.profile-dashboard .profile-workspace-tabs { gap: 8px; }
   .profile-workspace.profile-dashboard .profile-workspace-tabs button { padding-inline: 4px !important; font-size: 12px !important; }
 }
@@ -464,7 +463,6 @@ body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
 .profile-theme-effects-copy strong { font-size: 13px; font-weight: 700; }
 .profile-theme-effects-copy p { display: block; margin-top: 2px; color: var(--profile-muted); font-size: 11.5px; }
 
-.profile-preview-status { padding: 3px 8px; color: #47598d; background: #e8eefc; border-radius: 20px; font-size: 11px; font-weight: 650; white-space: nowrap; }
 .profile-workspace #profile-card-preview-back { display: none; }
 
 @media (max-width: 625px) {
@@ -490,7 +488,7 @@ body[data-page="profile-page"] #profile-modal-confirm.bg-neutral-900 {
   .profile-workspace:has([data-tab-panel="card"] :is(.is-design, .is-preview-open)) #profile-mobile-preview,
   .profile-workspace .is-design [data-card-editor-panel="design"] .profile-card-editor-panel-head,
   .profile-workspace .is-preview-open :is(.profile-card-categories, .profile-card-editor-panels, [data-profile-editor-subnav]),
-  .profile-workspace .is-preview-open :is(.profile-card-editor-savehint, .profile-card-preview-eyebrow) { display: none; }
+  .profile-workspace .is-preview-open .profile-card-editor-savehint { display: none; }
 
   .profile-workspace.profile-dashboard :is(.is-design, .is-preview-open) .profile-card-editor-main {
     border: 0;
