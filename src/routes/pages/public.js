@@ -74,6 +74,20 @@ const {
 
 const router = express.Router();
 const defaultSocialImage = absoluteUrl("/brand/unqx-gray.jpg");
+
+function profileSocialImage(avatarUrl) {
+  const value = String(avatarUrl || "").trim();
+  if (!value) return defaultSocialImage;
+  try {
+    const url = new URL(value, absoluteUrl("/"));
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return defaultSocialImage;
+    if (["/brand/default-avatar.svg", "/brand/logo.PNG"].includes(url.pathname)) return defaultSocialImage;
+    return url.href;
+  } catch {
+    return defaultSocialImage;
+  }
+}
+
 const CARD_THEMES = PROFILE_THEMES;
 const LEGAL_DOCS_DIR = path.join(env.EXPRESS_APP_DIR, "docs");
 const PUBLIC_ONLINE_WINDOW_MS = 5 * 60 * 1000;
@@ -2185,7 +2199,7 @@ router.get(
       }
 
       const paymentCard = mapPublicPaymentCardRow(row);
-      const image = paymentCard.profile.avatarUrl ? absoluteUrl(paymentCard.profile.avatarUrl) : defaultSocialImage;
+      const image = profileSocialImage(paymentCard.profile.avatarUrl);
       res.render("public/payment-card", {
         title: `${paymentCard.title} | ${paymentCard.profile.name}`,
         description: `Реквизиты оплаты ${paymentCard.title} для ${paymentCard.profile.name}.`,
@@ -2654,7 +2668,7 @@ async function renderSlugPage(req, res, editorPreview = null) {
         res.render("public/card", {
           title: `${card.name} | UNQX`,
           description: `${card.name} on UNQX: digital business card, contacts, links, QR and analytics.`,
-          image: defaultSocialImage,
+          image: slugRow.status === "private" || editorPreview ? defaultSocialImage : profileSocialImage(card.avatarUrl),
           card: { ...card, mention },
           wishlist,
           customTheme,
