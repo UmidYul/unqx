@@ -243,7 +243,7 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
   await expect(page.locator(".home-site-footer")).toHaveCSS("border-top-width", "0px");
 });
 
-test("the latest public UNQs expand from five to twenty on mobile and desktop", async ({ page }) => {
+test("only the five latest public UNQs render on mobile and desktop", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const latestCreatedCards = Array.from({ length: 20 }, (_, index) => ({
     slug: index === 0 ? "123456789012" : "ZZZ" + (100 + index),
@@ -251,18 +251,17 @@ test("the latest public UNQs expand from five to twenty on mobile and desktop", 
   }));
   await openHome(page, { latestCreatedCards });
   const section = page.locator("#latest-slack");
-  const cards = section.locator(".home-latest-unq-card:visible");
+  const cards = section.locator(".home-latest-unq-card");
+  await expect(cards).toHaveCount(5);
+  await expect(cards.last()).toHaveAttribute("href", "/ZZZ104");
+  await expect(section.locator("details, summary")).toHaveCount(0);
+  await expect(section.getByText(/Показать ещё/)).toHaveCount(0);
   for (const width of [320, 768, 1080, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await expect(cards).toHaveCount(5);
-    await section.getByText("Показать ещё 15").click();
-    await expect(cards).toHaveCount(20);
-    await expect(cards.last()).toHaveAttribute("href", "/ZZZ119");
+    await expect(section.locator(".home-latest-unq-card:visible")).toHaveCount(5);
     const longest = cards.first().locator(".home-latest-unq-username");
     expect(await longest.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await cards.evaluateAll(items => items.every(item => item.getBoundingClientRect().right <= innerWidth))).toBe(true);
-    await section.getByText("Свернуть", { exact: true }).click();
-    await expect(cards).toHaveCount(5);
   }
 });
 

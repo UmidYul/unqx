@@ -7703,35 +7703,6 @@ body[data-card-theme] main.private-card-screen {
   color: #111111;
 }
 
-[data-page="public-home"] .home-latest-more summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  min-height: 44px;
-  margin: 14px auto 0;
-  padding: 0 18px;
-  border-radius: 24px;
-  background: var(--site-control);
-  color: var(--site-ink);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-.home-latest-more summary::-webkit-details-marker { display: none; }
-.home-latest-more[open] summary span:first-child,
-.home-latest-more:not([open]) summary span:last-child { display: none; }
-.home-latest-more summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg);
-}
-.home-latest-more[open] summary::after { transform: translateY(2px) rotate(225deg); }
-
 [data-page="public-home"] .home-latest-unq-list {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

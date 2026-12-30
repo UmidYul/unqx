@@ -68,7 +68,7 @@
   : latestCreatedCard && typeof latestCreatedCard === "object"
   ? [latestCreatedCard]
   : [];
-  const latestSlackCards = latestSlackCardsSource.filter(item => item?.slug);
+  const latestSlackCards = latestSlackCardsSource.filter(item => item?.slug).slice(0, 5);
   const latestPublishedPostsList = Array.isArray(latestPublishedPosts) ? latestPublishedPosts.slice(0, 3) : [];
   const advertisementSource = typeof advertisements !== "undefined" ? advertisements : [];
   const advertisementList = Array.isArray(advertisementSource)
@@ -779,14 +779,8 @@
                         Пока нет созданных визиток для отображения.
                       </div>
                       <% } else { %>
-                        <% for (const [index, batch] of [latestSlackCards.slice(0, 5), latestSlackCards.slice(5)].entries()) {
-                          if (!batch.length) continue;
-                          if (index) { %>
-                            <details class="home-latest-more">
-                              <summary><span>Показать ещё <%= batch.length %></span><span>Свернуть</span></summary>
-                          <% } %>
                         <div class="home-latest-unq-list">
-                          <% batch.forEach(card => {
+                          <% latestSlackCards.forEach(card => {
                             const latestInitials = (card.name || "UN").split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
                             const latestProfileSlug = String(card.slug || card.username || card.handle || "UNQ").trim().replace(/^@+/, "").toUpperCase();
                             const latestProfileLink = `unqx.uz/${latestProfileSlug || "UNQ"}`;
@@ -815,8 +809,6 @@
                             </a>
                             <% }) %>
                         </div>
-                        <% if (index) { %></details><% } %>
-                        <% } %>
                         <% } %>
                   </div>
                 </section>

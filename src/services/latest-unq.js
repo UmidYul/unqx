@@ -2,7 +2,7 @@ const { prisma } = require("../db/prisma");
 const { PUBLIC_HANDLE_SLUG_STATUSES, supportsFreeProfileUserFields, isFreeProfileCode } = require("./public-handle");
 
 // Keep the home feed bounded. The full directory is admin-only.
-const limit = 20;
+const limit = 5;
 const ownerSelect = {
   displayName: true, firstName: true, username: true, isVerified: true,
   profileCard: { select: { name: true, avatarUrl: true } },

@@ -43,7 +43,7 @@ suite("latest public UNQ and mandatory credit", () => {
   test("merges activation, approval, creation and free account dates before limiting", async () => {
     const { listLatestUnq } = require("../../src/services/latest-unq");
     const cards = await listLatestUnq();
-    expect(cards.map(c => c.slug)).toEqual([slug(31), code, slug(30), ...Array.from({ length: 17 }, (_, i) => slug(24 - i))]);
+    expect(cards.map(c => c.slug)).toEqual([slug(31), code, slug(30), slug(24), slug(23)]);
     expect(cards[1].name).toBe("New");
   });
 
