@@ -3317,71 +3317,59 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   flex: 1 1 auto;
 }
 
-/* Офиц. серия: те же токены, что у .unq-ref-about / чипов — читаемо на светлых и тёмных темах */
-.unq-ref-official-unq {
+/* The home search and public cards share this layout. Checkout keeps its own notice. */
+.home-official-unq-notice .official-purchase,
+.unq-ref-profile-notice {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 7px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--notice-bg, var(--site-panel));
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.home-official-unq-notice .official-purchase-icon,
+.profile-notice-icon {
+  grid-row: auto;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  color: var(--notice-muted, var(--site-muted));
+  background: transparent;
+}
+.home-official-unq-notice .official-purchase-icon svg { width: 100%; height: 100%; }
+.home-official-unq-notice .official-purchase-title,
+.profile-notice-title {
+  margin: 0;
+  color: var(--notice-ink, var(--site-ink));
+  font: 600 13px/1.4 Inter, system-ui, sans-serif;
+  letter-spacing: normal;
+}
+.home-official-unq-notice .official-purchase-copy,
+.profile-notice-copy {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--notice-muted, var(--site-muted));
+  font: 400 12.5px/1.45 Inter, system-ui, sans-serif;
+  text-wrap: pretty;
+}
+.unq-ref-profile-notice {
+  --notice-ink: var(--reading-text, var(--theme-name-color, #242424));
+  --notice-muted: var(--reading-role, var(--theme-email-color, #525252));
+  --notice-bg: var(--theme-surface-bg, #f5f5f5);
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   max-width: 420px;
   margin: 0 auto 14px;
-  border: var(--theme-surface-border, 1px solid #e5e5e5);
-  border-radius: var(--theme-surface-radius, 16px);
-  background: var(--theme-surface-bg, #f5f5f5);
-  padding: 12px 16px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  word-wrap: break-word;
 }
-
-.unq-ref-official-unq-kicker {
-  margin: 0;
-  max-width: 100%;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--theme-accent-color, #202020);
+.has-reading-palette .unq-ref-profile-notice {
+  --notice-bg: color-mix(in srgb, var(--reading-tint) 94%, var(--reading-text));
 }
-
-.unq-ref-official-unq-line {
-  margin: 8px 0 0;
-  max-width: 100%;
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--theme-email-color, #4b5563);
-}
-
-/* Бейдж сотрудника UNQX — те же токены, что и у .unq-ref-official-unq */
-.unq-ref-staff-badge {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 420px;
-  margin: 0 auto 14px;
-  border: var(--theme-surface-border, 1px solid #e5e5e5);
-  border-radius: var(--theme-surface-radius, 16px);
-  background: var(--theme-surface-bg, #f5f5f5);
-  padding: 12px 16px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  word-wrap: break-word;
-}
-
-.unq-ref-staff-badge-kicker {
-  margin: 0;
-  max-width: 100%;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--theme-accent-color, #202020);
-}
-
-.unq-ref-staff-badge-line {
-  margin: 8px 0 0;
-  max-width: 100%;
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--theme-email-color, #4b5563);
-}
+.unq-ref-profile-notice + .unq-ref-profile-notice { margin-top: -6px; }
 
 .unq-ref-limited-card-badge {
   box-sizing: border-box;
@@ -4576,13 +4564,7 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   padding: 18px 16px 22px;
 }
 
-[data-card-theme="velours"] .unq-ref-official-unq,
-[data-card-theme="velours"] .unq-ref-staff-badge {
-  max-width: 286px;
-  margin-bottom: 16px;
-  padding: 12px 14px;
-  border-radius: 18px;
-}
+[data-card-theme="velours"] .unq-ref-profile-notice { max-width: 286px; }
 
 [data-card-theme="velours"] .unq-ref-brand h2 {
   font-size: 34px;

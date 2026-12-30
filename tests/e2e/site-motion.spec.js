@@ -9,7 +9,7 @@ const user = {
   hasPublicProfile: true, publicHandle: { type: "slug", value: card.slug, href: "/ABC123", status: "active" },
 };
 
-async function setup(page, themePresets = {}, limitedCardBadge = null) {
+async function setup(page, themePresets = {}, limitedCardBadge = null, cardOptions = {}) {
   await page.addInitScript(() => {
     if (window !== window.top) return;
     window.transitions = [];
@@ -43,7 +43,7 @@ async function setup(page, themePresets = {}, limitedCardBadge = null) {
         title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test",
         userSession: null, publicSettings: {}, siteLoader: false, themePresets,
         telegramBotUsername: "unqx_bot", reactivationWindowDays: 30, baseUrl: origin,
-        canonicalUrl: origin + url.pathname, card, limitedCardBadge, editorPreview: draft ? "draft" : null,
+        canonicalUrl: origin + url.pathname, card, limitedCardBadge, ...cardOptions, editorPreview: draft ? "draft" : null,
         wishlist: [{ id: "one", title: "Книга", priceUsd: 12, isVisible: true }],
       });
       return route.fulfill({ contentType: "text/html", body });
@@ -114,6 +114,52 @@ for (const width of [390, 1366]) {
     await security.click();
     await expect(page.locator('[data-settings-panel="security"]')).toBeVisible();
     expect(await page.evaluate(() => window.transitions.length)).toBe(count);
+  });
+}
+
+for (const theme of ["default_dark", "carbon_graphite"]) {
+  test("public profile notices adapt to card width and palette in " + theme, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await setup(page, {}, null, {
+      card: { ...card, theme },
+      officialUnqBadge: { title: "ГОС. СЛУЖЕБНЫЙ ПРОФИЛЬ", line: "Закрепление согласовано с администрацией и руководством платформы." },
+      staffBadge: { title: "ПРОФИЛЬ СОТРУДНИКА UNQX", line: "Владелец данного профиля является членом команды UNQX. Данные верифицированы и подтверждены администрацией платформы." },
+    });
+    await page.goto(origin + "/ABC123");
+    const notices = page.locator(".unq-ref-profile-notice");
+    await expect(notices).toHaveCount(2);
+    await expect(notices.locator(".profile-notice-title")).toHaveText(["Гос. служебный профиль", "Профиль сотрудника UNQX"]);
+    await expect(page.locator("body")).toHaveAttribute("data-card-theme", theme);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 768, 1366]) {
+      await page.setViewportSize({ width, height: 844 });
+      const [first, second] = await Promise.all((await notices.all()).map(notice => notice.boundingBox()));
+      expect(first.y + first.height).toBeLessThan(second.y);
+      for (const notice of await notices.all()) {
+        const [icon, title, copy] = await Promise.all((await notice.locator("svg, p").all()).map(el => el.boundingBox()));
+        expect(icon.x).toBeCloseTo(copy.x);
+        expect(icon.x + icon.width).toBeLessThan(title.x);
+        expect(title.y + title.height).toBeLessThan(copy.y);
+        expect(copy.x + copy.width).toBeLessThan(width);
+        expect(await notice.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+    }
+    const contrast = await notices.locator("p").evaluateAll(labels => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      function luminance(color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, value => value / 255)
+          .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+        return .2126 * r + .7152 * g + .0722 * b;
+      }
+      return labels.map(label => {
+        const text = luminance(getComputedStyle(label).color);
+        const bg = luminance(getComputedStyle(label.parentElement).backgroundColor);
+        return (Math.max(text, bg) + .05) / (Math.min(text, bg) + .05);
+      });
+    });
+    expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
   });
 }
 

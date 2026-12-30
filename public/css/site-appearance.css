@@ -195,14 +195,6 @@ html[data-site-appearance="dark"] .unqx-home .home-latest-post-card {
 html[data-site-appearance="dark"] .unqx-home :is(.home-latest-post-author-name,.home-latest-post-content,.home-latest-post-action-group) { color: var(--site-ink); }
 html[data-site-appearance="dark"] .unqx-home .home-latest-post-action-group.is-liked { color: var(--site-danger); }
 html[data-site-appearance="dark"] .unqx-home .home-post-follow-btn { border-color: var(--site-line); background: var(--site-accent-surface); color: var(--site-accent); }
-html[data-site-appearance="dark"] .unqx-home .home-site-footer {
-  --accent: var(--site-accent);
-  --ink: var(--site-ink);
-  --muted: var(--site-muted);
-  --line: var(--site-line);
-}
-html[data-site-appearance="dark"] .unqx-home .home-partner-mark--ego img { filter: brightness(0) invert(1); }
-html[data-site-appearance="dark"] .unqx-home .home-footer-nav a:not(:hover) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .home-rating {
   --muted: var(--site-muted);
   --focus: var(--site-accent);
@@ -215,8 +207,8 @@ html[data-site-appearance="dark"] .unqx-home :is(.home-latest-unq-avatar-fallbac
 html[data-site-appearance="dark"] .unqx-home :is(.home-auction-card,.home-auction-history) :is(time,.home-auction-deadline) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home :is(.home-auction-bid-panel span,.home-latest-post-action-value) { color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home .home-auction-timebox { background: var(--site-control); border-color: var(--site-line); }
-html[data-site-appearance="dark"] .unqx-home :is(.home-auction-bid-panel small,.home-tagline) { color: var(--site-ink); }
-html[data-site-appearance="dark"] .unqx-home :is(.home-domain,.home-auction-kicker) { color: var(--site-muted); }
+html[data-site-appearance="dark"] .unqx-home .home-auction-bid-panel small { color: var(--site-ink); }
+html[data-site-appearance="dark"] .unqx-home .home-auction-kicker { color: var(--site-muted); }
 html[data-site-appearance="dark"] .unqx-home .home-auction-timebox span { color: var(--site-muted); }
 
 /* Shared by the availability result, calculator and checkout dialog. */

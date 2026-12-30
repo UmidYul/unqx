@@ -4031,6 +4031,23 @@
     };
   }
 
+  function renderProfileNotice(badge, kind) {
+    const line = String(badge?.line || "").trim();
+    const title = String(badge?.title || "").trim()
+      .replace(/^ПРОФИЛЬ СОТРУДНИКА UNQX$/, "Профиль сотрудника UNQX")
+      .replace(/^ГОС\. СЛУЖЕБНЫЙ ПРОФИЛЬ$/, "Гос. служебный профиль");
+    if (!title && !line) return "";
+    const staff = kind === "staff";
+    const symbol = staff
+      ? '<rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.5" cy="10" r="2"/><path d="M5 16a3.5 3.5 0 0 1 7 0M15 10h4m-4 4h3"/>'
+      : '<path d="M2.5 7 12 2.5 21.5 7v1H2.5zM5 11v6m4.67-6v6m4.66-6v6M19 11v6M3.5 19.5h17M2 22h20"/>';
+    return `<div class="unq-ref-profile-notice ${staff ? "unq-ref-staff-badge" : "unq-ref-official-unq"}" role="status">
+      ${title ? `<svg class="profile-notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${symbol}</svg>
+        <p class="profile-notice-title">${esc(title)}</p>` : ""}
+      ${line ? `<p class="profile-notice-copy">${esc(line)}</p>` : ""}
+    </div>`;
+  }
+
   function renderCardView(input, options = {}) {
     const card = normalizeCard(input);
     const theme = resolveCustomTheme(card.theme, options.customThemeTokens);
@@ -4187,24 +4204,8 @@
             </div>
           `
         : "";
-    const officialUnqLine = officialUnqBadge ? String(officialUnqBadge.line || "").trim() : "";
-    const officialUnqTitle = officialUnqBadge ? String(officialUnqBadge.title || "").trim() : "";
-    const officialUnqHtml =
-      officialUnqLine || officialUnqTitle
-        ? `<div class="unq-ref-official-unq" role="status">
-            ${officialUnqTitle ? `<p class="unq-ref-official-unq-kicker">${esc(officialUnqTitle)}</p>` : ""}
-            ${officialUnqLine ? `<p class="unq-ref-official-unq-line">${esc(officialUnqLine)}</p>` : ""}
-          </div>`
-        : "";
-    const staffBadgeLine = staffBadge ? String(staffBadge.line || "").trim() : "";
-    const staffBadgeTitle = staffBadge ? String(staffBadge.title || "").trim() : "";
-    const staffBadgeHtml =
-      staffBadgeLine || staffBadgeTitle
-        ? `<div class="unq-ref-staff-badge" role="status">
-            ${staffBadgeTitle ? `<p class="unq-ref-staff-badge-kicker">${esc(staffBadgeTitle)}</p>` : ""}
-            ${staffBadgeLine ? `<p class="unq-ref-staff-badge-line">${esc(staffBadgeLine)}</p>` : ""}
-          </div>`
-        : "";
+    const officialUnqHtml = renderProfileNotice(officialUnqBadge, "government");
+    const staffBadgeHtml = renderProfileNotice(staffBadge, "staff");
     const limitedCardTitle = limitedCardBadge ? String(limitedCardBadge.title || "Обладатель лимитированной карты").trim() : "";
     const limitedCardEvent = limitedCardBadge ? String(limitedCardBadge.eventName || "").trim() : "";
     const limitedCardName = limitedCardBadge ? String(limitedCardBadge.cardName || "").trim() : "";

@@ -8,9 +8,7 @@
   platformTagline=String(pagePublicSettings.platform_tagline || "Твой UNQ. Твой бренд. Каждый месяц в эфире." ); const
   platformHeroSubtitle=String(pagePublicSettings.platform_hero_subtitle
   || "Цифровая визитка за 1 минуту - одна ссылка вместо тысячи слов." ); const
-  supportTelegram=String(pagePublicSettings.contact_support_telegram || "@unqx_uz" ); const
-  supportPhone=String(pagePublicSettings.contact_phone || "" ).trim(); const
-  supportPhoneHref=supportPhone.replace(/[^\d+]/g, "" ); const pageJsonLd=[{ "@context" : "https://schema.org" , "@type"
+  pageJsonLd=[{ "@context" : "https://schema.org" , "@type"
   : "WebSite" , name: platformName , url: pageCanonicalUrl },
   { "@context" : "https://schema.org" , "@type" : "Organization" , name: platformName, url: pageBaseUrl ||
   pageCanonicalUrl, logo: `${pageBaseUrl}/brand/logo.PNG`, sameAs: ["https://t.me/unqx_uz"] }]; const
@@ -85,7 +83,6 @@
   .sort((a, b) => a.positionIndex - b.positionIndex)
   : [];
   const headerCollaborationList = advertisementList.filter((item) => item.placement === "header_collab").slice(0, 1);
-  const footerPartnerList = advertisementList.filter((item) => item.placement !== "header_collab");
   const promoBanners = typeof homePromoBanners !== "undefined" ? homePromoBanners : [
     { imageUrl: "/images/card.png", targetUrl: "#calculator", alt: "Промо-баннер UNQX" },
   ];
@@ -970,46 +967,8 @@
 
                 <%- include('../partials/order-modal') %>
 
-                  <footer class="home-footer-section">
-                    <div class="home-site-footer mx-auto max-w-6xl">
-                      <div class="home-footer-core">
-                        <div class="home-brand">
-                          <% if (footerPartnerList.length) { %>
-                            <div class="home-footer-partners" aria-label="Партнёры UNQX">
-                              <% footerPartnerList.forEach((banner, index) => {
-                                const isEgo = /^https?:\/\/(?:www\.)?ego\.uz(?=[:/?#]|$)/i.test(banner.targetUrl);
-                              %>
-                                <a class="home-partner-mark<%= isEgo ? ' home-partner-mark--ego' : '' %>" href="<%= banner.targetUrl %>" target="_blank" rel="noopener noreferrer"
-                                  aria-label="<%= isEgo ? 'Открыть сайт Ego' : `Открыть сайт партнёра UNQX ${index + 1}` %>">
-                                  <img src="<%= banner.imageUrl %>" alt="" loading="lazy" />
-                                </a>
-                              <% }) %>
-                            </div>
-                          <% } %>
-                          <p class="home-tagline">Цифровая визитка нового поколения</p>
-                        </div>
-                        <nav class="home-footer-nav" aria-label="Ссылки в подвале">
-                          <a href="/guides">Инструкции</a>
-                          <% if (leaderboardEnabled) { %><a href="/leaderboard">UNQ&nbsp;ELITE</a><% } %>
-                          <a href="/terms">Условия</a>
-                          <a href="/policy">Политика</a>
-                          <a href="/child-safety">Child Safety</a>
-                        </nav>
-                        <span class="home-domain">unqx.uz</span>
-                      </div>
-                      <div class="home-footer-meta">
-                        <% if (supportPhone) { %>
-                          <a class="home-contact" href="tel:<%= supportPhoneHref %>">
-                            <span class="home-contact-icon" aria-hidden="true">
-                              <svg class="home-phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2a13 13 0 0 1-7-7l2-2Z"/></svg>
-                            </span>
-                            <span class="home-contact-label">Телефон</span>
-                            <span class="home-contact-number"><%= supportPhone %></span>
-                          </a>
-                        <% } %>
-                        <p class="home-legal-copy">&copy; 2026 <%= platformName %> · <%= String(pagePublicSettings.contact_address || "Ташкент, Узбекистан") %></p>
-                      </div>
-                    </div>
+                  <footer class="home-site-footer mx-auto max-w-6xl">
+                    <p class="home-legal-copy">&copy; 2026 <%= platformName %> · <%= String(pagePublicSettings.contact_address || "Ташкент, Узбекистан") %></p>
                   </footer>
       </div>
     </main>

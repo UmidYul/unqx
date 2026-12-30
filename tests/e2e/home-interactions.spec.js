@@ -240,7 +240,7 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
   await expect(page.locator(".site-header .site-appearance-trigger:visible")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator("#home-live-stats")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator(".home-profile-marquee")).toHaveCSS("border-top-width", "0px");
-  await expect(page.locator(".home-footer-meta")).toHaveCSS("border-top-width", "0px");
+  await expect(page.locator(".home-site-footer")).toHaveCSS("border-top-width", "0px");
 });
 
 test("keeps the compact ranking clickable and the homepage footer transparent", async ({ page }) => {
@@ -264,6 +264,9 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   const desktopHeight = (await cards.first().boundingBox()).height;
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    const legal = footer.locator(".home-legal-copy");
+    expect((await legal.boundingBox()).height).toBeLessThan(20);
+    expect(await legal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     const [podium, heading, siblingHeading] = await Promise.all(
       [rating.locator(".home-podium"), rating.locator("h2"), page.locator("#latest-slack h2")].map((element) => element.boundingBox()),
     );
@@ -277,19 +280,8 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
   expect(positions.map(position => position.y)).toEqual([...positions].sort((a, b) => a.y - b.y).map(position => position.y));
   expect(positions[0].height).toBeLessThan(desktopHeight);
   await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(footer.getByRole("navigation")).toHaveCSS("border-top-width", "0px");
-  const phone = footer.getByRole("link", { name: /Телефон/ });
-  await expect(phone).toHaveAttribute("href", "tel:+998330000000");
-  await expect(phone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await page.setViewportSize({ width: 320, height: 720 });
-  const links = footer.getByRole("navigation").getByRole("link");
-  await expect(links).toHaveText(["Инструкции", "UNQ ELITE", "Условия", "Политика", "Child Safety"]);
-  await expect(links.first()).toHaveCSS("min-height", "36px");
-  await expect(footer.getByRole("link", { name: "Открыть сайт Ego" })).toBeVisible();
-  const lastLink = await links.last().boundingBox();
-  const footerBox = await footer.boundingBox();
-  expect(lastLink.x + lastLink.width).toBeLessThanOrEqual(footerBox.x + footerBox.width);
-  expect(footerBox.height).toBeLessThan(210);
+  await expect(footer).toHaveText("© 2026 UNQX · Ташкент, Узбекистан");
+  await expect(footer.locator("a, nav, img, svg")).toHaveCount(0);
 });
 
 test("switches theme in one click and remembers it", async ({ page }) => {
