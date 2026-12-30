@@ -49,6 +49,7 @@ const {
   setPrivateAccessCookie,
   clearPrivateAccessCookie,
 } = require("../../services/private-access");
+const { listLatestUnq } = require("../../services/latest-unq");
 const { getPublicInfo } = require("../../services/public-info");
 const { seoHub, getSeoPage } = require("../../content/seo-pages");
 const { isReservedSlugPath, isValidSlug } = require("../../services/slug");
@@ -67,11 +68,8 @@ const { sortProfileCardPets } = require("../../services/pets");
 const {
   findPublicHandleByValue,
   PUBLIC_HANDLE_SLUG_STATUSES,
-  getActivePublicHandle,
-  getFreeProfileUserSelect,
   isFreeProfileCode,
   normalizePublicHandleValue,
-  supportsFreeProfileUserFields,
 } = require("../../services/public-handle");
 
 const router = express.Router();
@@ -1013,7 +1011,7 @@ function buildImmediatePublicProfileCard(user, profileCard) {
     selectedPetId: normalizeLibraryPetId(safeProfileCard.selectedPetId || safeProfileCard.selected_pet_id),
     selectedPet: safeProfileCard.selectedPet || null,
     selectedPets: Array.isArray(safeProfileCard.selectedPets) ? safeProfileCard.selectedPets : [],
-    showBranding: typeof safeProfileCard.showBranding === "boolean" ? safeProfileCard.showBranding : true,
+    showBranding: true,
   };
 }
 
@@ -1081,7 +1079,7 @@ function buildPublicCardFromProfile({ slug, user, profileCard, verifiedIdentity,
     email: effectiveProfileCard.email || "",
     extraPhone: effectiveProfileCard.extraPhone || "",
     viewsCount: Number(viewsCount || 0),
-    showBranding: Boolean(effectiveProfileCard.showBranding),
+    showBranding: true,
     pets: [],
   };
 }
@@ -1324,149 +1322,7 @@ router.get(
           avatarUrl: item.avatarUrl || null,
         }));
       })(),
-      (async () => {
-        const [slugRows, freeUsers] = await Promise.all([
-          withMissingTableFallback("Slug", [], () =>
-            prisma.slug.findMany({
-              where: {
-                ownerId: { not: null },
-                status: { in: ["approved", "active", "private", "paused"] },
-              },
-              orderBy: [{ createdAt: "desc" }],
-              take: 24,
-              select: {
-                fullSlug: true,
-                createdAt: true,
-                owner: {
-                  select: {
-                    id: true,
-                    status: true,
-                    plan: true,
-                    subscriptionStartedAt: true,
-                    subscriptionExpiresAt: true,
-                    firstName: true,
-                    displayName: true,
-                    username: true,
-                    telegramUsername: true,
-                    isVerified: true,
-                    ...getFreeProfileUserSelect(),
-                    slugs: {
-                      where: {
-                        status: { in: ["approved", "active", "private", "paused"] },
-                      },
-                      orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-                      select: {
-                        fullSlug: true,
-                        status: true,
-                        pauseMessage: true,
-                        isPrimary: true,
-                      },
-                    },
-                    profileCard: {
-                      select: {
-                        name: true,
-                        role: true,
-                        bio: true,
-                        avatarUrl: true,
-                      },
-                    },
-                  },
-                },
-              },
-            }),
-          ),
-          supportsFreeProfileUserFields()
-            ? prisma.user.findMany({
-                where: {
-                  status: "active",
-                  freeProfileCode: { not: null },
-                  freeProfileDisabledAt: null,
-                  slugs: {
-                    none: {
-                      status: { in: ["approved", "active", "private", "paused"] },
-                    },
-                  },
-                },
-                orderBy: [{ createdAt: "desc" }],
-                take: 24,
-                select: {
-                  id: true,
-                  createdAt: true,
-                  status: true,
-                  plan: true,
-                  subscriptionStartedAt: true,
-                  subscriptionExpiresAt: true,
-                  firstName: true,
-                  displayName: true,
-                  username: true,
-                  telegramUsername: true,
-                  isVerified: true,
-                  ...getFreeProfileUserSelect(),
-                  slugs: {
-                    where: {
-                      status: { in: ["approved", "active", "private", "paused"] },
-                    },
-                    orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
-                    select: {
-                      fullSlug: true,
-                      status: true,
-                      pauseMessage: true,
-                      isPrimary: true,
-                    },
-                  },
-                  profileCard: {
-                    select: {
-                      name: true,
-                      role: true,
-                      bio: true,
-                      avatarUrl: true,
-                    },
-                  },
-                },
-              })
-            : Promise.resolve([]),
-        ]);
-
-        const candidates = [
-          ...slugRows.map((row) => ({
-            slug: String(row?.fullSlug || "").trim().toUpperCase(),
-            createdAt: row?.createdAt || null,
-            owner: row?.owner || null,
-          })),
-          ...freeUsers.map((owner) => ({
-            slug: String(getActivePublicHandle(owner)?.value || "").trim().toUpperCase(),
-            createdAt: owner?.createdAt || null,
-            owner,
-          })),
-        ];
-
-        const cards = [];
-        for (const candidate of candidates) {
-          const slug = String(candidate?.slug || "").trim().toUpperCase();
-          const owner = candidate?.owner;
-          const card = owner?.profileCard;
-          if (!slug || !owner || !isPublicProfileVisible(owner) || !card) {
-            continue;
-          }
-
-          cards.push({
-            slug,
-            createdAt: candidate.createdAt,
-            name: String(card.name || owner.displayName || owner.firstName || "UNQX User").trim() || "UNQX User",
-            username: String(owner.username || owner.telegramUsername || slug).trim().replace(/^@+/, ""),
-            isVerified: Boolean(owner.isVerified),
-            role: String(card.role || "").trim(),
-            bio: String(card.bio || "").trim(),
-            avatarUrl: String(card.avatarUrl || "").trim(),
-          });
-
-          if (cards.length >= 5) {
-            break;
-          }
-        }
-
-        return cards;
-      })(),
+      withMissingTableFallback("Slug", [], () => listLatestUnq()),
       listLatestHomeWallPosts({ limit: 3 }).catch((error) => {
         if (isWallStorageMissing(error)) {
           return [];

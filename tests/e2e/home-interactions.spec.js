@@ -5,14 +5,14 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, activeFlashSale = null, banners, supportPhone, advertisements } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, activeFlashSale = null, banners, supportPhone, advertisements, latestCreatedCards = [] } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
     title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline, contact_phone: supportPhone },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
     testimonials: [], topWeeklyViews: Array.from({ length: count }, (_, i) => ({
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
       avatarUrl: "/brand/default-avatar.svg",
-    })), latestCreatedCards: [], latestPublishedPosts: [], slugTotalLimit: 17576000,
+    })), latestCreatedCards, latestPublishedPosts: [], slugTotalLimit: 17576000,
     activeFlashSale, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners, advertisements,
   });
   await page.route("**/*", async (route) => {
@@ -241,6 +241,29 @@ test("keeps the mobile menu and highlighted homepage elements free of decorative
   await expect(page.locator("#home-live-stats")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator(".home-profile-marquee")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator(".home-site-footer")).toHaveCSS("border-top-width", "0px");
+});
+
+test("the latest public UNQs expand from five to twenty on mobile and desktop", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const latestCreatedCards = Array.from({ length: 20 }, (_, index) => ({
+    slug: index === 0 ? "123456789012" : "ZZZ" + (100 + index),
+    name: "Длинное имя владельца",
+  }));
+  await openHome(page, { latestCreatedCards });
+  const section = page.locator("#latest-slack");
+  const cards = section.locator(".home-latest-unq-card:visible");
+  for (const width of [320, 768, 1080, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(cards).toHaveCount(5);
+    await section.getByText("Показать ещё 15").click();
+    await expect(cards).toHaveCount(20);
+    await expect(cards.last()).toHaveAttribute("href", "/ZZZ119");
+    const longest = cards.first().locator(".home-latest-unq-username");
+    expect(await longest.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await cards.evaluateAll(items => items.every(item => item.getBoundingClientRect().right <= innerWidth))).toBe(true);
+    await section.getByText("Свернуть", { exact: true }).click();
+    await expect(cards).toHaveCount(5);
+  }
 });
 
 test("keeps the compact ranking clickable and the homepage footer transparent", async ({ page }) => {

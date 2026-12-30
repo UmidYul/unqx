@@ -191,17 +191,21 @@ test("portrait themes keep the avatar and posts as high as Serpent Noir on mobil
   }
 });
 
-test("portrait headers reserve no rows when branding and controls are hidden", async ({ page }) => {
+test("portrait headers always show the credit on old Premium cards with hidden controls", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   for (const theme of portraitThemes) {
     await render(page, "public/card", "/ABC123", {
       card: { slug: "ABC123", name: "Амина", theme, tariff: "premium", showBranding: false },
     }, route => route.fulfill({ json: {} }));
     await page.goto(origin + "/ABC123");
-    await expect(page.locator(".unq-ref-brand, .unq-ref-shell-meta")).toHaveCount(0);
+    await expect(page.locator(".unq-ref-shell-meta")).toHaveCount(0);
+    const credit = page.locator(".unq-ref-brand p");
+    await expect(credit).toBeVisible();
+    await expect(credit).toHaveText("POWERED BY SCXR");
     const cover = await page.locator(".unq-portrait-cover").boundingBox();
     const avatar = await page.locator(".unq-ref-avatar-wrap").boundingBox();
-    expect(avatar.y - cover.y).toBeLessThan(50);
+    const label = await credit.boundingBox();
+    expect(label.y + label.height).toBeLessThanOrEqual(avatar.y);
     expect(avatar.y).toBeLessThan(cover.y + cover.height);
   }
 });

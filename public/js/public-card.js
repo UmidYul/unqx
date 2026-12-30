@@ -1727,7 +1727,7 @@
         [
           "name", "bio", "hashtag", "address", "postcode", "email", "extraPhone",
           "avatarUrl", "mention", "tags", "buttons", "theme", "avatarFrame", "emojiBackgroundPack",
-          "selectedTrack", "selectedPet", "selectedPets", "showBranding",
+          "selectedTrack", "selectedPet", "selectedPets",
         ].forEach((key) => {
           if (Object.hasOwn(fields, key)) draft[key] = fields[key];
         });

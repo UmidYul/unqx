@@ -222,7 +222,7 @@
     email: pageCardRaw.email || "",
     extraPhone: pageCardRaw.extraPhone || "",
     viewsCount: Number(pageCardRaw.viewsCount) || 0,
-    showBranding: typeof pageCardRaw.showBranding === "boolean" ? pageCardRaw.showBranding : true,
+    showBranding: true,
     selectedTrack: (() => {
     const track = pageCardRaw.selectedTrack && typeof pageCardRaw.selectedTrack === "object" ? pageCardRaw.selectedTrack : null;
     if (!track) return null;

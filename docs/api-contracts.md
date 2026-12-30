@@ -253,7 +253,7 @@ ProfileCard:
 - `buttons` array
 - `theme` string
 - `customColor` string
-- `showBranding` boolean
+- `showBranding` always `true` (read-only, legacy input is ignored)
 - `createdAt` string|null
 - `updatedAt` string|null
 
@@ -388,7 +388,6 @@ Request body:
 - `buttons` array
 - `theme` string
 - `customColor` string
-- `showBranding` boolean
 Response 200:
 ```json
 { "ok": true, "card": { ...ProfileCard } }

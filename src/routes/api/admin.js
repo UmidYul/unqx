@@ -432,7 +432,6 @@ function mapProfileCardRow(row) {
   const extraPhone = row.extraPhone ?? row.extra_phone ?? "";
   const createdAt = row.createdAt ?? row.created_at ?? null;
   const updatedAt = row.updatedAt ?? row.updated_at ?? null;
-  const showBrandingRaw = row.showBranding ?? row.show_branding;
   const rawTheme = String(row.theme || "").trim();
   const normalizedTheme = rawTheme === "royal_ivory" ? "sage_luxe" : rawTheme;
   return {
@@ -459,7 +458,7 @@ function mapProfileCardRow(row) {
       const nextPack = String(emojiBackgroundPackRaw || "").trim().toLowerCase();
       return PROFILE_EMOJI_BACKGROUNDS.has(nextPack) ? nextPack : "none";
     })(),
-    showBranding: toBool(showBrandingRaw, true),
+    showBranding: true,
     pets: sortProfileCardPets(row.pets),
     createdAt,
     updatedAt,
@@ -610,7 +609,7 @@ function buildProfileCardColumnValues(input) {
     custom_color: input.customColor,
     avatar_frame: input.avatarFrame,
     emoji_background_pack: input.emojiBackgroundPack,
-    show_branding: Boolean(input.showBranding),
+    show_branding: true,
   };
 }
 
@@ -1241,7 +1240,7 @@ function mapAdminCardCompatRecord(record) {
     customColor: record.customColor,
     avatarFrame: record.avatarFrame,
     emojiBackgroundPack: record.emojiBackgroundPack,
-    showBranding: record.showBranding,
+    showBranding: true,
     pets: record.pets,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
@@ -1609,9 +1608,6 @@ async function saveAdminCardCompatForOwner(ownerId, rawBody) {
       : currentCard?.emojiBackgroundPack,
     "premium",
   );
-  const showBranding = Object.prototype.hasOwnProperty.call(body, "showBranding")
-    ? Boolean(body.showBranding)
-    : currentCard?.showBranding !== false;
   const tags = normalizeTags(
     Object.prototype.hasOwnProperty.call(body, "tags") ? body.tags : currentCard?.tags,
     "premium",
@@ -1655,7 +1651,6 @@ async function saveAdminCardCompatForOwner(ownerId, rawBody) {
       tags,
       buttons,
       ...appearance,
-      showBranding,
       avatarUrl: currentCard?.avatarUrl || null,
     });
 
@@ -7370,7 +7365,6 @@ router.put(
     const emojiBackgroundPack = hasEmojiBackgroundPackInput
       ? normalizeEmojiBackgroundByPlan(body.emojiBackgroundPack, effective.plan)
       : normalizeEmojiBackgroundByPlan(currentCard?.emojiBackgroundPack, effective.plan);
-    const showBranding = effective.plan === "premium" ? Boolean(body.showBranding) : true;
 
     if (effective.plan !== "premium") {
       const requestedTheme = String(body.theme || "").trim();
@@ -7409,7 +7403,6 @@ router.put(
         customColor,
         avatarFrame,
         emojiBackgroundPack,
-        showBranding,
         pets: Array.isArray(body.pets) ? body.pets : [],
       });
 

@@ -45,7 +45,7 @@ describe("Manga Rush theme", () => {
     }
   });
 
-  test("uses the same profile markup with and without branding", () => {
+  test("keeps the credit even when a legacy card requests hidden branding", () => {
     const window = { location: { href: "https://unqx.uz/TMR124", origin: "https://unqx.uz" } };
     const document = { documentElement: { classList: { toggle() {} } }, addEventListener() {} };
     vm.runInNewContext(fs.readFileSync("public/js/card-view.js", "utf8"), { window, document, URL });
@@ -62,7 +62,7 @@ describe("Manga Rush theme", () => {
         .replace(/data-avatar-frame-theme="(manga-rush|cherry-pop)"/, "");
       expect(html).toContain('data-card-theme="manga_rush"');
       expect(html).toContain('data-avatar-frame-theme="manga-rush"');
-      expect(html.includes('class="unq-ref-brand"')).toBe(showBranding);
+      expect(html).toContain("POWERED BY SCXR");
       expect(withoutPalette(html)).toBe(withoutPalette(standard));
     }
   });

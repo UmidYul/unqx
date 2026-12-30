@@ -53,7 +53,6 @@
     buttonsLimit: $("#user-card-buttons-limit"),
     theme: $("#user-card-theme"),
     customColor: $("#user-card-custom-color"),
-    branding: $("#user-card-show-branding"),
     petsList: $("#user-card-pets-list"),
     save: $("#user-card-save"),
     avatarPreview: $("#user-card-avatar-preview"),
@@ -348,9 +347,6 @@
 
     if (el.customColor instanceof HTMLInputElement) {
       el.customColor.disabled = false;
-    }
-    if (el.branding instanceof HTMLInputElement) {
-      el.branding.disabled = false;
     }
   }
 
@@ -702,7 +698,6 @@
     if (el.email) el.email.value = card.email || "";
     if (el.extraPhone) el.extraPhone.value = card.extraPhone || "";
     if (el.customColor) el.customColor.value = card.customColor || "#111111";
-    if (el.branding) el.branding.checked = card.showBranding === false;
     state.theme = typeof card.theme === "string" ? card.theme : "default_dark";
   }
 
@@ -960,7 +955,6 @@
           })),
           theme: state.theme,
           customColor: el.customColor?.value || null,
-          showBranding: el.branding ? !el.branding.checked : true,
           pets: sortPets(state.card?.pets).map((pet) => ({
             id: pet.id || "",
             petType: pet.petType,
@@ -978,7 +972,6 @@
         state.theme = typeof payload.card.theme === "string" ? payload.card.theme : state.theme;
         state.petDrafts = buildPetDrafts(state.petCatalog, state.card?.pets, state.petDrafts);
         if (el.customColor) el.customColor.value = payload.card.customColor || "#111111";
-        if (el.branding) el.branding.checked = payload.card.showBranding === false;
         renderTags();
         renderButtons();
         renderThemes();

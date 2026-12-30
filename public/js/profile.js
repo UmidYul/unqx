@@ -411,7 +411,6 @@
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(card.emojiBackgroundPack),
         selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(card.selectedTrackId) : null,
         selectedPetId: getCurrentPlan() === "premium" ? normalizeTrackId(card.selectedPetId) : null,
-        showBranding: card.showBranding !== false,
       };
     };
 
@@ -435,7 +434,6 @@
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack),
         selectedTrackId: getCurrentPlan() === "premium" ? normalizeTrackId(s.selectedTrackId) : null,
         selectedPetId: getCurrentPlan() === "premium" ? normalizeTrackId(s.selectedPetId) : null,
-        showBranding: el.cBranding ? !el.cBranding.checked : true,
       };
     };
 
@@ -661,7 +659,6 @@ Email: ${userEmail}
       cPetLibraryOptions: $("#profile-card-pet-library-options"),
       cPetLibraryCurrent: $("#profile-card-pet-library-current"),
       cPetLibraryNote: $("#profile-card-pet-library-note"),
-      cBranding: $("#profile-card-show-branding"),
       cSave: $("#profile-card-save"),
       cLayout: $("#profile-card-content .profile-card-editor-layout"),
       cPreviewColumn: $("#profile-card-preview-column"),
@@ -2306,7 +2303,6 @@ Email: ${userEmail}
       $('[data-studio-value="colors"]').textContent = color && !seasonal ? name : "По теме";
       $('[data-studio-value="effects"]').textContent = seasonal?.title || "По теме";
       if (selected && !color && !s.seasonalThemes?.length) revealSelectedTheme();
-      if (el.cBranding) el.cBranding.disabled = getCurrentPlan() !== "premium";
       renderSeasonalThemes();
     };
 
@@ -2519,7 +2515,6 @@ Email: ${userEmail}
         theme: currentSeasonalTheme()?.key || (premium && PROFILE_THEMES.includes(s.theme) ? s.theme : "default_dark"),
         avatarFrame: resolveEditableAvatarFrame(s.avatarFrame),
         emojiBackgroundPack: resolveEditableEmojiBackgroundPack(s.emojiBackgroundPack),
-        showBranding: el.cBranding ? !el.cBranding.checked : true,
         bio: String(el.cBio?.value || "").trim(),
         selectedTrack: premium ? s.tracks.find((track) => track.id === s.selectedTrackId) || null : null,
         selectedPet: selectedPets[0] || null,
@@ -2735,7 +2730,6 @@ Email: ${userEmail}
       if (el.cPostcode) el.cPostcode.value = card.postcode || "";
       if (el.cEmail) el.cEmail.value = card.email || "";
       if (el.cExtraPhone) el.cExtraPhone.value = card.extraPhone || "";
-      if (el.cBranding) el.cBranding.checked = card.showBranding === false;
 
       s.tags = Array.isArray(card.tags) ? card.tags.slice(0, getTagLimit()) : [];
       s.buttons = normalizeEditorButtons(card.buttons);
@@ -5051,7 +5045,6 @@ Email: ${userEmail}
             selectedPetId: getCurrentPlan() === "premium"
               ? (normalizePetLibrary(s.petLibrary).find((pet) => pet.isOwned && pet.isVisible)?.id || null)
               : null,
-            showBranding: el.cBranding ? !el.cBranding.checked : true,
             pets: [],
             libraryPets: normalizePetLibrary(s.petLibrary).filter((pet) => pet.isOwned).map((pet) => ({
               id: pet.id,
@@ -6438,7 +6431,6 @@ Email: ${userEmail}
       renderPreview();
       saveDraft();
     });
-    el.cBranding?.addEventListener("change", () => { renderPreview(); saveDraft(); });
     el.cHashtag?.addEventListener("input", () => { renderPreview(); saveDraft(); });
     el.cAddress?.addEventListener("input", () => { renderPreview(); saveDraft(); });
     el.cPostcode?.addEventListener("input", () => { renderPreview(); saveDraft(); });

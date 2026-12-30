@@ -7703,10 +7703,39 @@ body[data-card-theme] main.private-card-screen {
   color: #111111;
 }
 
-[data-page="public-home"] .home-latest-unq-list {
+[data-page="public-home"] .home-latest-more summary {
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 0 18px;
+  border-radius: 24px;
+  background: var(--site-control);
+  color: var(--site-ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.home-latest-more summary::-webkit-details-marker { display: none; }
+.home-latest-more[open] summary span:first-child,
+.home-latest-more:not([open]) summary span:last-child { display: none; }
+.home-latest-more summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.home-latest-more[open] summary::after { transform: translateY(2px) rotate(225deg); }
+
+[data-page="public-home"] .home-latest-unq-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
   gap: 14px;
   width: 100%;
   margin-top: 22px;
@@ -7721,7 +7750,6 @@ body[data-card-theme] main.private-card-screen {
   display: flex;
   min-width: 0;
   min-height: 74px;
-  flex: 1 1 0;
   align-items: center;
   gap: 12px;
   overflow: hidden;
@@ -7795,9 +7823,8 @@ body[data-card-theme] main.private-card-screen {
 }
 
 [data-page="public-home"] .home-latest-unq-username {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.12;
@@ -7807,13 +7834,8 @@ body[data-card-theme] main.private-card-screen {
 
 @media (max-width: 1024px) {
   [data-page="public-home"] .home-latest-unq-list {
-    flex-wrap: wrap;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    max-width: 620px;
-  }
-
-  [data-page="public-home"] .home-latest-unq-card {
-    flex-basis: calc(50% - 6px);
   }
 
   [data-page="public-home"] .home-showcase-list {
@@ -7830,13 +7852,12 @@ body[data-card-theme] main.private-card-screen {
 
 @media (max-width: 520px) {
   [data-page="public-home"] .home-latest-unq-list {
-    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 20px;
   }
 
   [data-page="public-home"] .home-latest-unq-card {
     min-height: 68px;
-    flex-basis: 100%;
     border-radius: 26px;
     padding: 10px 13px;
   }

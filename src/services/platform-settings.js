@@ -20,7 +20,6 @@ const DEFAULT_SETTINGS = [
   { key: "plan_basic_slug_limit", group: "pricing", type: "number", label: "Лимит slug (базовый)", value: 1 },
   { key: "plan_basic_button_limit", group: "pricing", type: "number", label: "Лимит кнопок (базовый)", value: 3 },
   { key: "plan_basic_tag_limit", group: "pricing", type: "number", label: "Лимит тегов (базовый)", value: 3 },
-  { key: "plan_basic_hide_branding", group: "pricing", type: "boolean", label: "Скрыть брендинг (базовый)", value: false },
   { key: "plan_basic_themes", group: "pricing", type: "boolean", label: "Темы (базовый)", value: false },
   { key: "plan_basic_analytics_days", group: "pricing", type: "number", label: "Аналитика дней (базовый)", value: 7 },
   {
@@ -35,7 +34,7 @@ const DEFAULT_SETTINGS = [
     group: "pricing",
     type: "json",
     label: "Недоступно в базовом тарифе",
-    value: ["Выбор темы", "Кастомные цвета", "Скрыть брендинг UNQX", "Больше 3 кнопок"],
+    value: ["Выбор темы", "Кастомные цвета", "Больше 3 кнопок"],
   },
   { key: "plan_premium_name", group: "pricing", type: "text", label: "Название премиум тарифа", value: "Премиум" },
   { key: "plan_premium_price", group: "pricing", type: "number", label: "Цена премиум тарифа", value: 26_000 },
@@ -46,7 +45,6 @@ const DEFAULT_SETTINGS = [
   { key: "plan_premium_slug_limit", group: "pricing", type: "number", label: "Лимит slug (премиум)", value: 3 },
   { key: "plan_premium_button_limit", group: "pricing", type: "number", label: "Лимит кнопок (премиум)", value: 9 },
   { key: "plan_premium_tag_limit", group: "pricing", type: "number", label: "Лимит тегов (премиум)", value: 5 },
-  { key: "plan_premium_hide_branding", group: "pricing", type: "boolean", label: "Скрыть брендинг (премиум)", value: true },
   { key: "plan_premium_themes", group: "pricing", type: "boolean", label: "Темы (премиум)", value: true },
   { key: "plan_premium_analytics_days", group: "pricing", type: "number", label: "Аналитика дней (премиум)", value: 90 },
   {
@@ -60,7 +58,6 @@ const DEFAULT_SETTINGS = [
       "Кастомные цвета и фон",
       "До 9 кнопок",
       "Расширенная аналитика (динамика по дням)",
-      "Скрыть брендинг UNQX",
       "QR-код + NFC поддержка",
       "Приоритетная поддержка",
     ],
@@ -350,6 +347,13 @@ const DEFAULT_SETTINGS = [
   },
 ];
 
+// Old pricing rows can still contain the retired toggle and its marketing copy.
+const retiredSettings = new Set(["feature_directory", "plan_basic_hide_branding", "plan_premium_hide_branding"]);
+function currentSettingValue(key, value) {
+  if (!/^plan_(basic|premium)_(excluded_)?features$/.test(key) || !Array.isArray(value)) return value;
+  return value.filter(item => !/^скрыть брендинг(?: unqx)?$/i.test(String(item).trim()));
+}
+
 const DEFAULT_MAP = new Map(DEFAULT_SETTINGS.map((item) => [item.key, item]));
 const cache = new Map();
 
@@ -453,7 +457,7 @@ async function getSetting(key, fallback) {
     const row = await getSettingRow(normalizedKey);
     if (row) {
       const settingType = defaultDef?.type || row.type || normalizeType(row.value);
-      const normalizedValue = normalizeValueForType(settingType, row.value);
+      const normalizedValue = normalizeValueForType(settingType, currentSettingValue(normalizedKey, row.value));
       cacheSet(normalizedKey, normalizedValue);
       return cloneJson(normalizedValue);
     }
@@ -499,7 +503,7 @@ async function getManySettings(keys) {
       const defaultDef = getDefaultSettingDef(key);
       const raw = byKey.has(key) ? byKey.get(key) : defaultDef ? cloneJson(defaultDef.value) : undefined;
       const settingType = defaultDef?.type || normalizeType(raw);
-      const value = normalizeValueForType(settingType, raw);
+      const value = normalizeValueForType(settingType, currentSettingValue(key, raw));
       cacheSet(key, value);
       result[key] = cloneJson(value);
     }
@@ -528,7 +532,7 @@ async function getSettingsByGroup(group) {
       orderBy: [{ key: "asc" }],
     });
     if (rows.length) {
-      rows.forEach((row) => cacheSet(row.key, row.value));
+      rows.forEach((row) => cacheSet(row.key, currentSettingValue(row.key, row.value)));
       const byKey = new Map(rows.map((row) => [row.key, row]));
       const merged = defaults.map((item) => {
         const existing = byKey.get(item.key);
@@ -540,7 +544,7 @@ async function getSettingsByGroup(group) {
             type: canonicalType,
             label: item.label || existing.label,
             description: item.description || existing.description || null,
-            value: normalizeValueForType(canonicalType, existing.value),
+            value: normalizeValueForType(canonicalType, currentSettingValue(item.key, existing.value)),
           };
         }
         return {
@@ -554,7 +558,7 @@ async function getSettingsByGroup(group) {
           updatedBy: "system",
         };
       });
-      const extra = rows.filter((row) => row.key !== "feature_directory" && !DEFAULT_MAP.has(row.key));
+      const extra = rows.filter((row) => !retiredSettings.has(row.key) && !DEFAULT_MAP.has(row.key));
       return [...merged, ...extra];
     }
   } catch (error) {
@@ -627,7 +631,7 @@ async function setSettingsBatch(group, patch, updatedBy = "system") {
       const defaultDef = getDefaultSettingDef(key);
       const existing = await tx.platformSetting.findUnique({ where: { key } });
       const settingType = defaultDef?.type || existing?.type || normalizeType(payload[key]);
-      const nextValue = normalizeValueForType(settingType, payload[key]);
+      const nextValue = normalizeValueForType(settingType, currentSettingValue(key, payload[key]));
       const previousValue = existing ? existing.value : defaultDef ? defaultDef.value : null;
       const settingGroup = existing?.group || defaultDef?.group || normalizedGroup || "platform";
       const nextLabel = existing?.label || defaultDef?.label || key;

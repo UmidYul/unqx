@@ -358,13 +358,6 @@ function parseJsonArray(value) {
   return [];
 }
 
-function toBool(value, fallback = false) {
-  if (typeof value === "boolean") return value;
-  if (value === 1 || value === "1" || value === "t" || value === "true") return true;
-  if (value === 0 || value === "0" || value === "f" || value === "false") return false;
-  return fallback;
-}
-
 function mapProfileCardRow(row) {
   if (!row) return null;
   const ownerId = row.ownerId ?? row.owner_id ?? null;
@@ -375,7 +368,6 @@ function mapProfileCardRow(row) {
   const extraPhone = row.extraPhone ?? row.extra_phone ?? "";
   const createdAt = row.createdAt ?? row.created_at ?? null;
   const updatedAt = row.updatedAt ?? row.updated_at ?? null;
-  const showBrandingRaw = row.showBranding ?? row.show_branding;
   const selectedTrackId = normalizeTrackId(row.selectedTrackId ?? row.selected_track_id);
   const selectedPetId = normalizeLibraryPetId(row.selectedPetId ?? row.selected_pet_id);
   return {
@@ -405,7 +397,7 @@ function mapProfileCardRow(row) {
       const nextPack = String(emojiBackgroundPackRaw || "").trim().toLowerCase();
       return PROFILE_EMOJI_BACKGROUNDS.has(nextPack) ? nextPack : "none";
     })(),
-    showBranding: toBool(showBrandingRaw, true),
+    showBranding: true,
     selectedTrackId,
     selectedTrack: row.selectedTrack || row.selected_track || null,
     selectedPetId,
@@ -502,7 +494,7 @@ function buildProfileCardColumnValues(input) {
     custom_color: input.customColor,
     avatar_frame: input.avatarFrame,
     emoji_background_pack: input.emojiBackgroundPack,
-    show_branding: Boolean(input.showBranding),
+    show_branding: true,
     selected_track_id: input.selectedTrackId,
     selected_pet_id: input.selectedPetId,
   };
@@ -2285,10 +2277,6 @@ router.put(
     const requestedPetId = Object.prototype.hasOwnProperty.call(body, "selectedPetId")
       ? normalizeLibraryPetId(body.selectedPetId)
       : normalizeLibraryPetId(body.selected_pet_id);
-    const showBranding =
-      effective.plan === "premium"
-        ? (typeof body.showBranding === "boolean" ? body.showBranding : true)
-        : true;
     const petPatches = Array.isArray(body.pets)
       ? body.pets
         .map((item) => ({
@@ -2412,7 +2400,6 @@ router.put(
         emojiBackgroundPack,
         selectedTrackId,
         selectedPetId,
-        showBranding,
       });
       await patchOptionalProfileCardFields(tx, user.id, {
         hashtag,

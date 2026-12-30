@@ -3606,7 +3606,6 @@
       postcode: String(card.postcode || "").trim(),
       email: String(card.email || "").trim(),
       extraPhone: String(card.extraPhone || "").trim(),
-      showBranding: card.showBranding !== false,
       selectedTrack: (() => {
         const track = card.selectedTrack && typeof card.selectedTrack === "object" ? card.selectedTrack : null;
         if (!track) return null;
@@ -4306,7 +4305,7 @@
       ? `<p class="unq-ref-online-status${card.onlineStatus.isOnline ? " is-online" : ""}">${esc(card.onlineStatus.label)}</p>`
       : "";
     const roleHtml = onlineStatusHtml || (card.role ? `<p class="unq-ref-role">${esc(card.role)}</p>` : "");
-    const footBrandingLabel = card.showBranding ? (theme.key === "velours" ? "◆ UNQX" : "• UNQX") : "";
+    const footBrandingLabel = theme.key === "velours" ? "◆ UNQX" : "• UNQX";
     const detailSections = [
       tagsHtml,
       scoreBlock,
@@ -4526,12 +4525,10 @@
       pony_magic: "pony-magic-cover",
     }[theme.key];
     const overlayBelowBadges = ["serpent_noir", "vice_city"].includes(theme.key);
-    const brandHtml = card.showBranding
-      ? `<div class="unq-ref-brand">
+    const brandHtml = `<div class="unq-ref-brand">
           <h2>UNQX</h2>
           <p>POWERED BY SCXR</p>
-        </div>`
-      : "";
+        </div>`;
     const badgesHtml = shellMetaHtml + officialUnqHtml + staffBadgeHtml + limitedCardBadgeHtml;
     const headerHtml = coverClass
       ? `<div class="unq-portrait-header">

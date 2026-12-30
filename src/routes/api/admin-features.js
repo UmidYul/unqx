@@ -54,6 +54,7 @@ function isKnownGroup(group) {
 }
 
 function isKeyAllowedForGroup(group, key) {
+  if (key === "plan_basic_hide_branding" || key === "plan_premium_hide_branding") return false;
   const prefixes = GROUP_KEY_PREFIX[group] || [];
   return prefixes.some((prefix) => String(key || "").startsWith(prefix));
 }

@@ -118,7 +118,6 @@
     frameButtons: $$("[data-avatar-frame]"),
     emojiPackButtons: $$("[data-emoji-background-pack]"),
     customColor: $("#admin-card-custom-color"),
-    hideBranding: $("#admin-card-hide-branding"),
     petsList: $("#admin-card-pets-list"),
     preview: $("#profile-card-live-preview"),
   };
@@ -166,7 +165,6 @@
       customColor: "",
       avatarFrame: "none",
       emojiBackgroundPack: "none",
-      showBranding: true,
       pets: [],
     },
   };
@@ -356,7 +354,6 @@
       customColor: normalizeHexColor(raw.customColor),
       avatarFrame: String(raw.avatarFrame || "none").trim().toLowerCase() || "none",
       emojiBackgroundPack: String(raw.emojiBackgroundPack || "none").trim().toLowerCase() || "none",
-      showBranding: raw.showBranding !== false,
       pets: sortPets(raw.pets),
     };
   }
@@ -791,7 +788,6 @@
       customColor: normalizeHexColor(state.card.customColor),
       avatarFrame: state.card.avatarFrame || "none",
       emojiBackgroundPack: state.card.emojiBackgroundPack || "none",
-      showBranding: state.card.showBranding !== false,
       pets: sortPets(state.card.pets),
     };
   }
@@ -824,9 +820,6 @@
     if (el.customColor instanceof HTMLInputElement) {
       el.customColor.value = state.card.customColor || "#111111";
     }
-    if (el.hideBranding instanceof HTMLInputElement) {
-      el.hideBranding.checked = state.card.showBranding === false;
-    }
     updateBioCounter();
     syncAvatarPreview();
     renderThemeButtons();
@@ -850,7 +843,6 @@
     state.card.email = String(el.email.value || "").trim();
     state.card.extraPhone = String(el.extraPhone.value || "").trim();
     state.card.customColor = normalizeHexColor(el.customColor?.value);
-    state.card.showBranding = !(el.hideBranding instanceof HTMLInputElement && el.hideBranding.checked);
     if (el.verifiedCompanyInput instanceof HTMLInputElement) {
       if (!state.verification || typeof state.verification !== "object") {
         state.verification = {
@@ -1105,7 +1097,6 @@
       customColor: normalizeHexColor(state.card.customColor) || null,
       avatarFrame: state.card.avatarFrame,
       emojiBackgroundPack: state.card.emojiBackgroundPack,
-      showBranding: state.card.showBranding !== false,
       pets: sortPets(state.card.pets).map((pet) => ({
         id: pet.id || "",
         petType: pet.petType,
@@ -1210,9 +1201,6 @@
   }
   if (el.customColor instanceof HTMLInputElement) {
     el.customColor.addEventListener("input", handleInputChange);
-  }
-  if (el.hideBranding instanceof HTMLInputElement) {
-    el.hideBranding.addEventListener("change", handleInputChange);
   }
 
   if (el.tagAdd instanceof HTMLButtonElement) {
