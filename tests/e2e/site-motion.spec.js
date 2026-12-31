@@ -577,6 +577,24 @@ test("The mobile profile lists every workspace section and returns to the same r
   await expect(back).toBeInViewport({ ratio: 1 });
 });
 
+test("Back presses only the chevron and retains the full touch target", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await setup(page);
+  await page.goto(origin + "/profile#analytics");
+  const back = page.locator("#profile-section-back");
+  await back.hover();
+  const target = await back.boundingBox();
+  const scale = () => back.evaluate(el => getComputedStyle(el, "::before").scale);
+  await page.mouse.down();
+  await expect.poll(scale).toBe("0.84");
+  expect(await back.boundingBox()).toEqual(target);
+  await page.mouse.move(300, 240);
+  await page.mouse.up();
+  await expect.poll(scale).toBe("none");
+  await expect(back).toBeVisible();
+});
+
 test("Section Back works on a direct link and nested Studio screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await setup(page);
@@ -637,8 +655,9 @@ for (const colorScheme of ["dark", "light"]) {
     const back = page.getByRole("button", { name: "Назад в профиль" });
     await expect(back).toHaveCSS("width", "44px");
     await expect(back).toHaveCSS("height", "44px");
-    await expect(back).toHaveCSS("border-radius", "50%");
-    await expect(back).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(48, 48, 48)" : "rgb(238, 238, 238)");
+    await expect(back).toHaveCSS("border-radius", "0px");
+    await expect(back).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    expect(await back.evaluate(el => getComputedStyle(el, "::before").transitionDuration)).toBe("0s");
     await expect(back).toHaveCSS("backdrop-filter", "none");
     for (const id of ["display-name", "login", "city"]) {
       const field = page.locator("#profile-settings-" + id);

@@ -264,11 +264,6 @@ html[data-site-appearance="dark"] .profile-workspace.profile-dashboard .profile-
 #profile-card-content .is-design :is(.profile-card-editor-panel-head,.profile-card-preview-column),
 .profile-workspace-design:has([data-profile-design-panel="themes"]:not(.hidden)) .studio-inline-themes,
 #profile-card-content #studio-qr[hidden] { display: none; }
-.profile-workspace-design .studio-inline-themes {
-  display: inline-flex; align-items: center; gap: 4px; justify-self: start;
-  min-height: 40px; color: var(--studio-muted); font-size: 14px; font-weight: 550;
-}
-.studio-inline-themes .profile-icon { width: 16px; height: 16px; transform: rotate(180deg); }
 #profile-card-content .is-design .profile-card-editor-main {
   border: none; background: transparent; padding: 0; box-shadow: none;
 }

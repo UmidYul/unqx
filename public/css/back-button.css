@@ -11,13 +11,15 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--site-control, #303030);
-  color: var(--site-ink, #fafafa);
+  border-radius: 0;
+  appearance: none;
+  background: transparent;
+  color: var(--theme-text-primary, var(--theme-name-color, var(--site-ink, inherit)));
   box-shadow: none;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 .unqx-back::before {
   content: "";
@@ -31,7 +33,14 @@
 .unqx-back:dir(rtl)::before { transform: scaleX(-1); }
 .unqx-back:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 button.unqx-back:disabled { opacity: .45; cursor: not-allowed; }
+.unqx-back:active:not(:disabled)::before { opacity: .68; }
 @media (prefers-reduced-motion: no-preference) {
-  .unqx-back { transition: scale .16s ease; }
-  .unqx-back:active:not(:disabled) { scale: .94; }
+  /* Animate just the chevron so the tap target never shrinks. */
+  .unqx-back::before {
+    transition: scale .22s cubic-bezier(.2, 1.55, .4, 1), opacity .15s ease-out;
+  }
+  .unqx-back:active:not(:disabled)::before {
+    scale: .84;
+    transition: scale .075s ease-out, opacity .075s ease-out;
+  }
 }
