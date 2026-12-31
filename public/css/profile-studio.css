@@ -428,12 +428,6 @@ body:has(.studio-preview[open]) { overflow: hidden; }
   position: absolute; inset: 4px auto 4px 0; border-radius: 11px;
   background: var(--studio-active); pointer-events: none;
 }
-.card-tab-indicator::after {
-  content: ""; position: absolute; left: 50%; bottom: -12px;
-  width: 7px; height: 7px; border: solid var(--studio-accent);
-  border-width: 2px 0 0 2px; border-radius: 1px;
-  transform: translateX(-50%) rotate(45deg);
-}
 @media (prefers-reduced-motion: no-preference) {
   .card-tab-indicator {
     transition: transform 320ms cubic-bezier(.22,.8,.28,1), width 320ms cubic-bezier(.22,.8,.28,1);

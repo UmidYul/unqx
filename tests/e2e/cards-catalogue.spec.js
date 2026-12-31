@@ -52,6 +52,7 @@ test("slides between categories in the same document, including pagination and b
   await expect.poll(() => page.evaluate(() => window.reveals)).toContain("cards-rise");
   await expect.poll(() => nav.evaluate((element) => {
     const active = element.querySelector("[aria-current]").getBoundingClientRect();
+    if (getComputedStyle(element.querySelector(".cards-category-indicator"), "::after").content !== "none") return false;
     const marker = element.querySelector(".cards-category-indicator").getBoundingClientRect();
     return Math.abs(active.left - marker.left) < 1 && active.right <= innerWidth;
   })).toBe(true);

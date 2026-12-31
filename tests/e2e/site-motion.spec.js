@@ -68,6 +68,7 @@ async function checkMotion(page, scope, direction, animation) {
 async function checkCardTab(page) {
   const tabs = page.locator("#profile-card-categories");
   await expect.poll(() => tabs.evaluate(nav => {
+    if (getComputedStyle(nav.querySelector(".card-tab-indicator"), "::after").content !== "none") return false;
     const indicator = nav.querySelector(".card-tab-indicator").getBoundingClientRect();
     const active = nav.querySelector('[aria-pressed="true"]').getBoundingClientRect();
     return Math.abs(indicator.left - active.left) < 1 && Math.abs(indicator.width - active.width) < 1;
@@ -598,6 +599,9 @@ test("Back presses only the chevron and retains the full touch target", async ({
   const scale = () => back.evaluate(el => getComputedStyle(el, "::before").scale);
   await page.mouse.down();
   await expect.poll(scale).toBe("0.84");
+  await expect(back).toHaveCSS("outline-style", "none");
+  await expect(back).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect(await back.evaluate(el => getComputedStyle(el, "::before").backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   expect(await back.boundingBox()).toEqual(target);
   await page.mouse.move(300, 240);
   await page.mouse.up();

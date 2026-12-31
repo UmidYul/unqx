@@ -13,7 +13,7 @@
   border: 0;
   border-radius: 0;
   appearance: none;
-  background: transparent;
+  background: transparent !important;
   color: var(--theme-text-primary, var(--theme-name-color, var(--site-ink, inherit)));
   box-shadow: none;
   text-decoration: none;
@@ -23,15 +23,17 @@
 }
 .unqx-back::before {
   content: "";
-  width: 24px;
-  height: 24px;
-  background: currentColor;
-  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M16 3 7 12l9 9'/%3E%3C/svg%3E");
-  -webkit-mask: var(--chevron) center / contain no-repeat;
-  mask: var(--chevron) center / contain no-repeat;
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  border-radius: 1px;
+  transform: translateX(3px) rotate(45deg);
 }
-.unqx-back:dir(rtl)::before { transform: scaleX(-1); }
-.unqx-back:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.unqx-back:dir(rtl)::before { transform: translateX(-3px) rotate(225deg); }
+.unqx-back:focus:not(:focus-visible), .unqx-back:active { outline: none; }
+.unqx-back:focus-visible:not(:active) { outline: 2px solid currentColor; outline-offset: 3px; }
 button.unqx-back:disabled { opacity: .45; cursor: not-allowed; }
 .unqx-back:active:not(:disabled)::before { opacity: .68; }
 @media (prefers-reduced-motion: no-preference) {
