@@ -309,7 +309,7 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
 }
 #latest-posts .home-latest-post-card {
   display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px;
-  align-items: start; height: auto; padding: 18px 0 8px !important;
+  align-items: start; height: auto; padding: 14px 0 2px !important;
   background: transparent; border: 0 !important; border-radius: 0 !important;
   transform: none; text-align: left; --home-post-accent-soft: var(--site-accent);
 }
@@ -336,7 +336,7 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
   margin: 3px 0 0; min-height: 0; color: var(--site-ink); font-size: 16px; line-height: 1.45;
   overflow-wrap: anywhere; white-space: pre-line; -webkit-line-clamp: 4;
 }
-#latest-posts .home-latest-post-foot { margin: 0; padding-top: 4px; min-width: 0; }
+#latest-posts .home-latest-post-foot { margin: -3px 0 0; padding-top: 0; min-width: 0; }
 #latest-posts .home-latest-post-actions { gap: clamp(10px, 4vw, 22px); flex-wrap: nowrap; }
 #latest-posts .home-latest-post-action-group { min-width: 40px; min-height: 44px; gap: 6px; color: var(--site-muted); }
 #latest-posts .home-latest-post-action-group:hover { color: var(--site-ink); }
