@@ -44,6 +44,8 @@
   }
 
   // Keep viewport coordinates across a same-tab document navigation, even after scrolling.
+  let openedFromHome;
+  const returnKey = "unqx:profile-return";
   const originKey = "unqx:home-tap";
   window.addEventListener("click", event => {
     if (reduced.matches || event.defaultPrevented || event.button !== 0 || event.metaKey ||
@@ -55,7 +57,7 @@
     const x = event.detail ? event.clientX : box.left + box.width / 2;
     const y = event.detail ? event.clientY : box.top + box.height / 2;
     try {
-      sessionStorage.setItem(originKey, JSON.stringify({ path: link.pathname, x, y, time: Date.now() }));
+      sessionStorage.setItem(originKey, JSON.stringify({ path: link.pathname, x, y, scroll: scrollY, time: Date.now() }));
     } catch { /* Storage is optional. */ }
   });
 
@@ -67,13 +69,40 @@
       if (!tap || tap.path !== location.pathname || Date.now() - tap.time > 12000 ||
           !Number.isFinite(tap.x) || !Number.isFinite(tap.y) ||
           performance.getEntriesByType("navigation")[0]?.type !== "navigate") return false;
-      // Size the reveal to the farthest corner. A fixed vmax radius finishes
-      // the visible part of a centre tap long before the easing slows down.
-      const dx = Math.max(tap.x, innerWidth - tap.x);
-      const dy = Math.max(tap.y, innerHeight - tap.y);
-      root.style.setProperty("--profile-radius", Math.ceil(Math.hypot(dx, dy)) + "px");
-      root.style.setProperty("--profile-origin", tap.x + "px " + tap.y + "px");
-      return true;
+      openedFromHome = tap;
+      return setProfileOrigin(tap);
+    } catch { return false; }
+  }
+
+  function setProfileOrigin({ x, y }) {
+    x = Math.min(innerWidth, Math.max(0, x));
+    y = Math.min(innerHeight, Math.max(0, y));
+    const dx = Math.max(x, innerWidth - x);
+    const dy = Math.max(y, innerHeight - y);
+    root.style.setProperty("--profile-radius", Math.ceil(Math.hypot(dx, dy)) + "px");
+    root.style.setProperty("--profile-origin", x + "px " + y + "px");
+    return true;
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (!document.getElementById("card-view-root")) return;
+    try {
+      sessionStorage.setItem(returnKey, JSON.stringify({
+        ...openedFromHome, path: location.pathname, time: Date.now(),
+      }));
+    } catch { /* Keep normal browser navigation. */ }
+  });
+
+  function profileReturn() {
+    if (location.pathname !== "/" || reduced.matches) return false;
+    try {
+      const tap = JSON.parse(sessionStorage.getItem(returnKey));
+      sessionStorage.removeItem(returnKey);
+      const source = navigation?.activation?.from?.url || document.referrer;
+      if (!tap || Date.now() - tap.time > 12000 || (source && new URL(source).pathname !== tap.path)) return false;
+      if (Number.isFinite(tap.scroll) && !location.hash) scrollTo({ top: tap.scroll, behavior: "instant" });
+      return setProfileOrigin(Number.isFinite(tap.x) && Number.isFinite(tap.y)
+        ? tap : { x: innerWidth / 2, y: innerHeight / 2 });
     } catch { return false; }
   }
 
@@ -85,7 +114,9 @@
     else {
       root.setAttribute("data-motion-arrival", "");
       const back = returning(navigation?.activation);
-      track(event.viewTransition, !back && profileOrigin() ? "profile" : "page", back);
+      const closing = profileReturn();
+      const scope = closing ? "profile-return" : !back && profileOrigin() ? "profile" : "page";
+      track(event.viewTransition, scope, back || closing);
     }
   });
 
@@ -96,6 +127,12 @@
   function enter(node, back, first = false) {
     if (!node?.animate || reduced.matches || document.hidden) return;
     fallback?.cancel();
+    if (profileReturn()) {
+      fallback = node.animate([{ opacity: .45 }, { opacity: 1 }], {
+        duration: 460, easing: "cubic-bezier(.32,.12,.22,1)",
+      });
+      return;
+    }
     const offset = first ? "0 9px" : (back ? "-20px 0" : "20px 0");
     // Keep fixed children anchored to the viewport on pages with an embedded header.
     const start = node.querySelector(".site-header, .public-mobile-bar") ? { opacity: 0.55 }

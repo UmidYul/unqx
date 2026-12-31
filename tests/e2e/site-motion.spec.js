@@ -1071,6 +1071,13 @@ for (const width of [390, 1366]) {
       }));
     }
     expect(boxes).toEqual([boxes[0], boxes[0], boxes[0]]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    if (width === 390) await page.evaluate(() => history.go(-3));
+    else await page.locator(".public-card-nav-bar a").click();
+    await expect(page).toHaveURL(origin + "/");
+    await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-close");
+    await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
   });
 }
 

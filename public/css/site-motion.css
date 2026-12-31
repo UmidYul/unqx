@@ -57,6 +57,20 @@
     to { clip-path: circle(var(--profile-radius) at var(--profile-origin)); transform: scale(1); }
   }
 
+  :root[data-motion-scope="profile-return"]::view-transition-new(root) {
+    animation: none;
+  }
+  :root[data-motion-scope="profile-return"]::view-transition-old(root) {
+    z-index: 1;
+    transform-origin: var(--profile-origin);
+    animation: unqx-profile-close 540ms cubic-bezier(.32,.12,.22,1) both;
+    box-shadow: none;
+  }
+  @keyframes unqx-profile-close {
+    from { clip-path: circle(var(--profile-radius) at var(--profile-origin)); transform: scale(1); }
+    to { clip-path: circle(0px at var(--profile-origin)); transform: scale(.78); }
+  }
+
   /* The header stays in place between profile sections. */
   :root:is([data-motion-scope="screen"], [data-motion-scope="panel"]) .profile-workspace-top { view-transition-name: unqx-top; }
   @media (max-width: 767px) {
