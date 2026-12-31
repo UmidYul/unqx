@@ -305,22 +305,22 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
 /* Latest posts share one reading column and a separate avatar rail. */
 #latest-posts > div { max-width: 720px; }
 #latest-posts .home-latest-post-stack {
-  display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 22px; gap: 12px;
+  display: block; margin-top: 22px; border-block: 1px solid var(--site-line);
 }
 #latest-posts .home-latest-post-card {
   display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px;
-  align-items: start; height: auto; padding: 14px 15px 2px !important;
-  background: var(--site-panel); border: 2px solid var(--site-line) !important;
-  border-radius: 28px !important; box-shadow: var(--unq-shadow-sm);
+  align-items: start; height: auto; padding: 14px 0 2px !important;
+  background: transparent; border: 0 !important; border-radius: 0 !important;
   transform: none; text-align: left; --home-post-accent-soft: var(--site-accent);
 }
+#latest-posts .home-latest-post-card + .home-latest-post-card { border-top: 1px solid var(--site-line) !important; }
 .home-post-avatar { position: relative; grid-row: 1 / span 3; margin-top: 2px; }
 #latest-posts .home-latest-post-author > :first-child {
   width: 44px !important; height: 44px !important; flex-basis: 44px !important;
 }
 #latest-posts .home-post-follow-btn {
   display: flex; position: absolute; bottom: -4px; right: -4px;
-  width: 23px; height: 23px; min-height: 0; border: 2px solid var(--site-panel);
+  width: 23px; height: 23px; min-height: 0; border: 2px solid var(--site-canvas);
   background: var(--site-ink); color: var(--site-canvas); font-size: 20px; font-weight: 500;
 }
 #latest-posts .home-post-follow-btn-symbol { transform: translateY(-1px); }
@@ -337,15 +337,15 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
   overflow-wrap: anywhere; white-space: pre-line; -webkit-line-clamp: 4;
 }
 #latest-posts .home-latest-post-foot { margin: -3px 0 0; padding-top: 0; min-width: 0; }
-#latest-posts .home-latest-post-actions { gap: clamp(10px, 4vw, 22px); flex-wrap: nowrap; }
-#latest-posts .home-latest-post-action-group { min-width: 40px; min-height: 44px; gap: 6px; color: var(--site-muted); }
+#latest-posts .home-latest-post-actions { gap: clamp(6px, 2vw, 12px); flex-wrap: nowrap; }
+#latest-posts .home-latest-post-action-group { min-width: 44px; min-height: 44px; gap: 5px; color: var(--site-muted); }
 #latest-posts .home-latest-post-action-group:hover { color: var(--site-ink); }
 #latest-posts .home-latest-post-action-group.is-liked { color: var(--site-danger, #c52c48); }
-#latest-posts .home-latest-post-action-icon { width: 23px; height: 23px; stroke-width: 1.85; }
-#latest-posts .home-latest-post-action-value { font-weight: 500; font-size: 14px; color: inherit; }
+#latest-posts .home-latest-post-action-icon { width: 19px; height: 19px; stroke-width: 1.85; }
+#latest-posts .home-latest-post-action-value { font-weight: 500; font-size: 13px; color: inherit; }
 @media (max-width: 480px) {
   [data-page="public-home"] #latest-posts { padding-inline: 14px; }
-  #latest-posts .home-latest-post-card { column-gap: 10px; padding-inline: 13px !important; border-radius: 26px !important; }
+  #latest-posts .home-latest-post-card { column-gap: 10px; }
 }
 [data-page="public-home"] :is(.home-latest-post-date,.home-latest-post-author-slug,.home-showcase-slug,.home-latest-unq-username) {
   color: var(--unq-secondary);
