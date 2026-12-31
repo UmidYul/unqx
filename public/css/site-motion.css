@@ -49,12 +49,12 @@
   :root[data-motion-scope="profile"]::view-transition-new(root),
   .unqx-profile-reveal {
     transform-origin: var(--profile-origin);
-    animation: unqx-profile-open 440ms cubic-bezier(.2,.78,.22,1) both;
+    animation: unqx-profile-open 540ms cubic-bezier(.32,.12,.22,1) both;
     box-shadow: none;
   }
   @keyframes unqx-profile-open {
     from { clip-path: circle(28px at var(--profile-origin)); transform: scale(.78); }
-    to { clip-path: circle(145vmax at var(--profile-origin)); transform: scale(1); }
+    to { clip-path: circle(var(--profile-radius) at var(--profile-origin)); transform: scale(1); }
   }
 
   /* The header stays in place between profile sections. */

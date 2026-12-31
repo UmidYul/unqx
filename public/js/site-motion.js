@@ -67,6 +67,11 @@
       if (!tap || tap.path !== location.pathname || Date.now() - tap.time > 12000 ||
           !Number.isFinite(tap.x) || !Number.isFinite(tap.y) ||
           performance.getEntriesByType("navigation")[0]?.type !== "navigate") return false;
+      // Size the reveal to the farthest corner. A fixed vmax radius finishes
+      // the visible part of a centre tap long before the easing slows down.
+      const dx = Math.max(tap.x, innerWidth - tap.x);
+      const dy = Math.max(tap.y, innerHeight - tap.y);
+      root.style.setProperty("--profile-radius", Math.ceil(Math.hypot(dx, dy)) + "px");
       root.style.setProperty("--profile-origin", tap.x + "px " + tap.y + "px");
       return true;
     } catch { return false; }

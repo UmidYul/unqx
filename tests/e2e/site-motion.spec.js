@@ -1056,6 +1056,8 @@ for (const width of [390, 1366]) {
     await page.mouse.click(101, 540);
     await expect(page.locator("[data-card-view]")).toBeVisible();
     await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
+    const radius = Math.ceil(Math.hypot(width - 101, 540));
+    await expect(page.locator("html")).toHaveCSS("--profile-radius", radius + "px");
     await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-open");
     await page.emulateMedia({ reducedMotion: "reduce" });
     const boxes = [];
