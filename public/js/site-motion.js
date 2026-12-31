@@ -77,9 +77,6 @@
   function setProfileOrigin({ x, y }) {
     x = Math.min(innerWidth, Math.max(0, x));
     y = Math.min(innerHeight, Math.max(0, y));
-    const dx = Math.max(x, innerWidth - x);
-    const dy = Math.max(y, innerHeight - y);
-    root.style.setProperty("--profile-radius", Math.ceil(Math.hypot(dx, dy)) + "px");
     root.style.setProperty("--profile-origin", x + "px " + y + "px");
     return true;
   }
@@ -101,6 +98,14 @@
       const source = navigation?.activation?.from?.url || document.referrer;
       if (!tap || Date.now() - tap.time > 12000 || (source && new URL(source).pathname !== tap.path)) return false;
       if (Number.isFinite(tap.scroll) && !location.hash) scrollTo({ top: tap.scroll, behavior: "instant" });
+      // Reveal the restored viewport before its snapshot, without replaying
+      // the home page's scroll-in animation behind the profile.
+      root.setAttribute("data-profile-restored", "");
+      for (const section of document.querySelectorAll("[data-observe-reveal]")) {
+        const box = section.getBoundingClientRect();
+        if (box.bottom > 0 && box.top < innerHeight) section.classList.add("is-visible");
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute("data-profile-restored")));
       return setProfileOrigin(Number.isFinite(tap.x) && Number.isFinite(tap.y)
         ? tap : { x: innerWidth / 2, y: innerHeight / 2 });
     } catch { return false; }
@@ -124,12 +129,12 @@
     return document.querySelector(".profile-workspace-content, .admin-main-inner, main:not(.profile-workspace, .admin-main)");
   }
 
-  function enter(node, back, first = false) {
+  function enter(node, back, first = false, homeReturn = false) {
     if (!node?.animate || reduced.matches || document.hidden) return;
     fallback?.cancel();
-    if (profileReturn()) {
+    if (homeReturn) {
       fallback = node.animate([{ opacity: .45 }, { opacity: 1 }], {
-        duration: 460, easing: "cubic-bezier(.32,.12,.22,1)",
+        duration: 540, easing: "cubic-bezier(.22,.68,.22,1)",
       });
       return;
     }
@@ -153,8 +158,10 @@
         });
         return;
       }
-      if (!revealed && !document.querySelector(".unqx-site-loader, #card-view-root.animate-card-enter")) {
-        enter(content(), returning(navigation?.activation), !document.referrer);
+      if (revealed) return;
+      const closing = profileReturn();
+      if (closing || !document.querySelector(".unqx-site-loader, #card-view-root.animate-card-enter")) {
+        enter(content(), returning(navigation?.activation), !document.referrer, closing);
       }
     });
   }, { once: true });
@@ -177,7 +184,7 @@
 
   window.addEventListener("pagehide", () => { revealed = false; stop(); });
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted && !revealed) enter(content(), true);
+    if (event.persisted && !revealed) enter(content(), true, false, profileReturn());
   });
   reduced.addEventListener("change", () => { if (reduced.matches) stop(); });
 

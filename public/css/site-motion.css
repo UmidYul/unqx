@@ -45,30 +45,44 @@
     box-shadow: none;
   }
 
+  /* Keep the tap fixed. On return the home surface moves into focus
+     underneath the profile, so a low tap cannot pull the profile down. */
   :root[data-motion-scope="profile"]::view-transition-old(root) { animation: none; }
   :root[data-motion-scope="profile"]::view-transition-new(root),
   .unqx-profile-reveal {
     transform-origin: var(--profile-origin);
-    animation: unqx-profile-open 540ms cubic-bezier(.32,.12,.22,1) both;
+    animation: unqx-profile-open 540ms cubic-bezier(.22,.68,.22,1) both;
     box-shadow: none;
   }
   @keyframes unqx-profile-open {
-    from { clip-path: circle(28px at var(--profile-origin)); transform: scale(.78); }
-    to { clip-path: circle(var(--profile-radius) at var(--profile-origin)); transform: scale(1); }
+    from { opacity: 0; transform: scale(.88); }
+    45% { opacity: 1; }
+    to { opacity: 1; transform: scale(1); }
   }
 
   :root[data-motion-scope="profile-return"]::view-transition-new(root) {
-    animation: none;
+    transform-origin: var(--profile-origin);
+    animation: unqx-home-focus 540ms cubic-bezier(.22,.68,.22,1) both;
+    box-shadow: none;
   }
   :root[data-motion-scope="profile-return"]::view-transition-old(root) {
     z-index: 1;
-    transform-origin: var(--profile-origin);
-    animation: unqx-profile-close 540ms cubic-bezier(.32,.12,.22,1) both;
+    animation: unqx-profile-close 540ms cubic-bezier(.32,.08,.25,1) both;
     box-shadow: none;
   }
+  @keyframes unqx-home-focus {
+    from { transform: scale(1.055); }
+    to { transform: scale(1); }
+  }
   @keyframes unqx-profile-close {
-    from { clip-path: circle(var(--profile-radius) at var(--profile-origin)); transform: scale(1); }
-    to { clip-path: circle(0px at var(--profile-origin)); transform: scale(.78); }
+    from { opacity: 1; }
+    80%, to { opacity: 0; }
+  }
+  :root[data-motion-scope="profile-return"] :is(.public-mobile-bar,.public-site-header) {
+    view-transition-name: none;
+  }
+  :root[data-profile-restored] body.motion-ready [data-observe-reveal].is-visible {
+    transition: none;
   }
 
   /* The header stays in place between profile sections. */

@@ -1046,18 +1046,23 @@ for (const width of [390, 1366]) {
     await setup(page, {}, null, { wall: { enabled: true, items: [] }, wishlist: [] });
     await page.route(origin + "/", route => route.fulfill({ contentType: "text/html", body: `
       <!doctype html><link rel="stylesheet" href="/css/site-motion.css"><script src="/js/site-motion.js"></script>
-      <main data-page="public-home" style="padding:1400px 0 400px"><a href="/ABC123" style="display:block;height:80px">Profile</a></main>` }));
+      <main data-page="public-home" style="padding:1400px 0 400px"><section data-observe-reveal><a href="/ABC123" style="display:block;height:80px">Profile</a></section></main>` }));
     await page.goto(origin + "/");
     await page.evaluate(() => scrollTo(0, 900));
     await page.addInitScript(() => {
       window.profileEffects = [];
-      document.addEventListener("animationstart", event => window.profileEffects.push(event.animationName));
+      document.addEventListener("animationstart", event => {
+        window.profileEffects.push(event.animationName);
+        if (event.animationName === "unqx-profile-close") {
+          const closing = document.getAnimations().find(a => a.animationName === event.animationName);
+          window.closeFrames = closing?.effect.getKeyframes().map(frame => [frame.opacity, frame.transform || "none"]);
+        }
+      });
     });
     await page.mouse.click(101, 540);
     await expect(page.locator("[data-card-view]")).toBeVisible();
     await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
-    const radius = Math.ceil(Math.hypot(width - 101, 540));
-    await expect(page.locator("html")).toHaveCSS("--profile-radius", radius + "px");
+
     await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-open");
     await page.emulateMedia({ reducedMotion: "reduce" });
     const boxes = [];
@@ -1077,6 +1082,10 @@ for (const width of [390, 1366]) {
     await expect(page).toHaveURL(origin + "/");
     await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-close");
     await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
+    await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-home-focus");
+    expect(await page.evaluate(() => window.closeFrames)).toEqual([["1", "none"], ["0", "none"], ["0", "none"]]);
+    await expect(page.locator("[data-observe-reveal]")).toHaveClass(/is-visible/);
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
   });
 }
