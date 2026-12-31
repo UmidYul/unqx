@@ -100,7 +100,7 @@
   }
   return amount.toLocaleString("ru-RU");
   };
-  const formatHomePostDateTime = (value) => {
+  const formatHomePostDateTime = (value, compact = false) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
   return "только что";
@@ -121,9 +121,10 @@
   { ms: 60 * 1000, forms: ["минуту", "минуты", "минут"] },
   { ms: 1000, forms: ["секунду", "секунды", "секунд"] },
   ];
-  for (const unit of units) {
+  for (const [index, unit] of units.entries()) {
   if (diffMs >= unit.ms) {
   const amount = Math.max(1, Math.floor(diffMs / unit.ms));
+  if (compact) return `${amount} ${["мес.", "нед.", "дн.", "ч", "мин.", "сек."][index]}`;
   return `${amount} ${plural(amount, ...unit.forms)} назад`;
   }
   }
@@ -666,14 +667,13 @@
                       <div class="home-latest-post-stack mt-10">
                         <% latestPublishedPostsList.forEach((post)=> { const author=post && post.author && typeof post.author==="object" ? post.author : {}; const followState=post && post.viewerFollowState && typeof post.viewerFollowState==="object" ? post.viewerFollowState : {}; const postHref=String(post && post.postHref || author.profileHref || "/").trim() || "/"; const commentsHref=buildHomeCommentsHref(postHref, post && post.id); const postSlug=String(author.primarySlug || "").trim(); const loginNext=postHref || author.profileHref || "/"; const likedNow=Boolean(post && post.viewerHasLiked); %>
                           <article
-                            class="home-latest-post-card rounded-[1.7rem] border border-neutral-200 bg-white p-5"
+                            class="home-latest-post-card"
                             data-home-post-card
                             data-post-href="<%= postHref %>"
                             tabindex="0"
                             role="link"
                             aria-label="Открыть пост <%= formatHomePostHandle(author) %>">
-                            <img src="/brand/logojjs.svg" alt="" class="home-latest-post-brand" aria-hidden="true" loading="lazy" />
-                            <div class="home-latest-post-head">
+                            <div class="home-post-avatar">
                               <a href="<%= author.profileHref || postHref || '#' %>" class="home-latest-post-author">
                                 <% if (author.avatarUrl) { %>
                                   <img src="<%= author.avatarUrl %>" alt="<%= author.name || 'UNQX User' %>"
@@ -683,19 +683,6 @@
                                     <%= String(author.name || "UN").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() %>
                                   </span>
                                 <% } %>
-                                <span class="home-latest-post-author-meta">
-                                  <span class="home-latest-post-author-line">
-                                    <span class="home-latest-post-author-name"><%= formatHomePostHandle(author) %></span>
-                                    <% if (author.verified) { %>
-                                      <span class="home-latest-post-author-verified" aria-label="Верифицированный аккаунт">
-                                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                          <path d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z"></path>
-                                        </svg>
-                                      </span>
-                                    <% } %>
-                                  </span>
-                                  <span class="home-latest-post-author-slug">unqx.uz/<%= author.primarySlug || "UNQ" %></span>
-                                </span>
                               </a>
                               <% if (followState.canFollow) { %>
                                 <button
@@ -712,6 +699,19 @@
                               <% } %>
                             </div>
 
+                            <div class="home-latest-post-head">
+                                  <a href="<%= author.profileHref || postHref %>" class="home-latest-post-author-line">
+                                    <span class="home-latest-post-author-name"><%= formatHomePostHandle(author) %></span>
+                                    <% if (author.verified) { %>
+                                      <span class="home-latest-post-author-verified" aria-label="Верифицированный аккаунт">
+                                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                          <path d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z"></path>
+                                        </svg>
+                                      </span>
+                                    <% } %>
+                                  </a>
+                              <span class="home-latest-post-date" title="<%= formatHomePostDateTime(post.createdAt) %>"><%= formatHomePostDateTime(post.createdAt, true) %></span>
+                            </div>
                             <p class="home-latest-post-content"><%= post.content %></p>
 
                             <div class="home-latest-post-foot">
@@ -757,7 +757,6 @@
                                   </svg>
                                 </button>
                               </div>
-                              <span class="home-latest-post-date"><%= formatHomePostDateTime(post.createdAt) %></span>
                             </div>
                           </article>
                         <% }) %>

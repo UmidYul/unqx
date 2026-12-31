@@ -292,7 +292,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
 
 [data-page="public-home"] :is(
   .home-profile-marquee-item,
-  .home-latest-post-card,
   .home-latest-unq-card,
   .faq-item,
   #calc-empty-state
@@ -302,17 +301,51 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
   box-shadow: var(--unq-shadow-sm) !important;
 }
 [data-page="public-home"] .home-profile-marquee-item { border-radius: 18px; }
-[data-page="public-home"] :is(.home-latest-post-card,.faq-item) { border-radius: 24px !important; }
-[data-page="public-home"] .home-latest-post-card {
-  --home-post-accent: var(--unq-blue);
-  --home-post-accent-soft: #b8cdf2;
-  --home-post-action-hover: var(--unq-blue);
-  --home-post-action-focus: #b8cdf2;
+[data-page="public-home"] .faq-item { border-radius: 24px !important; }
+/* Latest posts share one reading column and a separate avatar rail. */
+#latest-posts > div { max-width: 720px; }
+#latest-posts .home-latest-post-stack {
+  display: block; margin-top: 22px; border-block: 1px solid var(--site-line);
 }
-[data-page="public-home"] .home-post-follow-btn {
-  color: var(--unq-blue);
-  border-color: #cedef6;
-  background: var(--unq-soft-blue);
+#latest-posts .home-latest-post-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px;
+  align-items: start; height: auto; padding: 18px 0 8px !important;
+  background: transparent; border: 0 !important; border-radius: 0 !important;
+  transform: none; text-align: left; --home-post-accent-soft: var(--site-accent);
+}
+#latest-posts .home-latest-post-card + .home-latest-post-card { border-top: 1px solid var(--site-line) !important; }
+.home-post-avatar { position: relative; grid-row: 1 / span 3; margin-top: 2px; }
+#latest-posts .home-latest-post-author > :first-child {
+  width: 44px !important; height: 44px !important; flex-basis: 44px !important;
+}
+#latest-posts .home-post-follow-btn {
+  display: flex; position: absolute; bottom: -4px; right: -4px;
+  width: 23px; height: 23px; min-height: 0; border: 2px solid var(--site-canvas);
+  background: var(--site-ink); color: var(--site-canvas); font-size: 20px; font-weight: 500;
+}
+#latest-posts .home-post-follow-btn-symbol { transform: translateY(-1px); }
+#latest-posts .is-following .home-post-follow-btn-symbol {
+  font-size: 0; width: 10px; height: 6px; border: solid; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg);
+}
+#latest-posts .home-latest-post-head {
+  min-width: 0; min-height: 0; padding: 0; justify-content: flex-start; gap: 7px; line-height: 22px;
+}
+#latest-posts .home-latest-post-author-name { font-size: 16px; font-weight: 650; color: var(--site-ink); }
+#latest-posts .home-latest-post-date { color: var(--site-muted); font-size: 14px; }
+#latest-posts .home-latest-post-content {
+  margin: 3px 0 0; min-height: 0; color: var(--site-ink); font-size: 16px; line-height: 1.45;
+  overflow-wrap: anywhere; white-space: pre-line; -webkit-line-clamp: 4;
+}
+#latest-posts .home-latest-post-foot { margin: 0; padding-top: 4px; min-width: 0; }
+#latest-posts .home-latest-post-actions { gap: clamp(10px, 4vw, 22px); flex-wrap: nowrap; }
+#latest-posts .home-latest-post-action-group { min-width: 40px; min-height: 44px; gap: 6px; color: var(--site-muted); }
+#latest-posts .home-latest-post-action-group:hover { color: var(--site-ink); }
+#latest-posts .home-latest-post-action-group.is-liked { color: var(--site-danger, #c52c48); }
+#latest-posts .home-latest-post-action-icon { width: 23px; height: 23px; stroke-width: 1.85; }
+#latest-posts .home-latest-post-action-value { font-weight: 500; font-size: 14px; color: inherit; }
+@media (max-width: 480px) {
+  [data-page="public-home"] #latest-posts { padding-inline: 14px; }
+  #latest-posts .home-latest-post-card { column-gap: 10px; }
 }
 [data-page="public-home"] :is(.home-latest-post-date,.home-latest-post-author-slug,.home-showcase-slug,.home-latest-unq-username) {
   color: var(--unq-secondary);
