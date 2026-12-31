@@ -65,6 +65,16 @@ async function checkMotion(page, scope, direction, animation) {
   await expect(page.locator("[data-motion-panel]")).toHaveCount(0);
 }
 
+async function checkCardTab(page) {
+  const tabs = page.locator("#profile-card-categories");
+  await expect.poll(() => tabs.evaluate(nav => {
+    const indicator = nav.querySelector(".card-tab-indicator").getBoundingClientRect();
+    const active = nav.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+    return Math.abs(indicator.left - active.left) < 1 && Math.abs(indicator.width - active.width) < 1;
+  })).toBe(true);
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+}
+
 for (const width of [390, 1366]) {
   test("personal details slide like a screen and design stays in the card tabs at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -84,10 +94,10 @@ for (const width of [390, 1366]) {
     const name = page.locator("#profile-card-name");
     await name.fill("Черновик");
     await tabs.getByText("Контакты").click();
-    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    await checkCardTab(page);
     const top = (await tabs.boundingBox()).y;
     await tabs.getByText("Дизайн").click();
-    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    await checkCardTab(page);
     await expect(page).toHaveURL(origin + "/profile#card");
     await expect(tabs.getByText("Дизайн")).toHaveAttribute("aria-pressed", "true");
     expect((await tabs.boundingBox()).y).toBeCloseTo(top, 0);
@@ -144,9 +154,9 @@ for (const width of [390, 1366]) {
     await page.goBack();
     await checkMotion(page, "screen", "back", "unqx-pop");
     await page.locator('[data-card-editor-group="links contacts"]').click();
-    await checkMotion(page, "panel", "forward", "unqx-panel-next");
+    await checkCardTab(page);
     await page.locator('[data-card-editor-group="main"]').click();
-    await checkMotion(page, "panel", "back", "unqx-panel-previous");
+    await checkCardTab(page);
     await expect(name).toHaveValue("Черновик");
     if (width === 390) {
       await page.locator("#profile-mobile-preview").click();

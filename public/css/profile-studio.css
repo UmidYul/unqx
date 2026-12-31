@@ -417,6 +417,32 @@ body:has(.studio-preview[open]) { overflow: hidden; }
 .profile-workspace.profile-dashboard :is(#profile-card-categories,#profile-wall-filters,#profile-analytics-periods,#profile-community-filters) button[aria-pressed="true"] {
   background: var(--studio-active) !important; color: var(--studio-accent) !important;
 }
+/* Match the catalogue selector without moving the editor toolbar. */
+.profile-workspace.profile-dashboard #profile-card-categories {
+  position: relative; overflow: visible;
+}
+.profile-workspace.profile-dashboard #profile-card-categories button[aria-pressed] {
+  position: relative; background: transparent !important; transition: none;
+}
+.card-tab-indicator {
+  position: absolute; inset: 4px auto 4px 0; border-radius: 11px;
+  background: var(--studio-active); pointer-events: none;
+}
+.card-tab-indicator::after {
+  content: ""; position: absolute; left: 50%; bottom: -12px;
+  width: 7px; height: 7px; border: solid var(--studio-accent);
+  border-width: 2px 0 0 2px; border-radius: 1px;
+  transform: translateX(-50%) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-tab-indicator {
+    transition: transform 320ms cubic-bezier(.22,.8,.28,1), width 320ms cubic-bezier(.22,.8,.28,1);
+  }
+  .profile-workspace.profile-dashboard #profile-card-categories button[aria-pressed] { transition: color 180ms ease; }
+}
+#profile-card-content .profile-card-editor-layout:not(.is-preview-open) .profile-card-editor-savebar {
+  justify-content: flex-end; padding: 0; border: 0; align-self: flex-end;
+}
 .profile-workspace.profile-dashboard .profile-workspace-content #profile-card-save,
 .profile-workspace.profile-dashboard .profile-workspace-content :is(#profile-wall-open-composer,#profile-posts-order-btn,#profile-new-request-btn,#profile-credit-new-request,#profile-credit-order-btn,#profile-add-slug-btn,#profile-ref-copy,.profile-request-actions [data-a="pay-request"]):not(:disabled) {
   background: var(--site-primary) !important; color: #fff !important; border: none !important;
@@ -514,12 +540,8 @@ body:has(.studio-preview[open]) { overflow: hidden; }
 }
 @media (max-width: 850px) {
   #profile-card-content .profile-card-editor-layout:not(.is-preview-open,.is-design-screen) .profile-card-editor-savebar {
-    flex-direction: row; align-items: center; gap: 8px;
-    position: sticky; bottom: var(--profile-safe-bottom); z-index: 4; padding: 6px 7px 6px 11px;
-    border: 1px solid var(--studio-rule); border-radius: 18px; background: var(--studio-surface);
-    box-shadow: 0 6px 20px #11112621;
+    position: sticky; bottom: var(--profile-safe-bottom); z-index: 4;
   }
-  #profile-card-content .profile-card-editor-savehint { font-size: 11.5px; color: var(--studio-muted); }
   #profile-card-content :is(input, textarea, select) { scroll-margin-bottom: calc(var(--profile-safe-bottom) + 75px); }
 }
 @media (max-width: 625px) {

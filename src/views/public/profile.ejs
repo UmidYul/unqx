@@ -276,6 +276,7 @@
                 </header>
                 <div id="profile-card-categories" class="profile-card-categories profile-workspace-tabs" role="group"
                   aria-label="Разделы визитки">
+                  <span class="card-tab-indicator" aria-hidden="true"></span>
                   <% [["main", "Данные"], ["links contacts", "Контакты"], ["design", "Дизайн"], ["music pets", "Дополнения"]]
                     .forEach(([keys, label]) => { %>
                     <button type="button" data-a="card-editor-category" data-card-editor-group="<%= keys %>"
@@ -626,7 +627,7 @@
                     </div>
                     <div class="profile-card-editor-savebar">
                       <button type="button" id="profile-card-preview-back" class="unqx-back" aria-label="Назад к оформлению"></button>
-                      <p class="profile-card-editor-savehint" id="profile-card-save-status" role="status">Все изменения сохранены</p>
+                      <p class="sr-only" id="profile-card-save-status" role="status">Все изменения сохранены</p>
                       <button id="profile-card-save" type="button"
                         class="interactive-btn min-h-11 rounded-xl bg-neutral-900 px-4 py-2 text-sm font-semibold text-white" data-save-button>
                         Сохранить

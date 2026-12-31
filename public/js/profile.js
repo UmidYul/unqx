@@ -4135,6 +4135,17 @@ Email: ${userEmail}
       }
     });
 
+    const cardTabs = $("#profile-card-categories");
+    const cardIndicator = cardTabs.querySelector(".card-tab-indicator");
+    const alignCardIndicator = () => {
+      const selected = cardTabs.querySelector('[aria-pressed="true"]');
+      if (!selected?.offsetWidth) return;
+      cardIndicator.style.width = selected.offsetWidth + "px";
+      cardIndicator.style.transform = `translateX(${selected.offsetLeft}px)`;
+    };
+    const tabResize = new ResizeObserver(alignCardIndicator);
+    cardTabs.querySelectorAll("button").forEach(button => tabResize.observe(button));
+
     const renderCardEditorCategory = () => {
       const activeCategory = cardEditorCategory();
       el.cLayout?.classList.toggle("is-design-screen", isDesignScreen());
@@ -4147,6 +4158,7 @@ Email: ${userEmail}
         button.classList.toggle("is-active", isActive);
         button.setAttribute("aria-pressed", String(isActive));
       });
+      alignCardIndicator();
       $$("[data-profile-editor-subnav]").forEach((group) => {
         group.classList.toggle("hidden", !group.dataset.profileEditorSubnav.split(" ").includes(activeCategory));
       });
@@ -5404,6 +5416,7 @@ Email: ${userEmail}
       if (!compactCardLayout.matches) closeCardPreview(false);
       updateCardHeading();
     });
+    let cardPanelMotion;
     const switchPanel = window.UNQMotion?.switchPanel || ((attribute, next, render) => render());
 
     function exitDesign() {
@@ -5947,10 +5960,16 @@ Email: ${userEmail}
 
       if (action === "card-editor-category") {
         const nextCategory = actionNode instanceof HTMLElement ? actionNode.getAttribute("data-card-editor-category") : "";
-        switchPanel("card-editor-panel", nextCategory, () => {
-          s.cardEditorCategory = nextCategory;
-          renderCardEditorCategory();
-        });
+        if (nextCategory === cardEditorCategory()) return;
+        cardPanelMotion?.cancel();
+        s.cardEditorCategory = nextCategory;
+        renderCardEditorCategory();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          cardPanelMotion = $(".profile-card-editor-panels").animate([
+            { opacity: 0, transform: "translateY(16px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ], { duration: 340, easing: "cubic-bezier(.22,.8,.28,1)" });
+        }
         return;
       }
 
