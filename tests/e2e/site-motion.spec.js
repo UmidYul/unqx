@@ -1073,3 +1073,30 @@ for (const width of [390, 1366]) {
     expect(boxes).toEqual([boxes[0], boxes[0], boxes[0]]);
   });
 }
+
+test("appearance fades both ways and honours reduced motion", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+  await setup(page);
+  await page.goto(origin + "/profile");
+  const toggle = page.locator(".site-appearance-trigger:visible").first();
+  const root = page.locator("html");
+  await expect(root).not.toHaveClass(/site-appearance-changing/);
+  await page.evaluate(() => {
+    window.fades = [];
+    document.addEventListener("transitionrun", e => {
+      if (e.target === document.documentElement && e.propertyName === "background-color") {
+        window.fades.push(e.target.dataset.siteAppearance);
+      }
+    });
+  });
+  for (const mode of ["dark", "light"]) {
+    await toggle.click();
+    await expect(root).toHaveAttribute("data-site-appearance", mode);
+    await expect.poll(() => page.evaluate(() => window.fades)).toContain(mode);
+    await expect(root).not.toHaveClass(/site-appearance-changing/);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await toggle.click();
+  await expect(root).toHaveAttribute("data-site-appearance", "dark");
+  await expect(root).not.toHaveClass(/site-appearance-changing/);
+});

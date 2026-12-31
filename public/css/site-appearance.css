@@ -433,3 +433,15 @@ html[data-site-appearance="dark"] #qr-box:has(canvas) { background-color: #fff; 
 html[data-site-appearance="dark"] [data-page="event-cards-page"] :is(.event-cards-nav,.event-cards-hero,.event-cards-empty) { background: var(--site-panel); border-color: var(--site-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] [data-page="event-cards-page"] :is(.event-cards-brand,.event-cards-links a,.event-cards-login,.event-cards-empty h2,.event-cards-hero h1) { color: var(--site-ink); }
 html[data-site-appearance="dark"] [data-page="event-cards-page"] :is(.event-cards-hero p,.event-cards-empty p) { color: var(--site-muted); }
+
+/* Only interpolate paint colours during a theme change, never layout or position. */
+@media (prefers-reduced-motion: no-preference) {
+  html.site-appearance-changing,
+  html.site-appearance-changing body,
+  html.site-appearance-changing body * {
+    transition-property: background-color, color, border-color, box-shadow, fill, stroke, outline-color !important;
+    transition-duration: 220ms !important;
+    transition-timing-function: cubic-bezier(.32, 0, .24, 1) !important;
+    transition-delay: 0s !important;
+  }
+}

@@ -4,6 +4,7 @@
   const modes = new Set(["system", "light", "dark"]);
   const system = window.matchMedia("(prefers-color-scheme: dark)");
   let choice = "system";
+  let fadeTimer;
 
   try {
     const saved = window.localStorage.getItem(key);
@@ -16,6 +17,13 @@
     const dark = choice === "dark" || (choice === "system" && system.matches);
     const mode = dark ? "dark" : "light";
     const changed = root.dataset.siteAppearance !== mode;
+    // Never fade the initial paint or a restored background tab.
+    if (changed && root.dataset.siteAppearance && document.body && !document.hidden &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("site-appearance-changing");
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => root.classList.remove("site-appearance-changing"), 260);
+    }
     root.dataset.siteAppearance = mode;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", mode);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101010" : "#f5f5f5");
