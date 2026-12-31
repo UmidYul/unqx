@@ -74,6 +74,13 @@ const SIGNATURE_THEMES = [
     premiumRequired: true,
   },
   {
+    id: "newsprint",
+    label: "Свежий выпуск",
+    description: "Газетные вырезки, чёрная тушь и мягкая тень на бумаге",
+    swatchStyle: "border-color:#686661;background:#f2f0eb url(/assets/themes/newsprint/swatch.webp) center 14%/cover;",
+    premiumRequired: true,
+  },
+  {
     id: "one_win",
     label: "1win",
     description: "Глубокий синий фон с диагональным узором и бирюзовым переливом",

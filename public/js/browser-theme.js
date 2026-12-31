@@ -21,6 +21,7 @@
     maftun: "#301d17",
     scarlet_portrait: "#610717",
     winter_2027: "#9f1e27",
+    newsprint: "#f2f0eb",
     one_win: "#002533",
     star_bolt: "#e9f8fc",
     celestial_fresco: "#fffaf0",

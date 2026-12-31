@@ -119,7 +119,7 @@ test("Vice City keeps the comic panels proportional and the flight outside the r
   await expect(page.getByText("Летний сет")).toBeVisible();
 });
 
-const portraitThemes = ["one_win", "star_bolt", "celestial_fresco", "crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
+const portraitThemes = ["newsprint", "one_win", "star_bolt", "celestial_fresco", "crimson_script", "spider_verse", "thunderstrike", "mr_krabs", "phantom_garden", "suzuka_26", "pony_magic", "cumulus", "intaglio", "street_lens"];
 for (const theme of [...portraitThemes, "vice_city", "halftone_sky", "cherry_pop"]) {
   test(`${theme} centers UNQX and SCXR below the weekly rank and follow button`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -866,37 +866,39 @@ test("theme access grants an account and confirms removal from existing cards", 
   expect(writes[2]).toEqual({ restricted: true, ownerIds: [], revision: 1, confirmReset: 1 });
 });
 
-test("one_win animates its print without shifting the profile and honors reduced motion", async ({ page }) => {
-  await render(page, "public/card", "/LNZ123", {
-    card: { slug: "LNZ123", name: "Амина", theme: "one_win", tariff: "premium" },
-    followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
-  }, route => route.fulfill({ json: {} }));
-  await page.goto(origin + "/LNZ123");
-  await page.addStyleTag({ content: ".one-win-cover::before, .one-win-cover .unq-portrait-print { animation-play-state: paused !important; }" });
-  const cover = page.locator(".one-win-cover");
-  await cover.waitFor();
-  for (const width of [320, 390, 1366]) {
-    await page.setViewportSize({ width, height: 900 });
-    await enablePortraitMotion(page);
-    const frames = await cover.evaluate(async node => {
-      await document.fonts.ready;
-      const motion = node.getAnimations({ subtree: true });
-      return [0, 3200, 14000].map(time => {
-        motion.forEach(animation => { animation.currentTime = time; });
-        return {
-          image: getComputedStyle(node.querySelector(".unq-portrait-print")).transform,
-          glint: getComputedStyle(node, "::before").opacity,
-          layout: [...document.querySelectorAll(".unq-ref-brand,.unq-ref-avatar-wrap,.unq-ref-follow-toggle,.unq-ref-name")]
-            .map(el => el.getBoundingClientRect().toJSON()),
-        };
+for (const [theme, art] of [["newsprint", "newsprint"], ["one_win", "one-win"]]) {
+  test(`${theme} animates its print without shifting the profile and honors reduced motion`, async ({ page }) => {
+    await render(page, "public/card", "/LNZ123", {
+      card: { slug: "LNZ123", name: "Амина", theme, tariff: "premium" },
+      followSummary: { viewer: { canFollow: true } }, topBadge: { rank: 1 },
+    }, route => route.fulfill({ json: {} }));
+    await page.goto(origin + "/LNZ123");
+    await page.addStyleTag({ content: `.${art}-cover::before, .${art}-cover .unq-portrait-print { animation-play-state: paused !important; }` });
+    const cover = page.locator(`.${art}-cover`);
+    await cover.waitFor();
+    for (const width of [320, 390, 1366]) {
+      await page.setViewportSize({ width, height: 900 });
+      await enablePortraitMotion(page);
+      const frames = await cover.evaluate(async node => {
+        await document.fonts.ready;
+        const motion = node.getAnimations({ subtree: true });
+        return [0, 3200, 14000].map(time => {
+          motion.forEach(animation => { animation.currentTime = time; });
+          return {
+            image: getComputedStyle(node.querySelector(".unq-portrait-print")).transform,
+            glint: getComputedStyle(node, "::before").opacity,
+            layout: [...document.querySelectorAll(".unq-ref-brand,.unq-ref-avatar-wrap,.unq-ref-follow-toggle,.unq-ref-name")]
+              .map(el => el.getBoundingClientRect().toJSON()),
+          };
+        });
       });
-    });
-    expect(frames[0].image).not.toBe(frames[1].image);
-    expect(frames[0].glint).not.toBe(frames[1].glint);
-    expect(frames[0].layout).toEqual(frames[1].layout);
-    expect(frames[0]).toEqual(frames[2]);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect.poll(() => cover.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
-    await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", /one-win\/cover.webp/);
-  }
-});
+      expect(frames[0].image).not.toBe(frames[1].image);
+      expect(frames[0].glint).not.toBe(frames[1].glint);
+      expect(frames[0].layout).toEqual(frames[1].layout);
+      expect(frames[0]).toEqual(frames[2]);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect.poll(() => cover.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+      await expect(cover.locator(".unq-portrait-print")).toHaveCSS("background-image", new RegExp(art + "/cover[.]webp"));
+    }
+  });
+}

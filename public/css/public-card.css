@@ -15960,3 +15960,91 @@ body[data-card-theme="one_win"] .private-card-shell {
   32%, 54% { opacity: .74; }
   74%, 100% { transform: translateX(65%); opacity: 0; }
 }
+
+/* Свежий выпуск — newsprint and uncoated paper. */
+body[data-card-theme="newsprint"],
+[data-card-view][data-card-theme="newsprint"] {
+  --newsprint-art: url("/assets/themes/newsprint/cover.webp");
+  --theme-page-bg: #f2f0eb;
+  --theme-screen-pattern: none;
+  --brand-halo: #faf9f4;
+}
+body[data-card-theme="newsprint"] { isolation: isolate; }
+body[data-card-theme="newsprint"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: linear-gradient(#17161570,#1716158c), var(--newsprint-art) center / cover;
+}
+@media (min-width: 768px) {
+  body[data-card-theme="newsprint"]::before {
+    background: linear-gradient(#17161594,#171615ad), var(--newsprint-art) center 31% / cover no-repeat;
+  }
+}
+body[data-card-theme="newsprint"] #public-card-layout {
+  --public-card-nav-background: #f2f0eb;
+  --public-card-nav-text: #181715;
+  --public-card-nav-border: #bab7b0;
+  --public-card-nav-hover: #fff;
+}
+[data-card-theme="newsprint"] .unq-ref-top :is(.unq-ref-slug-chip,.unq-ref-share),
+[data-card-theme="newsprint"] .unq-ref-shell-meta .unq-ref-follow-toggle {
+  background: #faf9f6;
+  color: #181715;
+  border: 1px solid #242321;
+}
+[data-card-theme="newsprint"] .unq-ref-top .unq-ref-share {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  border-radius: 50%;
+}
+[data-card-theme="newsprint"] .unq-ref-shell-meta .unq-ref-follow-toggle.is-active {
+  background: #242321;
+  color: #fff;
+}
+.newsprint-cover {
+  overflow: hidden;
+  isolation: isolate;
+  background: #d6d3ce;
+  mask-image: linear-gradient(black 68%, transparent);
+}
+.newsprint-cover .unq-portrait-print {
+  position: absolute;
+  inset: -7%;
+  background: var(--newsprint-art) center 13% / cover no-repeat;
+}
+.newsprint-cover .unq-ref-card-overlay {
+  background: linear-gradient(180deg,#fbf7e924,#f2f0eb55 55%,#f2f0ebbd);
+}
+.newsprint-cover::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -30% -60%;
+  background: linear-gradient(112deg, transparent 38%, #241e1638 48%, #fffdf487 51%, transparent 62%);
+  opacity: 0;
+}
+[data-card-theme="newsprint"] .unq-ref-brand h2,
+[data-card-theme="newsprint"] .unq-ref-brand p { color: #161513; text-shadow: none; }
+[data-card-theme="newsprint"] .unq-ref-avatar-wrap { box-shadow: 0 0 0 5px #f2f0eb, 0 5px 18px #0003; }
+[data-card-theme="newsprint"] .unq-ref-name { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
+body[data-card-theme="newsprint"] .private-card-shell {
+  background: linear-gradient(#f2f0ebc9, #f2f0eb 48%), var(--newsprint-art) center 12% / cover;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .newsprint-cover .unq-portrait-print { animation: newsprint-drift 14s ease-in-out infinite; }
+  .newsprint-cover::before { animation: newsprint-light 7s ease-in-out infinite; }
+}
+@keyframes newsprint-drift {
+  0%, 100% { transform: translate(-1.2%, 1.4%) rotate(-.5deg); }
+  50% { transform: translate(1.2%, -1.4%) rotate(.5deg); }
+}
+@keyframes newsprint-light {
+  0%, 100% { opacity: 0; }
+  0% { transform: translateX(-46%); }
+  48% { opacity: .85; }
+  100% { transform: translateX(46%); }
+}

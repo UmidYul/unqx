@@ -16,6 +16,7 @@ const PROFILE_THEME_KEYS = [
   "comic_fire",
   "maftun",
   "scarlet_portrait",
+  "newsprint",
   "one_win",
   "star_bolt",
   "celestial_fresco",

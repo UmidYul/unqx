@@ -237,6 +237,7 @@
     golden_noir: { label: "Noir Aureate", fill: "#161b28", border: "#c9ad6a", text: "#dfc98e" },
     maftun: { label: "maftūn", fill: "#301d17", border: "#b87340", text: "#ffdb9d", bg: "url(/assets/themes/maftun-autumn.webp) center / cover" },
     scarlet_portrait: { label: "Алый портрет", fill: "#610717", border: "#F6B43C", text: "#F6B43C", bg: "url(/assets/themes/scarlet-portrait.webp) center 34% / cover" },
+    newsprint: { label: "Свежий выпуск", fill: "#242321", border: "#686661", text: "#181715", bg: "#f2f0eb", swatch: "#f2f0eb url(/assets/themes/newsprint/swatch.webp) center 14%/cover" },
     one_win: { label: "1win", fill: "#15deff", border: "#116680", text: "#002533", bg: "#002533", swatch: "#002533 url(/assets/themes/one-win/swatch.webp) center/cover" },
     star_bolt: { label: "Звёздный разряд", fill: "#ffda31", border: "#081d30", text: "#081d30", bg: "#e9f8fc", swatch: "#e9f8fc url(/assets/themes/star-bolt/swatch.webp) 75% 78%/cover" },
     celestial_fresco: { label: "Небесная фреска", fill: "#fffaf0", border: "#ba8a47", text: "#342419", bg: "#fffaf0", swatch: "#fffaf0 url(/assets/themes/celestial-fresco/swatch.webp) center/cover" },
