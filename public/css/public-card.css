@@ -5042,15 +5042,6 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   color: var(--theme-button-secondary-text, #151515) !important;
 }
 
-.unq-ref-empty-buttons {
-  border: var(--theme-surface-border, 1px solid #e5e5e5);
-  border-radius: 12px;
-  background: var(--theme-surface-bg, #f7f7f7);
-  padding: 12px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--theme-muted-color, #737373);
-}
 
 @keyframes unqRefButtonShine {
   0% {
@@ -5903,6 +5894,8 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-wall-empty {
+  margin: 16px 0 0;
+  line-height: 20px;
   border: var(--theme-surface-border, 1px solid #e5e5e5);
   border-radius: 16px;
   background: var(--theme-surface-bg, #f7f7f7);

@@ -43,6 +43,35 @@
     transition.finished.then(clear, clear);
   }
 
+  // Keep viewport coordinates across a same-tab document navigation, even after scrolling.
+  const originKey = "unqx:home-tap";
+  window.addEventListener("click", event => {
+    if (reduced.matches || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+        event.ctrlKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.('[data-page="public-home"] a[href]');
+    if (!link || link.origin !== location.origin || (link.target && link.target !== "_self") ||
+        link.hasAttribute("download") || link.pathname === location.pathname) return;
+    const box = link.getBoundingClientRect();
+    const x = event.detail ? event.clientX : box.left + box.width / 2;
+    const y = event.detail ? event.clientY : box.top + box.height / 2;
+    try {
+      sessionStorage.setItem(originKey, JSON.stringify({ path: link.pathname, x, y, time: Date.now() }));
+    } catch { /* Storage is optional. */ }
+  });
+
+  function profileOrigin() {
+    if (reduced.matches || !document.getElementById("card-view-root")) return false;
+    try {
+      const tap = JSON.parse(sessionStorage.getItem(originKey));
+      sessionStorage.removeItem(originKey);
+      if (!tap || tap.path !== location.pathname || Date.now() - tap.time > 12000 ||
+          !Number.isFinite(tap.x) || !Number.isFinite(tap.y) ||
+          performance.getEntriesByType("navigation")[0]?.type !== "navigate") return false;
+      root.style.setProperty("--profile-origin", tap.x + "px " + tap.y + "px");
+      return true;
+    } catch { return false; }
+  }
+
   // Register before the first render. No interception of links, forms or redirects.
   window.addEventListener("pagereveal", (event) => {
     if (!event.viewTransition) return;
@@ -50,7 +79,8 @@
     if (reduced.matches) event.viewTransition.skipTransition();
     else {
       root.setAttribute("data-motion-arrival", "");
-      track(event.viewTransition, "page", returning(navigation?.activation));
+      const back = returning(navigation?.activation);
+      track(event.viewTransition, !back && profileOrigin() ? "profile" : "page", back);
     }
   });
 
@@ -72,6 +102,15 @@
 
   window.addEventListener("DOMContentLoaded", () => {
     requestAnimationFrame(() => {
+      if (!revealed && profileOrigin()) {
+        root.setAttribute("data-motion-arrival", "");
+        const main = content();
+        main?.classList.add("unqx-profile-reveal");
+        main?.addEventListener("animationend", event => {
+          if (event.target === main) main.classList.remove("unqx-profile-reveal");
+        });
+        return;
+      }
       if (!revealed && !document.querySelector(".unqx-site-loader, #card-view-root.animate-card-enter")) {
         enter(content(), returning(navigation?.activation), !document.referrer);
       }

@@ -4144,7 +4144,7 @@
           })
           .filter(Boolean)
           .join("")
-        : '<p class="unq-ref-empty-buttons">Владелец пока не добавил контактные кнопки.</p>';
+        : '<p class="unq-wall-empty">Пока нет контактов.</p>';
     const scoreBlock = score
       ? `<div class="unq-score-block">
           <div class="unq-score-head">
@@ -4307,9 +4307,10 @@
     const roleHtml = onlineStatusHtml || (card.role ? `<p class="unq-ref-role">${esc(card.role)}</p>` : "");
     const footBrandingLabel = theme.key === "velours" ? "◆ UNQX" : "• UNQX";
     const detailSections = [
+      !card.buttons.length ? buttonsHtml : "",
       tagsHtml,
       scoreBlock,
-      `<div class="unq-ref-actions">${buttonsHtml}</div>`,
+      card.buttons.length ? `<div class="unq-ref-actions">${buttonsHtml}</div>` : "",
       `<p class="unq-ref-hashtag">${esc(mainHashtag)}</p>`,
       aboutHtml,
       activeSocialLinks.length ? `<div class="unq-ref-social">${activeSocialLinks.map(renderSocialLink).join("")}</div>` : "",
@@ -4450,7 +4451,7 @@
             `;
           })
           .join("")
-        : '<div class="unq-wall-empty">Пока здесь нет постов. Первый пост появится сразу после публикации.</div>'
+        : '<div class="unq-wall-empty">Пока нет постов.</div>'
       : "";
     const wishlistHtml = wishlistItems.length ? `
       <div class="unq-wishlist-grid">
@@ -4476,7 +4477,7 @@
                 : `<a class="unq-wishlist-action" href="${esc(item.contactUrl)}" target="_blank" rel="noopener noreferrer">${esc(item.actionLabel || "Подарить")}</a>`}
             </div>
           </article>`).join("")}
-      </div>` : '<div class="unq-wall-empty">Здесь пока нет хотелок.</div>';
+      </div>` : '<div class="unq-wall-empty">Пока нет хотелок.</div>';
     const requestedTab = options.activeTab ?? wall?.activeTab;
     const activePublicTab = requestedTab === "posts" || requestedTab === "wishlist" ? requestedTab : "card";
     const wallTabsHtml = (wall || wishlistItems.length)
@@ -4493,7 +4494,7 @@
             ${cardDetailsHtml}
           </section>
           ${wall ? `<section class="unq-wall-panel${activePublicTab === "posts" ? " is-active" : ""}" data-card-tab-panel="posts" ${activePublicTab === "posts" ? "" : "hidden"}>
-            <div class="unq-wall-posts">${wallPostsHtml}</div>
+            ${!wall.items.length ? wallPostsHtml : `<div class="unq-wall-posts">${wallPostsHtml}</div>`}
             ${wall.pagination.hasMore
               ? `<button type="button" class="interactive-btn unq-wall-more-btn" data-wall-load-more ${wall.pagination.isLoadingMore ? "disabled" : ""}>${wall.pagination.isLoadingMore ? "Загрузка..." : "Показать ещё"}</button>`
               : ""

@@ -44,7 +44,7 @@ async function setup(page, themePresets = {}, limitedCardBadge = null, cardOptio
         userSession: null, publicSettings: {}, siteLoader: false, themePresets,
         telegramBotUsername: "unqx_bot", reactivationWindowDays: 30, baseUrl: origin,
         canonicalUrl: origin + url.pathname, card, limitedCardBadge, ...cardOptions, editorPreview: draft ? "draft" : null,
-        wishlist: [{ id: "one", title: "Книга", priceUsd: 12, isVisible: true }],
+        wishlist: cardOptions.wishlist ?? [{ id: "one", title: "Книга", priceUsd: 12, isVisible: true }],
       });
       return route.fulfill({ contentType: "text/html", body });
     }
@@ -1038,3 +1038,36 @@ test("compact notifications replace one another, clear on demand and respect red
   await expect(toast).toBeVisible();
   await expect(toast).toBeHidden({ timeout: 5000 });
 });
+
+for (const width of [390, 1366]) {
+  test("home tap reveals a profile at the viewport point and aligns empty tabs at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await setup(page, {}, null, { wall: { enabled: true, items: [] }, wishlist: [] });
+    await page.route(origin + "/", route => route.fulfill({ contentType: "text/html", body: `
+      <!doctype html><link rel="stylesheet" href="/css/site-motion.css"><script src="/js/site-motion.js"></script>
+      <main data-page="public-home" style="padding:1400px 0 400px"><a href="/ABC123" style="display:block;height:80px">Profile</a></main>` }));
+    await page.goto(origin + "/");
+    await page.evaluate(() => scrollTo(0, 900));
+    await page.addInitScript(() => {
+      window.profileEffects = [];
+      document.addEventListener("animationstart", event => window.profileEffects.push(event.animationName));
+    });
+    await page.mouse.click(101, 540);
+    await expect(page.locator("[data-card-view]")).toBeVisible();
+    await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
+    await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-open");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const boxes = [];
+    for (const tab of ["card", "posts", "wishlist"]) {
+      await page.locator(`[data-card-tab="${tab}"]`).click();
+      const message = page.locator(`[data-card-tab-panel="${tab}"] .unq-wall-empty`);
+      await expect(message).toBeVisible();
+      boxes.push(await message.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        return [box.top - document.querySelector(".unq-wall-tabs").getBoundingClientRect().bottom, box.height];
+      }));
+    }
+    expect(boxes).toEqual([boxes[0], boxes[0], boxes[0]]);
+  });
+}
