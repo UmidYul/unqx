@@ -1157,7 +1157,8 @@
     const selector = `[data-wall-like][data-post-id="${CSS.escape(postId)}"]`;
     const button = host.querySelector(selector);
     if (button) button.disabled = true;
-    const pulse = !currentPost.viewerHasLiked && window.UNQMotion?.react(button?.querySelector("svg"), "heart");
+    const reaction = currentPost.viewerHasLiked ? "unlike" : "heart";
+    const pulse = window.UNQMotion?.react(button?.querySelector("svg"), reaction);
     let updated = false;
 
     try {
@@ -1192,7 +1193,7 @@
         const next = host.querySelector(selector);
         // The card replaces its DOM on success. Continue any unfinished pulse.
         if (pulse && pulse.playState !== "finished") {
-          const remaining = window.UNQMotion?.react(next?.querySelector("svg"), "heart");
+          const remaining = window.UNQMotion?.react(next?.querySelector("svg"), reaction);
           if (remaining) remaining.currentTime = elapsed || 0;
         }
         window.UNQMotion?.react(next?.parentElement.querySelector(".unq-wall-like-count"), "count");

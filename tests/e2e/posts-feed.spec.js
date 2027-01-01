@@ -113,7 +113,7 @@ test("post headers and reaction icons stay aligned in the feed", async ({ page }
   await openFeed(page);
   const first = page.locator(".posts-item").first();
   await expect(first.locator(".posts-author")).toHaveText("unqx");
-  await expect(first.locator("time")).toHaveText("07:07 29.12.2026");
+  await expect(first.locator("time")).toHaveText("29.12.2026");
   await expect(page.locator(".posts-item-head .posts-verified")).toHaveCount(1);
   await expect(page.locator(".posts-item").last().locator("[data-home-post-comment] span")).toHaveText("1M");
   for (const width of [320, 390, 1280]) {
@@ -218,7 +218,7 @@ test("likes pulse and the first reply and counters appear without reloading", as
     };
   });
   await page.route("**/wall-posts/post3/like", route => route.fulfill({ json: {
-    ok: true, post: { viewerHasLiked: true, likesCount: 40 },
+    ok: true, post: { viewerHasLiked: route.request().method() === "PUT", likesCount: route.request().method() === "PUT" ? 40 : 39 },
   } }));
   await page.route("**/wall-posts/post3/comments", route => route.fulfill({ json: {
     ok: true, post: { commentsCount: 1, comments: [{
@@ -230,13 +230,15 @@ test("likes pulse and the first reply and counters appear without reloading", as
   const reader = page.locator(".posts-reader");
   await reader.locator("[data-home-post-like]").click();
   await expect(reader.locator("[data-home-post-like-count]")).toHaveText("40");
+  await reader.locator("[data-home-post-like]").click();
+  await expect(reader.locator("[data-home-post-like-count]")).toHaveText("39");
   await page.getByPlaceholder("Написать комментарий…").fill("<b>Ответ</b>");
   await page.getByLabel("Отправить комментарий").click();
   await expect(reader.locator(".posts-reply p")).toHaveText("<b>Ответ</b>");
   await expect(reader.locator(".posts-no-replies")).toHaveCount(0);
   await expect(reader.locator("#posts-comment-title span")).toHaveText("1");
   await expect(page.locator("[data-home-post-comment] span")).toHaveText(["1", "1"]);
-  expect(await page.evaluate(() => window.effects)).toEqual(expect.arrayContaining(["post-heart", "post-count", "post-comment"]));
+  expect(await page.evaluate(() => window.effects)).toEqual(expect.arrayContaining(["post-heart", "post-unlike", "post-count", "post-comment"]));
 });
 
 for (const following of [false, true]) {
@@ -264,6 +266,13 @@ for (const following of [false, true]) {
     await expect(posts.last()).toHaveId("feed-post-" + (following ? "sub36" : "post36"));
     await expect(page.locator(".posts-more")).toHaveCount(0);
     await expect(page).toHaveURL(url);
+    await expect(page.locator(".posts-composer svg")).toHaveCount(0);
+    const plus = page.locator(".posts-fab");
+    await expect(plus).toBeInViewport();
+    if (following) {
+      await plus.click();
+      await expect(page.locator("[data-post-composer]")).toBeVisible();
+    }
   });
 }
 

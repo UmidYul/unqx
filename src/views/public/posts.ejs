@@ -35,8 +35,6 @@
   };
   const dateOptions = { timeZone: "Asia/Tashkent", day: "numeric", month: "short" };
   const feedDay = new Intl.DateTimeFormat("ru-RU", { timeZone: dateOptions.timeZone, day: "2-digit", month: "2-digit", year: "numeric" });
-  const feedClock = new Intl.DateTimeFormat("ru-RU", { timeZone: dateOptions.timeZone, hour: "2-digit", minute: "2-digit" });
-  const feedDate = { format: date => feedClock.format(date) + " " + feedDay.format(date) };
   const fullDate = new Intl.DateTimeFormat("ru-RU", { ...dateOptions, month: "long", year: "numeric" });
   const commentDate = new Intl.DateTimeFormat("ru-RU", { ...dateOptions, hour: "2-digit", minute: "2-digit" });
   const asTime = (value, format) => {
@@ -83,8 +81,15 @@
           <% } %>
             <img src="<%= navAvatar %>" alt="" class="posts-avatar">
             <span>Что нового?</span>
-            <%- icon("plus", "posts-compose-plus") %>
           <% if (signedIn) { %></button><% } else { %></a><% } %>
+
+          <% if (!fragment) { %>
+            <% if (signedIn) { %>
+              <button type="button" class="posts-fab" data-post-quick-compose aria-label="Создать пост"><%- icon("plus") %></button>
+            <% } else { %>
+              <a class="posts-fab" href="<%= loginHref(feedHref({ page: 1 })) %>" aria-label="Создать пост"><%- icon("plus") %></a>
+            <% } %>
+          <% } %>
 
           <p class="posts-feed-error" role="alert" hidden>Не удалось обновить ленту. Нажмите на вкладку ещё раз.</p>
           <div class="posts-results" data-feed="<%= follows ? 'following' : 'all' %>">
@@ -95,7 +100,7 @@
             const author = post.author || {};
             const name = visibleName(author);
             const handleLabel = username(author);
-            const date = asTime(post.createdAt, feedDate);
+            const date = asTime(post.createdAt, feedDay);
             const href = viewHref(post);
             const selected = current?.id === post.id;
           %>

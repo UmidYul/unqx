@@ -62,8 +62,36 @@
   background: transparent; cursor: pointer;
 }
 .posts-composer > span { flex: 1; color: var(--posts-muted); font-size: 14px; }
-.posts-composer .posts-compose-plus { width: 25px; height: 25px; margin-inline: 9px; }
-.posts-composer:hover .posts-compose-plus { color: var(--site-accent); }
+.posts-feed { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+.posts-page .posts-fab {
+  position: fixed;
+  z-index: 20;
+  right: max(16px, env(safe-area-inset-right), calc(50vw - 545px));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 14%);
+  background: rgb(48 48 48 / 88%);
+  color: white;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%), inset 0 1px 2px rgb(255 255 255 / 9%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 768px) {
+  /* Keep the compose button on the feed side of the split view. */
+  .posts-layout.has-reader .posts-fab { right: calc(50% - min(5vw, 54px) + 24px); }
+}
+.posts-fab .posts-icon { width: 26px; height: 26px; stroke-width: 2.1; transform: skewX(-9deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .posts-fab { transition: scale .18s ease-out; }
+  .posts-fab:active { scale: .92; }
+}
 
 .posts-page .posts-primary, .posts-page .posts-secondary {
   display: inline-flex;
@@ -105,8 +133,8 @@
 }
 
 .posts-item-head, .posts-item-actions { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
-.posts-item-head { justify-content: flex-start; min-height: 22px; margin-bottom: 2px; }
-.posts-item-head .posts-author { font-size: 16px; line-height: 1.3; }
+.posts-item-head { justify-content: flex-start; margin: -.2em 0 4px; }
+.posts-item-head .posts-author { font-size: 16px; line-height: 1.2; }
 .posts-item-head .posts-identity-label { gap: 6px; }
 .posts-identity-label { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
 .posts-author, .posts-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

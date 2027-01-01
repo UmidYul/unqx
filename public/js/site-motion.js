@@ -259,6 +259,10 @@
       { scale: "1" }, { scale: ".8", offset: .16 },
       { scale: "1.34", offset: .45 }, { scale: ".96", offset: .78 }, { scale: "1" },
     ],
+    unlike: [
+      { scale: "1", opacity: 1 }, { scale: ".67", opacity: .52, offset: .32 },
+      { scale: "1.06", opacity: 1, offset: .76 }, { scale: "1", opacity: 1 },
+    ],
     count: [
       { opacity: 0, translate: "0 5px", scale: ".78" },
       { opacity: 1, translate: "0 -1px", scale: "1.1", offset: .65 },
@@ -269,11 +273,13 @@
 
   function react(node, kind) {
     if (!node?.animate || reduced.matches || document.hidden) return;
-    const pulse = kind === "heart";
-    node.getAnimations().find(animation => animation.id === "post-" + kind)?.cancel();
+    const pulse = kind === "heart" || kind === "unlike";
+    for (const animation of node.getAnimations()) {
+      if (animation.id === "post-" + kind || (pulse && ["post-heart", "post-unlike"].includes(animation.id))) animation.cancel();
+    }
     return node.animate(reactions[kind], {
       id: "post-" + kind,
-      duration: pulse ? 410 : 300,
+      duration: kind === "heart" ? 410 : 300,
       easing: pulse ? "ease-in-out" : "cubic-bezier(.22,.76,.3,1)",
     });
   }

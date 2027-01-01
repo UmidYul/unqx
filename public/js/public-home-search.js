@@ -1009,7 +1009,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
       return;
     }
 
-    if (!likedNow) window.UNQMotion?.react(button.querySelector("svg"), "heart");
+    window.UNQMotion?.react(button.querySelector("svg"), likedNow ? "unlike" : "heart");
     updateLikeButtons(postId, { liked: likedNow, likesCount: likesCountNow, busy: true }, button);
 
     try {

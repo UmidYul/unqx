@@ -6,11 +6,12 @@
   const writer = composer && createPostComposer(composer.querySelector("form"));
   initFeedTabs();
   if (composer) {
-    const open = page.querySelector("[data-post-open-composer]");
-    open.addEventListener("click", () => {
+    function openComposer() {
       composer.showModal();
       writer.open();
-    });
+    }
+    page.querySelector("[data-post-open-composer]").addEventListener("click", openComposer);
+    page.querySelector("[data-post-quick-compose]").addEventListener("click", openComposer);
     composer.addEventListener("close", writer.close);
     const cancel = async event => {
       event.preventDefault();
