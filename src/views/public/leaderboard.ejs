@@ -49,27 +49,34 @@
           userSession && userSession.telegramId ? userSession.telegramId : "" ); const isMissingAvatar=(url)=> !url ||
           String(url).trim() === "" || String(url).includes("/brand/logo.PNG");
           %>
-          <section class="leaderboard-podium grid md:grid-cols-3">
+          <section class="leaderboard-podium" aria-label="Лидеры рейтинга">
             <% if (!topThree.length) { %>
               <article class="col-span-full rounded-2xl border border-neutral-200 bg-white p-8 text-center">
-                <p class="text-sm text-neutral-600">Рейтинг пока пуст. Данные появятся после первых уникальных
+                <p class="text-sm">Рейтинг пока пуст. Данные появятся после первых уникальных
                   просмотров.
                 </p>
               </article>
               <% } %>
             <% topThree.forEach((item) => { %>
-              <article class="leaderboard-podium-card">
+              <article class="leaderboard-podium-card" data-rank="<%= item.rank %>">
                 <div class="leaderboard-podium-identity">
-                  <% if (isMissingAvatar(item.avatarUrl)) { %>
-                    <span class="leaderboard-podium-avatar leaderboard-podium-avatar--empty" aria-hidden="true">
-                      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                        <circle cx="12" cy="8.5" r="3.75" />
-                        <path d="M5.5 19c.8-3 3.5-4.8 6.5-4.8s5.7 1.8 6.5 4.8" />
-                      </svg>
-                    </span>
-                  <% } else { %>
-                    <img src="<%= item.avatarUrl %>" alt="" width="42" height="42" class="leaderboard-podium-avatar" />
+                  <% if (item.rank === 1) { %>
+                    <svg class="podium-crown" viewBox="0 0 32 24" fill="currentColor" aria-hidden="true">
+                      <path d="M5 17 2 5l8 5 6-9 6 9 8-5-3 12H5Zm1 2h20v3H6z"/>
+                    </svg>
                   <% } %>
+                  <a class="podium-portrait" href="/<%= item.slug %>" aria-label="Профиль <%= item.ownerName %>">
+                    <% if (isMissingAvatar(item.avatarUrl)) { %>
+                      <span class="leaderboard-podium-avatar leaderboard-podium-avatar--empty" aria-hidden="true">
+                        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                          <circle cx="12" cy="8.5" r="3.75" />
+                          <path d="M5.5 19c.8-3 3.5-4.8 6.5-4.8s5.7 1.8 6.5 4.8" />
+                        </svg>
+                      </span>
+                    <% } else { %>
+                      <img src="<%= item.avatarUrl %>" alt="" width="42" height="42" class="leaderboard-podium-avatar" />
+                    <% } %>
+                  </a>
                   <div class="leaderboard-podium-name">
                     <a href="/<%= item.slug %>"><%= item.ownerName %></a>
                     <% if (item.isVerified) { %>
@@ -78,25 +85,31 @@
                       </svg>
                     <% } %>
                   </div>
-                  <span class="leaderboard-podium-place"><span class="sr-only">Место </span><span aria-hidden="true">#</span><%= item.rank %></span>
-                  <a href="/<%= item.slug %>" class="leaderboard-podium-slug">unqx.uz/<%= item.slug %></a>
+                  <span class="leaderboard-podium-place"><span class="sr-only">Место </span><%= item.rank %></span>
+                  <a href="/<%= item.slug %>" class="leaderboard-podium-slug"><span class="sr-only">unqx.uz/</span><%= item.slug %></a>
                 </div>
-                <div class="leaderboard-podium-stats">
-                  <div class="leaderboard-views">
-                    <span class="sr-only">Просмотры</span>
-                    <%= Number(item.views || 0).toLocaleString('ru-RU') %>
+                <div class="podium-step<%= item.views >= 1000000 ? ' has-long-count' : '' %>">
+                  <div class="leaderboard-podium-stats">
+                    <div class="leaderboard-views">
+                      <span class="sr-only">Просмотры</span>
+                      <%= Number(item.views || 0).toLocaleString('ru-RU') %>
+                    </div>
+                    <span class="podium-views-label"><%= ({ one: "просмотр", few: "просмотра", many: "просмотров" })[new Intl.PluralRules("ru").select(item.views || 0)] %></span>
+                    <% if (item.topPercent) { %><span class="podium-percent">Топ <%= item.topPercent %>%</span><% } %>
                   </div>
-                  <span>Топ <%= Number(item.topPercent || 100) %>%</span>
+                  <div class="leaderboard-views-track leaderboard-podium-track" aria-hidden="true">
+                    <div class="leaderboard-views-fill" style="width: <%= Math.max(0, Math.min(100, (Number(item.views || 0) / Math.max(1, Number(topThree[0]?.views || 0))) * 100)) %>%"></div>
+                  </div>
+                  <div class="leaderboard-podium-footer">
+                    <span>UNQ Score <strong><%= Number(item.score || 0).toLocaleString('ru-RU') %></strong></span>
+                  </div>
                 </div>
-                <div class="leaderboard-views-track leaderboard-podium-track" aria-hidden="true">
-                  <div class="leaderboard-views-fill" style="width: <%= Math.max(0, Math.min(100, (Number(item.views || 0) / Math.max(1, Number(topThree[0]?.views || 0))) * 100)) %>%"></div>
-                </div>
-                <div class="leaderboard-podium-footer">
-                  <span>UNQ Score <strong><%= Number(item.score || 0).toLocaleString('ru-RU') %></strong></span>
-                  <% if (currentTelegramId && item.telegramId === currentTelegramId) { %>
-                    <button type="button" class="leaderboard-podium-share" data-share-slug="<%= item.slug %>" data-share-rank="<%= item.rank %>">Поделиться</button>
-                  <% } %>
-                </div>
+                <% if (currentTelegramId && item.telegramId === currentTelegramId) { %>
+                    <button type="button" class="leaderboard-podium-share" data-share-slug="<%= item.slug %>" data-share-rank="<%= item.rank %>" aria-label="Поделиться">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 11H4v10h16V11h-1"/></svg>
+                      Поделиться
+                    </button>
+                <% } %>
               </article>
             <% }) %>
           </section>

@@ -53,13 +53,14 @@
   }
 
   // Keep viewport coordinates across a same-tab document navigation, even after scrolling.
-  let openedFromHome;
+  let profileEntry;
   const returnKey = "unqx:profile-return";
-  const originKey = "unqx:home-tap";
+  const originKey = "unqx:profile-tap";
+  const listKey = () => location.pathname === "/" ? "/" : location.pathname + location.search;
   window.addEventListener("click", event => {
     if (reduced.matches || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey) return;
-    const link = event.target.closest?.('[data-page="public-home"] a[href]');
+    const link = event.target.closest?.(':is([data-page="public-home"], .leaderboard-page-shell) a[href]');
     if (!link || link.origin !== location.origin || (link.target && link.target !== "_self") ||
         link.hasAttribute("download") || link.pathname === location.pathname) return;
     const box = link.getBoundingClientRect();
@@ -68,7 +69,8 @@
     const section = link.closest("[data-observe-reveal][id]");
     try {
       sessionStorage.setItem(originKey, JSON.stringify({
-        path: link.pathname, x, y, scroll: location.pathname === "/" ? scrollY : undefined, time: Date.now(),
+        path: link.pathname, x, y, scroll: scrollY, time: Date.now(),
+        from: listKey(),
         section: section?.id, top: section?.getBoundingClientRect().top,
       }));
     } catch { /* Storage is optional. */ }
@@ -82,7 +84,7 @@
       if (!tap || tap.path !== location.pathname || Date.now() - tap.time > 12000 ||
           !Number.isFinite(tap.x) || !Number.isFinite(tap.y) ||
           performance.getEntriesByType("navigation")[0]?.type !== "navigate") return false;
-      openedFromHome = tap;
+      profileEntry = tap;
       return setProfileOrigin(tap);
     } catch { return false; }
   }
@@ -98,54 +100,57 @@
     if (!document.getElementById("card-view-root")) return;
     try {
       sessionStorage.setItem(returnKey, JSON.stringify({
-        ...openedFromHome, path: location.pathname, time: Date.now(),
+        ...profileEntry, path: location.pathname, time: Date.now(),
       }));
     } catch { /* Keep normal browser navigation. */ }
   });
 
-  function restoreHomePosition(tap) {
+  function restoreListPosition(tap, transition) {
     if (!Number.isFinite(tap.scroll) || location.hash) return;
     const section = tap.section && document.getElementById(tap.section);
-    if (!section || !Number.isFinite(tap.top)) {
-      scrollTo({ top: tap.scroll, behavior: "instant" });
-      return;
-    }
-
-    // Live stats above the feed may load after the first frame. Keep the
-    // originating section in place until the visitor takes over scrolling.
-    section.classList.add("is-visible");
+    // WebKit can restore its own history position after the initial snapshot.
+    // Also compensate for live counters loading above the home feed.
+    if (section) section.classList.add("is-visible");
     function align() {
-      const delta = section.getBoundingClientRect().top - tap.top;
-      if (Math.abs(delta) >= 1) scrollBy({ top: delta, behavior: "instant" });
+      const delta = section && Number.isFinite(tap.top)
+        ? section.getBoundingClientRect().top - tap.top
+        : tap.scroll - scrollY;
+      if (Math.abs(delta) >= 1) scrollTo({ top: scrollY + delta, behavior: "instant" });
     }
     align();
-    if (!window.ResizeObserver) return;
-    const observer = new ResizeObserver(align);
-    observer.observe(document.body);
+    const observer = section && window.ResizeObserver ? new ResizeObserver(align) : null;
+    observer?.observe(document.body);
     const inputs = new AbortController();
     const stopTracking = () => {
-      observer.disconnect();
+      observer?.disconnect();
       inputs.abort();
       clearTimeout(timer);
     };
     const timer = setTimeout(stopTracking, 1200);
+    transition?.finished.then(() => {
+      if (!inputs.signal.aborted) align();
+    }, stopTracking);
     for (const type of ["pointerdown", "wheel", "keydown", "pagehide"]) {
       window.addEventListener(type, stopTracking, { signal: inputs.signal, passive: true });
     }
   }
 
-  function profileReturn(restored = false) {
-    if (location.pathname !== "/" || reduced.matches) return false;
+  function profileReturn(restored = false, transition) {
+    const home = location.pathname === "/";
+    if (reduced.matches || (!home && document.body?.dataset.page !== "leaderboard")) return false;
     try {
       const tap = JSON.parse(sessionStorage.getItem(returnKey));
       sessionStorage.removeItem(returnKey);
       // A cached document's referrer belongs to its first visit, not this traversal.
       const source = navigation?.activation?.from?.url || (!restored && document.referrer);
       if (!tap || Date.now() - tap.time > 12000 || (source && new URL(source).pathname !== tap.path)) return false;
+      // Never transfer a ranking's scroll offset to home or a different set of filters.
+      const sameList = tap.from === listKey();
+      if (!home && !sameList) return false;
       // Reveal the restored viewport before its snapshot, without replaying
       // the home page's scroll-in animation behind the profile.
       root.setAttribute("data-profile-restored", "");
-      restoreHomePosition(tap);
+      if (sameList) restoreListPosition(tap, transition);
       for (const section of document.querySelectorAll("[data-observe-reveal]")) {
         const box = section.getBoundingClientRect();
         if (box.bottom > 0 && box.top < innerHeight) section.classList.add("is-visible");
@@ -164,7 +169,7 @@
     else {
       root.setAttribute("data-motion-arrival", "");
       const back = returning(navigation?.activation);
-      const closing = profileReturn(navigation?.activation?.navigationType === "traverse");
+      const closing = profileReturn(navigation?.activation?.navigationType === "traverse", event.viewTransition);
       const scope = closing ? "profile-return" : !back && profileOrigin() ? "profile" : "page";
       track(event.viewTransition, scope, back || closing);
     }
@@ -174,10 +179,10 @@
     return document.querySelector(".profile-workspace-content, .admin-main-inner, main:not(.profile-workspace, .admin-main)");
   }
 
-  function enter(node, back, first = false, homeReturn = false) {
+  function enter(node, back, first = false, listReturn = false) {
     if (!node?.animate || reduced.matches || document.hidden) return;
     fallback?.cancel();
-    if (homeReturn) {
+    if (listReturn) {
       fallback = node.animate([{ opacity: .45 }, { opacity: 1 }], timing());
       return;
     }

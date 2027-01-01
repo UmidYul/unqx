@@ -61,6 +61,13 @@ test("fits the shared header and both ranking filters on mobile and preserves fi
 
   for (const width of [320, 375, 376, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
+    const [gold, silver, bronze] = await cards.locator(".podium-portrait").evaluateAll(links =>
+      links.map(link => link.getBoundingClientRect().toJSON()));
+    expect(silver.right).toBeLessThan(gold.left);
+    expect(gold.right).toBeLessThan(bronze.left);
+    expect(gold.top).toBeLessThan(silver.top);
+    expect(gold.width).toBeGreaterThan(silver.width);
+    expect(await cards.evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
     const [periodBox, typeBox] = await Promise.all([period.boundingBox(), type.boundingBox()]);
     expect(periodBox.y).toBe(typeBox.y);
     expect(periodBox.x + periodBox.width).toBeLessThan(typeBox.x);

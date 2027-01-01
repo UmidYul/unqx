@@ -1039,7 +1039,54 @@ test("compact notifications replace one another, clear on demand and respect red
   await expect(toast).toBeHidden({ timeout: 5000 });
 });
 
+async function waitForListEntrance(page) {
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    await Promise.allSettled(document.querySelector("main").getAnimations().map(animation => animation.finished));
+  });
+}
+
 for (const width of [390, 1366]) {
+  test("UNQ ELITE opens profiles like home and restores the filtered ranking at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await setup(page);
+    const ranking = origin + "/leaderboard?period=month&type=person";
+    const items = Array.from({ length: 40 }, (_, i) => ({
+      rank: i + 1, slug: "ELT" + (100 + i), ownerName: "Участник " + i, views: 70 - i,
+    }));
+    const podium = width === 390;
+    if (podium) items[0].slug = card.slug;
+    else items[24].slugs = [items[24].slug, card.slug];
+    const body = await ejs.renderFile("src/views/public/leaderboard.ejs", {
+      title: "UNQ ELITE", description: "Рейтинг", cspNonce: "test", assetVersion: "test",
+      siteLoader: false, userSession: null, period: "month", type: "person", items, userSummary: null,
+    });
+    await page.route(ranking, route => route.fulfill({ contentType: "text/html", body }));
+    await page.addInitScript(() => {
+      window.effects = [];
+      document.addEventListener("animationstart", event => window.effects.push(event.animationName));
+    });
+    await page.goto(ranking);
+    await waitForListEntrance(page);
+    const link = page.locator((podium ? ".leaderboard-podium-name" : ".leaderboard-row-slugs") + ' a[href="/ABC123"]');
+    await link.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = await link.boundingBox();
+    const before = await page.evaluate(() => scrollY);
+    if (!podium) expect(before).toBeGreaterThan(0);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page).toHaveURL(origin + "/ABC123");
+    await expect.poll(() => page.evaluate(() => window.effects)).toContain("unqx-profile-open");
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+    await page.goBack();
+    await expect(page).toHaveURL(ranking);
+    await expect.poll(() => page.evaluate(() => window.effects)).toContain("unqx-profile-close");
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+    await expect(page.locator('select[name="period"]')).toHaveValue("month");
+    await expect(page.locator('select[name="type"]')).toHaveValue("person");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
+  });
+
   test("home tap reveals a profile at the viewport point and aligns empty tabs at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -1048,8 +1095,8 @@ for (const width of [390, 1366]) {
       <!doctype html><link rel="stylesheet" href="/css/site-motion.css"><link rel="stylesheet" href="/css/base.css"><script src="/js/site-motion.js"></script>
       <main data-page="public-home" style="padding:1400px 0 400px;overflow-anchor:none"><section id="latest-slack" data-observe-reveal><a href="/ABC123" style="display:block;height:80px">Profile</a></section></main>` }));
     await page.goto(origin + "/");
+    await waitForListEntrance(page);
     await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
-    await page.locator("#latest-slack a").click({ trial: true });
     await page.addInitScript(() => {
       window.profileEffects = [];
       window.profileTiming = {};
