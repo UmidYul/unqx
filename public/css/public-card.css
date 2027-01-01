@@ -5368,12 +5368,12 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   margin-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 9px;
 }
 
 .unq-wall-post {
   border-top: 1px solid var(--wall-post-divider, var(--theme-divider-color, #e6e6e6));
-  padding-top: 16px;
+  padding-top: 12px;
 }
 
 .unq-wall-post:first-child {
@@ -5384,16 +5384,16 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 .unq-wall-post-head {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 
 .unq-wall-post-avatar {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex: 0 0 auto;
   overflow: hidden;
   border-radius: 9999px;
-  border: var(--theme-avatar-border, 1px solid #dcdcdc);
+  border: 0;
   background: var(--theme-avatar-bg, #efefef);
   color: var(--theme-avatar-text, #555555);
   display: inline-flex;
@@ -5419,40 +5419,39 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 .unq-wall-post-top {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 7px;
+  margin: -.2em 0 4px;
 }
 
 .unq-wall-post-author {
   min-width: 0;
-  flex: 1 1 auto;
   display: flex;
   align-items: center;
+  gap: 6px;
 }
 
-.unq-wall-post-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  row-gap: 4px;
-}
+.unq-wall-post-author .unq-wall-author-link { padding: 0; }
 
 .unq-wall-post-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--theme-name-color, #202020);
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
+  font-weight: 600;
 }
 
 .unq-wall-post-verified {
   display: inline-flex;
+  flex: none;
   color: var(--theme-accent-color, #202020);
-  opacity: 0.88;
 }
 
 .unq-wall-post-verified svg,
 .unq-wall-comment-verified svg {
+  width: 16px;
+  height: 16px;
   color: inherit !important;
 }
 
@@ -5493,8 +5492,8 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-wall-post-date {
-  margin-left: auto;
-  text-align: right;
+  flex: none;
+  white-space: nowrap;
 }
 
 .unq-wall-post-edited {
@@ -5504,33 +5503,27 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 .unq-wall-post-content {
   margin-top: 0;
   color: var(--theme-name-color, #242424);
-  font-size: 14px;
-  line-height: 1.42;
+  font-size: 15px;
+  line-height: 1.44;
   overflow-wrap: anywhere;
 }
 
 .unq-wall-post-actions {
-  margin-top: 6px;
+  margin-top: 2px;
   display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-left: 0;
-}
-
-.unq-wall-action-group {
-  display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.unq-wall-post-actions .unq-wall-action-group:first-child {
-  margin-left: -3px;
-}
+.unq-wall-action-btn:first-child { margin-left: -8px; }
 
 .unq-wall-action-btn {
-  width: 24px;
-  height: 24px;
+  min-width: 44px;
+  height: 44px;
+  gap: 5px;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  appearance: none;
   flex: 0 0 auto;
   border: 0;
   border-radius: 9999px;
@@ -5539,7 +5532,7 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 0 8px;
   cursor: pointer;
   box-shadow: none !important;
   backdrop-filter: none !important;
@@ -5551,13 +5544,14 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 }
 
 .unq-wall-action-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
 }
 
-.unq-wall-action-btn:hover {
-  color: var(--wall-post-icon-hover-color, var(--theme-accent-color, #202020));
-  background: transparent !important;
+@media (hover: hover) and (pointer: fine) {
+  .unq-wall-action-btn:hover {
+    color: var(--wall-post-icon-hover-color, var(--theme-accent-color, #202020));
+  }
 }
 
 .unq-wall-action-btn:focus-visible {
@@ -5574,36 +5568,36 @@ body[data-card-theme] #card-view-root>[data-card-view] {
   cursor: default;
 }
 
-.unq-wall-like-btn {
-  margin-left: 0;
-  color: var(--wall-post-icon-color, var(--theme-email-color, #6b7280));
-}
-
-.unq-wall-like-btn.is-liked {
-  color: var(--wall-post-icon-hover-color, var(--theme-accent-color, #202020));
-}
-
-.unq-wall-action-count,
-.unq-wall-like-count {
-  color: var(--wall-post-count-color, var(--theme-email-color, #6b7280));
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  margin-left: 0;
-  min-width: 0;
-}
-
-.unq-wall-comment-pill {
-  color: var(--wall-post-icon-color, var(--theme-email-color, #6b7280));
-}
-
-.unq-wall-comment-pill:hover,
+.unq-wall-like-btn.is-liked,
 .unq-wall-comment-pill[aria-expanded="true"] {
-  color: var(--wall-post-icon-hover-color, var(--theme-accent-color, #202020));
+  color: var(--theme-accent-color, #202020);
 }
 
-.unq-wall-share-btn {
-  color: var(--wall-post-icon-color, var(--theme-email-color, #6b7280));
+.unq-wall-like-btn.is-liked svg { fill: currentColor; }
+
+.unq-wall-action-count {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .unq-wall-posts { gap: 5px; }
+  .unq-wall-post { padding-top: 9px; }
+  .unq-wall-post-head { gap: 8px; }
+  .unq-wall-post-avatar { width: 35px; height: 35px; }
+  .unq-wall-post-date { font-size: clamp(10px, 3vw, 12px); }
+  .unq-wall-post-content { font-size: 14px; }
+  .unq-wall-post-actions { gap: 3px; }
+  .unq-wall-action-btn { padding-inline: 5px; }
+}
+
+@media (max-width: 360px) {
+  .unq-wall-post-name { font-size: 14px; }
+  .unq-wall-post-actions { gap: 0; }
+  .unq-wall-action-btn { padding-inline: 3px; gap: 3px; }
+  .unq-wall-action-count { font-size: 12px; }
 }
 
 .unq-wall-comments {
@@ -5986,28 +5980,6 @@ body[data-card-theme] #card-view-root>[data-card-view] {
 
   .unq-wishlist-grid {
     grid-template-columns: 1fr;
-  }
-
-  .unq-wall-post-head {
-    gap: 10px;
-  }
-
-  .unq-wall-post-avatar {
-    width: 38px;
-    height: 38px;
-  }
-
-  .unq-wall-post-top {
-    gap: 8px;
-  }
-
-  .unq-wall-post-actions {
-    gap: 14px;
-    padding-left: 0;
-  }
-
-  .unq-wall-post-content {
-    font-size: 14px;
   }
 
   .unq-wall-comments {

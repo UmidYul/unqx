@@ -3758,8 +3758,8 @@
       hashtag: '<svg class="icon-stroke h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3-2 18M16 3l-2 18M4 9h16M3 15h16"></path></svg>',
       heart:
         '<svg class="icon-stroke h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.75 4.9 13.86a5.56 5.56 0 0 1 0-7.94 5.39 5.39 0 0 1 7.67 0L12 6.49l-.57-.57a5.39 5.39 0 0 1 7.67 0 5.56 5.56 0 0 1 0 7.94L12 20.75Z"></path></svg>',
-      heartFilled:
-        '<svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M11.457 20.78a.75.75 0 0 0 1.086 0l6.558-6.36a5.56 5.56 0 0 0 0-7.94 5.39 5.39 0 0 0-7.67 0L12 7.05l-.57-.57a5.39 5.39 0 0 0-7.67 0 5.56 5.56 0 0 0 0 7.94l6.558 6.36Z"></path></svg>',
+      postVerified:
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 0.8 14.5 2.6 17.6 2.3 18.9 5.1 21.7 6.4 21.4 9.5 23.2 12 21.4 14.5 21.7 17.6 18.9 18.9 17.6 21.7 14.5 21.4 12 23.2 9.5 21.4 6.4 21.7 5.1 18.9 2.3 17.6 2.6 14.5 0.8 12 2.6 9.5 2.3 6.4 5.1 5.1 6.4 2.3 9.5 2.6Z M6.4 12.2 8 10.6 10.6 13.2 16 7.8 17.6 9.4 10.6 16.4Z"/></svg>',
       comment:
         '<svg class="icon-stroke h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>',
       image:
@@ -3875,7 +3875,14 @@
     return `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" class="unq-ref-social-link" aria-label="${esc(link.label)}">${iconSvg(link.icon)}</a>`;
   }
 
-  function formatWallDateTime(value) {
+  function formatWallMetric(value) {
+    const amount = Math.max(0, Number(value) || 0);
+    if (amount >= 999500) return Number((amount / 1000000).toFixed(amount >= 10000000 ? 0 : 1)) + "M";
+    if (amount >= 1000) return Number((amount / 1000).toFixed(amount >= 10000 ? 0 : 1)) + "K";
+    return amount.toLocaleString("ru-RU");
+  }
+
+  function formatWallDateTime(value, dateOnly = false) {
     const date = new Date(value || "");
     if (Number.isNaN(date.getTime())) {
       return "—";
@@ -3894,6 +3901,7 @@
         parts[part.type] = part.value;
       }
     }
+    if (dateOnly) return `${parts.day}.${parts.month}.${parts.year}`;
     return `${parts.hour || "00"}:${parts.minute || "00"} ${parts.day || "00"}.${parts.month || "00"}.${parts.year || "0000"}`;
   }
 
@@ -3904,7 +3912,7 @@
   function renderWallAuthorIdentity({ label, verified = false, href = "", nameClass = "", verifiedClass = "", dataAttr = "" } = {}) {
     const normalizedLabel = String(label || "").trim() || "UNQX User";
     const nameHtml = `<span class="${esc(nameClass)}">${esc(normalizedLabel)}</span>`;
-    const verifiedHtml = verified ? `<span class="${esc(verifiedClass)}">${iconSvg("verified")}</span>` : "";
+    const verifiedHtml = verified ? `<span class="${esc(verifiedClass)}" role="img" aria-label="Верифицированный аккаунт">${iconSvg("postVerified")}</span>` : "";
     const contentHtml = `${nameHtml}${verifiedHtml}`;
     const normalizedHref = String(href || "").trim();
     if (!normalizedHref) {
@@ -4361,12 +4369,11 @@
       ? wall.items.length > 0
         ? wall.items
           .map((item) => {
-            const likeIcon = item.viewerHasLiked ? iconSvg("heartFilled") : iconSvg("heart");
             const likeLabel = item.viewerHasLiked ? "Убрать лайк" : "Поставить лайк";
             const comments = Array.isArray(item.comments) ? item.comments : [];
             const commentsEnabled = item.commentsEnabled !== false;
             const postAuthorHtml = renderWallAuthorIdentity({
-              label: card.wallAuthorLabel || card.name,
+              label: card.wallAuthorLabel.replace(/^@+/, "") || card.name,
               verified: card.verified,
               href: ownerProfileHref,
               nameClass: "unq-wall-post-name",
@@ -4407,7 +4414,7 @@
                 })
                 .join("")
               : `<div class="unq-wall-comment-empty">${commentsEnabled ? "Комментариев пока нет." : "Комментарии отключены автором."}</div>`;
-            const commentCount = Number(item.commentsCount || comments.length).toLocaleString("ru-RU");
+            const commentCount = formatWallMetric(item.commentsCount || comments.length);
             const commentsComposeHtml = commentsEnabled
               ? `
                   <div class="unq-wall-comments-compose">
@@ -4447,7 +4454,7 @@
                 </div>
               `
               : "";
-            const likeCountLabel = Number(item.likesCount || 0).toLocaleString("ru-RU");
+            const likeCountLabel = formatWallMetric(item.likesCount);
             const hasLikeCount = Number(item.likesCount || 0) > 0;
             const hasCommentCount = Number(item.commentsCount || comments.length) > 0;
             const postAnchorId = `wall-post-${encodeURIComponent(String(item.id || "").trim())}`;
@@ -4460,28 +4467,22 @@
                       <div class="unq-wall-post-author">
                         ${postAuthorHtml}
                       </div>
-                      <span class="unq-wall-post-date">${esc(formatWallDateTime(item.createdAt))}</span>
+                      <span class="unq-wall-post-date">${esc(formatWallDateTime(item.createdAt, true))}</span>
                     </div>
                     ${item.isEdited ? '<p class="unq-wall-post-edited">изменено</p>' : ""}
                     <div class="unq-wall-post-content">${renderWallPostContent(item.content)}</div>
                     <div class="unq-wall-post-actions">
-                      <span class="unq-wall-action-group">
-                        <button type="button" class="unq-wall-action-btn unq-wall-like-btn${item.viewerHasLiked ? " is-liked" : ""}" data-wall-like data-post-id="${esc(item.id)}" aria-pressed="${item.viewerHasLiked ? "true" : "false"}" aria-label="${likeLabel}" ${item.isBusy ? "disabled" : ""}>
-                          ${likeIcon}
-                        </button>
+                      <button type="button" class="unq-wall-action-btn unq-wall-like-btn${item.viewerHasLiked ? " is-liked" : ""}" data-wall-like data-post-id="${esc(item.id)}" aria-pressed="${item.viewerHasLiked ? "true" : "false"}" aria-label="${likeLabel}" ${item.isBusy ? "disabled" : ""}>
+                        ${iconSvg("heart")}
                         ${hasLikeCount ? `<span class="unq-wall-action-count unq-wall-like-count">${likeCountLabel}</span>` : ""}
-                      </span>
-                      <span class="unq-wall-action-group">
-                        <button type="button" class="unq-wall-action-btn unq-wall-comment-pill" data-wall-comment-open data-wall-post-id="${esc(item.id)}" aria-expanded="${item.isCommentsExpanded ? "true" : "false"}" aria-label="${item.isCommentsExpanded ? "Скрыть комментарии" : "Показать комментарии"}">
-                          ${iconSvg("comment")}
-                        </button>
+                      </button>
+                      <button type="button" class="unq-wall-action-btn unq-wall-comment-pill" data-wall-comment-open data-wall-post-id="${esc(item.id)}" aria-expanded="${item.isCommentsExpanded ? "true" : "false"}" aria-label="${item.isCommentsExpanded ? "Скрыть комментарии" : "Показать комментарии"}">
+                        ${iconSvg("comment")}
                         ${hasCommentCount ? `<span class="unq-wall-action-count unq-wall-comment-count">${commentCount}</span>` : ""}
-                      </span>
-                      <span class="unq-wall-action-group">
-                        <button type="button" class="unq-wall-action-btn unq-wall-share-btn" data-wall-share data-wall-post-id="${esc(item.id)}" aria-label="Поделиться постом">
-                          ${iconSvg("share")}
-                        </button>
-                      </span>
+                      </button>
+                      <button type="button" class="unq-wall-action-btn unq-wall-share-btn" data-wall-share data-wall-post-id="${esc(item.id)}" aria-label="Поделиться постом">
+                        ${iconSvg("share")}
+                      </button>
                     </div>
                   </div>
                 </div>

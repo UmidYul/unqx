@@ -1196,7 +1196,7 @@
           const remaining = window.UNQMotion?.react(next?.querySelector("svg"), reaction);
           if (remaining) remaining.currentTime = elapsed || 0;
         }
-        window.UNQMotion?.react(next?.parentElement.querySelector(".unq-wall-like-count"), "count");
+        window.UNQMotion?.react(next?.querySelector(".unq-wall-like-count"), "count");
       }
     }
   }

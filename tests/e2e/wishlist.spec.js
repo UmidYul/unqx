@@ -64,7 +64,7 @@ for (const [theme, paint] of [["halftone_sky", "white"], ["beyond_wall", "black"
     await page.setViewportSize({ width: 320, height: 1100 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await renderPage(page, "card", "/ABC123", {
-      card: { slug: "ABC123", name: "UNQX", wallAuthorLabel: "@" + "M".repeat(32), theme, tariff: "premium" },
+      card: { slug: "ABC123", name: "UNQX", verified: true, wallAuthorLabel: "@" + "M".repeat(32), theme, tariff: "premium" },
       wall: { enabled: true, items: [{
         id: "p1", content: "Как вам профиль?", createdAt: "2026-12-18T13:02:00Z",
         likesCount: 1, viewerHasLiked: true, viewerCanLike: true,
@@ -75,6 +75,26 @@ for (const [theme, paint] of [["halftone_sky", "white"], ["beyond_wall", "black"
     await page.getByRole("tab", { name: "Посты" }).click();
     const post = page.locator(".unq-wall-post");
     await expect(post).toBeVisible();
+    await expect(post.locator(".unq-wall-post-name")).toHaveText("M".repeat(32));
+    await expect(post.locator(".unq-wall-post-date")).toHaveText("18.12.2026");
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({ width, height: 1100 });
+      const accent = await post.evaluate(el => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--theme-accent-color)";
+        el.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
+      await expect(post.locator(".unq-wall-post-verified svg")).toHaveCSS("color", accent);
+      await expect(post.locator(".unq-wall-like-btn svg")).toHaveCSS("fill", accent);
+      await expect(post.locator(".unq-wall-like-count")).toHaveCSS("color", accent);
+      await expect(post.locator(".unq-wall-post-avatar")).toHaveCSS("width", width === 320 ? "35px" : "40px");
+      for (const icon of await post.locator(".unq-wall-action-btn svg").all()) {
+        await expect(icon).toHaveCSS("width", "19px");
+      }
+    }
     expect(await post.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 
     // Simulate the brightest cloud / darkest ink, then sample the actual paint behind each label.
