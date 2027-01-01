@@ -5,6 +5,7 @@
 
   :root {
     --screen-time: var(--unqx-motion-screen, 270ms);
+    --screen-ease: var(--unqx-motion-ease, cubic-bezier(.22, .8, .28, 1));
     --screen-travel: 100%;
     --screen-depth: -22%;
     --screen-alpha: 1;
@@ -12,7 +13,6 @@
     --panel-step: 22px;
   }
   :root[data-motion-direction="back"] {
-    --screen-time: var(--unqx-motion-panel);
     --panel-step: -22px;
   }
   @media (min-width: 768px) {
@@ -28,7 +28,7 @@
   ::view-transition-group(root) { animation: none; }
   ::view-transition-old(root), ::view-transition-new(root) {
     mix-blend-mode: normal;
-    animation: var(--screen-time) var(--unqx-motion-ease, cubic-bezier(.22, .8, .28, 1)) both;
+    animation: var(--screen-time) var(--screen-ease) both;
   }
   ::view-transition-old(root) { animation-name: unqx-recede; }
   ::view-transition-new(root) {
@@ -45,38 +45,37 @@
     box-shadow: none;
   }
 
-  /* Keep the tap fixed. On return the home surface moves into focus
-     underneath the profile, so a low tap cannot pull the profile down. */
+  /* Crossfade over an opaque surface. Keep the tap anchored with only a few
+     pixels of travel, even when opening near the bottom of a long screen. */
   :root[data-motion-scope="profile"]::view-transition-old(root) { animation: none; }
   :root[data-motion-scope="profile"]::view-transition-new(root),
   .unqx-profile-reveal {
     transform-origin: var(--profile-origin);
-    animation: unqx-profile-open 540ms cubic-bezier(.22,.68,.22,1) both;
+    animation: unqx-profile-open var(--screen-time) var(--screen-ease) both;
     box-shadow: none;
   }
   @keyframes unqx-profile-open {
-    from { opacity: 0; transform: scale(.88); }
-    45% { opacity: 1; }
+    from { opacity: 0; transform: scale(.994); }
     to { opacity: 1; transform: scale(1); }
   }
 
   :root[data-motion-scope="profile-return"]::view-transition-new(root) {
     transform-origin: var(--profile-origin);
-    animation: unqx-home-focus 540ms cubic-bezier(.22,.68,.22,1) both;
+    animation: unqx-home-focus var(--screen-time) var(--screen-ease) both;
     box-shadow: none;
   }
   :root[data-motion-scope="profile-return"]::view-transition-old(root) {
     z-index: 1;
-    animation: unqx-profile-close 540ms cubic-bezier(.32,.08,.25,1) both;
+    animation: unqx-profile-close var(--screen-time) var(--screen-ease) both;
     box-shadow: none;
   }
   @keyframes unqx-home-focus {
-    from { transform: scale(1.055); }
+    from { transform: scale(1.006); }
     to { transform: scale(1); }
   }
   @keyframes unqx-profile-close {
     from { opacity: 1; }
-    80%, to { opacity: 0; }
+    to { opacity: 0; }
   }
   :root[data-motion-scope="profile-return"] :is(.public-mobile-bar,.public-site-header) {
     view-transition-name: none;
@@ -97,7 +96,7 @@
   .admin-dock { view-transition-name: unqx-dock; }
   ::view-transition-group(unqx-sidebar), ::view-transition-group(unqx-dock), ::view-transition-group(unqx-top) {
     z-index: 2;
-    animation-duration: var(--unqx-motion-panel);
+    animation-duration: var(--unqx-motion-screen);
     animation-timing-function: var(--unqx-motion-ease);
   }
 
@@ -107,7 +106,7 @@
   :root[data-motion-scope="panel"]::view-transition-new(root) { animation: none; box-shadow: none; }
   ::view-transition-group(unqx-panel) {
     overflow: clip;
-    animation-duration: var(--unqx-motion-panel);
+    animation-duration: var(--unqx-motion-screen);
     animation-timing-function: var(--unqx-motion-ease);
   }
   ::view-transition-image-pair(unqx-panel) { overflow: clip; }
@@ -116,15 +115,14 @@
     inset-block: 0 auto;
     object-position: top left;
     mix-blend-mode: normal;
-    animation: unqx-panel-next var(--unqx-motion-panel) var(--unqx-motion-ease) both;
+    animation: unqx-panel-next var(--unqx-motion-screen) var(--unqx-motion-ease) both;
   }
   ::view-transition-old(unqx-panel) {
     animation-name: unqx-panel-previous;
-    animation-duration: var(--unqx-motion-quick);
   }
 
   /* A document snapshot already reveals these elements during navigation. */
-  :root[data-motion-arrival] :is(#card-view-root.animate-card-enter, body.motion-ready .motion-fade-up) {
+  :root[data-motion-arrival] :is(#card-view-root, .animate-card-enter, body.motion-ready .motion-fade-up, .admin-main-inner section[id^="tab-"]) {
     animation: none;
     opacity: 1;
     transform: none;
@@ -134,10 +132,9 @@
      keep the backdrop still and move only the sheet inside it. */
   dialog, dialog::backdrop,
   :is(.fixed:has(> .modal-panel), .unqx-game-modal-overlay, .profile-wall-discussion, .unqx-dialog-layer, .admin-alert-layer) {
-    transition-timing-function: ease-out, var(--unqx-motion-ease), linear, linear;
+    transition-timing-function: var(--unqx-motion-ease), var(--unqx-motion-ease), linear, linear;
     transition-property: opacity, translate, display, overlay;
-    transition-duration: var(--unqx-motion-quick), var(--unqx-motion-panel),
-      var(--unqx-motion-panel), var(--unqx-motion-panel);
+    transition-duration: var(--unqx-motion-screen);
     transition-behavior: allow-discrete;
   }
   .unqx-game-modal-overlay:not(.is-open),
@@ -147,7 +144,7 @@
     pointer-events: none;
   }
   :is(.fixed > .modal-panel, .unqx-game-modal, .profile-wall-sheet, .unqx-dialog, .admin-alert-dialog) {
-    transition: translate var(--unqx-motion-panel) var(--unqx-motion-ease);
+    transition: translate var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
   dialog:not([open]), .unqx-game-modal-overlay:not(.is-open) > .unqx-game-modal,
   :is(.hidden, .is-hidden, [hidden]) > :is(.modal-panel, .profile-wall-sheet, .unqx-dialog, .admin-alert-dialog) {
@@ -161,16 +158,16 @@
 
   .profile-workspace-account-rows summary > .profile-icon,
   #mention-toggle > .profile-icon {
-    transition: transform var(--unqx-motion-panel) var(--unqx-motion-ease);
+    transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
   .profile-workspace :is(.profile-workspace-tabs button, .profile-workspace-segment button),
   .unq-wall-tab, .public-site-nav a {
-    transition: background-color var(--unqx-motion-quick) ease, color var(--unqx-motion-quick) ease;
+    transition: background-color var(--unqx-motion-screen) var(--unqx-motion-ease), color var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
   .profile-workspace-account-rows details::details-content {
     interpolate-size: allow-keywords;
-    transition: height var(--unqx-motion-panel) var(--unqx-motion-ease),
-      opacity var(--unqx-motion-quick), content-visibility var(--unqx-motion-panel) allow-discrete;
+    transition: height var(--unqx-motion-screen) var(--unqx-motion-ease),
+      opacity var(--unqx-motion-screen) var(--unqx-motion-ease), content-visibility var(--unqx-motion-screen) allow-discrete;
   }
   @supports (interpolate-size: allow-keywords) {
     .profile-workspace-account-rows details::details-content { overflow: clip; height: 0; opacity: 0; }
@@ -178,7 +175,7 @@
   }
   :is([id^="order-modal-step-"], [id^="profile-email-modal-step-"], #mention-picker,
       #mention-lookup, #mention-selection):not([hidden], .hidden) {
-    animation: unqx-panel-in var(--unqx-motion-panel) var(--unqx-motion-ease);
+    animation: unqx-panel-in var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
 }
 

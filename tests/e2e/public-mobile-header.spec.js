@@ -67,7 +67,7 @@ test("shares the mobile header without a public directory on home, posts, cards 
       duration: slide.effect.getTiming().duration,
     };
   });
-  expect(menuMotion).toEqual({ y: -12, duration: 210 });
+  expect(menuMotion).toEqual({ y: -12, duration: 270 });
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("inert", "");
   await expect(menu).toBeHidden();

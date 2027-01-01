@@ -6,8 +6,7 @@
   --site-primary-hover: linear-gradient(110deg, #205fca, #14418f);
   --site-primary-border: #1c56b7;
   --site-on-primary-muted: #eff6ff;
-  --unqx-motion-quick: 150ms;
-  --unqx-motion-panel: 210ms;
+  /* Shared by screen, panel and follower-list navigation. */
   --unqx-motion-screen: 270ms;
   --unqx-motion-ease: cubic-bezier(.22, .8, .28, 1);
 }
@@ -131,12 +130,12 @@ body.modal-open {
 @keyframes card-enter {
   0% {
     opacity: 0;
-    transform: translateY(24px) scale(0.98);
+    transform: translateY(6px);
   }
 
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -153,29 +152,29 @@ body.modal-open {
 }
 
 .animate-card-enter {
-  animation: card-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: card-enter var(--unqx-motion-screen) var(--unqx-motion-ease);
 }
 
 .animate-fade-up {
-  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fade-up var(--unqx-motion-screen) var(--unqx-motion-ease) forwards;
 }
 
 .animate-fade-up-once {
-  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fade-up var(--unqx-motion-screen) var(--unqx-motion-ease) both;
 }
 
 body.motion-ready .motion-fade-up {
   opacity: 0;
   transform: translateY(8px);
-  animation: fade-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fade-up var(--unqx-motion-screen) var(--unqx-motion-ease) forwards;
 }
 
 body.motion-ready [data-observe-reveal] {
   opacity: 0;
   transform: translateY(8px);
   transition:
-    opacity 0.45s ease,
-    transform 0.45s ease;
+    opacity var(--unqx-motion-screen) var(--unqx-motion-ease),
+    transform var(--unqx-motion-screen) var(--unqx-motion-ease);
 }
 
 body.motion-ready [data-observe-reveal].is-visible {

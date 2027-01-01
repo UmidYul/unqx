@@ -390,7 +390,7 @@ body[data-card-theme="doomsday_2026"] .private-card-field-wrap input::placeholde
   }
 
   [data-card-theme="doomsday_2026"] .unq-wall-panel.is-active {
-    animation: unqx-panel-in .32s cubic-bezier(.22,.8,.28,1);
+    animation: unqx-panel-in var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
 
   @media (hover: hover) {

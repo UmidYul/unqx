@@ -1045,18 +1045,25 @@ for (const width of [390, 1366]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await setup(page, {}, null, { wall: { enabled: true, items: [] }, wishlist: [] });
     await page.route(origin + "/", route => route.fulfill({ contentType: "text/html", body: `
-      <!doctype html><link rel="stylesheet" href="/css/site-motion.css"><script src="/js/site-motion.js"></script>
-      <main data-page="public-home" style="padding:1400px 0 400px"><section data-observe-reveal><a href="/ABC123" style="display:block;height:80px">Profile</a></section></main>` }));
+      <!doctype html><link rel="stylesheet" href="/css/site-motion.css"><link rel="stylesheet" href="/css/base.css"><script src="/js/site-motion.js"></script>
+      <main data-page="public-home" style="padding:1400px 0 400px;overflow-anchor:none"><section id="latest-slack" data-observe-reveal><a href="/ABC123" style="display:block;height:80px">Profile</a></section></main>` }));
     await page.goto(origin + "/");
-    await page.evaluate(() => scrollTo(0, 900));
+    await page.evaluate(() => scrollTo({ top: 900, behavior: "instant" }));
+    await page.locator("#latest-slack a").click({ trial: true });
     await page.addInitScript(() => {
       window.profileEffects = [];
+      window.profileTiming = {};
       document.addEventListener("animationstart", event => {
         window.profileEffects.push(event.animationName);
-        if (event.animationName === "unqx-profile-close") {
-          const closing = document.getAnimations().find(a => a.animationName === event.animationName);
-          window.closeFrames = closing?.effect.getKeyframes().map(frame => [frame.opacity, frame.transform || "none"]);
-        }
+        const effect = document.getAnimations().find(a => a.animationName === event.animationName)?.effect;
+        if (!effect || !event.animationName.startsWith("unqx-")) return;
+        const frames = effect.getKeyframes();
+        window.profileTiming[event.animationName] = {
+          duration: effect.getTiming().duration,
+          easing: frames[0].easing === "linear" ? effect.getTiming().easing : frames[0].easing,
+          opacity: frames.map(frame => frame.opacity),
+          scales: frames.map(frame => new DOMMatrix(frame.transform || "none").a),
+        };
       });
     });
     await page.mouse.click(101, 540);
@@ -1064,6 +1071,20 @@ for (const width of [390, 1366]) {
     await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
 
     await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-open");
+    await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
+    await page.locator('[data-follow-open="followers"]').click();
+    const reference = await page.locator("[data-follows-dialog][data-open]").evaluate(dialog => {
+      const style = getComputedStyle(dialog);
+      return {
+        duration: parseFloat(style.transitionDuration) * 1000,
+        easing: style.transitionTimingFunction.match(/cubic-bezier\([^)]+\)/)[0],
+      };
+    });
+    expect(reference.duration).toBe(270);
+    const open = await page.evaluate(() => window.profileTiming["unqx-profile-open"]);
+    expect(open).toMatchObject({ ...reference, opacity: ["0", "1"] });
+    expect(open.scales[0]).toBeGreaterThanOrEqual(0.99);
+    await page.locator("[data-follow-close]").click();
     await page.emulateMedia({ reducedMotion: "reduce" });
     const boxes = [];
     for (const tab of ["card", "posts", "wishlist"]) {
@@ -1083,10 +1104,21 @@ for (const width of [390, 1366]) {
     await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-profile-close");
     await expect(page.locator("html")).toHaveCSS("--profile-origin", "101px 540px");
     await expect.poll(() => page.evaluate(() => window.profileEffects)).toContain("unqx-home-focus");
-    expect(await page.evaluate(() => window.closeFrames)).toEqual([["1", "none"], ["0", "none"], ["0", "none"]]);
+    const timing = await page.evaluate(() => window.profileTiming);
+    expect(timing["unqx-profile-close"]).toMatchObject({ ...reference, opacity: ["1", "0"], scales: [1, 1] });
+    expect(timing["unqx-home-focus"]).toMatchObject(reference);
+    expect(timing["unqx-home-focus"].scales[0]).toBeLessThanOrEqual(1.01);
     await expect(page.locator("[data-observe-reveal]")).toHaveClass(/is-visible/);
     await expect(page.locator("html")).not.toHaveAttribute("data-motion-scope");
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(900);
+    // The live statistics above this section arrive after the home snapshot.
+    await page.locator("main").evaluate(node => { node.style.paddingTop = "1472px"; });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(972);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(972);
+    await page.locator("main").evaluate(node => { node.style.paddingTop = "1500px"; });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
   });
 }
 

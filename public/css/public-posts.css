@@ -160,14 +160,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .posts-menu[open] .posts-menu-links { animation: unqx-panel-in var(--unqx-motion-quick) var(--unqx-motion-ease); }
-  .posts-filters nav::after { transition: transform 260ms var(--unqx-motion-ease); }
-  .posts-filters a { transition: color 180ms ease; }
+  .posts-menu[open] .posts-menu-links { animation: unqx-panel-in var(--unqx-motion-screen) var(--unqx-motion-ease); }
+  .posts-filters nav::after { transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease); }
+  .posts-filters a { transition: color var(--unqx-motion-screen) var(--unqx-motion-ease); }
   .posts-results { transition: opacity 140ms ease; }
   .posts-results[aria-busy="true"] { opacity: .55; }
   .posts-results[data-feed="following"] { --feed-offset: 8px; }
   .posts-results[data-feed="all"] { --feed-offset: -8px; }
-  :is(.posts-results, .posts-reader).is-entering { animation: posts-feed-in 280ms var(--unqx-motion-ease); }
+  :is(.posts-results, .posts-reader).is-entering { animation: posts-feed-in var(--unqx-motion-screen) var(--unqx-motion-ease); }
 }
 
 @keyframes posts-feed-in {

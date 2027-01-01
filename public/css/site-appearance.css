@@ -440,8 +440,8 @@ html[data-site-appearance="dark"] [data-page="event-cards-page"] :is(.event-card
   html.site-appearance-changing body,
   html.site-appearance-changing body * {
     transition-property: background-color, color, border-color, box-shadow, fill, stroke, outline-color !important;
-    transition-duration: 220ms !important;
-    transition-timing-function: cubic-bezier(.32, 0, .24, 1) !important;
+    transition-duration: var(--unqx-motion-screen) !important;
+    transition-timing-function: var(--unqx-motion-ease) !important;
     transition-delay: 0s !important;
   }
 }

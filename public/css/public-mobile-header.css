@@ -57,15 +57,14 @@
     visibility: hidden;
     opacity: 0;
     transform: translateY(-12px);
-    transition: transform var(--unqx-motion-quick) var(--unqx-motion-ease),
-      opacity var(--unqx-motion-quick) ease-out, visibility 0s var(--unqx-motion-quick);
+    transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease),
+      opacity var(--unqx-motion-screen) var(--unqx-motion-ease), visibility 0s var(--unqx-motion-screen);
   }
 
   .public-mobile-menu[data-open] {
     visibility: visible;
     opacity: 1;
     transform: translateY(0);
-    transition-duration: var(--unqx-motion-panel), var(--unqx-motion-panel), 0s;
     transition-delay: 0s;
   }
 

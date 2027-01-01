@@ -523,6 +523,6 @@ html[data-site-appearance="dark"] #home-slug-check { --check-highlight: #88caff1
 
 @media (prefers-reduced-motion: no-preference) {
   [data-page="public-home"] .faq-item[open] > p {
-    animation: unqx-panel-in var(--unqx-motion-quick) var(--unqx-motion-ease);
+    animation: unqx-panel-in var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
 }

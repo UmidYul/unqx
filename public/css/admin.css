@@ -2203,7 +2203,7 @@ body[data-page="admin-dashboard"] .admin-main-inner h1 + p {
 }
 
 body[data-page="admin-dashboard"] .admin-main-inner section[id^="tab-"] {
-  animation: admin-panel-in 0.22s ease both;
+  animation: admin-panel-in var(--unqx-motion-screen) var(--unqx-motion-ease) both;
 }
 
 @keyframes admin-panel-in {

@@ -98,11 +98,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .cards-categories.has-indicator .cards-category-indicator {
-    transition: transform 320ms cubic-bezier(.22,.8,.28,1), width 320ms cubic-bezier(.22,.8,.28,1);
+    transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease), width var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
-  .cards-categories a { transition: color 180ms ease; }
+  .cards-categories a { transition: color var(--unqx-motion-screen) var(--unqx-motion-ease); }
   .cards-results[aria-busy] { transition: opacity 160ms ease 120ms; }
-  .cards-results.is-entering { animation: cards-rise 340ms cubic-bezier(.22,.8,.28,1); }
+  .cards-results.is-entering { animation: cards-rise var(--unqx-motion-screen) var(--unqx-motion-ease); }
 }
 
 @keyframes cards-rise {

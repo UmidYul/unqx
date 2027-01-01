@@ -5968,7 +5968,7 @@ Email: ${userEmail}
           cardPanelMotion = $(".profile-card-editor-panels").animate([
             { opacity: 0, transform: "translateY(16px)" },
             { opacity: 1, transform: "translateY(0)" },
-          ], { duration: 340, easing: "cubic-bezier(.22,.8,.28,1)" });
+          ], window.UNQMotion?.timing());
         }
         return;
       }

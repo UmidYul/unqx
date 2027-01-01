@@ -9,6 +9,15 @@
   let fallback;
   let revealed = false;
 
+  // Read the same millisecond token as the CSS transition on the followers dialog.
+  function timing() {
+    const styles = getComputedStyle(root);
+    return {
+      duration: parseFloat(styles.getPropertyValue("--unqx-motion-screen")) || 270,
+      easing: styles.getPropertyValue("--unqx-motion-ease").trim() || "cubic-bezier(.22,.8,.28,1)",
+    };
+  }
+
   function returning(activation) {
     if (activation?.navigationType === "traverse" && activation.from && activation.entry) {
       return activation.entry.index < activation.from.index;
@@ -56,8 +65,12 @@
     const box = link.getBoundingClientRect();
     const x = event.detail ? event.clientX : box.left + box.width / 2;
     const y = event.detail ? event.clientY : box.top + box.height / 2;
+    const section = link.closest("[data-observe-reveal][id]");
     try {
-      sessionStorage.setItem(originKey, JSON.stringify({ path: link.pathname, x, y, scroll: scrollY, time: Date.now() }));
+      sessionStorage.setItem(originKey, JSON.stringify({
+        path: link.pathname, x, y, scroll: location.pathname === "/" ? scrollY : undefined, time: Date.now(),
+        section: section?.id, top: section?.getBoundingClientRect().top,
+      }));
     } catch { /* Storage is optional. */ }
   });
 
@@ -90,17 +103,49 @@
     } catch { /* Keep normal browser navigation. */ }
   });
 
-  function profileReturn() {
+  function restoreHomePosition(tap) {
+    if (!Number.isFinite(tap.scroll) || location.hash) return;
+    const section = tap.section && document.getElementById(tap.section);
+    if (!section || !Number.isFinite(tap.top)) {
+      scrollTo({ top: tap.scroll, behavior: "instant" });
+      return;
+    }
+
+    // Live stats above the feed may load after the first frame. Keep the
+    // originating section in place until the visitor takes over scrolling.
+    section.classList.add("is-visible");
+    function align() {
+      const delta = section.getBoundingClientRect().top - tap.top;
+      if (Math.abs(delta) >= 1) scrollBy({ top: delta, behavior: "instant" });
+    }
+    align();
+    if (!window.ResizeObserver) return;
+    const observer = new ResizeObserver(align);
+    observer.observe(document.body);
+    const inputs = new AbortController();
+    const stopTracking = () => {
+      observer.disconnect();
+      inputs.abort();
+      clearTimeout(timer);
+    };
+    const timer = setTimeout(stopTracking, 1200);
+    for (const type of ["pointerdown", "wheel", "keydown", "pagehide"]) {
+      window.addEventListener(type, stopTracking, { signal: inputs.signal, passive: true });
+    }
+  }
+
+  function profileReturn(restored = false) {
     if (location.pathname !== "/" || reduced.matches) return false;
     try {
       const tap = JSON.parse(sessionStorage.getItem(returnKey));
       sessionStorage.removeItem(returnKey);
-      const source = navigation?.activation?.from?.url || document.referrer;
+      // A cached document's referrer belongs to its first visit, not this traversal.
+      const source = navigation?.activation?.from?.url || (!restored && document.referrer);
       if (!tap || Date.now() - tap.time > 12000 || (source && new URL(source).pathname !== tap.path)) return false;
-      if (Number.isFinite(tap.scroll) && !location.hash) scrollTo({ top: tap.scroll, behavior: "instant" });
       // Reveal the restored viewport before its snapshot, without replaying
       // the home page's scroll-in animation behind the profile.
       root.setAttribute("data-profile-restored", "");
+      restoreHomePosition(tap);
       for (const section of document.querySelectorAll("[data-observe-reveal]")) {
         const box = section.getBoundingClientRect();
         if (box.bottom > 0 && box.top < innerHeight) section.classList.add("is-visible");
@@ -119,7 +164,7 @@
     else {
       root.setAttribute("data-motion-arrival", "");
       const back = returning(navigation?.activation);
-      const closing = profileReturn();
+      const closing = profileReturn(navigation?.activation?.navigationType === "traverse");
       const scope = closing ? "profile-return" : !back && profileOrigin() ? "profile" : "page";
       track(event.viewTransition, scope, back || closing);
     }
@@ -133,18 +178,14 @@
     if (!node?.animate || reduced.matches || document.hidden) return;
     fallback?.cancel();
     if (homeReturn) {
-      fallback = node.animate([{ opacity: .45 }, { opacity: 1 }], {
-        duration: 540, easing: "cubic-bezier(.22,.68,.22,1)",
-      });
+      fallback = node.animate([{ opacity: .45 }, { opacity: 1 }], timing());
       return;
     }
     const offset = first ? "0 9px" : (back ? "-20px 0" : "20px 0");
     // Keep fixed children anchored to the viewport on pages with an embedded header.
     const start = node.querySelector(".site-header, .public-mobile-bar") ? { opacity: 0.55 }
       : { opacity: 0.42, translate: offset };
-    fallback = node.animate([start, { opacity: 1, translate: "none" }], {
-      duration: first ? 270 : 210, easing: "cubic-bezier(.22,.8,.28,1)",
-    });
+    fallback = node.animate([start, { opacity: 1, translate: "none" }], timing());
   }
 
   window.addEventListener("DOMContentLoaded", () => {
@@ -160,31 +201,16 @@
       }
       if (revealed) return;
       const closing = profileReturn();
-      if (closing || !document.querySelector(".unqx-site-loader, #card-view-root.animate-card-enter")) {
+      if (closing || !document.querySelector(".unqx-site-loader, .animate-card-enter")) {
+        root.setAttribute("data-motion-arrival", "");
         enter(content(), returning(navigation?.activation), !document.referrer, closing);
       }
     });
   }, { once: true });
 
-  if (!("CSSViewTransitionRule" in window)) {
-    // Let the old page recede while the next document loads. Never delay navigation
-    // or leave a page hidden if a link opens a download or the request is cancelled.
-    window.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-          event.altKey || event.shiftKey || reduced.matches) return;
-      const link = event.target.closest?.("a[href]");
-      if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self") ||
-          link.origin !== location.origin || (link.pathname === location.pathname && link.search === location.search)) return;
-      const node = content();
-      if (!node?.animate) return;
-      fallback?.cancel();
-      fallback = node.animate([{ opacity: 1 }, { opacity: 0.72, offset: 0.48 }, { opacity: 1 }], 360);
-    });
-  }
-
   window.addEventListener("pagehide", () => { revealed = false; stop(); });
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted && !revealed) enter(content(), true, false, profileReturn());
+    if (event.persisted && !revealed) enter(content(), true, false, profileReturn(true));
   });
   reduced.addEventListener("change", () => { if (reduced.matches) stop(); });
 
@@ -223,5 +249,5 @@
     return change(render, { panel: "[" + name + "]:not(.hidden, [hidden])", back: index < current });
   }
 
-  window.UNQMotion = { change, switchPanel };
+  window.UNQMotion = { change, switchPanel, timing };
 })();

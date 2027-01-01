@@ -22,7 +22,8 @@
         !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       root.classList.add("site-appearance-changing");
       clearTimeout(fadeTimer);
-      fadeTimer = setTimeout(() => root.classList.remove("site-appearance-changing"), 260);
+      const duration = window.UNQMotion?.timing().duration ?? 270;
+      fadeTimer = setTimeout(() => root.classList.remove("site-appearance-changing"), duration + 40);
     }
     root.dataset.siteAppearance = mode;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", mode);

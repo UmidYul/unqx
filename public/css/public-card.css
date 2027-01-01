@@ -1258,15 +1258,14 @@ body > [data-follow-dialog-portal] {
   background: var(--unqx-browser-initial-bg, #fff);
   visibility: hidden;
   transform: translateX(100%);
-  transition: transform var(--unqx-motion-panel) var(--unqx-motion-ease),
-    visibility 0s var(--unqx-motion-panel);
+  transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease),
+    visibility 0s var(--unqx-motion-screen);
 }
 
 .unq-follow-dialog[data-open] {
   visibility: visible;
   pointer-events: auto;
   transform: translateX(0);
-  transition-duration: var(--unqx-motion-screen), 0s;
   transition-delay: 0s;
 }
 
@@ -1354,7 +1353,7 @@ body > [data-follow-dialog-portal] {
 .unq-follow-dialog-content { max-width: 608px; margin-inline: auto; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .unq-follow-list.is-entering { animation: unqx-panel-in var(--unqx-motion-quick) var(--unqx-motion-ease); }
+  .unq-follow-list.is-entering { animation: unqx-panel-in var(--unqx-motion-screen) var(--unqx-motion-ease); }
 }
 
 .unq-follow-loader {
@@ -8904,7 +8903,7 @@ body[data-card-theme="comic_fire"] #card-view-root {
    the card. Use an opacity-only entrance so flames stay at the viewport edge. */
 body[data-card-theme="comic_fire"] #card-view-root {
   transform: none !important;
-  animation: comic-fire-card-enter .45s ease-out both;
+  animation: comic-fire-card-enter var(--unqx-motion-screen) var(--unqx-motion-ease) both;
 }
 @keyframes comic-fire-card-enter { from { opacity: 0; } to { opacity: 1; } }
 .comic-fire-tongue {
@@ -9057,7 +9056,7 @@ body[data-card-theme="arcadia_painted"] #card-slug-search-input { color: #f3e8ca
 body[data-card-theme="arcadia_painted"] #card-slug-search-input::placeholder { color: #c6bea6; opacity: 1; }
 body[data-card-theme="arcadia_painted"] #card-view-root {
   transform: none !important;
-  animation: arcadia-card-enter .6s ease-out both;
+  animation: arcadia-card-enter var(--unqx-motion-screen) var(--unqx-motion-ease) both;
 }
 [data-card-theme="arcadia_painted"] .unq-ref-top,
 [data-card-theme="arcadia_painted"] .unq-ref-footline {
@@ -12632,7 +12631,7 @@ body[data-card-theme="jade_cat"] #public-card-layout {
 
 /* A transform on the card root would move the fixed water effects when scrolling. */
 body[data-card-theme="jade_cat"] #card-view-root.animate-card-enter {
-  animation: jade-cat-enter .65s ease-out;
+  animation: jade-cat-enter var(--unqx-motion-screen) var(--unqx-motion-ease);
 }
 
 [data-card-theme="jade_cat"] .unq-ref-top :is(.unq-ref-slug-chip, .unq-ref-share),

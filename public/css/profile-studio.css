@@ -430,9 +430,9 @@ body:has(.studio-preview[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-tab-indicator {
-    transition: transform 320ms cubic-bezier(.22,.8,.28,1), width 320ms cubic-bezier(.22,.8,.28,1);
+    transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease), width var(--unqx-motion-screen) var(--unqx-motion-ease);
   }
-  .profile-workspace.profile-dashboard #profile-card-categories button[aria-pressed] { transition: color 180ms ease; }
+  .profile-workspace.profile-dashboard #profile-card-categories button[aria-pressed] { transition: color var(--unqx-motion-screen) var(--unqx-motion-ease); }
 }
 #profile-card-content .profile-card-editor-layout:not(.is-preview-open) .profile-card-editor-savebar {
   justify-content: flex-end; padding: 0; border: 0; align-self: flex-end;
