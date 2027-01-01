@@ -12,8 +12,8 @@
     <form method="post" action="/manager/login" class="w-full max-w-sm space-y-4 rounded-3xl border border-neutral-300 bg-white p-6 shadow-sm">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
       <div class="flex items-center gap-2">
-        <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 28, logoHeight: 28, logoClass: "h-7 w-7 rounded-md border border-neutral-200 object-cover" }) %>
-        <span class="text-sm font-semibold text-neutral-600">UNQX Manager</span>
+        <%- include('../partials/header-logo', { logoAlt: "UNQX", logoClass: "" }) %>
+        <span class="text-sm font-semibold text-neutral-600">Manager</span>
       </div>
       <h1 class="text-xl font-bold">Вход менеджера</h1>
 

@@ -1048,7 +1048,13 @@ body.motion-ready [data-observe-reveal].is-visible {
   opacity: 0.8;
 }
 
-.login-brand { display: block; width: auto; height: 40px; object-fit: contain; }
+img.unqx-header-wordmark {
+  display: block;
+  flex: none;
+  width: 90px;
+  height: 36px;
+  object-fit: contain;
+}
 
 @media (prefers-reduced-motion: reduce) {
 

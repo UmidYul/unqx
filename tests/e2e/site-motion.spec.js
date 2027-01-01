@@ -795,6 +795,7 @@ test("Mobile profile keeps one opaque header above scrolling content", async ({ 
   };
   await checkHeader(top);
   const start = await logo.boundingBox();
+  expect(start).toMatchObject({ width: 90, height: 36 });
   expect(start.y).toBeGreaterThanOrEqual(14);
   await page.evaluate(() => window.scrollTo({ top: 360, behavior: "instant" }));
   await expect.poll(() => logo.boundingBox()).toEqual(start);
@@ -1279,4 +1280,25 @@ test("Studio animates the new comment after refreshing the thread", async ({ pag
   await expect(page.locator("#profile-wall-discussion-count")).toHaveText("1");
   await expect(page.locator(".profile-wall-sheet-comment")).toContainText("Ответ");
   await expect(page.locator("[data-wall-comment-input]")).toHaveValue("");
+});
+
+test("profile and admin headers keep the same wordmark at every breakpoint", async ({ page }) => {
+  await setup(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const route of ["/profile", "/admin/dashboard?tab=settings"]) {
+    await page.goto(origin + route);
+    for (const width of [320, 390, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 854 });
+      const logo = page.locator("img.unqx-header-wordmark:visible");
+      await expect(logo).toHaveCount(1);
+      const box = await logo.boundingBox();
+      expect(box).toMatchObject({ width: 90, height: 36 });
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      if (route.startsWith("/admin")) {
+        const actions = await page.locator(".admin-topbar-actions").boundingBox();
+        expect(box.x + box.width).toBeLessThanOrEqual(actions.x);
+        expect(actions.x + actions.width).toBeLessThanOrEqual(width);
+      }
+    }
+  }
 });

@@ -5,9 +5,12 @@
   :root {
     --public-mobile-header-height: 69px;
     --mobile-header-surface: var(--site-canvas);
-    background-color: var(--mobile-header-surface);
+    --mobile-edge: var(--mobile-header-surface);
+    background-color: var(--mobile-edge);
   }
   html[data-site-appearance="dark"] { --mobile-header-surface: var(--site-panel); }
+
+  :root[data-page-scrolled] { --mobile-edge: var(--site-canvas); }
 
   /* iOS can sample the body as well as the root during rubber-banding.
      Paint the page canvas only below the bar, leaving both surfaces grey. */
@@ -15,7 +18,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     /* Override the shared .public-refresh background on UNQ Elite. */
-    background: var(--mobile-header-surface) linear-gradient(var(--site-canvas), var(--site-canvas))
+    background: var(--mobile-edge) linear-gradient(var(--site-canvas), var(--site-canvas))
       0 var(--public-mobile-header-height) no-repeat !important;
   }
 
@@ -48,7 +51,6 @@
   }
 
   .public-mobile-logo { display: inline-flex; flex: none; align-items: center; min-height: 44px; }
-  .public-mobile-logo img { display: block; width: 68px; height: 28px; object-fit: contain; }
   .public-mobile-controls { display: flex; align-items: center; gap: 6px; }
 
   .public-mobile-controls .site-appearance-trigger,

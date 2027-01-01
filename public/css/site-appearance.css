@@ -256,9 +256,7 @@ html[data-site-appearance="dark"] .posts-page {
   --posts-accent: var(--site-accent);
   --posts-liked: var(--site-danger);
 }
-html[data-site-appearance="dark"] .posts-page :is(.posts-surface,.posts-menu-links) { background: var(--site-panel); border-color: var(--site-line); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-filters,.posts-item.is-selected,.posts-pagination,.posts-reader-bar,.posts-comment-form) { background: var(--site-raised); border-color: var(--site-line); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-item.is-selected) { box-shadow: inset 2px 0 var(--site-accent); }
+html[data-site-appearance="dark"] .posts-page .posts-menu-links { background: var(--site-panel); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .posts-item.is-selected .posts-author-avatar::after { background: var(--site-line); }
 html[data-site-appearance="dark"] .posts-page .posts-avatar { background: var(--site-control); border-color: var(--site-line); color: var(--site-accent); }
 html[data-site-appearance="dark"] .posts-page .posts-discussion h3 span { background: var(--site-accent-surface); color: var(--site-accent); }

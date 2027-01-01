@@ -1,2 +1,5 @@
-<% const squareMark = logoWidth === logoHeight; %>
-<img src="/brand/<%= squareMark ? "logo.PNG" : "logojjs.svg" %>" alt="<%= logoAlt %>" width="<%= logoWidth %>" height="<%= logoHeight %>"<% if (logoClass) { %> class="<%= logoClass %>"<% } %> data-header-motion="/brand/unqx-header<%= squareMark ? "-mark" : "" %>.webp?v=cut1032">
+<% if (typeof logoWidth !== "undefined" && logoWidth === logoHeight) { %>
+<img src="/brand/logo.PNG" alt="<%= logoAlt %>" width="<%= logoWidth %>" height="<%= logoHeight %>" class="<%= logoClass %>" data-header-motion="/brand/unqx-header-mark.webp?v=cut1032">
+<% } else { %>
+<img src="/brand/logojjs.svg" alt="<%= logoAlt %>" width="90" height="36" class="unqx-header-wordmark<%= logoClass ? ' ' + logoClass : '' %>" data-header-motion="/brand/unqx-header.webp?v=cut1032">
+<% } %>

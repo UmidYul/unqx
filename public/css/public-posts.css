@@ -26,19 +26,10 @@
 
 .posts-initials { display: grid; place-items: center; color: #465d78; font-size: 14px; font-weight: 700; }
 .posts-shell { max-width: 1138px; margin-inline: auto; padding: 20px 24px 28px; }
-.posts-intro { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 15px; }
-.posts-intro h1 { margin: 0; font-size: 38px; font-weight: 740; line-height: 1.08; letter-spacing: -.055em; }
-.posts-intro > span { color: var(--posts-muted); font-size: 13px; }
 .posts-layout { display: grid; gap: 15px; align-items: start; }
 .posts-layout.has-reader { grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
 
-.posts-surface {
-  min-width: 0;
-  border: 1px solid var(--site-line);
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 3px 10px #22395208;
-}
+.posts-surface { min-width: 0; }
 
 .posts-filters, .posts-composer {
   display: flex;
@@ -48,7 +39,7 @@
   border-bottom: 1px solid var(--posts-line);
 }
 
-.posts-filters { justify-content: space-between; border-radius: 17px 17px 0 0; background: var(--site-raised); }
+.posts-filters { justify-content: space-between; }
 .posts-filters nav { --tab-gap: 13px; position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--tab-gap); }
 .posts-filters a { display: grid; place-items: center; min-height: 47px; padding-inline: 2px; color: var(--posts-muted); font-size: 13px; font-weight: 650; white-space: nowrap; }
 .posts-filters a[aria-current] { color: var(--posts-ink); }
@@ -101,8 +92,6 @@
 }
 
 .posts-item + .posts-item { border-top: 1px solid var(--site-line); }
-.posts-item:last-child { border-radius: 0 0 17px 17px; }
-.posts-item.is-selected { background: var(--site-raised); box-shadow: inset 2px 0 var(--posts-accent); }
 .posts-item[data-post-href] { cursor: pointer; }
 .posts-author-avatar { position: relative; align-self: stretch; }
 .posts-item.is-selected .posts-author-avatar::after {
@@ -234,15 +223,13 @@
   gap: 12px;
   padding: 4px 10px;
   border-top: 1px solid var(--posts-line);
-  border-radius: 0 0 17px 17px;
-  background: var(--site-panel);
   color: var(--posts-muted);
   font-size: 12px;
 }
 
 .posts-pagination a:not(.unqx-back) { min-height: 44px; padding-inline: 5px; }
 .posts-reader { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain; }
-.posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); background: var(--site-raised); }
+.posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); }
 .posts-reader-bar h2 { font-size: 16px; font-weight: 710; letter-spacing: -.025em; }
 .posts-reader-bar .posts-close { width: 44px; height: 44px; background: transparent; }
 .posts-reader-bar .posts-close:hover { color: var(--site-accent); }
@@ -273,8 +260,6 @@
   gap: 8px;
   padding: 11px 14px;
   border-top: 1px solid var(--posts-line);
-  border-radius: 0 0 17px 17px;
-  background: var(--site-raised);
 }
 
 .posts-comment-form .posts-avatar { width: 31px; height: 31px; }
@@ -288,14 +273,10 @@
 [data-posts-form-status]:empty { display: none; }
 
 @media (max-width: 767px) {
-  .posts-shell { padding: 13px 10px 22px; }
-  .posts-intro { margin-bottom: 10px; padding-inline: 2px; }
-  .posts-intro h1 { font-size: 31px; }
-  .posts-intro > span { font-size: 12px; }
+  .posts-shell { padding: 0 6px 22px; }
   .posts-layout.has-reader { grid-template-columns: minmax(0, 1fr); }
   .posts-shell:not(.is-reading) .posts-reader, .posts-shell.is-reading :is(.posts-intro, .posts-feed) { display: none; }
   .posts-reader { position: static; max-height: none; overflow: hidden; }
-  .posts-page .posts-feed .posts-results .posts-item.is-selected { background: transparent; box-shadow: none; }
   .posts-item.is-selected .posts-author-avatar::after { display: none; }
   .posts-filters, .posts-composer, .posts-item { padding-inline: 11px; }
   .posts-filters nav { --tab-gap: 9px; }

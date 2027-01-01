@@ -4,6 +4,15 @@
   const menu = header?.querySelector("[data-mobile-menu]");
   if (!toggle || !menu) return;
 
+  // Safari exposes one root canvas at both scroll boundaries. Keep the
+  // header tint at the top and use the page colour below the footer.
+  function syncScrollEdge() {
+    document.documentElement.toggleAttribute("data-page-scrolled", window.scrollY > 0);
+  }
+  syncScrollEdge();
+  window.addEventListener("pageshow", syncScrollEdge);
+  window.addEventListener("scroll", syncScrollEdge, { passive: true });
+
   function setOpen(open) {
     menu.inert = !open;
     menu.toggleAttribute("data-open", open);

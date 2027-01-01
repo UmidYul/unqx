@@ -65,7 +65,6 @@
 .profile-workspace-top-actions { display: flex; align-items: center; gap: 11px; }
 .profile-workspace-top-user { display: grid; place-items: center; min-height: 44px; min-width: 36px; }
 .profile-workspace-brand { display: grid; align-items: center; flex: none; min-height: 44px; }
-.profile-workspace-brand img { display: block; width: 90px; height: 36px; }
 
 .profile-button {
   display: inline-flex;

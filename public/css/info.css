@@ -71,7 +71,6 @@ html[data-site-appearance="dark"] .info-bar img { filter: invert(1); }
 @media (max-width: 520px) {
   .info-bar { gap: 6px; }
   .info-cta { padding: 0 10px; font-size: 13px; gap: 5px; white-space: nowrap; }
-  .info-bar img { width: 78px; }
   .info-list strong { display: block; }
   .info-list > div { font-size: 14px; }
   .info-model { margin-inline: -6px; padding-inline: 14px; }

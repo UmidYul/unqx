@@ -94,8 +94,7 @@ for (const width of [390, 1366]) {
     await expect(page.locator(".unqx-site-loader")).toHaveCount(0);
     await expect.poll(source).toMatch(/^blob:/);
     const box = await logo.boundingBox();
-    expect(box.width).toBeLessThan(100);
-    expect(box.height).toBeLessThan(45);
+    expect(box).toMatchObject({ width: 90, height: 36 });
     const firstPlayback = await source();
     await page.reload();
     await expect.poll(source).toMatch(/^blob:/);

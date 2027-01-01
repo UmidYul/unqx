@@ -37,6 +37,12 @@ for (const width of [320, 1280]) {
   test("feed tabs keep their position and switch content in place at " + width + "px", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await openFeed(page, { userId: "writer" });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator(".posts-intro")).toHaveCSS("position", "absolute");
+    for (const node of await page.locator(".posts-surface, .posts-filters, .posts-item, .posts-reader-bar").all()) {
+      await expect(node).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(node).toHaveCSS("box-shadow", "none");
+    }
     const nav = page.locator(".posts-filters nav");
     const tab = nav.getByText("Подписки");
     await tab.click({ trial: true });

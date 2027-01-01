@@ -44,6 +44,7 @@ test("shares the mobile header without a public directory on home, posts, cards 
     const theme = header.getByRole("button", { name: "Тёмная тема" });
     const toggle = header.getByRole("button", { name: "Открыть меню" });
     await expect(theme).toBeVisible();
+    expect(await logo.locator("img").boundingBox()).toMatchObject({ width: 90, height: 36 });
     const layout = await Promise.all([header, logo, theme, toggle].map((element) => element.boundingBox()));
     homeLayout ||= layout;
     expect(layout).toEqual(homeLayout);
@@ -58,6 +59,16 @@ test("shares the mobile header without a public directory on home, posts, cards 
     await expect(header).toHaveCSS("background-color", surface);
     await expect(page.locator("html")).toHaveCSS("background-color", surface);
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1b1b1b");
+    await page.evaluate(() => {
+      document.body.style.minHeight = "200vh";
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
+    });
+    for (const selector of ["html", "body"]) {
+      await expect(page.locator(selector)).toHaveCSS("background-color", "rgb(16, 16, 16)");
+    }
+    await expect(header).toHaveCSS("background-color", surface);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(page.locator("html")).toHaveCSS("background-color", surface);
     await page.emulateMedia({ colorScheme: "light" });
     await toggle.click();
     const menu = header.getByRole("navigation", { name: "Навигация UNQX" });

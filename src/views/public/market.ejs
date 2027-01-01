@@ -26,7 +26,7 @@
       <div class="p2p-header-brand">
         <% if (brandedHeader || wide) { %>
           <a href="<%= adminView ? '/admin/dashboard?tab=purchases' : '/' %>" class="p2p-brand<%= brandedHeader ? '' : ' p2p-desktop' %>" aria-label="<%= adminView ? 'Покупки в админке' : 'Главная UNQX' %>">
-            <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 77, logoHeight: 31, logoClass: "" }) %>
+            <%- include('../partials/header-logo', { logoAlt: "UNQX", logoClass: "" }) %>
           </a>
         <% } %>
         <% if (adminView) { %><span class="p2p-admin-name">Управление P2P</span><% } %>

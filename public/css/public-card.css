@@ -50,13 +50,6 @@
   text-decoration: none;
 }
 
-[data-page="event-cards-page"] .event-cards-brand img {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
 [data-page="event-cards-page"] .event-cards-links {
   gap: 28px;
 }
@@ -422,8 +415,6 @@
 }
 
 [data-page="public-home"] .site-logo-mark {
-  width: auto !important;
-  height: 34px !important;
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
