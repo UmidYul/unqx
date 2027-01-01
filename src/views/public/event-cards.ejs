@@ -29,7 +29,7 @@ const formatReleaseDate = (value) => {
   <main data-page="event-cards-page" class="min-h-screen bg-[#f5f5f7] text-neutral-950">
     <header class="event-cards-nav">
       <a href="/" class="event-cards-brand">
-        <img src="/brand/logo.PNG" alt="UNQX" />
+        <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 32, logoHeight: 32, logoClass: "" }) %>
         <span>UNQX</span>
       </a>
       <nav class="event-cards-links" aria-label="Навигация">

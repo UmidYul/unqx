@@ -13,7 +13,7 @@
 %>
 <header class="public-site-header">
   <div class="public-site-inner">
-    <a href="/" aria-label="Главная UNQX"><img src="/brand/logojjs.svg" alt="UNQX" class="public-site-logo" width="89" height="35"></a>
+    <a href="/" aria-label="Главная UNQX"><%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 89, logoHeight: 35, logoClass: "public-site-logo" }) %></a>
     <nav class="public-site-nav" aria-label="Навигация UNQX">
       <% for (const link of headerLinks) { %>
         <% if (link.route !== "leaderboard" || showLeaderboard) { %>

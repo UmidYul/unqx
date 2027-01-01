@@ -5,7 +5,6 @@ const path = require("node:path");
 test("fits the shared header and both ranking filters on mobile and preserves filter selections", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   const items = Array.from({ length: 5 }, (_, index) => ({
     rank: index + 1, slug: `ABC12${index}`, ownerName: `Resident ${index + 1}`, views: 24 - index, score: 510, telegramId: String(index + 1),
   }));

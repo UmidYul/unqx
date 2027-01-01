@@ -41,8 +41,7 @@
     <form id="login-form" class="w-full rounded-2xl border border-neutral-200 bg-white p-5" data-bwignore="true"
       data-lpignore="true" data-1p-ignore="true" autocomplete="off">
       <a href="/" class="inline-flex items-center" aria-label="UNQX — на главную">
-        <img src="/brand/logojjs.svg" alt="UNQX" width="447" height="180"
-          style="display:block;width:auto;height:40px;object-fit:contain" />
+        <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 447, logoHeight: 180, logoClass: "login-brand" }) %>
       </a>
       <h1 class="mt-4 text-2xl font-bold text-neutral-900">Войти</h1>
       <p class="mt-1 text-sm text-neutral-500">Вход в UNQX по логину и паролю</p>

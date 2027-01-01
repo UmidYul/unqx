@@ -9,7 +9,7 @@
   <%- include('../partials/head', {
     title, description: card?.description || "Каталог NFC-карт UNQX",
     styles: ['/css/public-refresh.css', '/css/cards-showcase.css'],
-    siteLoader: false, publicMobileHeader: true,
+    publicMobileHeader: true,
   }) %>
   <script type="module" nonce="<%= typeof cspNonce === 'string' ? cspNonce : '' %>" src="/js/cards-showcase.js<%= typeof assetVersion === 'string' ? '?v=' + encodeURIComponent(assetVersion) : '' %>"></script>
 </head>

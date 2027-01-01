@@ -16,7 +16,6 @@ async function renderPage(page, view, pathname, extra, routeApi) {
     title: "UNQX", telegramBotUsername: "unqx_bot", cspNonce: "test", csrfToken: "test", assetVersion: "test",
     baseUrl: origin, canonicalUrl: origin + pathname, userSession: null, publicSettings: {}, reactivationWindowDays: 30, ...extra,
   });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();

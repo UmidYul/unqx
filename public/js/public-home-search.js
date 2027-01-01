@@ -79,7 +79,6 @@ function initHomePromoCarousel(page) {
   const navigation = carousel.querySelector(".home-promo-dots");
   const dots = [...navigation.querySelectorAll(".home-promo-dot")];
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const root = document.documentElement;
   const intervalMs = 4000;
   let index = 0;
   let direction = 1;
@@ -99,7 +98,7 @@ function initHomePromoCarousel(page) {
 
   function canRotate() {
     return inView && !motion.matches && !document.hidden &&
-      !root.classList.contains("unqx-site-loading") && !viewport.matches(":focus-within");
+      !viewport.matches(":focus-within");
   }
 
   function schedule() {
@@ -165,14 +164,6 @@ function initHomePromoCarousel(page) {
   document.addEventListener("visibilitychange", schedule);
   motion.addEventListener("change", schedule);
 
-  if (root.classList.contains("unqx-site-loading")) {
-    const loader = new MutationObserver(() => {
-      if (root.classList.contains("unqx-site-loading")) return;
-      loader.disconnect();
-      schedule();
-    });
-    loader.observe(root, { attributeFilter: ["class"] });
-  }
   const observer = new IntersectionObserver(([entry]) => {
     inView = entry.intersectionRatio >= .2;
     schedule();

@@ -206,7 +206,7 @@
       }
       if (revealed) return;
       const closing = profileReturn();
-      if (closing || !document.querySelector(".unqx-site-loader, .animate-card-enter")) {
+      if (closing || !document.querySelector(".animate-card-enter")) {
         root.setAttribute("data-motion-arrival", "");
         enter(content(), returning(navigation?.activation), !document.referrer, closing);
       }

@@ -13,7 +13,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <%- include('../partials/head', { saveButtons: view === "manage", title: title + " · UNQX", noindex, siteLoader: false, styles: ['/css/p2p-market.css'] }) %>
+  <%- include('../partials/head', { saveButtons: view === "manage", title: title + " · UNQX", noindex, styles: ['/css/p2p-market.css'] }) %>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&amp;display=swap">
   <% if (view === "market" || view === "sell") { %>
     <script defer src="/js/p2p-market.js<%= typeof assetVersion === 'string' ? '?v=' + encodeURIComponent(assetVersion) : '' %>"></script>
@@ -26,7 +26,7 @@
       <div class="p2p-header-brand">
         <% if (brandedHeader || wide) { %>
           <a href="<%= adminView ? '/admin/dashboard?tab=purchases' : '/' %>" class="p2p-brand<%= brandedHeader ? '' : ' p2p-desktop' %>" aria-label="<%= adminView ? 'Покупки в админке' : 'Главная UNQX' %>">
-            <img src="/brand/logojjs.svg" width="77" height="31" alt="UNQX">
+            <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 77, logoHeight: 31, logoClass: "" }) %>
           </a>
         <% } %>
         <% if (adminView) { %><span class="p2p-admin-name">Управление P2P</span><% } %>

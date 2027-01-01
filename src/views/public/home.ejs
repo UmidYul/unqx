@@ -191,7 +191,7 @@
               <a href="/"
                 class="site-logo inline-flex items-center text-xl font-black tracking-tight text-neutral-900"
                 aria-label="<%= platformName %>">
-                <img src="/brand/logojjs.svg" alt="<%= platformName %>" class="site-logo-mark" />
+                <%- include('../partials/header-logo', { logoAlt: platformName, logoWidth: 447, logoHeight: 180, logoClass: "site-logo-mark" }) %>
               </a>
               <% if (headerCollaborationList.length) { %>
                 <div class="home-ad-grid home-ad-grid--header" aria-label="Сезонные коллаборации UNQX">

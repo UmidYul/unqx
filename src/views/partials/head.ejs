@@ -17,7 +17,6 @@
   const pageCsrfToken = typeof csrfToken === "string" ? csrfToken : "";
   const pageCspNonce = typeof cspNonce === "string" ? cspNonce : "";
   const pageAssetVersion = typeof assetVersion === "string" && assetVersion ? assetVersion : "";
-  const pageLoaderEnabled = typeof siteLoader === "undefined" || siteLoader;
   const fallbackBrowserColor = typeof browserThemeColor === "string" && /^#[0-9a-f]{6}$/i.test(browserThemeColor) ? browserThemeColor : "#111111";
   const pageBrowserTheme = typeof browserThemeKey === "string"
     ? (typeof resolveBrowserTheme === "function"
@@ -54,9 +53,6 @@
 <% if (typeof webAppManifest !== "undefined" && webAppManifest) { %>
 <link rel="manifest" href="<%= withAssetVersion('/brand/unqx.webmanifest') %>" />
 <% } %>
-<% if (pageLoaderEnabled) { %>
-<link rel="preload" as="video" href="/brand/unqx-logo-loader.mp4" type="video/mp4" />
-<% } %>
 <meta name="theme-color" content="<%= pageBrowserThemeColor %>"<% if (typeof publicMobileHeader !== "undefined" && publicMobileHeader) { %> data-mobile-dark="#1b1b1b"<% } %> />
 <% if (!pageBrowserTheme) { %>
 <meta name="color-scheme" content="light" />
@@ -74,7 +70,8 @@
 <link rel="alternate" hreflang="x-default" href="<%= pageCanonical %>" />
 <% } %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/tailwind.generated.css') %>" />
-<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css?loader=5') %>" />
+<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/header-logo.js') %>" defer></script>
+<link rel="stylesheet" href="<%= withAssetVersion('/css/base.css?logo=1') %>" />
 <% pageStyles.forEach((styleHref) => { %>
 <link rel="stylesheet" href="<%= withAssetVersion(styleHref) %>" />
 <% }); %>
@@ -89,10 +86,6 @@
 <% if (typeof publicMobileHeader !== "undefined" && publicMobileHeader) { %>
 <link rel="stylesheet" href="<%= withAssetVersion('/css/public-mobile-header.css') %>" />
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/public-mobile-header.js') %>" defer></script>
-<% } %>
-<% if (pageLoaderEnabled) { %>
-<script nonce="<%= pageCspNonce %>">document.documentElement.classList.add('unqx-site-loading');</script>
-<script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-loader.js?loader=5') %>" defer></script>
 <% } %>
 <% if (pageBrowserTheme) { %>
 <meta name="color-scheme" content="<%= pageBrowserTheme.scheme %>" />

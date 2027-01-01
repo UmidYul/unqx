@@ -17,7 +17,6 @@ async function openCard(page, search, card = {}) {
     if (!/^\/(css|js|brand|images)\//.test(url.pathname)) return route.abort();
     return route.fulfill({ path: path.join(process.cwd(), "public", url.pathname) }).catch(() => route.abort());
   });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await page.goto(origin + "/ABC123");
 }
 

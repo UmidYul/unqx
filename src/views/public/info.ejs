@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <%- include("../partials/head", { title, description, canonical, image, jsonLd, siteLoader: false, styles: ["/css/info.css"] }) %>
+  <%- include("../partials/head", { title, description, canonical, image, jsonLd, styles: ["/css/info.css"] }) %>
 </head>
 <% const number = n => n.toLocaleString("ru-RU"); %>
 <body class="info-page">
   <div class="info-shell">
     <header class="info-bar">
-      <a href="/" aria-label="UNQX — на главную"><img src="/brand/logojjs.svg" width="94" height="38" alt="UNQX"></a>
+      <a href="/" aria-label="UNQX — на главную"><%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 94, logoHeight: 38, logoClass: "" }) %></a>
       <div data-site-appearance-slot></div>
       <a class="info-cta" href="/#calculator">Подобрать UNQ <span aria-hidden="true">↗</span></a>
     </header>

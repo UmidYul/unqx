@@ -6,7 +6,6 @@ test("shares the mobile header without a public directory on home, posts, cards 
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() => {
-    localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
     addEventListener("pagereveal", (event) => {
       document.documentElement.dataset.pageTransition = String(Boolean(event.viewTransition));
       event.viewTransition?.ready.then(() => {

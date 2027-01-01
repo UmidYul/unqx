@@ -15,7 +15,7 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
     })), latestCreatedCards, latestPublishedPosts: [], slugTotalLimit: 17576000,
     activeFlashSale, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners, advertisements,
   });
-  await page.route("**/*", async (route) => {
+  await page.route(/^https?:/, async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "unqx.test") return route.abort();
     if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: html });
@@ -46,7 +46,6 @@ async function openHome(page, { price, availability, random, query = "?calcSlug=
 }
 
 test("compact flash sale fits under the header and opens the sale details", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, {
     query: "", checkout: { user: { id: "test-user", plan: "none", firstName: "Амир" } },
     activeFlashSale: {
@@ -84,65 +83,29 @@ const promoBanners = [
   { imageUrl: "/brand/default-avatar.svg", targetUrl: "https://www.instagram.com/unqx", alt: "Новости в Instagram" },
 ];
 
-test("keeps the intro credit above mobile browser controls while the video plays", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => {
-    const viewport = window.visualViewport;
-    let height = 768;
-    let top = 0;
-    Object.defineProperties(viewport, {
-      height: { get: () => height },
-      offsetTop: { get: () => top },
-    });
-    window.moveIntroViewport = () => {
-      height = 704;
-      top = 12;
-      viewport.dispatchEvent(new Event("resize"));
-    };
-    document.addEventListener("ended", (event) => {
-      if (event.target.matches(".unqx-site-loader__video")) window.introVideoEnded = true;
-    }, true);
+for (const width of [390, 1366]) {
+  test(`plays the header logo in place on load and reload at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: width === 390 ? "dark" : "light", reducedMotion: "no-preference" });
+    await openHome(page, { query: "" });
+    const logo = page.locator("img[data-header-motion]:visible").first();
+    const source = () => logo.evaluate(img => img.currentSrc);
+    await expect(page.locator("main").first()).toBeVisible();
+    await expect(page.locator(".unqx-site-loader")).toHaveCount(0);
+    await expect.poll(source).toMatch(/^blob:/);
+    const box = await logo.boundingBox();
+    expect(box.width).toBeLessThan(100);
+    expect(box.height).toBeLessThan(45);
+    const firstPlayback = await source();
+    await page.reload();
+    await expect.poll(source).toMatch(/^blob:/);
+    expect(await source()).not.toBe(firstPlayback);
+    await expect(logo).toHaveJSProperty("naturalWidth", 447);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(source).toMatch(/logojjs\.svg$/);
+    expect(await logo.boundingBox()).toEqual(box);
   });
-  await openHome(page);
-
-  const loader = page.locator(".unqx-site-loader");
-  const credit = loader.locator(".unqx-site-loader__credit");
-  await expect(credit).toHaveText("powered by scxr");
-  await expect(credit.locator("strong")).toHaveCSS("color", "rgb(103, 109, 118)");
-  await expect(credit).toHaveCSS("opacity", "1");
-  const video = loader.locator("video");
-  expect(await video.evaluate((el) => el.currentTime)).toBeGreaterThanOrEqual(0.56);
-  expect(await video.evaluate((el) => el.duration / el.playbackRate)).toBeCloseTo(2.025, 3);
-  const creditBottom = () => credit.evaluate((el) => el.getBoundingClientRect().bottom);
-  expect(await creditBottom()).toBeCloseTo(748, 0);
-
-  await page.evaluate(() => window.moveIntroViewport());
-  expect(await creditBottom()).toBeCloseTo(696, 0);
-  await expect(loader).toHaveCount(0);
-  expect(await page.evaluate(() => window.introVideoEnded)).toBe(true);
-});
-
-test("skips the intro and reveals the home page with reduced motion", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await openHome(page);
-  await expect(page.locator("html")).not.toHaveClass(/unqx-site-loading/);
-  await expect(page.locator(".unqx-site-loader")).toHaveCount(0);
-  await expect(page.locator("main").first()).toBeVisible();
-});
-
-test("highlights scxr against the dark intro background", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ colorScheme: "dark" });
-  await openHome(page);
-
-  const loader = page.locator(".unqx-site-loader");
-  const credit = loader.locator(".unqx-site-loader__credit");
-  await expect(credit).toHaveCSS("opacity", "1");
-  await expect(loader).toHaveCSS("background-color", "rgb(16, 16, 16)");
-  await expect(credit).toHaveCSS("color", "rgb(170, 170, 170)");
-  await expect(credit.locator("strong")).toHaveText("scxr");
-  await expect(credit.locator("strong")).toHaveCSS("color", "rgb(250, 250, 250)");
-});
+}
 
 test("keeps a single uploaded banner clickable without carousel controls", async ({ page }) => {
   await openHome(page, { banners: [promoBanners[0]] });
@@ -154,7 +117,6 @@ test("keeps a single uploaded banner clickable without carousel controls", async
 test("rotates homepage banners back and forth on dark mobile and respects reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, { banners: promoBanners });
   const section = page.getByRole("region", { name: "Промо-баннеры" });
   const viewport = section.locator(".home-promo-viewport");
@@ -182,7 +144,6 @@ test("rotates homepage banners back and forth on dark mobile and respects reduce
 test("uses compact theme-aware dots on one continuous homepage background", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   const third = { imageUrl: "/images/card.png", targetUrl: "https://example.com/news", alt: "Новости UNQX" };
   await openHome(page, { banners: [...promoBanners, third] });
   const section = page.getByRole("region", { name: "Промо-баннеры" });
@@ -229,7 +190,6 @@ test("uses compact theme-aware dots on one continuous homepage background", asyn
 test("keeps the mobile menu and highlighted homepage elements free of decorative borders", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page);
   await page.locator("[data-menu-toggle]").click();
   const menu = page.locator("[data-mobile-menu]");
@@ -267,7 +227,6 @@ test("only the five latest public UNQs render on mobile and desktop", async ({ p
 
 test("keeps the compact ranking clickable and the homepage footer transparent", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, {
     supportPhone: "+998 33 000 00 00",
     advertisements: [{ imageUrl: "/brand/unq-logo.svg", targetUrl: "https://ego.uz" }],
@@ -309,7 +268,6 @@ test("keeps the compact ranking clickable and the homepage footer transparent", 
 test("switches theme in one click and remembers it", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page);
   const trigger = page.getByRole("button", { name: "Тёмная тема" }).filter({ visible: true });
   await expect(trigger).toHaveAttribute("aria-pressed", "true");
@@ -346,7 +304,6 @@ async function setCombination(page, letters, digits) {
 test("displays the admin headline without animation", async ({ page }) => {
   const tagline = "Новый год уже близок 🎄 & 2027";
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, { tagline });
   await expect(page.locator("body")).toHaveClass(/motion-ready/);
   const title = page.getByRole("heading", { level: 1, name: tagline, exact: true });
@@ -360,7 +317,6 @@ test.describe("touch focus", () => {
 
   test("keeps page scale fixed when tapping or pinching the mobile menu", async ({ page, context, browserName }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
     await openHome(page);
     await page.locator("[data-menu-toggle]").tap();
 
@@ -388,7 +344,6 @@ test.describe("touch focus", () => {
 
   test("highlights the rounded field without an inner outline in either theme", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-    await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
     await openHome(page);
     const input = page.locator("#home-slug-input");
     const wrapper = page.locator("#hero-check > div");
@@ -410,7 +365,6 @@ test.describe("touch focus", () => {
 });
 
 test("official series uses the compact neutral notice in search and calculator", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page, { query: "?calcSlug=UZB525" });
   await page.locator("#home-slug-input").fill("UZB525");
@@ -436,7 +390,6 @@ test("official series uses the compact neutral notice in search and calculator",
 });
 
 test("keeps checkout blue and all ranking cards neutral in both appearances", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page, {
     activeFlashSale: {
@@ -473,7 +426,6 @@ test("keeps checkout blue and all ranking cards neutral in both appearances", as
 });
 
 test("moves the check gradient in both themes and respects reduced motion", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page);
   const button = page.getByRole("button", { name: "Проверить", exact: true });
   const surface = () => button.evaluate((element) => {
@@ -503,7 +455,6 @@ test("moves the check gradient in both themes and respects reduced motion", asyn
 
 test("keeps the purchase dialog and the daily view count readable in both themes", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, { checkout: {} });
   const count = page.locator('[data-place="2"] .home-view-count');
   const views = page.locator('[data-place="2"] .home-views');
@@ -524,7 +475,6 @@ test("keeps the purchase dialog and the daily view count readable in both themes
 test("selects Premium month and year directly and updates the renewal total", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now())));
   await openHome(page, { checkout: {
     user: { id: "test-user", userId: "test-user", plan: "premium", firstName: "UNQX" },
     pricing: { planPremiumMonthlyPriceUzs: 30000, planPremiumYearlyPriceUzs: 175000 },
@@ -829,7 +779,6 @@ for (const free of [true, false]) {
   test(`UNQ checkout closes without cancelling or opening Telegram (${free ? "promo" : "paid"})`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.addInitScript(() => {
-      localStorage.setItem("unqx-site-loader-last-shown-at", String(Date.now()));
       window.openedLinks = [];
       window.open = url => window.openedLinks.push(url);
     });

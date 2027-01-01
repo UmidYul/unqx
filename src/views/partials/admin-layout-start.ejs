@@ -25,7 +25,7 @@
   <aside class="admin-sidebar" aria-label="Навигация">
     <div class="admin-sidebar-head">
       <a href="<%= base %>" class="admin-brand" aria-label="UNQX · <%= roleLabel %>">
-        <img src="/brand/logojjs.svg" alt="UNQX" class="admin-brand-mark" width="447" height="180">
+        <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 447, logoHeight: 180, logoClass: "admin-brand-mark" }) %>
         <span class="admin-brand-text"><%= roleLabel %></span>
       </a>
     </div>
@@ -60,7 +60,7 @@
       <div class="admin-topbar-inner">
         <div class="admin-topbar-left">
           <a href="<%= base %>" class="admin-topbar-brand">
-            <img src="/brand/logojjs.svg" alt="UNQX" class="admin-topbar-brand-mark" width="447" height="180">
+            <%- include('../partials/header-logo', { logoAlt: "UNQX", logoWidth: 447, logoHeight: 180, logoClass: "admin-topbar-brand-mark" }) %>
             <span><%= roleLabel %></span>
           </a>
           <div class="admin-breadcrumb"><%= roleLabel %> <span aria-hidden="true">/</span> <strong><%= activeLabel %></strong></div>

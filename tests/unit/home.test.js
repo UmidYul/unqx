@@ -260,8 +260,13 @@ describe("home page", () => {
 
   test("renders key user elements", async () => {
     const html = await renderHomeTemplate();
-    expect(html).toContain('as="video" href="/brand/unqx-logo-loader.mp4"');
-    expect(html).toContain('/js/site-loader.js?loader=5');
+    expect(html).toContain('data-header-motion="/brand/unqx-header.webp"');
+    expect(html).not.toContain("unqx-site-loading");
+    for (const asset of ["unqx-header", "unqx-header-mark"]) {
+      const logo = await require("sharp")(`public/brand/${asset}.webp`).metadata();
+      expect(logo.loop).toBe(1);
+      expect(logo.delay.reduce((sum, ms) => sum + ms, 0)).toBe(2025);
+    }
     expect(html).toContain('id="hero-check"');
     expect(html).toContain('id="home-slug-input"');
     expect(html).toContain('id="calc-result"');
