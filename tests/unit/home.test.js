@@ -325,14 +325,15 @@ describe("home page", () => {
     expect(html).not.toContain('/vendor/html2canvas/html2canvas.min.js');
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain("/ABC123#wall-post-post_1");
-    expect(html).toContain('data-post-comments-href="/ABC123?comments=1#wall-post-post_1"');
+    expect(html).toContain('href="/ABC123?comments=1#wall-post-post_1"');
     expect(html).toContain('id="latest-posts"');
     expect(html).toContain('src="/brand/logojjs.svg"');
     expect(html).not.toContain("home-latest-post-meta-row");
     expect(html).not.toContain("comments&nbsp;");
     expect(html).toContain('data-home-post-like-count>4</span>');
     expect(html).toContain('<span class="home-latest-post-action-value">2</span>');
-    expect(html).toMatch(/5 минут[ау]? назад/);
+    expect(html).toContain('data-story-author>alex</a>');
+    expect(html).toMatch(/data-story-date>\d{2}\.\d{2}\.\d{4}<\/time>/);
   });
 
   test("renders latest UNQ and the daily views podium", async () => {

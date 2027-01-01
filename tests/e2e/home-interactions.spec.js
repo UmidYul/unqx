@@ -5,14 +5,14 @@ const path = require("node:path");
 
 // Isolated UI fixtures: real templates/assets, with controlled API delays and prices.
 // Run without a database: E2E_BASE_URL=http://unqx.test npx playwright test tests/e2e/home-interactions.spec.js
-async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, activeFlashSale = null, banners, supportPhone, advertisements, latestCreatedCards = [] } = {}) {
+async function openHome(page, { price, availability, random, query = "?calcSlug=JCH843", count = 3, tagline, checkout, activeFlashSale = null, banners, supportPhone, advertisements, latestPublishedPosts = [], latestCreatedCards = [] } = {}) {
   const html = await ejs.renderFile(path.join(process.cwd(), "src/views/public/home.ejs"), {
     title: "UNQX", cspNonce: "test", csrfToken: "test", assetVersion: "test", publicSettings: { platform_tagline: tagline, contact_phone: supportPhone },
     baseUrl: "http://unqx.test", canonicalUrl: "http://unqx.test/", userSession: checkout?.user || null,
     testimonials: [], topWeeklyViews: Array.from({ length: count }, (_, i) => ({
       name: `Profile ${i}`, primarySlug: `AAA${String(i).padStart(3, "0")}`,
       avatarUrl: "/brand/default-avatar.svg",
-    })), latestCreatedCards, latestPublishedPosts: [], slugTotalLimit: 17576000,
+    })), latestCreatedCards, latestPublishedPosts, slugTotalLimit: 17576000,
     activeFlashSale, nextDrop: null, telegramBotUsername: "unqx_bot", leaderboardEnabled: true, homePromoBanners: banners, advertisements,
   });
   await page.route(/^https?:/, async (route) => {
@@ -848,3 +848,32 @@ for (const free of [true, false]) {
     expect(orders).toHaveLength(1);
   });
 }
+
+test("latest posts match the feed on mobile and desktop", async ({ page }) => {
+  const posts = Array.from({ length: 4 }, (_, index) => ({
+    id: "post" + index, createdAt: "2026-12-29T02:07:00Z", content: "Новая публикация",
+    author: { name: "UNQX", handle: "@unqx", primarySlug: "UNQ", profileHref: "/UNQ", verified: true },
+    postHref: "/UNQ#wall-post-post" + index, viewerFollowState: { canFollow: true },
+    viewerHasLiked: true, likesCount: 14, commentsCount: 3,
+  }));
+  await openHome(page, { query: "", latestPublishedPosts: posts });
+  const cards = page.locator("#latest-posts .posts-item");
+  await expect(cards).toHaveCount(3);
+  const first = cards.first();
+  await first.scrollIntoViewIfNeeded();
+  await expect(first.locator(".posts-author")).toHaveText("unqx");
+  await expect(first.locator("time")).toHaveText("29.12.2026");
+  await expect(first.locator("[data-home-post-comment]")).toHaveAttribute("href", "/UNQ?comments=1#wall-post-post0");
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.emulateMedia({ colorScheme: width === 390 ? "dark" : "light", reducedMotion: "reduce" });
+    await expect(first.locator(".posts-verified")).toHaveCSS("color", "rgb(0, 149, 246)");
+    await expect(first.locator(".posts-author")).toHaveCSS("font-weight", "600");
+    await expect(first.locator(".posts-avatar")).toHaveCSS("width", width < 768 ? "35px" : "40px");
+    await expect(first.locator("[data-home-post-like] svg")).toHaveCSS("fill", "rgb(255, 0, 51)");
+    await expect(first.locator(".posts-reaction svg")).toHaveCount(3);
+    expect(await first.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await first.locator("summary").click();
+  await expect(first.locator("[data-posts-follow]")).toBeVisible();
+});

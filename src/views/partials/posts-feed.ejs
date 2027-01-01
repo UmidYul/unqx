@@ -1,0 +1,182 @@
+<%
+  const initials = name => String(name || "UN").trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const visibleName = author => [author.name, author.handle, author.primarySlug].find(value => value && !/@[^@\s]+\.[^@\s]+$/.test(String(value).replace(/^@/, ""))) || "Резидент UNQX";
+  const username = author => {
+    const handle = String(author.handle || "").trim().replace(/^@+/, "");
+    return handle && !handle.includes("@") ? handle : "";
+  };
+  const formatMetric = value => {
+    const amount = Math.max(0, Number(value) || 0);
+    if (amount >= 999500) return Number((amount / 1000000).toFixed(amount >= 10000000 ? 0 : 1)) + "M";
+    if (amount >= 1000) return Number((amount / 1000).toFixed(amount >= 10000 ? 0 : 1)) + "K";
+    return amount.toLocaleString("ru-RU");
+  };
+  const dateOptions = { timeZone: "Asia/Tashkent", day: "numeric", month: "short" };
+  const feedDay = new Intl.DateTimeFormat("ru-RU", { timeZone: dateOptions.timeZone, day: "2-digit", month: "2-digit", year: "numeric" });
+  const fullDate = new Intl.DateTimeFormat("ru-RU", { ...dateOptions, month: "long", year: "numeric" });
+  const commentDate = new Intl.DateTimeFormat("ru-RU", { ...dateOptions, hour: "2-digit", minute: "2-digit" });
+  const asTime = (value, format) => {
+    const date = value ? new Date(value) : null;
+    return date && Number.isFinite(date.getTime()) ? { iso: date.toISOString(), label: format.format(date) } : null;
+  };
+  const icon = (name, css = "") => `<svg class="posts-icon ${css}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
+  const verifiedBadge = author => author.verified
+    ? '<span class="posts-verified" data-story-verified role="img" aria-label="Верифицированный аккаунт">' + icon("post-verified") + '</span>'
+    : '';
+%>
+<% if (!preview) { %>
+<div class="posts-layout <%= current ? 'has-reader' : '' %>">
+  <section class="posts-surface posts-feed" aria-label="Лента постов">
+    <div class="posts-filters">
+      <nav aria-label="Фильтр публикаций">
+        <a href="/posts" <% if (!follows) { %>aria-current="page"<% } %>>Все посты</a>
+        <a href="/posts?feed=following" <% if (follows) { %>aria-current="page"<% } %>>Подписки</a>
+      </nav>
+      <span>Сначала новые</span>
+    </div>
+
+    <% if (signedIn) { %>
+      <button type="button" class="posts-composer" data-post-open-composer aria-label="Написать пост">
+    <% } else { %>
+      <a href="<%= loginHref(feedHref({ page: 1 })) %>" class="posts-composer" aria-label="Написать пост">
+    <% } %>
+      <img src="<%= navAvatar %>" alt="" class="posts-avatar">
+      <span>Что нового?</span>
+    <% if (signedIn) { %></button><% } else { %></a><% } %>
+
+    <% if (!fragment) { %>
+      <% if (signedIn) { %>
+        <button type="button" class="posts-fab" data-post-quick-compose aria-label="Создать пост"><%- icon("plus") %></button>
+      <% } else { %>
+        <a class="posts-fab" href="<%= loginHref(feedHref({ page: 1 })) %>" aria-label="Создать пост"><%- icon("plus") %></a>
+      <% } %>
+    <% } %>
+
+    <p class="posts-feed-error" role="alert" hidden>Не удалось обновить ленту. Нажмите на вкладку ещё раз.</p>
+    <div class="posts-results" data-feed="<%= follows ? 'following' : 'all' %>">
+    <% if (!items.length) { %>
+      <p class="posts-empty"><%= follows ? "В подписках пока нет публикаций." : "Пока нет опубликованных постов." %></p>
+    <% } %>
+    <% } %>
+
+    <% for (const post of items) {
+      const author = post.author || {};
+      const name = visibleName(author);
+      const handleLabel = username(author);
+      const date = asTime(post.createdAt, feedDay);
+      const href = viewHref(post);
+      const selected = current?.id === post.id;
+    %>
+      <article id="feed-post-<%= post.id %>" class="posts-item <%= selected ? 'is-selected' : '' %>" data-home-post-card data-post-href="<%= href %>">
+        <a class="posts-author-avatar" data-story-author-avatar href="<%= author.profileHref || href %>" aria-label="<%= name %>">
+          <%- include('./posts-avatar', { author, initials, visibleName }) %>
+        </a>
+        <div class="posts-item-main">
+          <header class="posts-item-head">
+            <span class="posts-identity-label">
+              <a href="<%= author.profileHref || href %>" class="posts-author" data-story-author><%= handleLabel || name %></a>
+              <%- verifiedBadge(author) %>
+            </span>
+            <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>
+          </header>
+          <p class="posts-item-text" data-story-content><a class="posts-item-link" href="<%= href %>" <% if (selected) { %>aria-current="true"<% } %>><%= post.content %></a></p>
+          <div class="posts-item-actions">
+            <%- include('./posts-actions', { formatMetric, post, commentsHref: commentsHref(post, href), loginNext: href }) %>
+            <details class="posts-menu">
+              <summary class="posts-icon-button" aria-label="Действия с постом">
+                <%- icon("more") %>
+              </summary>
+              <div class="posts-menu-links">
+                <a href="<%= author.profileHref || href %>">Открыть визитку</a>
+                <% if (post.viewerFollowState?.canFollow && author.primarySlug) { const followed = post.viewerFollowState.isFollowing; %>
+                  <button type="button" data-home-follow-button data-posts-follow data-follow-slug="<%= author.primarySlug %>" data-following="<%= followed %>" data-login-next="<%= href %>" aria-pressed="<%= followed %>"><span data-posts-follow-label><%= followed ? 'Отписаться' : 'Подписаться' %></span></button>
+                <% } %>
+              </div>
+            </details>
+          </div>
+        </div>
+      </article>
+    <% } %>
+
+    <% if (!preview) { %>
+    <% if (paging.page < paging.totalPages) { %>
+      <a class="posts-more" href="<%= feedHref({ page: paging.page + 1 }) %>" aria-live="polite">Показать ещё</a>
+    <% } %>
+    </div>
+  </section>
+
+  <% if (current) {
+    const author = current.author || {};
+    const name = visibleName(author);
+    const handleLabel = username(author);
+    const separateHandle = handleLabel && handleLabel !== name;
+    const date = asTime(current.createdAt, fullDate);
+    const comments = Array.isArray(current.comments) ? current.comments : [];
+    const backHref = listHref + (reading ? "#feed-post-" + encodeURIComponent(current.id) : "");
+    const commentsApi = "/api/cards/" + encodeURIComponent(author.primarySlug || "") + "/wall-posts/" + encodeURIComponent(current.id) + "/comments";
+  %>
+    <section id="post-discussion" class="posts-surface posts-reader" aria-label="Открытый пост">
+      <header class="posts-reader-bar">
+        <a href="<%= backHref %>" class="posts-back unqx-back" aria-label="Назад к постам"></a>
+        <h2>Публикация</h2>
+        <a href="<%= listHref %>" class="posts-close posts-icon-button" aria-label="Закрыть публикацию"><%- icon("close") %></a>
+      </header>
+      <article class="posts-reader-post" data-home-post-card>
+        <header class="posts-reader-head">
+          <a href="<%= author.profileHref || viewHref(current) %>" class="posts-reader-who" data-story-author-avatar>
+            <%- include('./posts-avatar', { author, initials, visibleName }) %>
+            <span>
+              <span class="posts-reader-name posts-identity-label">
+                <strong class="posts-author" data-story-author><%= name %></strong>
+                <% if (!separateHandle) { %><%- verifiedBadge(author) %><% } %>
+              </span>
+              <% if (separateHandle) { %>
+                <span class="posts-identity-label">
+                  <small class="posts-handle"><%= handleLabel %></small><%- verifiedBadge(author) %>
+                </span>
+              <% } else if (author.primarySlug) { %>
+                <small class="posts-handle"><%= author.primarySlug %></small>
+              <% } %>
+            </span>
+          </a>
+        </header>
+        <p class="posts-reader-text" data-story-content><%= current.content %></p>
+        <% if (date) { %><time datetime="<%= date.iso %>" data-story-date><%= date.label %></time><% } %>
+        <%- include('./posts-actions', { formatMetric, post: current, commentsHref: '#post-comments', loginNext: viewHref(current) }) %>
+      </article>
+      <section id="post-comments" class="posts-discussion" aria-labelledby="posts-comment-title">
+        <h3 id="posts-comment-title">Комментарии <span><%= formatMetric(comments.length) %></span></h3>
+        <% if (!comments.length) { %><p class="posts-no-replies"><%= current.commentsEnabled ? 'Комментариев пока нет.' : 'Комментарии отключены.' %></p><% } %>
+        <% for (const comment of comments) {
+          const commenter = comment.author || {};
+          const name = visibleName(commenter);
+          const timestamp = asTime(comment.createdAt, commentDate);
+        %>
+          <article class="posts-reply" id="post-comment-<%= comment.id %>">
+            <%- include('./posts-avatar', { author: commenter, initials, visibleName }) %>
+            <div>
+              <header>
+                <% if (commenter.profileHref) { %><a class="posts-author" href="<%= commenter.profileHref %>"><%= name %></a><% } else { %><strong class="posts-author"><%= name %></strong><% } %>
+              </header>
+              <p><%= comment.content %></p>
+              <% if (timestamp) { %><time class="posts-comment-time" datetime="<%= timestamp.iso %>"><%= timestamp.label %></time><% } %>
+            </div>
+          </article>
+        <% } %>
+      </section>
+      <% if (current.commentsEnabled) { %>
+        <% if (signedIn) { %>
+          <form class="posts-comment-form" data-posts-submit data-endpoint="<%= commentsApi %>" data-success-href="<%= viewHref(current) %>" data-kind="comment">
+            <img src="<%= navAvatar %>" alt="" class="posts-avatar">
+            <textarea name="content" rows="1" maxlength="1000" required aria-label="Комментарий" placeholder="Написать комментарий…"></textarea>
+            <button class="posts-primary posts-send" type="submit" aria-label="Отправить комментарий"><%- icon("arrow") %></button>
+            <p data-posts-form-status role="status"></p>
+          </form>
+        <% } else { %>
+          <div class="posts-comment-form"><a class="posts-secondary" href="<%= loginHref(viewHref(current) + '#post-comments') %>">Войти, чтобы ответить</a></div>
+        <% } %>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+<% } %>

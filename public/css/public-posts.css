@@ -4,13 +4,12 @@
   --posts-line: var(--site-line);
   --posts-accent: #526e94;
   --posts-liked: #ff0033;
-  margin: 0;
-  min-height: 100vh;
-  background: var(--site-canvas);
+
   color: var(--posts-ink);
   font-family: Inter, system-ui, sans-serif;
 }
 
+body.posts-page { margin: 0; min-height: 100vh; background: var(--site-canvas); }
 .posts-page a { color: inherit; text-decoration: none; }
 .posts-page :focus-visible { outline: 2px solid var(--posts-accent); outline-offset: 2px; }
 .posts-icon { display: block; flex: none; width: 20px; height: 20px; }
@@ -139,7 +138,7 @@
 .posts-identity-label { display: inline-flex; align-items: center; gap: 3px; min-width: 0; }
 .posts-author, .posts-handle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .posts-author { font-size: 14px; font-weight: 600; }
-.posts-handle, .posts-shell time { color: var(--posts-muted); font-size: 12px; }
+.posts-handle, .posts-page time { color: var(--posts-muted); font-size: 12px; }
 .posts-item-head time { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .posts-verified { display: inline-flex; flex: none; color: #0095f6; }
 .posts-verified .posts-icon { width: 16px; height: 16px; stroke-width: 2.3; }

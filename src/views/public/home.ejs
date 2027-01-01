@@ -86,58 +86,6 @@
   const promoBanners = typeof homePromoBanners !== "undefined" ? homePromoBanners : [
     { imageUrl: "/images/card.png", targetUrl: "#calculator", alt: "Промо-баннер UNQX" },
   ];
-  const trimMetricDecimal = (value) => String(value).replace(/\.0$/, "");
-  const formatHomePostMetric = (value) => {
-  const amount = Math.max(0, Number(value || 0));
-  if (!Number.isFinite(amount)) {
-  return "0";
-  }
-  if (amount >= 1_000_000) {
-  return `${trimMetricDecimal((amount / 1_000_000).toFixed(amount >= 10_000_000 ? 0 : 1))}M`;
-  }
-  if (amount >= 1_000) {
-  return `${trimMetricDecimal((amount / 1_000).toFixed(amount >= 10_000 ? 0 : 1))}K`;
-  }
-  return amount.toLocaleString("ru-RU");
-  };
-  const formatHomePostDateTime = (value, compact = false) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-  return "только что";
-  }
-  const diffMs = Math.max(0, Date.now() - date.getTime());
-  const plural = (amount, one, few, many) => {
-  const mod10 = amount % 10;
-  const mod100 = amount % 100;
-  if (mod10 === 1 && mod100 !== 11) return one;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
-  return many;
-  };
-  const units = [
-  { ms: 30 * 24 * 60 * 60 * 1000, forms: ["месяц", "месяца", "месяцев"] },
-  { ms: 7 * 24 * 60 * 60 * 1000, forms: ["неделю", "недели", "недель"] },
-  { ms: 24 * 60 * 60 * 1000, forms: ["день", "дня", "дней"] },
-  { ms: 60 * 60 * 1000, forms: ["час", "часа", "часов"] },
-  { ms: 60 * 1000, forms: ["минуту", "минуты", "минут"] },
-  { ms: 1000, forms: ["секунду", "секунды", "секунд"] },
-  ];
-  for (const [index, unit] of units.entries()) {
-  if (diffMs >= unit.ms) {
-  const amount = Math.max(1, Math.floor(diffMs / unit.ms));
-  if (compact) return `${amount} ${["мес.", "нед.", "дн.", "ч", "мин.", "сек."][index]}`;
-  return `${amount} ${plural(amount, ...unit.forms)} назад`;
-  }
-  }
-  return "только что";
-  };
-  const formatHomePostHandle = (author) => {
-  const raw = String(author && typeof author === "object" ? (author.handle || author.name || author.primarySlug || "unqx") : "unqx").trim();
-  const compact = raw.replace(/\s+/g, "");
-  if (!compact) {
-  return "@unqx";
-  }
-  return compact.startsWith("@") ? compact : `@${compact}`;
-  };
   const buildHomeCommentsHref = (href, postId) => {
   const normalizedHref = String(href || "").trim() || "/";
   const normalizedPostId = String(postId || "").trim();
@@ -177,7 +125,7 @@
   <html lang="ru">
 
   <head>
-    <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/home-refresh.css'],
+    <%- include('../partials/head', { title: pageTitle, description: pageDescription, styles: ['/css/public-card.css', '/css/home-refresh.css', '/css/public-posts.css'],
       image: typeof image==='string' ? image : undefined, ogType: 'website' , jsonLd: pageJsonLd, publicMobileHeader: true, webAppManifest: true }) %>
   </head>
 
@@ -664,101 +612,13 @@
                         Пока нет опубликованных постов для отображения.
                       </div>
                     <% } else { %>
-                      <div class="home-latest-post-stack mt-10">
-                        <% latestPublishedPostsList.forEach((post)=> { const author=post && post.author && typeof post.author==="object" ? post.author : {}; const followState=post && post.viewerFollowState && typeof post.viewerFollowState==="object" ? post.viewerFollowState : {}; const postHref=String(post && post.postHref || author.profileHref || "/").trim() || "/"; const commentsHref=buildHomeCommentsHref(postHref, post && post.id); const postSlug=String(author.primarySlug || "").trim(); const loginNext=postHref || author.profileHref || "/"; const likedNow=Boolean(post && post.viewerHasLiked); %>
-                          <article
-                            class="home-latest-post-card"
-                            data-home-post-card
-                            data-post-href="<%= postHref %>"
-                            tabindex="0"
-                            role="link"
-                            aria-label="Открыть пост <%= formatHomePostHandle(author) %>">
-                            <div class="home-post-avatar">
-                              <a href="<%= author.profileHref || postHref || '#' %>" class="home-latest-post-author">
-                                <% if (author.avatarUrl) { %>
-                                  <img src="<%= author.avatarUrl %>" alt="<%= author.name || 'UNQX User' %>"
-                                    class="h-12 w-12 shrink-0 rounded-full border border-neutral-200 object-cover" loading="lazy" />
-                                <% } else { %>
-                                  <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 text-sm font-semibold text-neutral-600">
-                                    <%= String(author.name || "UN").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() %>
-                                  </span>
-                                <% } %>
-                              </a>
-                              <% if (followState.canFollow) { %>
-                                <button
-                                  type="button"
-                                  data-home-follow-button
-                                  data-follow-slug="<%= author.primarySlug || '' %>"
-                                  data-following="<%= followState.isFollowing ? 'true' : 'false' %>"
-                                  data-login-next="<%= loginNext %>"
-                                  aria-label="<%= followState.isFollowing ? 'Отписаться' : 'Подписаться' %>"
-                                  title="<%= followState.isFollowing ? 'Отписаться' : 'Подписаться' %>"
-                                  class="interactive-btn home-post-follow-btn <%= followState.isFollowing ? 'is-following' : '' %>">
-                                  <span class="home-post-follow-btn-symbol" aria-hidden="true">+</span>
-                                </button>
-                              <% } %>
-                            </div>
-
-                            <div class="home-latest-post-head">
-                                  <a href="<%= author.profileHref || postHref %>" class="home-latest-post-author-line">
-                                    <span class="home-latest-post-author-name"><%= formatHomePostHandle(author) %></span>
-                                    <% if (author.verified) { %>
-                                      <span class="home-latest-post-author-verified" aria-label="Верифицированный аккаунт">
-                                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                          <path d="M12 2.5l2.2 1.8 2.8-.3 1.2 2.5 2.5 1.2-.3 2.8L21.5 12l-1.8 2.2.3 2.8-2.5 1.2-1.2 2.5-2.8-.3L12 21.5l-2.2-1.8-2.8.3-1.2-2.5-2.5-1.2.3-2.8L2.5 12l1.8-2.2-.3-2.8 2.5-1.2 1.2-2.5 2.8.3L12 2.5Zm-1.1 13.1 5-5-1.1-1.1-3.9 3.9-1.8-1.8-1.1 1.1 2.9 2.9Z"></path>
-                                        </svg>
-                                      </span>
-                                    <% } %>
-                                  </a>
-                              <span class="home-latest-post-date" title="<%= formatHomePostDateTime(post.createdAt) %>"><%= formatHomePostDateTime(post.createdAt, true) %></span>
-                            </div>
-                            <p class="home-latest-post-content"><%= post.content %></p>
-
-                            <div class="home-latest-post-foot">
-                              <div class="home-latest-post-actions" aria-label="Статистика поста">
-                                <button
-                                  type="button"
-                                  class="home-latest-post-action-group home-latest-post-action-button <%= likedNow ? 'is-liked' : '' %>"
-                                  data-home-post-like
-                                  data-post-id="<%= post.id || '' %>"
-                                  data-post-slug="<%= postSlug %>"
-                                  data-post-href="<%= postHref %>"
-                                  data-likes-count="<%= Math.max(0, Number(post.likesCount || 0)) %>"
-                                  data-liked="<%= likedNow ? 'true' : 'false' %>"
-                                  data-login-next="<%= loginNext %>"
-                                  aria-label="<%= likedNow ? 'Убрать лайк' : 'Поставить лайк' %>"
-                                  aria-pressed="<%= likedNow ? 'true' : 'false' %>"
-                                  <%= post.id && postSlug ? '' : 'disabled' %>>
-                                  <svg class="home-latest-post-action-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 21 4.6 13.2C1.3 9.6 3.3 3 8 3c1.7 0 3.1.9 4 2.3C12.9 3.9 14.3 3 16 3c4.7 0 6.7 6.6 3.4 10.2Z"></path>
-                                  </svg>
-                                  <span class="home-latest-post-action-value" data-home-post-like-count><%= Number(post.likesCount || 0) > 0 ? formatHomePostMetric(post.likesCount) : '' %></span>
-                                </button>
-                                <button
-                                  type="button"
-                                  class="home-latest-post-action-group home-latest-post-action-button"
-                                  data-home-post-comment
-                                  data-post-comments-href="<%= commentsHref %>"
-                                  aria-label="Открыть комментарии">
-                                  <svg class="home-latest-post-action-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M21 12a9 9 0 1 0-4.7 7.9L21 21l-1.1-4.7A9 9 0 0 0 21 12Z"></path>
-                                  </svg>
-                                  <span class="home-latest-post-action-value"><%= Number(post.commentsCount || 0) > 0 ? formatHomePostMetric(post.commentsCount) : '' %></span>
-                                </button>
-                                <button
-                                  type="button"
-                                  class="home-latest-post-action-group home-latest-post-action-group--link home-latest-post-action-button"
-                                  data-home-post-share
-                                  data-post-href="<%= postHref %>"
-                                  aria-label="Поделиться постом">
-                                  <svg class="home-latest-post-action-icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M3 3.9Q3 2.5 4.4 3.2L21 12 4.4 20.8Q3 21.5 3 20.1L6 12 3 3.9ZM6 12h15"></path>
-                                  </svg>
-                                </button>
-                              </div>
-                            </div>
-                          </article>
-                        <% }) %>
+                      <%- include('../partials/profile-icons') %>
+                      <div class="posts-page home-posts-preview">
+                        <%- include('../partials/posts-feed', {
+                          preview: true, items: latestPublishedPostsList, current: null,
+                          viewHref: post => post.postHref || post.author?.profileHref || "/",
+                          commentsHref: (post, href) => buildHomeCommentsHref(href, post.id)
+                        }) %>
                       </div>
                     <% } %>
                   </div>
