@@ -1195,3 +1195,49 @@ test("appearance fades both ways and honours reduced motion", async ({ page }) =
   await expect(root).toHaveAttribute("data-site-appearance", "dark");
   await expect(root).not.toHaveClass(/site-appearance-changing/);
 });
+
+for (const studio of [false, true]) {
+  test(`post sheet slides up and springs back without losing focus in ${studio ? "Studio" : "feed"}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+    await setup(page);
+    const wallSummary = { canUseWall: true, canPostNow: true };
+    await page.route("**/api/profile/bootstrap", route => route.fulfill({ json: { user, card, slugs: [], wallSummary } }));
+    await page.route("**/api/profile/wall-posts**", route => route.fulfill({ json: { items: [], wallSummary } }));
+    await page.route(origin + "/posts", async route => route.fulfill({
+      contentType: "text/html",
+      body: await ejs.renderFile("src/views/public/posts.ejs", {
+        posts: [], cspNonce: "test", assetVersion: "test", csrfToken: "test", userSession: { ...user, userId: user.id },
+      }),
+    }));
+    await page.goto(origin + (studio ? "/profile#posts" : "/posts"));
+    const sheet = page.locator(".post-sheet");
+    const input = page.locator("#profile-wall-editor");
+    await page.locator(studio ? "#profile-wall-open-composer" : "[data-post-open-composer]").click();
+    expect(await sheet.evaluate(el => el.getAnimations().some(a => a.transitionProperty === "translate" && a.effect.getTiming().duration === 390))).toBe(true);
+    await expect(sheet).toHaveCSS("translate", "none");
+    await input.fill("Черновик");
+    // Emulate a software keyboard without resizing the layout viewport.
+    await page.evaluate(() => {
+      Object.defineProperty(visualViewport, "height", { configurable: true, value: 478 });
+      visualViewport.dispatchEvent(new Event("resize"));
+    });
+    const publish = page.locator("#profile-wall-submit");
+    await expect(publish).toBeEnabled();
+    const button = await publish.boundingBox();
+    expect(button.y + button.height).toBeLessThanOrEqual(478);
+    expect(button.y).toBeGreaterThan(390);
+    const box = await sheet.boundingBox();
+    const y = box.y + (studio ? 35 : 300);
+    await page.mouse.move(195, y);
+    await page.mouse.down();
+    await page.mouse.move(195, y + 160, { steps: 5 });
+    expect((await sheet.boundingBox()).y).toBeGreaterThan(box.y + 140);
+    await page.mouse.up();
+    await expect.poll(async () => (await sheet.boundingBox()).y).toBeCloseTo(box.y, 0);
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue("Черновик");
+    await page.locator("#profile-wall-composer-close").click();
+    await expect(sheet).toBeHidden();
+  });
+}

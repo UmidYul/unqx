@@ -95,7 +95,7 @@ dialog.post-sheet:not([open]) { display: none; }
 .writer-tools button { width: 44px; }
 #writer-emoji:not([hidden]) { display: grid; grid-template-columns: repeat(6, 1fr); max-width: 300px; padding: 3px; background: var(--writer-control); border-radius: 16px; }
 #writer-emoji button { font-size: 21px; }
-.post-writer .writer-paragraph { color: var(--writer-muted); font-size: 15px; }
+.post-writer .writer-paragraph { align-self: flex-start; color: var(--writer-muted); font-size: 15px; }
 .writer-paragraph img { width: 16px; height: 16px; margin: 0 26px 0 14px; }
 .post-writer.is-preview :is(.writer-tools, .writer-paragraph, #profile-wall-editor, #profile-wall-counter) { display: none; }
 .post-writer.is-preview .writer-entry::before { display: none; }
@@ -141,4 +141,50 @@ dialog.post-sheet:not([open]) { display: none; }
 @media (max-height: 460px) {
   .writer-bar, .writer-footer { padding-block: 4px; }
   .writer-body { padding-block: 8px; }
+}
+
+/* The keyboard resizes the editor, but the sheet moves independently. */
+@media (max-width: 650px) {
+  .post-sheet {
+    --writer-inset: max(14px, env(safe-area-inset-top));
+    border-radius: 34px 34px 0 0;
+    box-shadow: 0 -6px 32px #0002;
+  }
+  .writer-bar {
+    min-height: 68px;
+    padding-inline: clamp(12px, 4vw, 20px);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .writer-bar > button:first-child { font-size: 16px; }
+  .writer-bar .writer-preview { width: 54px; min-height: 40px; }
+  .writer-body { display: flex; flex-direction: column; padding: 16px 10px; }
+  .writer-body > * { flex-shrink: 0; }
+  .writer-body .writer-space { flex: 1 0 0; touch-action: none; }
+  .writer-entry { gap: 10px; }
+  .writer-footer { padding-top: 4px; }
+  .post-sheet.has-keyboard .writer-footer { padding-bottom: 6px; }
+  #profile-wall-submit { min-height: 42px; }
+  #profile-wall-composer-modal { background-color: #0009; }
+}
+@media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
+  dialog.post-sheet[open], #profile-wall-composer-modal .post-sheet {
+    translate: none;
+    transition: translate 390ms cubic-bezier(.2,.78,.2,1);
+  }
+  dialog.post-sheet:not([open]) { opacity: 1; }
+  dialog.post-sheet[open] {
+    opacity: 1;
+    transition: translate 390ms cubic-bezier(.2,.78,.2,1), display 390ms allow-discrete, overlay 390ms allow-discrete;
+  }
+  dialog.post-sheet:not([open]), #profile-wall-composer-modal.hidden .post-sheet {
+    translate: 0 100%;
+    transition: translate 270ms cubic-bezier(.4,0,.8,.4), display 270ms allow-discrete, overlay 270ms allow-discrete;
+  }
+  @starting-style {
+    dialog.post-sheet[open], #profile-wall-composer-modal.flex .post-sheet {
+      translate: 0 100dvh;
+    }
+  }
 }

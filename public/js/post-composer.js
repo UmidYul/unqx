@@ -12,6 +12,45 @@ function createPostComposer(form) {
   const body = form.querySelector(".writer-body");
   const viewport = window.visualViewport;
 
+  const mobile = matchMedia("(max-width: 650px)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let drag = null;
+  let rebound = null;
+
+  function release(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const distance = drag.distance;
+    drag = null;
+    sheet.style.removeProperty("transform");
+    if (!distance || reduced.matches) return;
+    rebound = sheet.animate([
+      { transform: `translateY(${distance}px)`, easing: "cubic-bezier(.22,.7,.26,1)" },
+      { transform: "translateY(-2px)", offset: .78, easing: "ease-out" },
+      { transform: "translateY(0)" },
+    ], { duration: 310 });
+  }
+
+  // Keep focus in the textarea. Text selection, buttons and scrolling use
+  // native gestures; only the title bar and unused space move the sheet.
+  form.addEventListener("pointerdown", event => {
+    if (!mobile.matches || !event.isPrimary || event.button !== 0 ||
+        !event.target.closest(".writer-bar, .writer-space") || event.target.closest("button")) return;
+    event.preventDefault();
+    const offset = new DOMMatrixReadOnly(getComputedStyle(sheet).transform).m42;
+    rebound?.cancel();
+    drag = { id: event.pointerId, start: event.clientY - offset, distance: offset, limit: sheet.clientHeight * .72 };
+    form.setPointerCapture(event.pointerId);
+  });
+  form.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId) return;
+    const delta = Math.max(0, event.clientY - drag.start);
+    drag.distance = Math.min(delta, drag.limit);
+    sheet.style.transform = `translateY(${drag.distance}px)`;
+  });
+  form.addEventListener("lostpointercapture", release);
+  form.addEventListener("pointerup", release);
+  form.addEventListener("pointercancel", release);
+
   function fitText() {
     if (input.offsetWidth === 0) return;
     const scroll = body.scrollTop;
@@ -28,6 +67,7 @@ function createPostComposer(form) {
 
   function fitSheet() {
     if (viewport) {
+      sheet.classList.toggle("has-keyboard", window.innerHeight - viewport.height > 100);
       sheet.style.setProperty("--writer-viewport", viewport.height + "px");
       sheet.style.setProperty("--writer-top", viewport.offsetTop + "px");
     }
@@ -105,6 +145,9 @@ function createPostComposer(form) {
       window.addEventListener("resize", fitSheet);
     },
     close() {
+      drag = null;
+      rebound?.cancel();
+      sheet.style.removeProperty("transform");
       viewport?.removeEventListener("resize", fitSheet);
       viewport?.removeEventListener("scroll", fitSheet);
       window.removeEventListener("resize", fitSheet);
