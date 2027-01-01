@@ -89,12 +89,47 @@
   background: var(--site-panel);
   box-shadow: 0 1px 4px #0d1e3610;
 }
-.leaderboard-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-.leaderboard-filter { position: relative; flex: 0 1 144px; min-width: 0; }
+.leaderboard-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 auto 12px;
+  max-width: 440px;
+}
+.leaderboard-filter {
+  --filter-icon: 30px;
+  --filter-inset: 9px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 16px;
+  border: 1px solid var(--site-line);
+  background: var(--site-panel);
+}
+.leaderboard-filter > svg {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--filter-inset);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--filter-icon);
+  height: var(--filter-icon);
+  padding: 6px;
+  border-radius: 50%;
+  color: color-mix(in srgb, #efb84f 60%, var(--site-ink));
+  background: color-mix(in srgb, #efb84f 16%, var(--site-panel));
+  pointer-events: none;
+}
+.leaderboard-filter + .leaderboard-filter > svg {
+  color: color-mix(in srgb, #91a8c8 58%, var(--site-ink));
+  background: color-mix(in srgb, #91a8c8 17%, var(--site-panel));
+}
 .leaderboard-filter::after {
   content: "";
   position: absolute;
-  inset-inline-end: 15px;
+  inset-inline-end: 14px;
   inset-block-start: 50%;
   width: 7px;
   height: 7px;
@@ -106,16 +141,31 @@
 .public-refresh .leaderboard-filter select {
   display: block;
   width: 100%;
-  min-height: 44px;
-  padding-inline: 12px 32px;
+  min-height: 48px;
+  padding-inline: calc(var(--filter-icon) + var(--filter-inset) + 9px) 30px;
   appearance: none;
-  border: 1px solid var(--site-line);
-  border-radius: 12px;
+  border: 0;
+  border-radius: inherit;
   background: var(--site-panel);
   color: var(--site-ink);
   font-size: 14px;
   font-weight: 620;
   cursor: pointer;
+}
+.leaderboard-filter:has(select:open)::after { transform: translateY(-30%) rotate(225deg); }
+.leaderboard-filter:focus-within { border-color: var(--site-muted); }
+@media (max-width: 370px) {
+  .leaderboard-filter { --filter-icon: 26px; --filter-inset: 6px; }
+  .leaderboard-filter:first-child { flex-grow: .86; }
+  .leaderboard-filter > svg { padding: 5px; }
+  .leaderboard-filter::after { inset-inline-end: 11px; }
+  .public-refresh .leaderboard-filter select { padding-inline: 38px 23px; font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leaderboard-filter, .leaderboard-filter::after {
+    transition: transform var(--unqx-motion-screen) var(--unqx-motion-ease), border-color var(--unqx-motion-screen) var(--unqx-motion-ease);
+  }
+  .leaderboard-filter:active { transform: scale(.98); }
 }
 .leaderboard-podium {
   position: relative;
