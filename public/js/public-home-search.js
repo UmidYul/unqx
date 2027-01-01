@@ -475,27 +475,27 @@ function initHomeFollowButtons(pageNode, authApi, requestJson) {
   });
 }
 
+function trimMetricDecimal(value) {
+  return String(value).replace(/\.0$/, "");
+}
+
+function formatPostMetric(value) {
+  const amount = Math.max(0, Number(value || 0));
+  if (!Number.isFinite(amount)) {
+    return "0";
+  }
+  if (amount >= 999_500) {
+    return `${trimMetricDecimal((amount / 1_000_000).toFixed(amount >= 10_000_000 ? 0 : 1))}M`;
+  }
+  if (amount >= 1_000) {
+    return `${trimMetricDecimal((amount / 1_000).toFixed(amount >= 10_000 ? 0 : 1))}K`;
+  }
+  return amount.toLocaleString("ru-RU");
+}
+
 function initHomeLatestPostButtons(pageNode, requestJson) {
   const STORY_TEMPLATE_URL = "/images/instagram-story-template.png";
   const STORY_DOWNLOAD_FILENAME = "unqx-story.png";
-
-  function trimMetricDecimal(value) {
-    return String(value).replace(/\.0$/, "");
-  }
-
-  function formatMetric(value) {
-    const amount = Math.max(0, Number(value || 0));
-    if (!Number.isFinite(amount)) {
-      return "0";
-    }
-    if (amount >= 999_500) {
-      return `${trimMetricDecimal((amount / 1_000_000).toFixed(amount >= 10_000_000 ? 0 : 1))}M`;
-    }
-    if (amount >= 1_000) {
-      return `${trimMetricDecimal((amount / 1_000).toFixed(amount >= 10_000 ? 0 : 1))}K`;
-    }
-    return amount.toLocaleString("ru-RU");
-  }
 
   async function copyText(value) {
     const normalizedValue = String(value || "").trim();
@@ -952,7 +952,11 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     button.setAttribute("title", label);
     const countNode = button.querySelector("[data-home-post-like-count]");
     if (countNode instanceof HTMLElement) {
-      countNode.textContent = likesCount > 0 ? formatMetric(likesCount) : "";
+      const next = likesCount > 0 ? formatPostMetric(likesCount) : "";
+      if (countNode.textContent !== next) {
+        countNode.textContent = next;
+        if (next) window.UNQMotion?.react(countNode, "count");
+      }
     }
   }
 
@@ -1005,6 +1009,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
       return;
     }
 
+    if (!likedNow) window.UNQMotion?.react(button.querySelector("svg"), "heart");
     updateLikeButtons(postId, { liked: likedNow, likesCount: likesCountNow, busy: true }, button);
 
     try {

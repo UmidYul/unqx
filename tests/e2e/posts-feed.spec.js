@@ -13,7 +13,7 @@ async function openFeed(page, userSession = null, { emptyFollowing = false } = {
     ...post, id: "post2", author: { ...post.author, verified: false, handle: "very_long_username_example" },
     likesCount: 998900, commentsCount: 999900,
   };
-  const followed = { ...post, id: "post3", content: "Новый пост из подписок", commentsEnabled: true };
+  const followed = { ...post, id: "post3", commentsCount: 0, content: "Новый пост из подписок", commentsEnabled: true };
   await page.route("**/*", async route => {
     const url = new URL(route.request().url());
     if (url.host !== "unqx.test") return route.abort();
@@ -188,4 +188,38 @@ test("long drafts fit above the mobile keyboard and cannot exceed 280 characters
   await expect(dialog).toBeHidden();
   await page.getByText("Что нового?").click();
   await expect(editor).toHaveValue("Строка\n".repeat(39) + "1234567");
+});
+
+test("likes pulse and the first reply and counters appear without reloading", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 850 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openFeed(page, { userId: "writer" });
+  await page.evaluate(() => {
+    window.effects = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (frames, timing) {
+      if (timing?.id) window.effects.push(timing.id);
+      return animate.call(this, frames, timing);
+    };
+  });
+  await page.route("**/wall-posts/post3/like", route => route.fulfill({ json: {
+    ok: true, post: { viewerHasLiked: true, likesCount: 40 },
+  } }));
+  await page.route("**/wall-posts/post3/comments", route => route.fulfill({ json: {
+    ok: true, post: { commentsCount: 1, comments: [{
+      id: "c1", author: { name: "Амир", profileHref: "/ABC123" },
+      content: "<b>Ответ</b>", createdAt: new Date().toISOString(),
+    }] },
+  } }));
+  await page.getByText("Подписки", { exact: true }).click();
+  const reader = page.locator(".posts-reader");
+  await reader.locator("[data-home-post-like]").click();
+  await expect(reader.locator("[data-home-post-like-count]")).toHaveText("40");
+  await page.getByPlaceholder("Написать комментарий…").fill("<b>Ответ</b>");
+  await page.getByLabel("Отправить комментарий").click();
+  await expect(reader.locator(".posts-reply p")).toHaveText("<b>Ответ</b>");
+  await expect(reader.locator(".posts-no-replies")).toHaveCount(0);
+  await expect(reader.locator("#posts-comment-title span")).toHaveText("1");
+  await expect(page.locator("[data-home-post-comment] span")).toHaveText(["1", "1"]);
+  expect(await page.evaluate(() => window.effects)).toEqual(expect.arrayContaining(["post-heart", "post-count", "post-comment"]));
 });

@@ -1241,3 +1241,23 @@ for (const studio of [false, true]) {
     await expect(sheet).toBeHidden();
   });
 }
+
+test("Studio animates the new comment after refreshing the thread", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await setup(page);
+  const wallSummary = { canUseWall: true, canPostNow: true };
+  const post = { id: "post", status: "published", content: "Пост", createdAt: new Date().toISOString() };
+  await page.route("**/api/profile/bootstrap", route => route.fulfill({ json: { user, card, slugs: [], wallSummary } }));
+  await page.route("**/api/profile/wall-posts**", route => route.fulfill({ json: {
+    items: [post], wallSummary, ok: true,
+    post: { ...post, commentsCount: 1, comments: [{ id: "c1", content: "Ответ", createdAt: post.createdAt, author: { name: "Амир" } }] },
+  } }));
+  await page.goto(origin + "/profile#posts");
+  await page.locator("[data-wall-discussion-open]").click();
+  await page.locator("[data-wall-comment-input]").fill("Ответ");
+  await page.locator("[data-wall-comment-submit]").click();
+  await expect(page.locator("#profile-wall-discussion-count")).toHaveText("1");
+  await expect(page.locator(".profile-wall-sheet-comment")).toContainText("Ответ");
+  await expect(page.locator("[data-wall-comment-input]")).toHaveValue("");
+});

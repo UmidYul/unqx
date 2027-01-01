@@ -111,6 +111,61 @@
     });
   }
 
+  function showReply(form, post) {
+    const discussion = form.closest(".posts-reader");
+    const list = discussion.querySelector("#post-comments");
+    const comment = post.comments.at(-1);
+    const author = comment.author || {};
+    const reply = document.createElement("article");
+    reply.id = "post-comment-" + comment.id;
+    reply.className = "posts-reply";
+    const avatar = document.createElement(author.avatarUrl ? "img" : "span");
+    avatar.className = "posts-avatar";
+    if (author.avatarUrl) {
+      avatar.src = author.avatarUrl;
+      avatar.alt = "";
+    } else {
+      avatar.classList.add("posts-initials");
+      avatar.textContent = author.initials || "UN";
+    }
+    const linked = /^\/(?![\/\\])/.test(author.profileHref);
+    const name = document.createElement(linked ? "a" : "strong");
+    if (linked) name.href = author.profileHref;
+    name.className = "posts-author";
+    name.textContent = author.name && !/@[^@\s]+\.[^@\s]+$/.test(author.name) ? author.name : "Резидент UNQX";
+    const copy = document.createElement("div");
+    copy.innerHTML = '<header></header><p></p><time class="posts-comment-time"></time>';
+    copy.querySelector("header").append(name);
+    copy.querySelector("p").textContent = comment.content;
+    const date = new Date(comment.createdAt);
+    const time = copy.querySelector("time");
+    if (Number.isFinite(date.getTime())) {
+      time.dateTime = date.toISOString();
+      time.textContent = date.toLocaleString("ru-RU", {
+        timeZone: "Asia/Tashkent", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+      });
+    }
+    reply.append(avatar, copy);
+    list.querySelector(".posts-no-replies")?.remove();
+    list.append(reply);
+    form.reset();
+
+    const count = post.commentsCount ?? post.comments.length;
+    const update = node => {
+      node.textContent = formatPostMetric(count);
+      window.UNQMotion?.react(node, "count");
+    };
+    update(list.querySelector("h3 span"));
+    const id = discussion.querySelector("[data-home-post-like]").dataset.postId;
+    for (const button of page.querySelectorAll(`[data-home-post-like][data-post-id="${CSS.escape(id)}"]`)) {
+      const link = button.parentElement.querySelector("[data-home-post-comment]");
+      link.setAttribute("aria-label", "Открыть комментарии, " + count);
+      update(link.querySelector("span"));
+    }
+    window.UNQMotion?.react(reply, "comment");
+    reply.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+
   const request = createHomeJsonRequester();
   page.addEventListener("submit", async event => {
     const form = event.target;
@@ -148,16 +203,8 @@
         return;
       }
       if (isComment) {
-        const comment = data.post?.comments?.at(-1);
-        const hash = comment?.id ? "#post-comment-" + encodeURIComponent(comment.id) : "#post-comments";
-        const url = new URL(form.dataset.successHref, window.location.origin);
-        url.hash = hash;
-        if (url.pathname === location.pathname && url.search === location.search) {
-          window.history.replaceState(null, "", url.href);
-          window.location.reload();
-        } else {
-          window.location.assign(url.href);
-        }
+        if (data.post?.comments?.length) showReply(form, data.post);
+        else window.location.assign(form.dataset.successHref + "#post-comments");
         return;
       }
       window.location.assign(form.dataset.successHref);

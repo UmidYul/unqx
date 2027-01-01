@@ -1154,7 +1154,11 @@
     }
 
     state.wallBusyLikeIds.add(postId);
-    renderCard();
+    const selector = `[data-wall-like][data-post-id="${CSS.escape(postId)}"]`;
+    const button = host.querySelector(selector);
+    if (button) button.disabled = true;
+    const pulse = !currentPost.viewerHasLiked && window.UNQMotion?.react(button?.querySelector("svg"), "heart");
+    let updated = false;
 
     try {
       const method = currentPost.viewerHasLiked ? "DELETE" : "PUT";
@@ -1174,13 +1178,25 @@
 
       if (data.post && typeof data.post === "object") {
         replaceWallPost(data.post);
-        renderCard();
+        updated = true;
       }
     } catch {
       showToast("Не удалось обновить лайк", "error");
     } finally {
       state.wallBusyLikeIds.delete(postId);
-      renderCard();
+      const currentButton = host.querySelector(selector);
+      if (currentButton) currentButton.disabled = false;
+      if (updated) {
+        const elapsed = pulse?.currentTime;
+        renderCard();
+        const next = host.querySelector(selector);
+        // The card replaces its DOM on success. Continue any unfinished pulse.
+        if (pulse && pulse.playState !== "finished") {
+          const remaining = window.UNQMotion?.react(next?.querySelector("svg"), "heart");
+          if (remaining) remaining.currentTime = elapsed || 0;
+        }
+        window.UNQMotion?.react(next?.parentElement.querySelector(".unq-wall-like-count"), "count");
+      }
     }
   }
 
@@ -1212,6 +1228,7 @@
       return;
     }
 
+    let added = false;
     state.wallBusyCommentPostIds.add(postId);
     renderCard();
 
@@ -1238,13 +1255,20 @@
         replaceWallPost(data.post);
         setWallCommentsExpanded(postId, true);
         clearWallCommentDraft(postId);
-        renderCard();
+        added = true;
       }
     } catch {
       showToast("Не удалось отправить комментарий", "error");
     } finally {
       state.wallBusyCommentPostIds.delete(postId);
       renderCard();
+      if (added) {
+        const post = host.querySelector(`[data-wall-post="${CSS.escape(postId)}"]`);
+        const list = post?.querySelector(".unq-wall-comments-list");
+        if (list) list.scrollTop = list.scrollHeight;
+        window.UNQMotion?.react(list?.lastElementChild, "comment");
+        window.UNQMotion?.react(post?.querySelector(".unq-wall-comment-count"), "count");
+      }
     }
   }
 

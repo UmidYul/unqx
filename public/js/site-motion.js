@@ -254,5 +254,29 @@
     return change(render, { panel: "[" + name + "]:not(.hidden, [hidden])", back: index < current });
   }
 
-  window.UNQMotion = { change, switchPanel, timing };
+  const reactions = {
+    heart: [
+      { scale: "1" }, { scale: ".8", offset: .16 },
+      { scale: "1.34", offset: .45 }, { scale: ".96", offset: .78 }, { scale: "1" },
+    ],
+    count: [
+      { opacity: 0, translate: "0 5px", scale: ".78" },
+      { opacity: 1, translate: "0 -1px", scale: "1.1", offset: .65 },
+      { opacity: 1, translate: "none", scale: "1" },
+    ],
+    comment: [{ opacity: 0, translate: "0 10px" }, { opacity: 1, translate: "none" }],
+  };
+
+  function react(node, kind) {
+    if (!node?.animate || reduced.matches || document.hidden) return;
+    const pulse = kind === "heart";
+    node.getAnimations().find(animation => animation.id === "post-" + kind)?.cancel();
+    return node.animate(reactions[kind], {
+      id: "post-" + kind,
+      duration: pulse ? 410 : 300,
+      easing: pulse ? "ease-in-out" : "cubic-bezier(.22,.76,.3,1)",
+    });
+  }
+
+  window.UNQMotion = { change, switchPanel, timing, react };
 })();

@@ -3397,6 +3397,7 @@ Email: ${userEmail}
       if (!(s.wallBusyCommentPostIds instanceof Set)) {
         s.wallBusyCommentPostIds = new Set();
       }
+      let added = false;
       s.wallBusyCommentPostIds.add(normalizedPostId);
       renderWall();
 
@@ -3409,11 +3410,7 @@ Email: ${userEmail}
         replaceWallPost(payload.post);
         setWallCommentsExpanded(normalizedPostId, true);
         clearWallCommentDraft(normalizedPostId);
-        renderWall();
-        if (wallDiscussionPostId === normalizedPostId) {
-          const thread = el.wallDiscussionContent.querySelector(".profile-wall-sheet-thread");
-          if (thread) thread.scrollTop = thread.scrollHeight;
-        }
+        added = true;
         showSaveAlert("Комментарий опубликован");
       } catch (error) {
         if (error.code === "WALL_POST_NOT_COMMENTABLE") {
@@ -3424,6 +3421,12 @@ Email: ${userEmail}
       } finally {
         s.wallBusyCommentPostIds.delete(normalizedPostId);
         renderWall();
+        if (added && wallDiscussionPostId === normalizedPostId) {
+          const thread = el.wallDiscussionContent.querySelector(".profile-wall-sheet-thread");
+          if (thread) thread.scrollTop = thread.scrollHeight;
+          window.UNQMotion?.react(thread?.lastElementChild, "comment");
+          window.UNQMotion?.react($("#profile-wall-discussion-count"), "count");
+        }
       }
     };
 

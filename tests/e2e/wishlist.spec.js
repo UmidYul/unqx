@@ -154,3 +154,38 @@ for (const viewport of [{ width: 390, height: 850 }, { width: 1366, height: 900 
     expect(reads).toBe(1);
   });
 }
+
+test("card post shows the first like and reply with motion and respects reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const post = { id: "p1", content: "Привет", createdAt: "2026-12-18T13:02:00Z", viewerCanLike: true };
+  await renderPage(page, "card", "/ABC123", {
+    card: { slug: "ABC123", name: "UNQX", theme: "default_dark", tariff: "premium" },
+    wall: { enabled: true, items: [post] },
+  }, (route, url) => {
+    if (url.pathname.endsWith("/p1/like")) {
+      post.viewerHasLiked = route.request().method() === "PUT";
+      post.likesCount = Number(post.viewerHasLiked);
+    }
+    if (url.pathname.endsWith("/p1/comments")) {
+      post.comments = [{ id: "c1", author: { name: "Амир" }, content: "Спасибо" }];
+      post.commentsCount = 1;
+    }
+    return route.fulfill({ json: { ok: true, post } });
+  });
+  await page.goto(origin + "/ABC123#posts");
+  await page.getByRole("tab", { name: "Посты" }).click();
+  await page.locator("[data-wall-like]").click();
+  await expect(page.locator(".unq-wall-like-count")).toHaveText("1");
+  await page.locator("[data-wall-comment-open]").click();
+  await page.locator("[data-wall-comment-inline-input]").fill("Спасибо");
+  await page.locator("[data-wall-comment-compose]").click();
+  await expect(page.locator(".unq-wall-comment-count")).toHaveText("1");
+  await expect(page.locator("[data-wall-comment]")).toContainText("Спасибо");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("[data-wall-like]").click();
+  await expect(page.locator(".unq-wall-like-count")).toHaveCount(0);
+  await page.locator("[data-wall-like]").click();
+  await expect(page.locator(".unq-wall-like-count")).toHaveText("1");
+  expect(await page.evaluate(() => document.getAnimations().filter(a => a.id.startsWith("post-")).length)).toBe(0);
+});
