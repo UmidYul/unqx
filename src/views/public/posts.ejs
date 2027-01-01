@@ -25,7 +25,7 @@
   const visibleName = author => [author.name, author.handle, author.primarySlug].find(value => value && !/@[^@\s]+\.[^@\s]+$/.test(String(value).replace(/^@/, ""))) || "Резидент UNQX";
   const username = author => {
     const handle = String(author.handle || "").trim().replace(/^@+/, "");
-    return handle && !handle.includes("@") ? "@" + handle : "";
+    return handle && !handle.includes("@") ? handle : "";
   };
   const formatMetric = value => {
     const amount = Math.max(0, Number(value) || 0);
@@ -45,7 +45,7 @@
   };
   const icon = (name, css = "") => `<svg class="posts-icon ${css}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#profile-icon-${name}"></use></svg>`;
   const verifiedBadge = author => author.verified
-    ? '<span class="posts-verified" data-story-verified role="img" aria-label="Верифицированный аккаунт">' + icon("verified") + '</span>'
+    ? '<span class="posts-verified" data-story-verified role="img" aria-label="Верифицированный аккаунт">' + icon("post-verified") + '</span>'
     : '';
 %>
 <% if (!fragment) { %>
@@ -97,7 +97,6 @@
             const handleLabel = username(author);
             const date = asTime(post.createdAt, feedDate);
             const href = viewHref(post);
-            const commenters = Array.isArray(post.recentCommenters) ? post.recentCommenters : [];
             const selected = current?.id === post.id;
           %>
             <article id="feed-post-<%= post.id %>" class="posts-item <%= selected ? 'is-selected' : '' %>" data-home-post-card data-post-href="<%= href %>">
@@ -127,13 +126,6 @@
                     </div>
                   </details>
                 </div>
-                <% if (commenters.length) { %>
-                  <a class="posts-comment-preview" href="<%= href %>#post-comments">
-                    <span class="posts-avatar-stack"><% for (const commenter of commenters) { %><%- include('../partials/posts-avatar', { author: commenter, initials, visibleName }) %><% } %></span>
-                    <span><%= commenters.length > 1 ? commenters.map(visibleName).join(" и ") + " ответили" : "Ответ · " + visibleName(commenters[0]) %></span>
-                    <%- icon("chevron") %>
-                  </a>
-                <% } %>
               </div>
             </article>
           <% } %>

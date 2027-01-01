@@ -254,17 +254,15 @@ html[data-site-appearance="dark"] .unqx-home .home-auction-timebox span { color:
 /* Feed and discussion */
 html[data-site-appearance="dark"] .posts-page {
   --posts-accent: var(--site-accent);
-  --posts-liked: var(--site-danger);
 }
 html[data-site-appearance="dark"] .posts-page .posts-menu-links { background: var(--site-panel); border-color: var(--site-line); }
 html[data-site-appearance="dark"] .posts-item.is-selected .posts-author-avatar::after { background: var(--site-line); }
 html[data-site-appearance="dark"] .posts-page .posts-avatar { background: var(--site-control); border-color: var(--site-line); color: var(--site-accent); }
 html[data-site-appearance="dark"] .posts-page .posts-discussion h3 span { background: var(--site-accent-surface); color: var(--site-accent); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-verified,.posts-comment-preview) { color: var(--site-accent); }
 html[data-site-appearance="dark"] .posts-page :is(.posts-composer,.posts-item + .posts-item,.posts-reply + .posts-reply) { border-color: var(--site-line); }
 html[data-site-appearance="dark"] .posts-page .posts-secondary { color: var(--site-ink); background: var(--site-control); border-color: var(--site-field-line); }
 html[data-site-appearance="dark"] .posts-page .posts-icon-button { color: var(--site-muted); }
-html[data-site-appearance="dark"] .posts-page :is(.posts-reaction:hover,.posts-icon-button:not(.posts-close):hover,.posts-menu-links :is(a,button):hover) { background: var(--site-control); }
+html[data-site-appearance="dark"] .posts-page :is(.posts-icon-button:not(.posts-close):hover,.posts-menu-links :is(a,button):hover) { background: var(--site-control); }
 html[data-site-appearance="dark"] .posts-page .posts-reaction.is-liked { color: var(--posts-liked); }
 html[data-site-appearance="dark"] .posts-page .posts-comment-form textarea { background: var(--site-panel); border-color: var(--site-field-line); color: var(--site-ink); }
 html[data-site-appearance="dark"] .posts-page .posts-comment-form textarea::placeholder { color: var(--site-muted); }

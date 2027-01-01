@@ -112,13 +112,18 @@ test("feed keeps current posts on cancellation or failure and handles empty subs
 test("post headers and reaction icons stay aligned in the feed", async ({ page }) => {
   await openFeed(page);
   const first = page.locator(".posts-item").first();
-  await expect(first.locator(".posts-author")).toHaveText("@unqx");
+  await expect(first.locator(".posts-author")).toHaveText("unqx");
   await expect(first.locator("time")).toHaveText("07:07 29.12.2026");
   await expect(page.locator(".posts-item-head .posts-verified")).toHaveCount(1);
   await expect(page.locator(".posts-item").last().locator("[data-home-post-comment] span")).toHaveText("1M");
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 850 });
     await page.emulateMedia({ colorScheme: width === 320 ? "light" : "dark", reducedMotion: "reduce" });
+    await expect(first.locator(".posts-author")).toHaveCSS("font-weight", "600");
+    const badge = first.locator(".posts-verified");
+    await expect(badge).toHaveCSS("color", "rgb(0, 149, 246)");
+    const box = await badge.boundingBox();
+    expect((await first.locator("time").boundingBox()).x - box.x - box.width).toBeCloseTo(7, 0);
     const icons = first.locator(".posts-reaction svg");
     await expect(icons).toHaveCount(3);
     for (const icon of await icons.all()) {
@@ -261,3 +266,23 @@ for (const following of [false, true]) {
     await expect(page).toHaveURL(url);
   });
 }
+
+test.describe("touch reactions", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 820 } });
+  test("a tap highlights only the heart and count", async ({ page }) => {
+    await openFeed(page, { userId: "writer" });
+    await page.route("**/wall-posts/post1/like", route => route.fulfill({ json: {
+      ok: true, post: { viewerHasLiked: true, likesCount: 40 },
+    } }));
+    const like = page.locator("#feed-post-post1 [data-home-post-like]");
+    await like.tap();
+    await expect(like).toHaveAttribute("aria-pressed", "true");
+    await expect(like).not.toHaveAttribute("title");
+    for (const colorScheme of ["light", "dark"]) {
+      await page.emulateMedia({ colorScheme });
+      await expect(like).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(like.locator("svg")).toHaveCSS("fill", "rgb(255, 0, 51)");
+      await expect(like.locator("span")).toHaveCSS("color", "rgb(255, 0, 51)");
+    }
+  });
+});

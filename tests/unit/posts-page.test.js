@@ -22,6 +22,7 @@ async function renderPostsTemplate(locals = {}) {
         createdAt: new Date("2026-11-19T13:00:00.000Z"),
         likesCount: 5,
         commentsCount: 2,
+        recentCommenters: [{ name: "Амир" }, { name: "Вера" }],
         viewerHasLiked: true,
         postHref: "/ABC123#wall-post-post_1",
         author: {
@@ -69,8 +70,10 @@ describe("public posts page", () => {
     expect(html).toContain('data-home-follow-button');
     expect(html).toContain("/ABC123#wall-post-post_1");
     expect(html).not.toContain("posts-menu-logo");
+    expect(html).not.toContain("posts-comment-preview");
+    expect(html).toContain("#profile-icon-post-verified");
     expect(html).toContain('href="#profile-icon-more"');
-    expect(html).toMatch(/data-story-author>@ali<\/a>\s*<span class="posts-verified"/);
+    expect(html).toMatch(/data-story-author>ali<\/a>\s*<span class="posts-verified"/);
     expect(html).not.toContain('data-story-author>Ali<');
     expect(html).not.toContain("home-latest-post-meta-row");
     expect(html).not.toContain("comments&nbsp;");
@@ -144,7 +147,7 @@ describe("public posts page", () => {
     expect(html).toMatch(/<p>Первый ответ<\/p>\s*<time class="posts-comment-time" datetime="2026-11-19T13:42:00.000Z">[^<]+18:42<\/time>/);
     expect(html).not.toContain("data-post-reply");
     expect(html).toContain('data-endpoint="/api/cards/ABC123/wall-posts/post_1/comments"');
-    expect(html).toContain('class="posts-handle">@ali</small><span class="posts-verified"');
+    expect(html).toContain('class="posts-handle">ali</small><span class="posts-verified"');
   });
 
   test("feed requests skip the document shell and keep filtered pagination", async () => {

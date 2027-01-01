@@ -949,7 +949,7 @@ function initHomeLatestPostButtons(pageNode, requestJson) {
     button.setAttribute("aria-pressed", liked ? "true" : "false");
     const label = liked ? "Убрать лайк" : "Поставить лайк";
     button.setAttribute("aria-label", label);
-    button.setAttribute("title", label);
+    if (button.hasAttribute("title")) button.setAttribute("title", label);
     const countNode = button.querySelector("[data-home-post-like-count]");
     if (countNode instanceof HTMLElement) {
       const next = likesCount > 0 ? formatPostMetric(likesCount) : "";
