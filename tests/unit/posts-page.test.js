@@ -147,6 +147,13 @@ describe("public posts page", () => {
     expect(html).toContain('class="posts-handle">@ali</small><span class="posts-verified"');
   });
 
+  test("feed requests skip the document shell and keep filtered pagination", async () => {
+    const html = await renderPostsTemplate({ feedOnly: true, following: true, userSession: { userId: "writer" } });
+    expect(html).toContain('class="posts-results" data-feed="following"');
+    expect(html).toContain('href="/posts?feed=following&amp;page=3"');
+    expect(html).not.toMatch(/<!doctype|<script|<dialog/i);
+  });
+
   test("posts page styles switch from a split view to a mobile reader", () => {
     const fs = require("node:fs");
     const styles = fs.readFileSync(path.join(process.cwd(), "public", "css", "public-posts.css"), "utf-8");

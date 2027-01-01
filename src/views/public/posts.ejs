@@ -2,6 +2,7 @@
   const pageTitle = typeof title === "string" && title || "Посты | UNQX";
   const pageDescription = typeof description === "string" && description || "Все опубликованные посты пользователей UNQX.";
   const signedIn = typeof userSession !== "undefined" && Boolean(userSession?.userId);
+  const fragment = typeof feedOnly !== "undefined" && feedOnly;
   const navAvatar = (typeof authPhotoUrl === "string" && authPhotoUrl) || (signedIn && userSession.avatarUrl) || "/brand/default-avatar.svg";
   const items = Array.isArray(posts) ? posts : [];
   const current = typeof discussion === "object" ? discussion : null;
@@ -47,6 +48,7 @@
     ? '<span class="posts-verified" data-story-verified role="img" aria-label="Верифицированный аккаунт">' + icon("verified") + '</span>'
     : '';
 %>
+<% if (!fragment) { %>
 <!doctype html>
 <html lang="ru">
 <head>
@@ -56,11 +58,12 @@
   <%- include('../partials/profile-icons') %>
   <div data-page="public-home">
     <%- include('../partials/public-site-header', { activeRoute: "posts", navReturnTo: feedHref(), navAvatar }) %>
+<% } %>
 
     <main class="posts-shell <%= reading ? 'is-reading' : '' %>" data-posts-page>
       <header class="posts-intro">
         <h1>Посты</h1>
-        <span><%= total.toLocaleString("ru-RU") %> <%= publicationLabel %></span>
+        <span role="status"><%= total.toLocaleString("ru-RU") %> <%= publicationLabel %></span>
       </header>
 
       <div class="posts-layout <%= current ? 'has-reader' : '' %>">
@@ -83,6 +86,8 @@
             <%- icon("plus", "posts-compose-plus") %>
           <% if (signedIn) { %></button><% } else { %></a><% } %>
 
+          <p class="posts-feed-error" role="alert" hidden>Не удалось обновить ленту. Нажмите на вкладку ещё раз.</p>
+          <div class="posts-results" data-feed="<%= follows ? 'following' : 'all' %>">
           <% if (!items.length) { %>
             <p class="posts-empty"><%= follows ? "В подписках пока нет публикаций." : "Пока нет опубликованных постов." %></p>
           <% } %>
@@ -140,6 +145,7 @@
               <% if (paging.page < paging.totalPages) { %><a href="<%= feedHref({ page: paging.page + 1 }) %>">Показать ещё<%- icon("chevron") %></a><% } %>
             </nav>
           <% } %>
+          </div>
         </section>
 
         <% if (current) {
@@ -217,12 +223,13 @@
         <% } %>
       </div>
 
-      <% if (signedIn) { %>
+      <% if (signedIn && !fragment) { %>
         <dialog class="post-sheet" data-post-composer aria-labelledby="profile-wall-editor-title">
           <%- include('../partials/post-composer', { inProfile: false, avatar: navAvatar }) %>
         </dialog>
       <% } %>
     </main>
+<% if (!fragment) { %>
   </div>
   <script nonce="<%= cspNonce %>" src="/vendor/html2canvas/html2canvas.min.js"></script>
   <%- include('../partials/toast', { toastId: 'unqx-toast-container' }) %>
@@ -231,3 +238,4 @@
   <script nonce="<%= cspNonce %>" src="/js/public-posts.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
 </body>
 </html>
+<% } %>

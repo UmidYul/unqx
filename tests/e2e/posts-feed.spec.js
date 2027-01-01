@@ -2,30 +2,102 @@ const { test, expect } = require("@playwright/test");
 const ejs = require("ejs");
 const path = require("node:path");
 
-async function openFeed(page, userSession = null) {
+async function openFeed(page, userSession = null, { emptyFollowing = false } = {}) {
   const post = {
     id: "post1", createdAt: "2026-12-29T02:07:00Z", likesCount: 39, commentsCount: 1,
     content: "Успейте забрать бесплатные свободные LNZ до 3 января!",
     author: { name: "UNQX", handle: "unqx", primarySlug: "UNQ", profileHref: "/UNQ", verified: true },
     viewerFollowState: { canFollow: true },
   };
-  const html = await ejs.renderFile("src/views/public/posts.ejs", {
-    cspNonce: "test", assetVersion: "test", csrfToken: "test", siteLoader: false,
-    userSession, leaderboardEnabled: true, pagination: null,
-    posts: [post, {
-      ...post, id: "post2", author: { ...post.author, verified: false, handle: "very_long_username_example" },
-      likesCount: 998900, commentsCount: 999900,
-    }],
-  });
-  await page.route("**/*", route => {
+  const second = {
+    ...post, id: "post2", author: { ...post.author, verified: false, handle: "very_long_username_example" },
+    likesCount: 998900, commentsCount: 999900,
+  };
+  const followed = { ...post, id: "post3", content: "Новый пост из подписок", commentsEnabled: true };
+  await page.route("**/*", async route => {
     const url = new URL(route.request().url());
     if (url.host !== "unqx.test") return route.abort();
-    if (url.pathname === "/posts") return route.fulfill({ contentType: "text/html", body: html });
+    if (url.pathname === "/posts") {
+      const following = url.searchParams.get("feed") === "following";
+      const posts = following ? (emptyFollowing ? [] : [followed]) : [post, second];
+      const html = await ejs.renderFile("src/views/public/posts.ejs", {
+        cspNonce: "test", assetVersion: "test", csrfToken: "test", siteLoader: false,
+        userSession, leaderboardEnabled: true, pagination: null, posts, following,
+        discussion: userSession && posts[0], feedOnly: route.request().headers()["x-unqx-posts"] === "1",
+      });
+      return route.fulfill({ contentType: "text/html", body: html });
+    }
     if (!/^\/(css|js|brand|vendor|images)\//.test(url.pathname)) return route.abort();
     return route.fulfill({ path: path.join(process.cwd(), "public", url.pathname) }).catch(() => route.abort());
   });
   await page.goto("http://unqx.test/posts");
 }
+
+for (const width of [320, 1280]) {
+  test("feed tabs keep their position and switch content in place at " + width + "px", async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openFeed(page, { userId: "writer" });
+    const nav = page.locator(".posts-filters nav");
+    const tab = nav.getByText("Подписки");
+    await tab.click({ trial: true });
+    const box = await tab.boundingBox();
+    await nav.evaluate(node => { node.dataset.original = "yes"; });
+    const request = page.waitForRequest(req => req.url().endsWith("?feed=following"));
+    await tab.click();
+    expect((await request).headers()["x-unqx-posts"]).toBe("1");
+    await expect(page.locator(".posts-item-text")).toHaveText(["Новый пост из подписок"]);
+    await expect(page.locator(".posts-results")).toHaveCSS("animation-name", "posts-feed-in");
+    await expect(page.locator(".posts-intro span")).toHaveText("1 публикация");
+    await expect(nav).toHaveAttribute("data-original", "yes");
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    expect(await tab.boundingBox()).toEqual(box);
+    expect(await nav.evaluate(node => node.parentElement.scrollWidth - node.parentElement.clientWidth)).toBeLessThanOrEqual(1);
+    if (width > 767) {
+      await expect(page.locator(".posts-reader-text")).toHaveText("Новый пост из подписок");
+      await page.route("**/wall-posts/post3/comments", route => route.fulfill({ status: 503, json: { error: "Попробуйте снова" } }));
+      await page.getByPlaceholder("Написать комментарий…").fill("Тест");
+      await page.getByLabel("Отправить комментарий").click();
+      await expect(page.locator(".posts-comment-form [role=status]")).toHaveText("Попробуйте снова");
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goBack();
+    await expect(page.locator(".posts-item")).toHaveCount(2);
+    await expect(page.locator(".posts-results")).toHaveCSS("animation-name", "none");
+    await page.goForward();
+    await expect(page.locator(".posts-item")).toHaveCount(1);
+    await nav.getByText("Все посты").click();
+    await expect(page.locator(".posts-item")).toHaveCount(2);
+    await expect(nav).toHaveAttribute("data-original", "yes");
+  });
+}
+
+test("feed keeps current posts on cancellation or failure and handles empty subscriptions", async ({ page }) => {
+  await openFeed(page, { userId: "writer" }, { emptyFollowing: true });
+  const nav = page.locator(".posts-filters nav");
+  const following = nav.getByText("Подписки");
+  const all = nav.getByText("Все посты");
+  const url = "**/posts?feed=following";
+  let hold;
+  const pending = new Promise(resolve => { hold = resolve; });
+  await page.route(url, route => hold(route), { times: 1 });
+  await following.click();
+  const delayed = await pending;
+  await all.click();
+  await delayed.abort().catch(() => {});
+  await expect(page.locator(".posts-results")).not.toHaveAttribute("aria-busy", "true");
+  await expect(page.locator(".posts-feed-error")).toBeHidden();
+  await page.route(url, route => route.fulfill({ status: 503 }), { times: 1 });
+  await following.click();
+  await expect(page.locator(".posts-feed-error")).toBeVisible();
+  await expect(all).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".posts-item")).toHaveCount(2);
+  await following.click();
+  await expect(page.locator(".posts-empty")).toHaveText("В подписках пока нет публикаций.");
+  await expect(page.locator(".posts-reader")).toHaveCount(0);
+  await expect(page.locator(".posts-feed-error")).toBeHidden();
+  await all.click();
+  await expect(page.locator(".posts-reader")).toHaveCount(1);
+});
 
 test("post headers and reaction icons stay aligned in the feed", async ({ page }) => {
   await openFeed(page);

@@ -1530,13 +1530,15 @@ router.get(
     if (following && !userId) {
       return res.redirect("/login?next=" + encodeURIComponent("/posts?feed=following"));
     }
+    res.vary("X-UNQX-Posts");
+    const feedOnly = req.get("X-UNQX-Posts") === "1";
     const page = Math.min(100000, Math.max(1, Math.round(Number(req.query.page || 1) || 1)));
     const pageSize = 12;
     const emptyFeed = { items: [], pagination: { page, pageSize, total: 0, totalPages: 1, hasMore: false } };
     const loadFeed = () => listPublicSiteWallPosts({ page, pageSize, followedBy: following ? userId : "" });
     const feedPromise = following ? withMissingTableFallback("UserFollow", emptyFeed, loadFeed) : loadFeed();
     const [leaderboardSettings, postsPayload, authPhotoUrl] = await Promise.all([
-      getFeatureSetting("leaderboard"),
+      feedOnly ? null : getFeatureSetting("leaderboard"),
       feedPromise.catch(error => {
         if (isWallStorageMissing(error)) return emptyFeed;
         throw error;
@@ -1597,12 +1599,13 @@ router.get(
     }
 
     res.render("public/posts", {
+      feedOnly,
       title: "Посты | UNQX",
       description: "Все опубликованные посты пользователей UNQX.",
       image: defaultSocialImage,
       baseUrl: absoluteUrl(""),
       canonicalUrl: absoluteUrl("/posts"),
-      leaderboardEnabled: Boolean(leaderboardSettings.enabled),
+      leaderboardEnabled: Boolean(leaderboardSettings?.enabled),
       posts,
       discussion,
       isDiscussionOpen: Boolean(selection && discussion),
