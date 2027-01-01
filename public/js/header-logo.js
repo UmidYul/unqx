@@ -17,7 +17,7 @@
       window.removeEventListener("pagehide", restore);
       clearTimeout(timer);
     };
-    const timer = setTimeout(restore, 2025);
+    const timer = setTimeout(restore, 1027);
     motion.addEventListener("change", restore);
     window.addEventListener("pagehide", restore);
     logo.srcset = url;
