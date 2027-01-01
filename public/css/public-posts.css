@@ -198,7 +198,7 @@
 .posts-reaction.is-liked .posts-icon { fill: currentColor; }
 .posts-reaction:disabled, .posts-primary:disabled { opacity: .55; }
 
-.posts-page :is(.posts-comment-preview, .posts-pagination a:not(.unqx-back)) {
+.posts-page .posts-comment-preview {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -207,7 +207,7 @@
   font-weight: 640;
 }
 
-.posts-comment-preview .posts-icon, .posts-pagination .posts-icon { width: 15px; height: 15px; }
+.posts-comment-preview .posts-icon { width: 15px; height: 15px; }
 .posts-comment-preview { min-height: 30px; max-width: 100%; margin-bottom: 3px; }
 .posts-comment-preview > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .posts-avatar-stack { display: flex; flex: none; align-items: center; }
@@ -215,19 +215,16 @@
 .posts-avatar-stack .posts-avatar + .posts-avatar { margin-left: -5px; }
 .posts-empty { padding: 22px 14px; color: var(--posts-muted); font-size: 14px; }
 
-.posts-pagination {
+.posts-more {
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 12px;
-  padding: 4px 10px;
-  border-top: 1px solid var(--posts-line);
+  min-height: 44px;
   color: var(--posts-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
+.posts-more.is-watching:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
-.posts-pagination a:not(.unqx-back) { min-height: 44px; padding-inline: 5px; }
 .posts-reader { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow: auto; overscroll-behavior: contain; }
 .posts-reader-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 6px 14px 6px 17px; border-bottom: 1px solid var(--posts-line); }
 .posts-reader-bar h2 { font-size: 16px; font-weight: 710; letter-spacing: -.025em; }

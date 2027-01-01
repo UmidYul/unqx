@@ -77,12 +77,12 @@ describe("public posts page", () => {
     expect(html).toContain('data-home-post-like-count>5</span>');
     expect(html).toContain('<span class="home-latest-post-action-value">2</span>');
     expect(html).toContain('<time datetime="2026-11-19T13:00:00.000Z" data-story-date>18:00 19.11.2026</time>');
-    expect(html).toContain('href="/posts" class="unqx-back" aria-label="Назад"></a>');
+    expect(html).toContain('class="posts-more" href="/posts?page=3"');
     expect(html).toContain("/posts?page=3");
     expect(html).toContain('href="/posts?page=2&amp;post=post_1#post-comments"');
-    expect(html).toContain("posts-pagination");
+    expect(html).not.toContain("posts-pagination");
     expect(html).toContain("25 публикаций");
-    expect(html).toContain("2 / 3");
+    expect(html).not.toContain("2 / 3");
   });
 
   test("hides zero post action counters", async () => {

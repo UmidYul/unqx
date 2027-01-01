@@ -4,9 +4,8 @@
 
   const composer = page.querySelector("[data-post-composer]");
   const writer = composer && createPostComposer(composer.querySelector("form"));
+  initFeedTabs();
   if (composer) {
-    // Guest links retain the server's sign-in redirect.
-    initFeedTabs();
     const open = page.querySelector("[data-post-open-composer]");
     open.addEventListener("click", () => {
       composer.showModal();
@@ -30,6 +29,83 @@
     let loaded = new URL(location.href);
     let pending;
 
+    const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting && results.contains(entry.target)) void appendPosts(entry.target);
+      }
+    }, { rootMargin: "0px 0px 500px" });
+
+    async function fetchFeed(url, signal) {
+      const response = await fetch(url, { signal, headers: { "X-UNQX-Posts": "1" } });
+      if (signal.aborted) return;
+      if (response.redirected) {
+        location.assign(response.url);
+        return;
+      }
+      if (!response.ok) throw new Error("feed_failed");
+      const template = document.createElement("template");
+      template.innerHTML = await response.text();
+      const next = template.content.querySelector("[data-posts-page]");
+      if (!next) throw new Error("invalid_feed");
+      return next;
+    }
+
+    function watchMore() {
+      const link = results.querySelector(".posts-more");
+      if (!link) return;
+      link.textContent = "Показать ещё";
+      link.removeAttribute("aria-busy");
+      if (observer) {
+        link.classList.add("is-watching");
+        observer.observe(link);
+      }
+    }
+
+    async function appendPosts(link) {
+      if (pending) return;
+      observer?.unobserve(link);
+      pending = new AbortController();
+      const { signal } = pending;
+      link.classList.remove("is-watching");
+      link.setAttribute("aria-busy", "true");
+      link.textContent = "Загрузка…";
+      try {
+        const url = new URL(link.href);
+        url.searchParams.set("post", "none");
+        const next = await fetchFeed(url, signal);
+        if (!next || signal.aborted) return;
+        const list = next.querySelector(".posts-results");
+        if (list?.dataset.feed !== results.dataset.feed) throw new Error("invalid_feed");
+        const more = list.querySelector(".posts-more");
+        if (more && Number(new URL(more.getAttribute("href"), url).searchParams.get("page")) <=
+            Number(url.searchParams.get("page"))) throw new Error("invalid_page");
+        const batch = document.createDocumentFragment();
+        for (const item of list.querySelectorAll(".posts-item")) {
+          if (!document.getElementById(item.id)) batch.append(item);
+        }
+        if (more) batch.append(more);
+        link.replaceWith(batch);
+        watchMore();
+      } catch {
+        if (signal.aborted) return;
+        link.removeAttribute("aria-busy");
+        link.textContent = "Не удалось загрузить. Повторить";
+      } finally {
+        if (!signal.aborted) pending = null;
+      }
+    }
+
+    watchMore();
+    page.addEventListener("click", event => {
+      const link = event.target.closest(".posts-more");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      void appendPosts(link);
+    });
+
+    // Guest links retain the server's sign-in redirect.
+    if (!composer) return;
+
     function select(feed) {
       for (const link of nav.querySelectorAll("a")) {
         const value = new URL(link.href).searchParams.get("feed") || "all";
@@ -39,6 +115,7 @@
     }
 
     async function switchFeed(url, fromHistory = false) {
+      observer?.disconnect();
       pending?.abort();
       pending = null;
       error.hidden = true;
@@ -46,6 +123,7 @@
       select(feed);
       if (url.search === loaded.search) {
         results.removeAttribute("aria-busy");
+        watchMore();
         if (!fromHistory && location.search !== loaded.search) history.pushState(null, "", url);
         return;
       }
@@ -54,18 +132,9 @@
       const { signal } = pending;
       results.setAttribute("aria-busy", "true");
       try {
-        const response = await fetch(url, { signal, headers: { "X-UNQX-Posts": "1" } });
-        if (signal.aborted) return;
-        if (response.redirected) {
-          location.assign(response.url);
-          return;
-        }
-        if (!response.ok) throw new Error("feed_failed");
-        const template = document.createElement("template");
-        template.innerHTML = await response.text();
-        if (signal.aborted) return;
-        const next = template.content.querySelector("[data-posts-page]");
-        const list = next?.querySelector(".posts-results");
+        const next = await fetchFeed(url, signal);
+        if (!next || signal.aborted) return;
+        const list = next.querySelector(".posts-results");
         const total = next?.querySelector(".posts-intro > span");
         if (list?.dataset.feed !== feed || !total) throw new Error("invalid_feed");
         if (!next.querySelector("[data-post-open-composer]")) {
@@ -97,6 +166,7 @@
         if (!signal.aborted) {
           results.removeAttribute("aria-busy");
           pending = null;
+          watchMore();
         }
       }
     }

@@ -2,7 +2,7 @@ const { test, expect } = require("@playwright/test");
 const ejs = require("ejs");
 const path = require("node:path");
 
-async function openFeed(page, userSession = null, { emptyFollowing = false } = {}) {
+async function openFeed(page, userSession = null, { emptyFollowing = false, infinite = false } = {}) {
   const post = {
     id: "post1", createdAt: "2026-12-29T02:07:00Z", likesCount: 39, commentsCount: 1,
     content: "Успейте забрать бесплатные свободные LNZ до 3 января!",
@@ -19,11 +19,15 @@ async function openFeed(page, userSession = null, { emptyFollowing = false } = {
     if (url.host !== "unqx.test") return route.abort();
     if (url.pathname === "/posts") {
       const following = url.searchParams.get("feed") === "following";
-      const posts = following ? (emptyFollowing ? [] : [followed]) : [post, second];
+      const number = Number(url.searchParams.get("page") || 1);
+      const pagination = infinite ? { page: number, totalPages: 3, total: 36 } : null;
+      const posts = infinite ? Array.from({ length: 12 }, (_, index) => ({
+        ...(following ? followed : post), id: (following ? "sub" : "post") + ((number - 1) * 12 + index + 1),
+      })) : following ? (emptyFollowing ? [] : [followed]) : [post, second];
       const html = await ejs.renderFile("src/views/public/posts.ejs", {
         cspNonce: "test", assetVersion: "test", csrfToken: "test", siteLoader: false,
-        userSession, leaderboardEnabled: true, pagination: null, posts, following,
-        discussion: userSession && posts[0], feedOnly: route.request().headers()["x-unqx-posts"] === "1",
+        userSession, leaderboardEnabled: true, pagination, posts, following,
+        discussion: userSession && !url.searchParams.has("post") && posts[0], feedOnly: route.request().headers()["x-unqx-posts"] === "1",
       });
       return route.fulfill({ contentType: "text/html", body: html });
     }
@@ -229,3 +233,31 @@ test("likes pulse and the first reply and counters appear without reloading", as
   await expect(page.locator("[data-home-post-comment] span")).toHaveText(["1", "1"]);
   expect(await page.evaluate(() => window.effects)).toEqual(expect.arrayContaining(["post-heart", "post-count", "post-comment"]));
 });
+
+for (const following of [false, true]) {
+  test("infinite scrolling " + (following ? "subscriptions" : "guest feed"), async ({ page }) => {
+    await page.setViewportSize({ width: following ? 1280 : 375, height: 780 });
+    await openFeed(page, following ? { userId: "writer" } : null, { infinite: true });
+    if (following) {
+      await page.locator(".posts-filters nav").getByText("Подписки").click();
+      await expect(page.locator("#feed-post-sub1")).toBeVisible();
+    }
+    const posts = page.locator(".posts-item");
+    const url = page.url();
+    await expect(posts).toHaveCount(12);
+    await expect(page.locator(".posts-pagination")).toHaveCount(0);
+    if (!following) {
+      await page.route("**/posts?page=2&post=none", route => route.abort(), { times: 1 });
+      await posts.last().scrollIntoViewIfNeeded();
+      await page.getByText("Не удалось загрузить. Повторить").click();
+    } else {
+      await posts.last().scrollIntoViewIfNeeded();
+    }
+    await expect(posts).toHaveCount(24);
+    await posts.last().scrollIntoViewIfNeeded();
+    await expect(posts).toHaveCount(36);
+    await expect(posts.last()).toHaveId("feed-post-" + (following ? "sub36" : "post36"));
+    await expect(page.locator(".posts-more")).toHaveCount(0);
+    await expect(page).toHaveURL(url);
+  });
+}

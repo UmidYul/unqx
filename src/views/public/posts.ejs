@@ -138,12 +138,8 @@
             </article>
           <% } %>
 
-          <% if (paging.totalPages > 1) { %>
-            <nav class="posts-pagination" aria-label="Пагинация постов">
-              <% if (paging.page > 1) { %><a href="<%= feedHref({ page: paging.page - 1 }) %>" class="unqx-back" aria-label="Назад"></a><% } %>
-              <span><%= paging.page %> / <%= paging.totalPages %></span>
-              <% if (paging.page < paging.totalPages) { %><a href="<%= feedHref({ page: paging.page + 1 }) %>">Показать ещё<%- icon("chevron") %></a><% } %>
-            </nav>
+          <% if (paging.page < paging.totalPages) { %>
+            <a class="posts-more" href="<%= feedHref({ page: paging.page + 1 }) %>" aria-live="polite">Показать ещё</a>
           <% } %>
           </div>
         </section>
