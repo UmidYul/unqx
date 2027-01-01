@@ -38,6 +38,7 @@ test("shares the mobile header without a public directory on home, posts, cards 
   for (const url of routes.keys()) {
     await page.goto("http://unqx.test" + url);
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(245, 245, 245)");
+    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(245, 245, 245)");
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f5f5f5");
     const header = page.locator("[data-public-mobile-header]");
     const logo = header.getByRole("link", { name: "Главная UNQX" });
@@ -89,9 +90,12 @@ test("shares the mobile header without a public directory on home, posts, cards 
 
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(16, 16, 16)");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#101010");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1b1b1b");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await expect(page.locator("[data-public-mobile-header]")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#101010");
   await expect(page.locator("[data-public-mobile-header]")).toBeHidden();
   await expect(page.locator(".public-site-nav").getByText("UNQ ELITE")).toBeVisible();
 });

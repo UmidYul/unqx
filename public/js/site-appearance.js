@@ -3,6 +3,8 @@
   const key = "unqx-site-appearance";
   const modes = new Set(["system", "light", "dark"]);
   const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  const mobile = themeColor?.dataset.mobileDark && window.matchMedia("(max-width: 767px)");
   let choice = "system";
   let fadeTimer;
 
@@ -27,7 +29,8 @@
     }
     root.dataset.siteAppearance = mode;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", mode);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101010" : "#f5f5f5");
+    const darkSurface = mobile?.matches ? themeColor.dataset.mobileDark : "#101010";
+    themeColor?.setAttribute("content", dark ? darkSurface : "#f5f5f5");
 
     for (const button of document.querySelectorAll(".site-appearance-trigger")) {
       button.setAttribute("aria-pressed", String(dark));
@@ -37,6 +40,7 @@
 
   apply();
   system.addEventListener("change", apply);
+  mobile?.addEventListener("change", apply);
   window.addEventListener("storage", event => {
     if (event.key !== key && event.key !== null) return;
     choice = modes.has(event.newValue) ? event.newValue : "system";

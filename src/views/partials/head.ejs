@@ -57,7 +57,7 @@
 <% if (pageLoaderEnabled) { %>
 <link rel="preload" as="video" href="/brand/unqx-logo-loader.mp4" type="video/mp4" />
 <% } %>
-<meta name="theme-color" content="<%= pageBrowserThemeColor %>" />
+<meta name="theme-color" content="<%= pageBrowserThemeColor %>"<% if (typeof publicMobileHeader !== "undefined" && publicMobileHeader) { %> data-mobile-dark="#1b1b1b"<% } %> />
 <% if (!pageBrowserTheme) { %>
 <meta name="color-scheme" content="light" />
 <script nonce="<%= pageCspNonce %>" src="<%= withAssetVersion('/js/site-appearance.js') %>"></script>

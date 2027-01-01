@@ -1,18 +1,21 @@
 .public-mobile-header { display: none; }
 
 @media (max-width: 767px) {
-  :root { --public-mobile-header-height: 69px; }
+  /* The root canvas is exposed above the header during pull-to-refresh. */
+  :root {
+    --public-mobile-header-height: 69px;
+    --mobile-header-surface: var(--site-canvas);
+    background-color: var(--mobile-header-surface);
+  }
+  html[data-site-appearance="dark"] { --mobile-header-surface: var(--site-panel); }
 
   .public-mobile-header {
-    --mobile-header-surface: var(--site-canvas);
     position: relative;
     display: block;
     border-bottom: 1px solid var(--site-line);
     background: var(--mobile-header-surface);
     color: var(--site-ink);
   }
-
-  html[data-site-appearance="dark"] .public-mobile-header { --mobile-header-surface: var(--site-panel); }
 
   .public-mobile-bar {
     position: relative;
