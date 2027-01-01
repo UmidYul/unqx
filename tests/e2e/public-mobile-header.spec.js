@@ -54,6 +54,10 @@ test("shares the mobile header without a public directory on home, posts, cards 
     }
     expect(await header.evaluate(el => getComputedStyle(el, "::before").backgroundColor)).toBe(surface);
     await expect(page.locator("body")).toHaveCSS("background-position", "0px 69px");
+    await page.reload();
+    await expect(header).toHaveCSS("background-color", surface);
+    await expect(page.locator("html")).toHaveCSS("background-color", surface);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1b1b1b");
     await page.emulateMedia({ colorScheme: "light" });
     await toggle.click();
     const menu = header.getByRole("navigation", { name: "Навигация UNQX" });

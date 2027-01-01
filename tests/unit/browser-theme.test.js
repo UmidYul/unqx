@@ -50,6 +50,15 @@ describe("browser canvas colors", () => {
     expect(html).not.toContain("/css/site-appearance.css");
   });
 
+  test("sets the mobile header tint before loading navigation assets", async () => {
+    const html = await ejs.renderFile(path.join(process.cwd(), "src/views/partials/head.ejs"), {
+      publicMobileHeader: true, cspNonce: "test-nonce", assetVersion: "test",
+    });
+    expect(html).toContain('name="theme-color" content="#1b1b1b"');
+    expect(html.indexOf("/js/site-appearance.js")).toBeGreaterThan(html.indexOf('name="theme-color"'));
+    expect(html.indexOf("/js/site-appearance.js")).toBeLessThan(html.indexOf("/css/site-motion.css"));
+  });
+
   test("initializes the global appearance before styles on regular site pages", async () => {
     const html = await ejs.renderFile(path.join(process.cwd(), "src/views/partials/head.ejs"), {
       cspNonce: "test-nonce", assetVersion: "test",
