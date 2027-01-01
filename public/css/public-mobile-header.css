@@ -9,6 +9,25 @@
   }
   html[data-site-appearance="dark"] { --mobile-header-surface: var(--site-panel); }
 
+  /* iOS can sample the body as well as the root during rubber-banding.
+     Paint the page canvas only below the bar, leaving both surfaces grey. */
+  html[data-site-appearance] body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Override the shared .public-refresh background on UNQ Elite. */
+    background: var(--mobile-header-surface) linear-gradient(var(--site-canvas), var(--site-canvas))
+      0 var(--public-mobile-header-height) no-repeat !important;
+  }
+
+  .public-mobile-header::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 100vh;
+    background-color: var(--mobile-header-surface);
+    pointer-events: none;
+  }
+
   .public-mobile-header {
     position: relative;
     display: block;

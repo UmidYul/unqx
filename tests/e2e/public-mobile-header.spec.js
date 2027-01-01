@@ -47,6 +47,14 @@ test("shares the mobile header without a public directory on home, posts, cards 
     const layout = await Promise.all([header, logo, theme, toggle].map((element) => element.boundingBox()));
     homeLayout ||= layout;
     expect(layout).toEqual(homeLayout);
+    await page.emulateMedia({ colorScheme: "dark" });
+    const surface = "rgb(27, 27, 27)";
+    for (const selector of ["html", "body", ".public-mobile-bar"]) {
+      await expect(page.locator(selector)).toHaveCSS("background-color", surface);
+    }
+    expect(await header.evaluate(el => getComputedStyle(el, "::before").backgroundColor)).toBe(surface);
+    await expect(page.locator("body")).toHaveCSS("background-position", "0px 69px");
+    await page.emulateMedia({ colorScheme: "light" });
     await toggle.click();
     const menu = header.getByRole("navigation", { name: "Навигация UNQX" });
     await expect(menu.locator(".site-mobile-link")).toHaveText(["UNQ ELITE", "Посты", "P2P", "Карты"]);
@@ -88,7 +96,7 @@ test("shares the mobile header without a public directory on home, posts, cards 
   }
 
   await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(16, 16, 16)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1b1b1b");
   await expect(page.locator("html")).toHaveCSS("background-color", "rgb(27, 27, 27)");
   await expect(page.locator("[data-public-mobile-header]")).toHaveCSS("background-color", "rgb(27, 27, 27)");
