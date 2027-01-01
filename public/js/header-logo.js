@@ -15,9 +15,9 @@
       URL.revokeObjectURL(url);
       motion.removeEventListener("change", restore);
       window.removeEventListener("pagehide", restore);
-      clearTimeout(timer);
     };
-    const timer = setTimeout(restore, 1037);
+    // The single-play animation ends on the exact wordmark. Leave it in place
+    // to avoid switching renderers or cutting off a slow first decode.
     motion.addEventListener("change", restore);
     window.addEventListener("pagehide", restore);
     logo.srcset = url;

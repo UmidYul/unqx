@@ -100,6 +100,11 @@ for (const width of [390, 1366]) {
     await expect.poll(source).toMatch(/^blob:/);
     expect(await source()).not.toBe(firstPlayback);
     await expect(logo).toHaveJSProperty("naturalWidth", 447);
+    const playback = await source();
+    // Check after the final frame, including the previous timed SVG swap.
+    await page.waitForTimeout(1200);
+    expect(await source()).toBe(playback);
+    expect(await logo.boundingBox()).toEqual(box);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(source).toMatch(/logojjs\.svg$/);
     expect(await logo.boundingBox()).toEqual(box);
