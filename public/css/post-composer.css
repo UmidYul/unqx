@@ -124,7 +124,7 @@ dialog.post-sheet:not([open]) { display: none; }
 }
 @media (max-width: 650px) {
   .post-sheet {
-    --writer-inset: max(12px, env(safe-area-inset-top));
+    --writer-inset: max(14px, env(safe-area-inset-top));
     top: calc(var(--writer-top, 0px) + var(--writer-inset));
     --writer-height: calc(var(--writer-space) - var(--writer-inset));
     width: 100%; border-radius: 26px 26px 0 0;
@@ -146,10 +146,15 @@ dialog.post-sheet:not([open]) { display: none; }
 /* The keyboard resizes the editor, but the sheet moves independently. */
 @media (max-width: 650px) {
   .post-sheet {
-    --writer-inset: max(14px, env(safe-area-inset-top));
+    /* iOS overlays translucent keyboard controls below the visual viewport.
+       Keep the surface behind them and size only the form to the visible area. */
+    height: calc(100vh - var(--writer-inset));
+    height: calc(100lvh - var(--writer-inset));
     border-radius: 34px 34px 0 0;
     box-shadow: 0 -6px 32px #0002;
   }
+  .post-sheet .post-writer { height: var(--writer-height); }
+  html[data-site-appearance] #profile-wall-composer-dialog { background-color: var(--writer-bg); }
   .writer-bar {
     min-height: 68px;
     padding-inline: clamp(12px, 4vw, 20px);
@@ -169,22 +174,24 @@ dialog.post-sheet:not([open]) { display: none; }
   #profile-wall-composer-modal { background-color: #0009; }
 }
 @media (max-width: 650px) and (prefers-reduced-motion: no-preference) {
-  dialog.post-sheet[open], #profile-wall-composer-modal .post-sheet {
+  /* The shared editor owns its motion until the native dialog or Studio
+     overlay can safely be hidden. Avoid a second generic modal transition. */
+  dialog.post-sheet[open], dialog.post-sheet:not([open]),
+  #profile-wall-composer-modal .post-sheet {
     translate: none;
-    transition: translate 390ms cubic-bezier(.2,.78,.2,1);
-  }
-  dialog.post-sheet:not([open]) { opacity: 1; }
-  dialog.post-sheet[open] {
     opacity: 1;
-    transition: translate 390ms cubic-bezier(.2,.78,.2,1), display 390ms allow-discrete, overlay 390ms allow-discrete;
+    transition: none;
   }
-  dialog.post-sheet:not([open]), #profile-wall-composer-modal.hidden .post-sheet {
-    translate: 0 100%;
-    transition: translate 270ms cubic-bezier(.4,0,.8,.4), display 270ms allow-discrete, overlay 270ms allow-discrete;
+  #profile-wall-composer-modal, dialog.post-sheet::backdrop {
+    transition: background-color 320ms ease;
+  }
+  #profile-wall-composer-modal:has(.is-closing), dialog.post-sheet.is-closing::backdrop {
+    background-color: transparent;
   }
   @starting-style {
-    dialog.post-sheet[open], #profile-wall-composer-modal.flex .post-sheet {
-      translate: 0 100dvh;
+    #profile-wall-composer-modal.flex, dialog.post-sheet[open]::backdrop {
+      background-color: transparent;
+      opacity: 1;
     }
   }
 }

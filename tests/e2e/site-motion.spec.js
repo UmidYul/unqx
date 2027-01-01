@@ -1214,7 +1214,7 @@ for (const studio of [false, true]) {
     const sheet = page.locator(".post-sheet");
     const input = page.locator("#profile-wall-editor");
     await page.locator(studio ? "#profile-wall-open-composer" : "[data-post-open-composer]").click();
-    expect(await sheet.evaluate(el => el.getAnimations().some(a => a.transitionProperty === "translate" && a.effect.getTiming().duration === 390))).toBe(true);
+    expect(await sheet.evaluate(el => el.getAnimations().some(a => a.id === "writer-enter" && a.effect.getTiming().duration === 390))).toBe(true);
     await expect(sheet).toHaveCSS("translate", "none");
     await input.fill("Черновик");
     // Emulate a software keyboard without resizing the layout viewport.
@@ -1228,6 +1228,11 @@ for (const studio of [false, true]) {
     expect(button.y + button.height).toBeLessThanOrEqual(478);
     expect(button.y).toBeGreaterThan(390);
     const box = await sheet.boundingBox();
+    expect(Math.round(box.y + box.height)).toBeGreaterThanOrEqual(844);
+    expect(await sheet.evaluate(el => {
+      const surface = document.elementFromPoint(100, 510);
+      return surface === el && getComputedStyle(el).backgroundColor === getComputedStyle(el.querySelector("form")).backgroundColor;
+    })).toBe(true);
     const y = box.y + (studio ? 35 : 300);
     await page.mouse.move(195, y);
     await page.mouse.down();
@@ -1238,6 +1243,20 @@ for (const studio of [false, true]) {
     await expect(input).toBeFocused();
     await expect(input).toHaveValue("Черновик");
     await page.locator("#profile-wall-composer-close").click();
+    const exit = await sheet.evaluate(el => {
+      const animation = el.getAnimations().find(a => a.id === "writer-exit");
+      if (!animation) return null;
+      animation.pause();
+      animation.currentTime = 170;
+      return el.getBoundingClientRect().top;
+    });
+    expect(exit).toBeGreaterThan(box.y + 30);
+    expect(exit).toBeLessThan(844);
+    await sheet.evaluate(el => el.getAnimations().find(a => a.id === "writer-exit").play());
+    await expect(sheet).toBeHidden();
+    await page.locator(studio ? "#profile-wall-open-composer" : "[data-post-open-composer]").click();
+    await expect(input).toHaveValue("Черновик");
+    await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
   });
 }

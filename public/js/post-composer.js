@@ -16,6 +16,37 @@ function createPostComposer(form) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let drag = null;
   let rebound = null;
+  let slide = null;
+  let closing = false;
+
+  function slideSheet(out) {
+    const start = out ? getComputedStyle(sheet).translate : "0 100%";
+    slide?.cancel();
+    slide = sheet.animate(
+      [{ translate: start }, { translate: out ? "0 100%" : "none" }],
+      {
+        id: out ? "writer-exit" : "writer-enter",
+        duration: out ? 340 : 390,
+        easing: out ? "cubic-bezier(.32,0,.67,.2)" : "cubic-bezier(.2,.78,.2,1)",
+        fill: out ? "forwards" : "none",
+      },
+    );
+    return slide;
+  }
+
+  async function dismiss() {
+    if (closing) return false;
+    closing = true;
+    if (mobile.matches && !reduced.matches && sheet.animate) {
+      sheet.classList.add("is-closing");
+      const exit = slideSheet(true);
+      // Keep the footer in place while the keyboard retracts.
+      form.inert = true;
+      await exit.finished.catch(() => {});
+      if (slide !== exit) return false;
+    }
+    return true;
+  }
 
   function release(event) {
     if (!drag || event.pointerId !== drag.id) return;
@@ -33,12 +64,12 @@ function createPostComposer(form) {
   // Keep focus in the textarea. Text selection, buttons and scrolling use
   // native gestures; only the title bar and unused space move the sheet.
   form.addEventListener("pointerdown", event => {
-    if (!mobile.matches || !event.isPrimary || event.button !== 0 ||
+    if (closing || !mobile.matches || !event.isPrimary || event.button !== 0 ||
         !event.target.closest(".writer-bar, .writer-space") || event.target.closest("button")) return;
     event.preventDefault();
     const offset = new DOMMatrixReadOnly(getComputedStyle(sheet).transform).m42;
     rebound?.cancel();
-    drag = { id: event.pointerId, start: event.clientY - offset, distance: offset, limit: sheet.clientHeight * .72 };
+    drag = { id: event.pointerId, start: event.clientY - offset, distance: offset, limit: form.clientHeight * .72 };
     form.setPointerCapture(event.pointerId);
   });
   form.addEventListener("pointermove", event => {
@@ -66,6 +97,7 @@ function createPostComposer(form) {
   }
 
   function fitSheet() {
+    if (closing) return;
     if (viewport) {
       sheet.classList.toggle("has-keyboard", window.innerHeight - viewport.height > 100);
       sheet.style.setProperty("--writer-viewport", viewport.height + "px");
@@ -134,17 +166,27 @@ function createPostComposer(form) {
   });
 
   return {
+    dismiss,
     open() {
+      closing = false;
+      form.inert = false;
+      sheet.classList.remove("is-closing");
       fitSheet();
       sync();
       showPreview(false);
       input.setSelectionRange(input.value.length, input.value.length);
       input.scrollTop = input.scrollHeight;
+      if (mobile.matches && !reduced.matches && sheet.animate) slideSheet(false);
       viewport?.addEventListener("resize", fitSheet);
       viewport?.addEventListener("scroll", fitSheet);
       window.addEventListener("resize", fitSheet);
     },
     close() {
+      slide?.cancel();
+      slide = null;
+      closing = false;
+      form.inert = false;
+      sheet.classList.remove("is-closing");
       drag = null;
       rebound?.cancel();
       sheet.style.removeProperty("transform");

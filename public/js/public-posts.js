@@ -13,10 +13,12 @@
       writer.open();
     });
     composer.addEventListener("close", writer.close);
-    composer.querySelector("[data-post-close-composer]").addEventListener("click", () => composer.close());
-    composer.addEventListener("cancel", event => {
-      if (composer.querySelector("form").ariaBusy === "true") event.preventDefault();
-    });
+    const cancel = async event => {
+      event.preventDefault();
+      if (composer.querySelector("form").ariaBusy !== "true" && await writer.dismiss()) composer.close();
+    };
+    composer.querySelector("[data-post-close-composer]").addEventListener("click", cancel);
+    composer.addEventListener("cancel", cancel);
   }
 
   function initFeedTabs() {
@@ -207,7 +209,10 @@
         else window.location.assign(form.dataset.successHref + "#post-comments");
         return;
       }
-      window.location.assign(form.dataset.successHref);
+      if (await writer.dismiss()) {
+        composer.close();
+        window.location.assign(form.dataset.successHref);
+      }
     } catch {
       status.textContent = "Не удалось связаться с сервером. Повторите попытку.";
     } finally {

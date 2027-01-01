@@ -1041,10 +1041,11 @@ Email: ${userEmail}
       document.body.classList.toggle("modal-open", modalIsOpen || wallComposerModalOpen || Boolean(wallDiscussionPostId));
     };
 
-    const closeWallComposerModal = ({ restoreFocus = true } = {}) => {
+    const closeWallComposerModal = async ({ restoreFocus = true } = {}) => {
       if (!(el.wallComposerModal instanceof HTMLElement)) {
         return;
       }
+      if (restoreFocus && !(await wallWriter.dismiss())) return;
       el.wallComposerModal.classList.add("hidden");
       el.wallComposerModal.classList.remove("flex");
       wallComposerModalOpen = false;
@@ -3323,8 +3324,8 @@ Email: ${userEmail}
           replaceWallPost(payload.post);
           if (overviewLastPost?.id === payload.post?.id) overviewLastPost = normalizeWallPost(payload.post);
           refreshWorkspacePreviews();
+          await closeWallComposerModal();
           resetWallComposer();
-          closeWallComposerModal();
           renderWall();
           showSaveAlert("Пост обновлён");
           return;
@@ -3347,8 +3348,8 @@ Email: ${userEmail}
           };
         }
         s.wallLoaded = true;
+        await closeWallComposerModal();
         resetWallComposer();
-        closeWallComposerModal();
         renderWall();
         refreshWorkspacePreviews();
         showSaveAlert("Пост опубликован");
