@@ -1310,7 +1310,7 @@
       <script nonce="<%= cspNonce %>" src="/vendor/chartjs/chart.umd.min.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/site-chart-colors.js?v=<%= encodeURIComponent(assetVersion || "") %>"></script>
       <script nonce="<%= cspNonce %>" src="/vendor/qrcode/qrcode.min.js"></script>
-      <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
+      <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js?v=<%= encodeURIComponent(typeof assetVersion === 'string' ? assetVersion : '2') %>"></script>
       <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
       <script nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
       <script nonce="<%= cspNonce %>" src="/js/profile-wishlist.js?v=<%= encodeURIComponent(assetVersion || '') %>&workspace=3&motion=1"></script>

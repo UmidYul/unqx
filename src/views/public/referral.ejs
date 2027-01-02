@@ -53,7 +53,7 @@
 
   <%- include('../partials/order-modal') %>
 
-  <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js"></script>
+  <script nonce="<%= cspNonce %>" src="/js/site-dialogs.js?v=<%= encodeURIComponent(typeof assetVersion === 'string' ? assetVersion : '2') %>"></script>
   <script nonce="<%= cspNonce %>" src="/js/official-unq-letters.js"></script>
   <script nonce="<%= cspNonce %>" src="/js/order-modal.js?v=<%= encodeURIComponent(assetVersion || '') %>"></script>
   <script nonce="<%= cspNonce %>" src="/js/public-referral.js"></script>

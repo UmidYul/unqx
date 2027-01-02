@@ -25,18 +25,18 @@
     layer.setAttribute("aria-hidden", "true");
     layer.innerHTML = [
       '<div class="unqx-dialog-backdrop" data-unqx-dialog-cancel="1"></div>',
-      '<section class="unqx-dialog" role="dialog" aria-modal="true" aria-labelledby="unqx-dialog-title">',
+      '<section class="unqx-dialog" role="dialog" aria-modal="true" aria-labelledby="unqx-dialog-title" aria-describedby="unqx-dialog-message">',
       '  <div class="unqx-dialog-head">',
-      '    <img src="/brand/logo.PNG" alt="" class="unqx-dialog-mark"/>',
-      '    <h3 id="unqx-dialog-title" class="unqx-dialog-title">Подтверждение</h3>',
+      '    <svg class="unqx-dialog-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9.5 8l5 5m0-5-5 5"/></svg>',
+      '    <h3 id="unqx-dialog-title" class="unqx-dialog-title">РџРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ</h3>',
       "  </div>",
-      '  <p class="unqx-dialog-message"></p>',
+      '  <p id="unqx-dialog-message" class="unqx-dialog-message"></p>',
       '  <div class="unqx-dialog-input-wrap is-hidden">',
       '    <input type="text" class="unqx-dialog-input" autocomplete="off" />',
       "  </div>",
       '  <div class="unqx-dialog-actions">',
-      '    <button type="button" class="interactive-btn unqx-dialog-btn is-secondary" data-unqx-dialog-cancel="1">Отмена</button>',
-      '    <button type="button" class="interactive-btn unqx-dialog-btn" data-unqx-dialog-confirm="1">Подтвердить</button>',
+      '    <button type="button" class="interactive-btn unqx-dialog-btn is-secondary" data-unqx-dialog-cancel="1">РћС‚РјРµРЅР°</button>',
+      '    <button type="button" class="interactive-btn unqx-dialog-btn" data-unqx-dialog-confirm="1">РџРѕРґС‚РІРµСЂРґРёС‚СЊ</button>',
       "  </div>",
       "</section>",
     ].join("");
@@ -79,16 +79,25 @@
         return;
       }
       const activeInDialog = event.target instanceof Node && dialog.contains(event.target);
+      if (event.key === "Tab") {
+        const controls = [inputNode, cancelButton, confirmButton].filter(node => node.offsetWidth);
+        const index = controls.indexOf(document.activeElement);
+        event.preventDefault();
+        event.stopPropagation();
+        controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length]?.focus();
+        return;
+      }
       if (event.key === "Escape") {
+        event.stopPropagation();
         event.preventDefault();
         resolveCurrent("cancel");
         return;
       }
-      if (event.key === "Enter" && activeInDialog) {
+      if (event.key === "Enter" && activeInDialog && event.target === inputNode) {
         event.preventDefault();
         resolveCurrent("confirm");
       }
-    });
+    }, true);
 
     document.body.appendChild(layer);
     return true;
@@ -121,6 +130,7 @@
     }
     current = null;
     hide();
+    item.trigger?.focus?.({ preventScroll: true });
     item.resolve(value);
     showNext();
   }
@@ -155,6 +165,8 @@
       return;
     }
 
+    item.trigger = document.activeElement;
+    dialog.classList.toggle("is-destructive", Boolean(item.destructive));
     current = item;
     isOpen = true;
     const type = String(item.type || "confirm");
@@ -171,11 +183,12 @@
     layer.setAttribute("aria-hidden", "false");
 
     requestAnimationFrame(() => {
+      if (current !== item) return;
       if (type === "prompt") {
         inputNode.focus();
         inputNode.select();
       } else {
-        confirmButton.focus();
+        (item.destructive ? cancelButton : confirmButton).focus();
       }
     });
   }
@@ -184,10 +197,11 @@
     return new Promise((resolve) => {
       queue.push({
         type: "confirm",
-        title: String(options.title || "Подтверждение"),
+        destructive: Boolean(options.destructive),
+        title: String(options.title || "РџРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ"),
         message: String(message || ""),
-        confirmText: String(options.confirmText || "Подтвердить"),
-        cancelText: String(options.cancelText || "Отмена"),
+        confirmText: String(options.confirmText || "РџРѕРґС‚РІРµСЂРґРёС‚СЊ"),
+        cancelText: String(options.cancelText || "РћС‚РјРµРЅР°"),
         resolve,
       });
       showNext();
@@ -198,9 +212,9 @@
     return new Promise((resolve) => {
       queue.push({
         type: "alert",
-        title: String(options.title || "Сообщение"),
+        title: String(options.title || "РЎРѕРѕР±С‰РµРЅРёРµ"),
         message: String(message || ""),
-        confirmText: String(options.confirmText || "Понятно"),
+        confirmText: String(options.confirmText || "РџРѕРЅСЏС‚РЅРѕ"),
         cancelText: "",
         resolve,
       });
@@ -212,10 +226,10 @@
     return new Promise((resolve) => {
       queue.push({
         type: "prompt",
-        title: String(options.title || "Введите значение"),
+        title: String(options.title || "Р’РІРµРґРёС‚Рµ Р·РЅР°С‡РµРЅРёРµ"),
         message: String(message || ""),
-        confirmText: String(options.confirmText || "Сохранить"),
-        cancelText: String(options.cancelText || "Отмена"),
+        confirmText: String(options.confirmText || "РЎРѕС…СЂР°РЅРёС‚СЊ"),
+        cancelText: String(options.cancelText || "РћС‚РјРµРЅР°"),
         defaultValue: String(defaultValue || ""),
         placeholder: String(options.placeholder || ""),
         resolve,

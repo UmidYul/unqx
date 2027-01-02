@@ -1480,6 +1480,8 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     }
     if (dom.pendingCancel instanceof HTMLButtonElement) {
       dom.pendingCancel.setAttribute("data-order-id", String(pending.id || ""));
+      dom.pendingCancel.dataset.renewal = String(renewalMode);
+      dom.pendingCancel.dataset.slug = String(pending.slug || "").trim().toUpperCase();
     }
   }
 
@@ -1590,6 +1592,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         title,
         confirmText,
         cancelText,
+        destructive: options.destructive,
       });
     }
     try {
@@ -2645,10 +2648,17 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       setPendingStatus("Не удалось определить заказ для отмены.", "error");
       return;
     }
-    const confirmed = await showConfirm("Отменить текущий заказ и освободить UNQ?", {
-      title: "Отмена заказа",
+    const renewal = dom.pendingCancel.dataset.renewal === "true";
+    const slug = dom.pendingCancel.dataset.slug || "UNQ";
+    const message = renewal
+      ? "Заявка на продление будет отменена. Текущая подписка сохранится."
+      : `Резерв на ${slug} будет снят. Номер смогут занять другие пользователи.`;
+    dom.pendingCancel.focus({ preventScroll: true });
+    const confirmed = await showConfirm(message, {
+      title: renewal ? "Отменить продление?" : "Отменить заказ?",
       confirmText: "Отменить заказ",
-      cancelText: "Оставить как есть",
+      cancelText: "Оставить",
+      destructive: true,
     });
     if (!confirmed) {
       return;
