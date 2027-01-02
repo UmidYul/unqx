@@ -861,6 +861,7 @@ for (const free of [true, false]) {
     await expect(page.locator("#order-modal-close-top")).toBeVisible();
     await page.locator("#order-modal-close-success").click();
     await expect(page.locator("#order-modal-root")).toBeHidden();
+    await expect(page.locator("#order-modal-quickpay, [data-quickpay-action]")).toHaveCount(0);
     await open();
     await expect(page.locator("#order-modal-step-pending")).toBeVisible();
     await expect(page.locator("#order-modal-pending-continue")).toBeVisible({ visible: !free });
@@ -881,6 +882,7 @@ for (const free of [true, false]) {
     await expect(page.locator("#order-modal-step-pending")).toBeVisible();
     await page.locator("#order-modal-close-top").click();
     await expect(page.locator("#order-modal-root")).toBeHidden();
+    await expect(page.locator("#order-modal-quickpay, [data-quickpay-action]")).toHaveCount(0);
     expect(await page.evaluate(() => window.openedLinks)).toEqual([]);
     expect(orders).toHaveLength(1);
     expect(await page.evaluate(() => window.chimes)).toHaveLength(2);

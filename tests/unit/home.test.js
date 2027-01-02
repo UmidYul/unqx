@@ -260,7 +260,7 @@ describe("home page", () => {
 
   test("renders key user elements", async () => {
     const html = await renderHomeTemplate();
-    expect(html).toContain('data-header-motion="/brand/unqx-header.webp?v=aligned1054"');
+    expect(html).toContain('data-header-motion="/brand/unqx-header.webp?v=aligned1064"');
     expect(html).not.toContain("unqx-site-loading");
     for (const asset of ["unqx-header", "unqx-header-mark"]) {
       const sharp = require("sharp");
@@ -272,7 +272,7 @@ describe("home page", () => {
       expect(last.equals(still)).toBe(true);
       expect(logo.loop).toBe(1);
       expect(logo.pages).toBe(asset === "unqx-header" ? 31 : 21);
-      expect(logo.delay.reduce((sum, ms) => sum + ms, 0)).toBe(1054);
+      expect(logo.delay.reduce((sum, ms) => sum + ms, 0)).toBe(1064);
     }
     expect(html).toContain('id="hero-check"');
     expect(html).toContain('id="home-slug-input"');

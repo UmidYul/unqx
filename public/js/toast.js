@@ -14,7 +14,7 @@
     const rect = toast.getBoundingClientRect();
     let clearance = innerHeight - bottom + 16;
     const controls = document.querySelectorAll(
-      ".profile-card-editor-savebar, [data-save-button], .profile-wall-sheet-reply, .posts-comment-form, #order-modal-quickpay"
+      ".profile-card-editor-savebar, [data-save-button], .profile-wall-sheet-reply, .posts-comment-form"
     );
     for (const control of controls) {
       const box = control.getBoundingClientRect();

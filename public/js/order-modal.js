@@ -1,8 +1,3 @@
-// Заглушка для syncQuickPayState, чтобы не было ReferenceError
-async function syncQuickPayState() {
-  // TODO: реализовать или восстановить логику, если требуется
-  return null;
-}
 const DEFAULT_SLUG_PRICING = {
   basePrice: 100_000,
   lettersAllSame: 5,
@@ -664,54 +659,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     }
     window.location.href = telegramUrl;
   }
-
-  function renderQuickPayButton() {
-    let node = document.getElementById("order-modal-quickpay");
-    const shouldShow = Boolean(quickPayState?.url) && !isOpen;
-
-    if (!shouldShow) {
-      if (node) {
-        node.classList.add("hidden");
-      }
-      return;
-    }
-
-    if (!(node instanceof HTMLElement)) {
-      node = document.createElement("div");
-      node.id = "order-modal-quickpay";
-      node.className =
-        "fixed bottom-4 right-4 z-[90] hidden items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 shadow-lg";
-      node.innerHTML = `
-        <button type="button" data-quickpay-action class="interactive-btn inline-flex items-center gap-2 rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-semibold text-white">
-          Оплатить
-        </button>
-      `;
-      document.body.appendChild(node);
-      node.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof HTMLElement)) return;
-        if (target.closest("[data-quickpay-action]")) {
-          if (quickPayState?.url) {
-            openTelegramUrl(quickPayState.url);
-          }
-        }
-      });
-    }
-
-    const label = quickPayState?.slug ? `Оплатить ${quickPayState.slug}` : "Оплатить";
-    const actionBtn = node.querySelector("[data-quickpay-action]");
-    if (actionBtn instanceof HTMLButtonElement) {
-      actionBtn.textContent = label;
-    }
-    node.classList.remove("hidden");
-  }
-
-  function safeRenderQuickPayButton() {
-    if (typeof renderQuickPayButton === "function") {
-      renderQuickPayButton();
-    }
-  }
-
 
   function formatPrice(number) {
     return Number(number || 0).toLocaleString("ru-RU").replace(/,/g, " ");
@@ -1439,7 +1386,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     if (!visible) {
       setPendingStatus("", "neutral");
       quickPayState = null;
-      safeRenderQuickPayButton();
       if (dom.pendingMeta instanceof HTMLElement) {
         dom.pendingMeta.textContent = "UNQ: —";
       }
@@ -1476,7 +1422,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         slug: renewalMode ? "" : String(pending.slug || "").trim().toUpperCase(),
         reference: String(pending.paymentReference || "").trim(),
       };
-      safeRenderQuickPayButton();
     }
     if (dom.pendingCancel instanceof HTMLButtonElement) {
       dom.pendingCancel.setAttribute("data-order-id", String(pending.id || ""));
@@ -2155,7 +2100,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     isOpen = true;
     isClosing = false;
     stopCountdown();
-    safeRenderQuickPayButton();
     applyCheckoutModeUi();
     setStep("loading");
     dom.root.style.display = "block";
@@ -2202,7 +2146,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     isClosing = true;
     stopConfirmation();
     stopCountdown();
-    safeRenderQuickPayButton();
     dom.root.classList.remove("is-open");
     document.body.classList.remove("modal-open");
     setStatus("", "neutral");
@@ -2373,7 +2316,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
             slug: "",
             reference: "",
           };
-          safeRenderQuickPayButton();
         }
         showConfirmation();
         window.dispatchEvent(new CustomEvent("unqx:subscription-renewal:submitted", { detail: payload }));
@@ -2426,7 +2368,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         dom.successBody.textContent = "Оплата не требуется. Номер зарезервирован до подтверждения администратором.";
         dom.successNote.classList.add("hidden");
       }
-      safeRenderQuickPayButton();
       startCountdown(expiresAtIso);
       showConfirmation();
       window.dispatchEvent(new CustomEvent("unqx:order:submitted", { detail: payload }));
@@ -2449,7 +2390,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
             slug: "",
             reference: "",
           };
-          safeRenderQuickPayButton();
         }
         await refreshCheckoutContext();
         return;
@@ -2670,7 +2610,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       await postJson(`/api/cards/order-request/${encodeURIComponent(orderId)}/cancel`, {});
       if (quickPayState && quickPayState.orderId === orderId) {
         quickPayState = null;
-        safeRenderQuickPayButton();
       }
       await refreshCheckoutContext();
       setStatus("Заказ отменен. Теперь можно создать новый.", "success");
@@ -2753,11 +2692,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
         openTelegramUrl(quickPayState.url);
         return true;
       }
-      void syncQuickPayState().then((next) => {
-        if (next?.url) {
-          openTelegramUrl(next.url);
-        }
-      });
       return false;
     },
   };
@@ -2769,10 +2703,6 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     restorePurchaseIntentIfNeeded();
   });
   bindCtas();
-  void syncQuickPayState();
-  window.addEventListener("focus", () => {
-    void syncQuickPayState();
-  });
   window.addEventListener("unqx:bind-order-ctas", () => {
     bindCtas();
   });
