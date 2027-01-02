@@ -393,7 +393,7 @@ test("official series uses the compact neutral notice in search and calculator",
   await expect(page.locator("#home-slug-official-notice")).toBeHidden();
 });
 
-test("keeps checkout blue and all ranking cards neutral in both appearances", async ({ page }) => {
+test("uses mint reservation buttons and neutral ranking cards in both appearances", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openHome(page, {
     activeFlashSale: {
@@ -409,7 +409,7 @@ test("keeps checkout blue and all ranking cards neutral in both appearances", as
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await expect(page.locator("html")).toHaveAttribute("data-site-appearance", colorScheme);
-    for (const selector of ["#home-slug-check", ".site-header-cta", "#order-modal-submit", "#calc-reserve-link"]) {
+    for (const selector of ["#home-slug-check", ".site-header-cta", "#order-modal-submit"]) {
       await expect(page.locator(selector)).toHaveCSS("background-image", blue);
     }
     const podium = page.locator(".home-podium-card");
@@ -418,7 +418,8 @@ test("keeps checkout blue and all ranking cards neutral in both appearances", as
       await expect(card).toHaveCSS("background-image", "none");
       await expect(card).toHaveCSS("background-color", colorScheme === "dark" ? "rgb(27, 27, 27)" : "rgb(255, 255, 255)");
     }
-    await expect(page.locator("#calc-reserve-link")).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(page.locator("#calc-reserve-link")).toHaveCSS("color", "rgb(16, 56, 41)");
+    await expect(page.locator("#calc-reserve-link")).toHaveCSS("background-color", "rgb(149, 228, 188)");
     const surface = await page.locator("#calc-result").evaluate(node => {
       const style = getComputedStyle(node, "::before");
       return { image: style.backgroundImage, color: style.backgroundColor };
@@ -913,4 +914,26 @@ test("latest posts match the feed on mobile and desktop", async ({ page }) => {
   }
   await first.locator("summary").click();
   await expect(first.locator("[data-posts-follow]")).toBeVisible();
+});
+
+test("taken UNQ shows a mint badge, owner and alternatives in both themes", async ({ page }) => {
+  await openHome(page, { query: "", availability: route => route.fulfill({ json: {
+    validFormat: true, available: false, owner: { name: "Baxtiyor", href: "/BBB001" },
+    suggestions: ["BBB002", "BBB011", "BBB101"],
+  } }) });
+  await page.locator("#home-slug-input").fill("BBB001");
+  await page.locator("#home-slug-check").click();
+  const result = page.locator("#home-slug-feedback");
+  await expect(result).toHaveAttribute("data-state", "taken");
+  await expect(result.locator("#home-slug-taken-owner-view")).toHaveAttribute("href", "/BBB001");
+  await expect(result.locator("#home-slug-suggestions button")).toHaveCount(3);
+  for (const [width, colorScheme] of [[390, "dark"], [320, "light"], [1280, "light"]]) {
+    await page.setViewportSize({ width, height: 840 });
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await expect(result.locator("#home-slug-status-text")).toHaveText("Занят");
+    for (const selector of ["#home-slug-status-text", "#home-slug-primary-action"]) {
+      await expect(result.locator(selector)).toHaveCSS("background-color", "rgb(149, 228, 188)");
+    }
+    expect(await result.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  }
 });

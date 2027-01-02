@@ -1613,6 +1613,7 @@ function initSlugAvailability(orderApi) {
   }
 
   function setFeedback(state, slug, suggestions = [], owner = null, priceInfo = null) {
+    feedback.dataset.state = state;
     feedback.classList.remove("hidden");
 
     function setTakenOwner(owner) {
@@ -1693,9 +1694,9 @@ function initSlugAvailability(orderApi) {
     }
 
     if (state === "taken") {
-      statusIcon.innerHTML = ICON_BAD;
-      statusText.textContent = `UNQ ${slug} занят этим пользователем.`;
-      statusNote.textContent = "Выбери похожий свободный UNQ или открой визитку владельца.";
+      statusIcon.textContent = slug;
+      statusText.textContent = "Занят";
+      statusNote.textContent = "";
       renderSuggestions(suggestions);
       setTakenOwner(owner);
       setPrimaryAction({
