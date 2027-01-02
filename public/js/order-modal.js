@@ -2197,6 +2197,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     }
     isOpen = false;
     isClosing = true;
+    stopConfirmation();
     stopCountdown();
     safeRenderQuickPayButton();
     dom.root.classList.remove("is-open");
@@ -2255,8 +2256,61 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     countdownTimer = setInterval(tick, 1000);
   }
 
+  // Mobile browsers require audio activation inside the submit gesture.
+  let confirmationAudio;
+  function stopConfirmation() {
+    const audio = confirmationAudio;
+    confirmationAudio = null;
+    if (audio) audio.close().catch(() => {});
+  }
+
+  function prepareConfirmation() {
+    stopConfirmation();
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      const audio = confirmationAudio = new Audio();
+      audio.resume().catch(() => {
+        if (audio === confirmationAudio) stopConfirmation();
+      });
+    } catch {
+      stopConfirmation();
+    }
+  }
+
+  function showConfirmation() {
+    setStep("success");
+    dom.stepSuccess.scrollTop = 0;
+    const audio = confirmationAudio;
+    if (!audio || document.hidden || !isOpen || audio.state !== "running") {
+      stopConfirmation();
+      return;
+    }
+    try {
+      // One bell strike with a short, brighter overtone as the check lands.
+      const start = audio.currentTime + (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : .36);
+      for (const [hz, volume, decay] of [[1175, .085, .48], [2380, .023, .22]]) {
+        const tone = audio.createOscillator();
+        const gain = audio.createGain();
+        tone.frequency.value = hz;
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(volume, start + .008);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + decay);
+        tone.connect(gain).connect(audio.destination);
+        tone.start(start);
+        tone.stop(start + decay);
+      }
+      setTimeout(() => {
+        if (audio === confirmationAudio) stopConfirmation();
+      }, 1100);
+    } catch {
+      stopConfirmation();
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
+    if (dom.submit.disabled) return;
     setStatus("", "neutral");
     if (!currentUser) {
       setStep("auth");
@@ -2278,6 +2332,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
     }
     clearTimeout(promoTimer);
     ++promoRequestSeq;
+    prepareConfirmation();
     const submitHtml = dom.submit.innerHTML;
     dom.submit.disabled = true;
     dom.submit.classList.add("opacity-70", "cursor-not-allowed");
@@ -2317,7 +2372,7 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
           };
           safeRenderQuickPayButton();
         }
-        setStep("success");
+        showConfirmation();
         window.dispatchEvent(new CustomEvent("unqx:subscription-renewal:submitted", { detail: payload }));
         return;
       }
@@ -2370,9 +2425,10 @@ const PENDING_PURCHASE_INTENT_TTL_MS = 2 * 60 * 60 * 1000;
       }
       safeRenderQuickPayButton();
       startCountdown(expiresAtIso);
-      setStep("success");
+      showConfirmation();
       window.dispatchEvent(new CustomEvent("unqx:order:submitted", { detail: payload }));
     } catch (error) {
+      stopConfirmation();
       if (error.code === "PROMO_INVALID") {
         if (state.checkoutContext) state.checkoutContext.promo = null;
         await updateTotals();

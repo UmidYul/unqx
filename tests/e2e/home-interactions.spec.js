@@ -782,7 +782,14 @@ test("debounces typing and lets repeated random clicks replace a dimming quote",
 for (const free of [true, false]) {
   test(`UNQ checkout closes without cancelling or opening Telegram (${free ? "promo" : "paid"})`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: free ? "reduce" : "no-preference", colorScheme: free ? "dark" : "light" });
     await page.addInitScript(() => {
+      window.chimes = [];
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (at) {
+        window.chimes.push(at - this.context.currentTime);
+        return start.call(this, at);
+      };
       window.openedLinks = [];
       window.open = url => window.openedLinks.push(url);
     });
@@ -830,8 +837,22 @@ for (const free of [true, false]) {
       await expect(page.locator("#order-modal-payment-section")).toBeHidden();
       await expect(page.locator("#order-modal-total-slug-value")).toHaveText(/1\s170\s000 сум/);
     }
+    if (!free) {
+      await page.route("**/api/cards/order-request**", route =>
+        route.fulfill({ status: 503, json: { error: "Попробуйте ещё раз" } }), { times: 1 });
+      await page.locator("#order-modal-submit").click();
+      await expect(form.getByText("Попробуйте ещё раз")).toBeVisible();
+      await expect(page.locator(".order-confirmation")).toBeHidden();
+      expect(await page.evaluate(() => window.chimes)).toEqual([]);
+    }
     await page.locator("#order-modal-submit").click();
     await expect(page.locator("#order-modal-step-success")).toBeVisible();
+    await expect(page.locator(".order-confirm-check")).toHaveCSS("animation-name", free ? "none" : "order-confirm-draw");
+    await expect(page.locator(".order-confirm-ring")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.chimes.length)).toBe(2);
+    const delays = await page.evaluate(() => window.chimes);
+    expect(delays[0]).toBeCloseTo(free ? 0 : .36, 1);
+    await expect(page.locator(".order-confirm-check")).toHaveCSS("stroke-dashoffset", "0px");
     expect(orders[0]).toMatchObject({ letters: "LNZ", digits: "123", tariff: "none", promoCode: free ? "LNZGIFT" : "" });
     expect(orders[0]).not.toHaveProperty("subscriptionMonths");
     if (free) await expect(page.locator("#order-modal-success-body")).toContainText("Оплата не требуется");
@@ -846,6 +867,7 @@ for (const free of [true, false]) {
     await expect(page.locator("#order-modal-root")).toBeHidden();
     expect(await page.evaluate(() => window.openedLinks)).toEqual([]);
     expect(orders).toHaveLength(1);
+    expect(await page.evaluate(() => window.chimes)).toHaveLength(2);
   });
 }
 

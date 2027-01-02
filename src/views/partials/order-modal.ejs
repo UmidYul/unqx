@@ -353,12 +353,14 @@
           </form>
 
           <div id="order-modal-step-success" class="hidden flex-1 overflow-auto px-4 py-6 sm:px-6">
-            <h3 class="flex items-center gap-2 text-2xl font-bold text-neutral-900">
-              <svg class="icon-stroke h-6 w-6 text-emerald-700" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m20 6-11 11-5-5"></path>
+            <div class="order-confirmation" aria-hidden="true">
+              <svg viewBox="0 0 88 88" width="88" height="88" fill="none" stroke="currentColor" stroke-linecap="round">
+                <circle cx="44" cy="44" r="34" fill="currentColor" fill-opacity=".08" stroke-opacity=".14" stroke-width="3"/>
+                <circle class="order-confirm-ring" cx="44" cy="44" r="34" stroke-width="3" transform="rotate(-90 44 44)" pathLength="1"/>
+                <path class="order-confirm-check" d="M29 44.5 39.5 55 60 33.5" stroke-width="4.5" stroke-linejoin="round" pathLength="1"/>
               </svg>
-              Заявка принята
-            </h3>
+            </div>
+            <h3 class="text-2xl font-bold text-neutral-900" role="status">Заявка принята</h3>
             <p id="order-modal-success-slug" class="mt-3 font-mono text-lg text-neutral-900">AAA000 зарезервирован</p>
             <p id="order-modal-countdown"
               class="mt-2 inline-flex rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-1 text-base font-semibold text-neutral-800">
@@ -370,7 +372,7 @@
               class="hidden">Telegram</a>
             <p id="order-modal-success-note" class="mt-2 text-sm text-neutral-600">После оплаты мы активируем ваш UNQ.
               Обычно это занимает <%= modalResponseTime %>.</p>
-            <div class="mt-6 flex items-center gap-3">
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button id="order-modal-go-profile" type="button"
                 class="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800">
                 Оплатить
