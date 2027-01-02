@@ -24,15 +24,17 @@
 }
 
 .cards-heading-detail {
-  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 8px;
   margin-bottom: 0;
 }
 
 .cards-heading-catalogue { flex-wrap: wrap; margin-bottom: 24px; }
 
 .cards-heading-detail .cards-id {
-  padding-bottom: 4px;
-  line-height: 18px;
+  margin-left: auto;
+  flex: none;
+  line-height: 1.25;
 }
 
 .cards-purchase-actions {
@@ -44,10 +46,9 @@
 .cards-title-row {
   display: flex;
   align-items: center;
-  gap: 6px 8px;
+  min-width: 0;
+  gap: 6px;
 }
-
-.cards-detail-copy .cards-title-row { flex-wrap: wrap; }
 
 .cards-category {
   flex-shrink: 0;
@@ -132,7 +133,19 @@
   overflow-wrap: anywhere;
 }
 
-.cards-detail-copy h1 { font-size: clamp(24px, 4vw, 34px); }
+.cards-heading-detail h1 {
+  font-size: clamp(19px, 5vw, 30px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .cards-heading-detail { gap: 6px; }
+  .cards-heading-detail .unqx-back { margin-left: -10px; margin-right: -4px; }
+  .cards-heading-detail .cards-id { font-size: clamp(11px, 3.2vw, 13px); }
+  .cards-heading-detail .cards-category { padding: 3px 7px; }
+}
 
 .cards-description {
   margin: 4px 0 0;

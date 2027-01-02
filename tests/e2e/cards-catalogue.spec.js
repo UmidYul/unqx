@@ -92,3 +92,36 @@ test("keeps the last selection, respects reduced motion and recovers after a fai
   await expect(page.locator(".cards-catalogue strong")).toHaveText("seasonal1");
   await expect(page.locator("[data-catalogue-error]")).toBeHidden();
 });
+
+test("card detail aligns the back arrow, title, category and ID in one row", async ({ page }) => {
+  await page.route("http://unqx.test/UQXC-00013", async route => route.fulfill({
+    contentType: "text/html",
+    body: await ejs.renderFile(path.resolve("src/views/public/cards-showcase.ejs"), {
+      title: "Flory", selected: { id: "13", title: "Flory", publicId: "UQXC-00013", category: "general",
+        imageFrontUrl: "/images/nfc-cards/vvv051-front.webp", imageBackUrl: "/back.webp" },
+      categories: { general: { singular: "Общая" } }, purchase: { price: "100 000 сум", href: "#" },
+    }),
+  }));
+  await page.goto("http://unqx.test/UQXC-00013");
+  const header = page.locator(".cards-heading-detail");
+  for (const width of [320, 390, 768, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const title of ["Flory", "Название карты ".repeat(8)]) {
+      await header.locator("h1").evaluate((el, value) => { el.textContent = value; }, title);
+      const boxes = await header.locator(".unqx-back, h1, .cards-category, .cards-id").evaluateAll(nodes =>
+        nodes.map(node => {
+          const box = node.getBoundingClientRect();
+          return { left: box.left, right: box.right, center: box.y + box.height / 2, clipped: node.scrollWidth > node.clientWidth };
+        }));
+      expect(boxes).toHaveLength(4);
+      for (const [index, box] of boxes.entries()) {
+        expect(Math.abs(box.center - boxes[0].center)).toBeLessThan(1);
+        if (index) expect(box.left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+        expect(box.right).toBeLessThanOrEqual(width);
+        if (index !== 1 || title === "Flory") expect(box.clipped).toBe(false);
+      }
+    }
+  }
+  await header.locator(".unqx-back").click();
+  await expect(page).toHaveURL("http://unqx.test/cards");
+});

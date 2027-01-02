@@ -1,6 +1,5 @@
 <%
   const card = typeof selected === "object" && selected;
-  const categoryLabels = typeof categories === "object" && categories ? categories : {};
   const activeCategory = typeof category === "string" ? category : "general";
   const cardLikes = typeof likes === "object" && likes;
 %>
@@ -11,10 +10,6 @@
     <% if (card) { %>
       <% if (card.id) { %>
         <div class="cards-detail-copy">
-          <div class="cards-title-row">
-            <h1><%= card.title %></h1>
-            <% if (categoryLabels[card.category]) { %><span class="cards-category"><%= categoryLabels[card.category].singular %></span><% } %>
-          </div>
           <% if (card.description) { %><p class="cards-description"><%= card.description %></p><% } %>
           <% if (card.mentionName && card.mentionUrl) { %>
             <p class="cards-mention">

@@ -20,6 +20,10 @@
     <div class="cards-heading<%= card?.id ? ' cards-heading-detail' : ' cards-heading-catalogue' %>">
       <% if (card?.id) { %>
         <a class="unqx-back" aria-label="Назад к картам" href="<%= typeof backPath === 'string' ? backPath : '/cards' %>"></a>
+        <div class="cards-title-row">
+          <h1><%= card.title %></h1>
+          <% if (categoryLabels[card.category]) { %><span class="cards-category"><%= categoryLabels[card.category].singular %></span><% } %>
+        </div>
       <% } else { %>
         <h1>Карты</h1>
       <% } %>
