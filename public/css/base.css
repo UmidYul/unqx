@@ -289,11 +289,13 @@ body.motion-ready [data-observe-reveal].is-visible {
   pointer-events: auto;
 }
 
+:root { --order-shade: .5; }
+
 #order-modal-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgb(0 0 0 / var(--order-shade));
 }
 
 #order-modal-wrap {
@@ -752,6 +754,16 @@ html[data-site-appearance="dark"] .order-confirmation { color: #56dfa4; }
     radial-gradient(circle at top center, rgba(255, 255, 255, 0.1), transparent 36%),
     rgba(10, 10, 10, 0.72);
   backdrop-filter: blur(12px);
+}
+
+@media (max-width: 850px) {
+  html:has(#order-modal-root.is-open) {
+    background-color: var(--order-edge, var(--site-canvas)) !important;
+    --mobile-edge: var(--order-edge, var(--site-canvas));
+  }
+  #order-modal-root[data-modal-tone="flash"] #order-modal-backdrop {
+    background: rgb(0 0 0 / var(--order-shade));
+  }
 }
 
 #order-modal-root[data-modal-tone="flash"] #order-modal-dialog {

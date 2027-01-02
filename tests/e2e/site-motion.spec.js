@@ -1302,3 +1302,28 @@ test("profile and admin headers keep the same wordmark at every breakpoint", asy
     }
   }
 });
+
+test("mobile status bar follows the dimmed profile header during a pending order", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await setup(page);
+  await page.route("**/api/cards/order-precheck**", route => route.fulfill({ json: {
+    authenticated: true, nextAction: "resume_pending", canPurchase: false,
+    pendingOrder: { id: "pending", slug: "ABC123", totalOneTime: 0, paymentRequired: false },
+  } }));
+  await page.goto(origin + "/profile");
+  await expect(page.locator(".studio-person")).toBeVisible();
+  const meta = page.locator('meta[name="theme-color"]');
+  for (const mode of ["dark", "light"]) {
+    await page.emulateMedia({ colorScheme: mode });
+    const normal = mode === "dark" ? "#101010" : "#f5f5f5";
+    await expect(meta).toHaveAttribute("content", normal);
+    await page.evaluate(() => window.UNQOrderModal.open({}));
+    await expect(page.locator("#order-modal-step-pending")).toBeVisible();
+    await expect(meta).toHaveAttribute("content", mode === "dark" ? "#080808" : "#808080");
+    await expect(page.locator("html")).toHaveCSS("background-color", mode === "dark" ? "rgb(8, 8, 8)" : "rgb(128, 128, 128)");
+    await page.locator("#order-modal-close-top").click();
+    await expect(page.locator("#order-modal-root")).toBeHidden();
+    await expect(meta).toHaveAttribute("content", normal);
+  }
+});

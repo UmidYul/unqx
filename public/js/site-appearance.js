@@ -5,6 +5,8 @@
   const system = window.matchMedia("(prefers-color-scheme: dark)");
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const mobile = themeColor?.dataset.mobileDark && window.matchMedia("(max-width: 767px)");
+  const narrow = window.matchMedia("(max-width: 850px)");
+  let orderModal;
   let choice = "system";
   let fadeTimer;
 
@@ -13,6 +15,27 @@
     if (modes.has(saved)) choice = saved;
   } catch {
     // The current page can still switch when browser storage is unavailable.
+  }
+
+  function syncBrowserColor() {
+    if (!themeColor) return;
+    const dark = root.dataset.siteAppearance === "dark";
+    const darkSurface = mobile?.matches ? themeColor.dataset.mobileDark : "#101010";
+    let color = dark ? darkSurface : "#f5f5f5";
+    const dimmed = narrow.matches && orderModal?.classList.contains("is-open");
+    if (dimmed) {
+      // Safari paints the status bar outside the fixed checkout backdrop.
+      const header = document.querySelector(".profile-workspace-top, [data-public-mobile-header]");
+      const surface = header?.offsetHeight ? getComputedStyle(header).backgroundColor : "";
+      const channels = surface.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1)
+        || color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+      const shade = Number(getComputedStyle(root).getPropertyValue("--order-shade")) || .5;
+      color = "#" + channels.map(c => Math.round(c * (1 - shade)).toString(16).padStart(2, "0")).join("");
+      root.style.setProperty("--order-edge", color);
+    } else {
+      root.style.removeProperty("--order-edge");
+    }
+    themeColor.content = color;
   }
 
   function apply() {
@@ -29,8 +52,7 @@
     }
     root.dataset.siteAppearance = mode;
     document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", mode);
-    const darkSurface = mobile?.matches ? themeColor.dataset.mobileDark : "#101010";
-    themeColor?.setAttribute("content", dark ? darkSurface : "#f5f5f5");
+    syncBrowserColor();
 
     for (const button of document.querySelectorAll(".site-appearance-trigger")) {
       button.setAttribute("aria-pressed", String(dark));
@@ -48,6 +70,12 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
+    orderModal = document.getElementById("order-modal-root");
+    if (orderModal) {
+      new MutationObserver(syncBrowserColor).observe(orderModal, { attributeFilter: ["class"] });
+      narrow.addEventListener("change", syncBrowserColor);
+      syncBrowserColor();
+    }
     const template = document.getElementById("site-appearance-controls");
     if (!template) return;
     const prototype = template.content.querySelector("button");
